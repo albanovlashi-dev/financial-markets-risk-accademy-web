@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="it" xml:lang="it"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4&nbsp; Media–varianza: dalle preferenze ai pesi – Financial Markets &amp; Risk Accademy</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../capitoli/03-portafoglio-rendimento-rischio.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-48bcd5b7815ebb29a80f372a9ad5b922.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nessun risultato",
+    "search-matching-documents-text": "documenti trovati",
+    "search-copy-link-title": "Copiare il link nella ricerca",
+    "search-hide-matches-text": "Nascondere i risultati aggiuntivi",
+    "search-more-match-text": "ci sono altri risultati in questo documento",
+    "search-more-matches-text": "ulteriori risultati in questo documento",
+    "search-clear-button-title": "Pulire",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancellare",
+    "search-submit-button-title": "Inviare",
+    "search-label": "Ricerca"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../book-reader.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Vai al contenuto principale</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Barra degli strumenti">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Attiva/disattiva la barra laterale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Percorso"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../capitoli/04-media-varianza-allocatori.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Media–varianza: dalle preferenze ai pesi</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Ricerca" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Sito web">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Financial Markets &amp; Risk Accademy</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Ricerca"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefazione</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/01-serie-storiche-rendimenti.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Serie storiche finanziarie e rendimenti</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/02-laboratorio-15-etf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Laboratorio: 15 ETF, un solo campione</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/03-portafoglio-rendimento-rischio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Il portafoglio: rendimenti, pesi e rischio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/04-media-varianza-allocatori.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Media–varianza: dalle preferenze ai pesi</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Indice</h2>
+   
+  <ul>
+  <li><a href="#il-protocollo-stesso-universo-stesse-unità" id="toc-il-protocollo-stesso-universo-stesse-unità" class="nav-link active" data-scroll-target="#il-protocollo-stesso-universo-stesse-unità"><span class="header-section-number">4.1</span> Il protocollo: stesso universo, stesse unità</a></li>
+  <li><a href="#sec-frontiera-media-varianza" id="toc-sec-frontiera-media-varianza" class="nav-link" data-scroll-target="#sec-frontiera-media-varianza"><span class="header-section-number">4.2</span> Markowitz e la frontiera efficiente</a></li>
+  <li><a href="#sec-utilita-log-quadratica" id="toc-sec-utilita-log-quadratica" class="nav-link" data-scroll-target="#sec-utilita-log-quadratica"><span class="header-section-number">4.3</span> Massimizzare l’utilità: logaritmica e quadratica</a>
+  <ul class="collapse">
+  <li><a href="#utilità-logaritmica" id="toc-utilità-logaritmica" class="nav-link" data-scroll-target="#utilità-logaritmica"><span class="header-section-number">4.3.1</span> Utilità logaritmica</a></li>
+  <li><a href="#utilità-quadratica" id="toc-utilità-quadratica" class="nav-link" data-scroll-target="#utilità-quadratica"><span class="header-section-number">4.3.2</span> Utilità quadratica</a></li>
+  </ul></li>
+  <li><a href="#sec-massimo-sharpe" id="toc-sec-massimo-sharpe" class="nav-link" data-scroll-target="#sec-massimo-sharpe"><span class="header-section-number">4.4</span> Massimo Sharpe: il rendimento in eccesso per unità di rischio</a></li>
+  <li><a href="#sec-vincoli-allocazione" id="toc-sec-vincoli-allocazione" class="nav-link" data-scroll-target="#sec-vincoli-allocazione"><span class="header-section-number">4.5</span> I quattro mandati aggiuntivi e il test di fattibilità</a></li>
+  <li><a href="#sec-minima-varianza" id="toc-sec-minima-varianza" class="nav-link" data-scroll-target="#sec-minima-varianza"><span class="header-section-number">4.6</span> Minima varianza: perché non usa la media e perché i pesi possono muoversi</a>
+  <ul class="collapse">
+  <li><a href="#sei-definizioni-della-matrice-stessi-portafogli-confrontabili" id="toc-sei-definizioni-della-matrice-stessi-portafogli-confrontabili" class="nav-link" data-scroll-target="#sei-definizioni-della-matrice-stessi-portafogli-confrontabili"><span class="header-section-number">4.6.1</span> Sei definizioni della matrice, stessi portafogli confrontabili</a></li>
+  <li><a href="#un-controllo-di-stabilità-su-due-metà-cronologiche" id="toc-un-controllo-di-stabilità-su-due-metà-cronologiche" class="nav-link" data-scroll-target="#un-controllo-di-stabilità-su-due-metà-cronologiche"><span class="header-section-number">4.6.2</span> Un controllo di stabilità su due metà cronologiche</a></li>
+  </ul></li>
+  <li><a href="#sec-laboratorio-allocator" id="toc-sec-laboratorio-allocator" class="nav-link" data-scroll-target="#sec-laboratorio-allocator"><span class="header-section-number">4.7</span> Frontiere, allocazioni e contributi al rischio</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-allocatori-media-varianza" class="quarto-section-identifier"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Media–varianza: dalle preferenze ai pesi</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Nei primi tre capitoli i pesi erano un dato. Qui i pesi diventano la <strong>variabile di decisione</strong>. Lo stesso universo può produrre portafogli diversi perché cambiano tre elementi: l’obiettivo, l’insieme dei pesi consentiti e gli input stimati. Separarli permette di capire <em>perché</em> cambia una posizione, invece di leggere soltanto il risultato del solver.</p>
+<section id="il-protocollo-stesso-universo-stesse-unità" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="il-protocollo-stesso-universo-stesse-unità"><span class="header-section-number">4.1</span> Il protocollo: stesso universo, stesse unità</h2>
+<p>Usiamo i 15 ETF del <a href="../capitoli/02-laboratorio-15-etf.html">Capitolo 2</a>, sulle <strong>756 sedute dal 16/11/2023 al 20/11/2026</strong>, con rendimenti semplici in USD da Yahoo Finance. Poniamo <span class="math inline">\(\widehat\mu=252\overline r\)</span> e <span class="math inline">\(\widehat\Sigma_a=252\widehat\Sigma_d\)</span>. La media è <strong>aritmetica annualizzata</strong>, non il CAGR; l’annualizzazione della varianza assume autocovarianze nulle nella somma. Sono stime <strong>in-sample</strong>, non previsioni convalidate. Manteniamo date, modalità di annualizzazione e universo fissi per ogni confronto.</p>
+<p>Il <strong>risk-free annuo è 4%</strong>, assunto costante e usato nello Sharpe come riferimento aritmetico. Non è un rendimento misurato e non è BIL: BIL conserva il proprio rendimento e la propria volatilità. I portafogli sono tutti <strong>interamente investiti</strong> nei 15 strumenti, long-only, senza leva o short, con <span class="math inline">\(\mathbf 1^\top w=1\)</span>. «Libero» significa senza altri cap o soglie, non senza vincoli. Non inseriamo costi, fiscalità o slippage e non ricostruiamo una strategia nel tempo.</p>
+<div id="c3bf7766" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> HTML, Markdown, display</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> market_data <span class="im">import</span> yahoo_returns</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> allocation_lab <span class="im">import</span> (YEAR, RF, GAMMA, MODES, MODELS, study, split_stability)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> allocation_figures <span class="im">import</span> explorer</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> etf15_universe <span class="im">import</span> UNIVERSE</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> table(frame, label, digits<span class="op">=</span><span class="dv">3</span>):</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    body <span class="op">=</span> frame.to_html(float_format<span class="op">=</span><span class="kw">lambda</span> z:<span class="ss">f"</span><span class="sc">{</span>z<span class="sc">:.</span>{digits}f<span class="sc">}</span><span class="ss">"</span>,na_rep<span class="op">=</span><span class="st">"—"</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                         classes<span class="op">=</span><span class="st">"table table-sm table-striped"</span>,border<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    display(HTML(<span class="ss">f'&lt;div class="table-responsive" tabindex="0" role="region" aria-label="</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">"&gt;</span><span class="sc">{</span>body<span class="sc">}</span><span class="ss">&lt;/div&gt;'</span>))</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> yahoo_returns().tail(<span class="dv">756</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [r.index[<span class="dv">0</span>].strftime(<span class="st">"%Y-%m-</span><span class="sc">%d</span><span class="st">"</span>),r.index[<span class="op">-</span><span class="dv">1</span>].strftime(<span class="st">"%Y-%m-</span><span class="sc">%d</span><span class="st">"</span>)]<span class="op">==</span>[<span class="st">"2023-11-16"</span>,<span class="st">"2026-11-20"</span>]</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="sec-frontiera-media-varianza" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="sec-frontiera-media-varianza"><span class="header-section-number">4.2</span> Markowitz e la frontiera efficiente</h2>
+<p>Nel piano di <a href="https://doi.org/10.1111/j.1540-6261.1952.tb01525.x">Markowitz</a>, il rendimento del portafoglio è <span class="math inline">\(\widehat\mu_p=w^\top\widehat\mu\)</span> e la volatilità è <span class="math inline">\(\widehat\sigma_p=\sqrt{w^\top\widehat\Sigma_a w}\)</span>. Un punto è efficiente se non c’è un portafoglio ammissibile con più rendimento a parità di rischio, o meno rischio a parità di rendimento. Una rappresentazione equivalente, a parità di mandati, lascia scegliere l’avversione alla varianza <span class="math inline">\(\gamma\)</span> in <span class="math inline">\(\widehat\mu_p-\gamma\widehat\sigma_p^2/2\)</span>: livelli diversi di <span class="math inline">\(\gamma\)</span> selezionano punti diversi del compromesso.</p>
+<p>Per tracciare il ramo efficiente minimizziamo <span class="math inline">\(w^\top\widehat\Sigma_a w\)</span> per una griglia di soglie <span class="math inline">\(\widehat\mu_p\ge m\)</span>, dal rendimento del minimo di varianza ammissibile al massimo rendimento ottenibile. Non usiamo una simulazione casuale dei pesi come sostituto della frontiera. I punti grigi mostrano i singoli ETF nelle stesse unità; <strong>non</strong> implicano che investire il 100% in ciascun ETF sia ammissibile. Gli obiettivi basati sull’utilità esatta possono scegliere punti non esattamente sul ramo media–varianza: in particolare il log valuta più dei primi due momenti.</p>
+</section>
+<section id="sec-utilita-log-quadratica" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="sec-utilita-log-quadratica"><span class="header-section-number">4.3</span> Massimizzare l’utilità: logaritmica e quadratica</h2>
+<section id="utilità-logaritmica" class="level3" data-number="4.3.1">
+<h3 data-number="4.3.1" class="anchored" data-anchor-id="utilità-logaritmica"><span class="header-section-number">4.3.1</span> Utilità logaritmica</h3>
+<p>Da ricchezza iniziale normalizzata a 1 e rendimento semplice <span class="math inline">\(r_p=w^\top r_t\)</span>, il capitale dopo la seduta è <span class="math inline">\(1+r_p\)</span>. Con <span class="math inline">\(u(W)=\log W\)</span> stimiamo e massimizziamo: <span class="math display">\[
+\frac1n\sum_{t=1}^n \log(1+w^\top r_t).
+\]</span> L’argomento deve essere positivo; nel campione a pesi long-only non ci sono rendimenti che annullino il capitale. La funzione è crescente e concava: <span class="math inline">\(u'(W)=1/W\)</span>, e l’avversione relativa al rischio <span class="math inline">\(-Wu''(W)/u'(W)\)</span> è 1. La crescita geometrica collega questa utilità a una successione di periodi, ma qui stimiamo solo un portafoglio a pesi costanti tramite una media storica. Non è un backtest netto dei costi, né una garanzia che la crescita attesa si ripeta.</p>
+<p>Per variazioni piccole, <span class="math inline">\(\log(1+r_p)\approx r_p-r_p^2/2\)</span>. L’approssimazione chiarisce il collegamento media–varianza, perché <span class="math inline">\(E[r_p^2]=\operatorname{Var}(r_p)+E[r_p]^2\)</span>. Il calcolo usa però il <strong>logaritmo esatto</strong>, così le grandi perdite non vengono trattate come una simmetrica penalità della sola varianza.</p>
+</section>
+<section id="utilità-quadratica" class="level3" data-number="4.3.2">
+<h3 data-number="4.3.2" class="anchored" data-anchor-id="utilità-quadratica"><span class="header-section-number">4.3.2</span> Utilità quadratica</h3>
+<p>Normalizziamo la ricchezza iniziale e scriviamo l’utilità in termini del suo incremento <span class="math inline">\(r_p\)</span>: <span class="math inline">\(u(1+r_p)=r_p-(\gamma/2)r_p^2\)</span>, con <strong><span class="math inline">\(\gamma=4\)</span></strong> a scopo didattico, fissata prima del confronto. L’obiettivo giornaliero è: <span class="math display">\[
+E[u(1+r_p)]=\mu_{p,d}-\frac{\gamma}{2}
+\left(\operatorname{Var}_d(r_p)+\mu_{p,d}^{\,2}\right).
+\]</span> Nel calcolo prendiamo il <strong>secondo momento empirico</strong> <span class="math inline">\(n^{-1}\sum_t r_{p,t}^2\)</span>, non semplicemente la varianza campionaria. Moltiplicare l’obiettivo giornaliero per 252 facilita la comparazione numerica senza cambiare l’ottimo: non è l’utilità attesa della ricchezza finale a un anno. Non confondiamo dunque questa utilità con la penalità classica <span class="math inline">\(\mu_p-\gamma\sigma_p^2/2\)</span>, che omette il termine del quadrato della media; né l’una né l’altra stimano personalmente la tolleranza al rischio.</p>
+<p>La quadratica è concava, ma non è crescente per ogni rendimento: <span class="math inline">\(u'(1+r_p)=1-\gamma r_p\)</span> e a rendimenti oltre <span class="math inline">\(1/\gamma=25\%\)</span> nella singola seduta l’utilità diminuirebbe. Il campione rispetta questo dominio di monotonicità; la forma va quindi trattata come una preferenza locale, non una legge universale. Il log resta crescente su tutta la ricchezza positiva. Le due utilità <strong>non devono</strong> produrre pesi diversi: se il rendimento stimato prevale sulla penalità e si raggiunge un vertice, obiettivi distinti possono selezionare la stessa soluzione.</p>
+</section>
+</section>
+<section id="sec-massimo-sharpe" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="sec-massimo-sharpe"><span class="header-section-number">4.4</span> Massimo Sharpe: il rendimento in eccesso per unità di rischio</h2>
+<p>L’<a href="https://web.stanford.edu/~wfsharpe/art/sr/sr.htm">indice di Sharpe</a> è il rapporto tra media e deviazione standard del rendimento <strong>differenziale</strong> rispetto a un benchmark. Con un tasso costante, la deviazione standard del differenziale coincide con la volatilità del portafoglio: <span class="math display">\[
+\mathrm{SR}(w)=\frac{w^\top\widehat\mu-0{,}04}{\sqrt{w^\top\widehat\Sigma_a w}}.
+\]</span> Geometricamente è la pendenza della retta che parte dal punto <span class="math inline">\((0,4\%)\)</span> e arriva al portafoglio. La massima pendenza tocca la frontiera (può toccare un angolo sotto vincoli). Il punto risk-free nel grafico è un <strong>riferimento geometrico</strong>, non un asset negoziabile del mandato. Lo Sharpe è privo di unità, non restituisce la probabilità di perdita e non distingue le code; annualizzarlo con <span class="math inline">\(\sqrt{252}\)</span> non è corretto in presenza di dipendenza seriale non trascurabile.</p>
+<p>Il calcolo non massimizza direttamente un rapporto con una ricerca locale. Se esiste un portafoglio con eccesso positivo, poniamo <span class="math inline">\(e=\widehat\mu-r_f\mathbf1\)</span>, <span class="math inline">\(z=w/(e^\top w)\)</span>, <span class="math inline">\(e^\top z=1\)</span>. Massimizzare lo Sharpe equivale a minimizzare <span class="math inline">\(z^\top\widehat\Sigma_a z\)</span>. Un vincolo <span class="math inline">\(Aw\le b\)</span> diventa <span class="math inline">\(Az\le b\,\mathbf1^\top z\)</span> e alla fine <span class="math inline">\(w=z/(\mathbf 1^\top z)\)</span>. Il problema trasformato è quadratico convesso. Il caso senza eccessi positivi richiede un trattamento diverso: il protocollo verifica la condizione prima di usare questa trasformazione.</p>
+</section>
+<section id="sec-vincoli-allocazione" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="sec-vincoli-allocazione"><span class="header-section-number">4.5</span> I quattro mandati aggiuntivi e il test di fattibilità</h2>
+<ol type="1">
+<li><strong>Cap per ETF:</strong> <span class="math inline">\(w_i\le 10\%\)</span>. Riduce la concentrazione sul singolo veicolo, ma ETF simili possono continuare ad avere lo stesso rischio.</li>
+<li><strong>Cap per famiglia:</strong> <span class="math inline">\(\sum_{i\in\mathcal F}w_i\le50\%\)</span>. Le famiglie sono <strong>quelle economiche già definite nel Capitolo 2</strong>; per esempio XLE e XLF restano azionari, e IEF, SHY e TLT sono governativi USA. Un cap di capitale non è un cap di rischio Euler.</li>
+<li><strong>Obiettivo di rendimento:</strong> <span class="math inline">\(w^\top\widehat\mu\ge10\%\)</span>. È un vincolo sulla <strong>media stimata</strong> e non garantisce un rendimento realizzato, neppure se il problema è ammissibile. Una garanzia contrattuale è una cosa distinta da questa ottimizzazione.</li>
+<li><strong>Combinazione 1+2+3:</strong> tutti i vincoli contemporaneamente, con budget pieno. Prima si verifica se i pesi possono sommare a 100%; solo dopo si controlla il massimo rendimento atteso ottenibile nell’insieme risultante.</li>
+</ol>
+<p>Il test è un <strong>programma lineare</strong>: massimizziamo la somma investibile sotto i soli cap, poi imponiamo <span class="math inline">\(\mathbf1^\top w=1\)</span> e massimizziamo <span class="math inline">\(w^\top\widehat\mu\)</span>. Non rilassiamo vincoli, non sostituiamo pesi di un altro allocatore e non mostriamo una torta quando non esiste un portafoglio. Distinguere il vincolo attivo dal vincolo incompatibile evita di attribuire a una procedura numerica un problema del mandato.</p>
+<div id="db18d397" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> study(r)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>names, mu, matrices, domains, frontiers, cases <span class="op">=</span> data</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>family <span class="op">=</span> pd.DataFrame({<span class="st">"ETF"</span>:names, <span class="st">"Famiglia"</span>:[UNIVERSE[k][<span class="dv">0</span>] <span class="cf">for</span> k <span class="kw">in</span> names]})</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>family_table<span class="op">=</span>family.groupby(<span class="st">"Famiglia"</span>,sort<span class="op">=</span><span class="va">False</span>)[<span class="st">"ETF"</span>].agg([(<span class="st">"ETF"</span>,<span class="st">", "</span>.join),(<span class="st">"Numero"</span>,<span class="bu">len</span>)])</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>family_table[<span class="st">"Somma cap ETF (%)"</span>] <span class="op">=</span> <span class="dv">10</span><span class="op">*</span>family_table[<span class="st">"Numero"</span>]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>family_table[<span class="st">"Cap famiglia (%)"</span>] <span class="op">=</span> <span class="dv">50</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>family_table[<span class="st">"Cap con entrambi (%)"</span>] <span class="op">=</span> np.minimum(family_table[<span class="st">"Somma cap ETF (%)"</span>],<span class="dv">50</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>table(family_table,<span class="st">"Famiglie economiche e cap simultanei"</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>status_label<span class="op">=</span>{<span class="st">"ok"</span>:<span class="st">"Ammissibile"</span>,<span class="st">"budget"</span>:<span class="st">"Budget incompatibile"</span>,<span class="st">"target"</span>:<span class="st">"Obiettivo incompatibile"</span>}</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>feasibility <span class="op">=</span> pd.DataFrame([{</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mandato"</span>:MODES[m],<span class="st">"Capacità dei cap (%)"</span>:<span class="dv">100</span><span class="op">*</span>v.capacity,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Massimo rendimento con budget pieno (%)"</span>:<span class="va">None</span> <span class="cf">if</span> v.max_return <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> <span class="dv">100</span><span class="op">*</span>v.max_return,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Stato"</span>:status_label[v.status]} <span class="cf">for</span> m,v <span class="kw">in</span> domains.items()]).set_index(<span class="st">"Mandato"</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>table(feasibility,<span class="st">"Diagnostica di fattibilità dei cinque mandati"</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>combined<span class="op">=</span>domains[<span class="st">"all"</span>]</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>display(Markdown(<span class="ss">f"**Esito della combinazione:** con i cap il settore azionario arriva al 50%, "</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"i governativi USA al 30% (tre ETF da massimo 10%) e le cinque famiglie con un ETF "</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>                 <span class="ss">f"al 50% complessivo. La capacità nominale è **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>combined<span class="sc">.</span>capacity<span class="sc">:.0f}</span><span class="ss">%**: "</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"basta quindi a finanziare il budget del 100%, senza significare che si investa più del capitale. "</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>                 <span class="ss">f"Con budget pieno il massimo rendimento atteso consentito dai cap è **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>combined<span class="sc">.</span>max_return<span class="sc">:.2f}</span><span class="ss">%**, "</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"perciò la soglia del 10% è raggiungibile **nel modello**."</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Famiglie economiche e cap simultanei">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">ETF</th>
+<th data-quarto-table-cell-role="th">Numero</th>
+<th data-quarto-table-cell-role="th">Somma cap ETF (%)</th>
+<th data-quarto-table-cell-role="th">Cap famiglia (%)</th>
+<th data-quarto-table-cell-role="th">Cap con entrambi (%)</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Famiglia</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Monetario USD</th>
+<td>BIL</td>
+<td>1</td>
+<td>10</td>
+<td>50</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Materie prime</th>
+<td>DBC</td>
+<td>1</td>
+<td>10</td>
+<td>50</td>
+<td>10</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Azionario</th>
+<td>EEM, EFA, IWM, QQQ, SPY, XLE, XLF</td>
+<td>7</td>
+<td>70</td>
+<td>50</td>
+<td>50</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Oro</th>
+<td>GLD</td>
+<td>1</td>
+<td>10</td>
+<td>50</td>
+<td>10</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Credito</th>
+<td>HYG</td>
+<td>1</td>
+<td>10</td>
+<td>50</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Governativi USA</th>
+<td>IEF, SHY, TLT</td>
+<td>3</td>
+<td>30</td>
+<td>50</td>
+<td>30</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Immobiliare quotato</th>
+<td>VNQ</td>
+<td>1</td>
+<td>10</td>
+<td>50</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Diagnostica di fattibilità dei cinque mandati">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Capacità dei cap (%)</th>
+<th data-quarto-table-cell-role="th">Massimo rendimento con budget pieno (%)</th>
+<th data-quarto-table-cell-role="th">Stato</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Mandato</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>100.000</td>
+<td>21.640</td>
+<td>Ammissibile</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>150.000</td>
+<td>15.916</td>
+<td>Ammissibile</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>350.000</td>
+<td>19.836</td>
+<td>Ammissibile</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<td>100.000</td>
+<td>21.640</td>
+<td>Ammissibile</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+<td>130.000</td>
+<td>14.114</td>
+<td>Ammissibile</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell-output cell-output-display cell-output-markdown">
+<p><strong>Esito della combinazione:</strong> con i cap il settore azionario arriva al 50%, i governativi USA al 30% (tre ETF da massimo 10%) e le cinque famiglie con un ETF al 50% complessivo. La capacità nominale è <strong>130%</strong>: basta quindi a finanziare il budget del 100%, senza significare che si investa più del capitale. Con budget pieno il massimo rendimento atteso consentito dai cap è <strong>14.11%</strong>, perciò la soglia del 10% è raggiungibile <strong>nel modello</strong>.</p>
+</div>
+</div>
+</section>
+<section id="sec-minima-varianza" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="sec-minima-varianza"><span class="header-section-number">4.6</span> Minima varianza: perché non usa la media e perché i pesi possono muoversi</h2>
+<p>Il <em>global minimum variance</em> minimizza <span class="math inline">\(w^\top\widehat\Sigma_a w\)</span> sotto il mandato. Nella versione con solo il vincolo di bilancio, se la matrice è invertibile e si ammettono pesi negativi, la soluzione chiusa è: <span class="math display">\[
+w_{\rm GMV}=\frac{\widehat\Sigma_a^{-1}\mathbf1}
+                  {\mathbf1^\top\widehat\Sigma_a^{-1}\mathbf1}.
+\]</span> Nel laboratorio imponiamo <span class="math inline">\(w\ge0\)</span> e i cap del caso: la formula chiarisce la teoria, mentre il calcolo usa il problema quadratico vincolato. <strong>Senza soglia di rendimento</strong>, <span class="math inline">\(\widehat\mu\)</span> non appare né nell’obiettivo né nei vincoli: non può cambiare i pesi. Entra tuttavia nella <strong>valutazione</strong> dello stesso portafoglio (rendimento atteso e Sharpe) e nella frontiera. <strong>Con <span class="math inline">\(\widehat\mu^\top w\ge10\%\)</span></strong>, se il vincolo è attivo la media influenza l’insieme dei pesi ammissibili. Questo è il minimo di varianza <em>condizionato all’obiettivo</em>, non il GMV senza obiettivo.</p>
+<p>Il fatto che non si stimi la media nell’ottimizzazione di base non rende i pesi stabili. La matrice contiene volatilità e correlazioni stimate, che variano con la finestra e il regime di mercato. Nell’espressione chiusa, un piccolo autovalore diventa un grande coefficiente nell’inversa; in prima approssimazione <span class="math inline">\(d(\Sigma^{-1})=-\Sigma^{-1}(d\Sigma)\Sigma^{-1}\)</span>. Nel problema long-only, piccoli cambiamenti possono far entrare o uscire posizioni dall’insieme di pesi positivi o rendere attivi nuovi cap. Inoltre i pesi possono variare molto tra due portafogli con varianza quasi uguale. <a href="https://www.nber.org/papers/w8922">Jagannathan e Ma</a> spiegano perché vincoli di peso possono ridurre il rischio da errore di stima, ma questo non significa che ogni cap migliori la diversificazione o il risultato fuori campione.</p>
+<section id="sei-definizioni-della-matrice-stessi-portafogli-confrontabili" class="level3" data-number="4.6.1">
+<h3 data-number="4.6.1" class="anchored" data-anchor-id="sei-definizioni-della-matrice-stessi-portafogli-confrontabili"><span class="header-section-number">4.6.1</span> Sei definizioni della matrice, stessi portafogli confrontabili</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Matrice</th>
+<th>Che cosa cambia</th>
+<th>Cosa controllare</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Raw</td>
+<td>Covarianza campionaria</td>
+<td>Rumore, ridondanza e piccoli autovalori.</td>
+</tr>
+<tr class="even">
+<td>Ledoit–Wolf</td>
+<td>Shrinkage verso un target sferico, intensità stimata</td>
+<td>Migliore condizionamento, ma cambia anche le varianze individuali.</td>
+</tr>
+<tr class="odd">
+<td>OAS</td>
+<td>Stesso tipo di target, intensità da approssimazione dell’oracle gaussiano</td>
+<td>Code pesanti e dipendenza possono allontanare i dati dalle ipotesi.</td>
+</tr>
+<tr class="even">
+<td>Diag50</td>
+<td>Dimezza le covarianze fuori diagonale, lascia invariate le varianze</td>
+<td>Attenua anche correlazioni di copertura; il 50% è fissato.</td>
+</tr>
+<tr class="odd">
+<td>RMT</td>
+<td>Filtra il bulk della correlazione, poi ripristina le scale dei titoli</td>
+<td>La soglia spettrale dipende da campione e ipotesi del modello nullo.</td>
+</tr>
+<tr class="even">
+<td>RMT-DT</td>
+<td>Rimuove anche il modo dominante della correlazione filtrata</td>
+<td>Misura una geometria residua, non un rischio coperto; può essere quasi singolare.</td>
+</tr>
+</tbody>
+</table>
+<p>La teoria e le formule esatte sono nel <a href="../capitoli/02-laboratorio-15-etf.html#sec-stimatori-covarianza">Capitolo 2</a>. A parità di asset e pesi, Figure e torte di ogni MinVar usano la <strong>stessa matrice selezionata</strong> per frontiera, volatilità e contributi. Per non confondere rischio residuo di modello e rischio sulle posizioni, la tabella di sintesi aggiunge anche la volatilità ricalcolata con <strong>Raw</strong>, che offre un riferimento comune, non una misura certa del rischio futuro.</p>
+</section>
+<section id="un-controllo-di-stabilità-su-due-metà-cronologiche" class="level3" data-number="4.6.2">
+<h3 data-number="4.6.2" class="anchored" data-anchor-id="un-controllo-di-stabilità-su-due-metà-cronologiche"><span class="header-section-number">4.6.2</span> Un controllo di stabilità su due metà cronologiche</h3>
+<p>Dividiamo le 756 sedute in due blocchi da 378. Stimiamo i pesi separatamente sui due periodi. La quantità <span class="math inline">\(\tfrac12\sum_i |w_{i,2}-w_{i,1}|\)</span> misura quanto capitale andrebbe scambiato tra i due <em>target</em>, ignorando deriva e costi. Per il controllo successivo applichiamo <strong>i pesi del primo blocco</strong>, tenuti fissi nel calcolo giornaliero, ai rendimenti del secondo e ne annualizziamo la volatilità. Sono un confronto cronologico e un indicatore di stabilità, non un backtest netto. Non includiamo i mandati dipendenti dalle medie perché qui vogliamo isolare i cambiamenti di covarianza.</p>
+<div id="b5c55fb7" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>stability<span class="op">=</span>pd.DataFrame(split_stability(r),columns<span class="op">=</span>[<span class="st">"Matrice"</span>,<span class="st">"Mandato"</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Differenza target (%)"</span>,<span class="st">"Vol. stimata 1º blocco (%)"</span>,<span class="st">"Vol. osservata 2º blocco (%)"</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Condizione 1º blocco"</span>,<span class="st">"Condizione 2º blocco"</span>])</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>table(stability.set_index([<span class="st">"Matrice"</span>,<span class="st">"Mandato"</span>]),<span class="st">"Sensibilità del minimo di varianza al campione"</span>,<span class="dv">2</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Sensibilità del minimo di varianza al campione">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Differenza target (%)</th>
+<th data-quarto-table-cell-role="th">Vol. stimata 1º blocco (%)</th>
+<th data-quarto-table-cell-role="th">Vol. osservata 2º blocco (%)</th>
+<th data-quarto-table-cell-role="th">Condizione 1º blocco</th>
+<th data-quarto-table-cell-role="th">Condizione 2º blocco</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Matrice</th>
+<th data-quarto-table-cell-role="th">Mandato</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th rowspan="3" data-quarto-table-cell-role="th" data-valign="top">Raw</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>0.77</td>
+<td>0.24</td>
+<td>0.20</td>
+<td>41426.04</td>
+<td>46644.03</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>22.18</td>
+<td>7.08</td>
+<td>6.30</td>
+<td>41426.04</td>
+<td>46644.03</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>0.54</td>
+<td>0.88</td>
+<td>0.68</td>
+<td>41426.04</td>
+<td>46644.03</td>
+</tr>
+<tr class="even">
+<th rowspan="3" data-quarto-table-cell-role="th" data-valign="top">LW</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>4.18</td>
+<td>2.83</td>
+<td>0.99</td>
+<td>117.56</td>
+<td>223.07</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>21.55</td>
+<td>6.94</td>
+<td>6.29</td>
+<td>117.56</td>
+<td>223.07</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>4.18</td>
+<td>2.83</td>
+<td>0.99</td>
+<td>117.56</td>
+<td>223.07</td>
+</tr>
+<tr class="odd">
+<th rowspan="3" data-quarto-table-cell-role="th" data-valign="top">OAS</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>11.49</td>
+<td>1.45</td>
+<td>0.50</td>
+<td>671.68</td>
+<td>391.44</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>22.03</td>
+<td>7.05</td>
+<td>6.30</td>
+<td>671.68</td>
+<td>391.44</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>10.25</td>
+<td>1.51</td>
+<td>0.68</td>
+<td>671.68</td>
+<td>391.44</td>
+</tr>
+<tr class="even">
+<th rowspan="3" data-quarto-table-cell-role="th" data-valign="top">Diag50</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>0.68</td>
+<td>0.24</td>
+<td>0.20</td>
+<td>22011.09</td>
+<td>27143.80</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>16.13</td>
+<td>5.65</td>
+<td>6.13</td>
+<td>22011.09</td>
+<td>27143.80</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>2.33</td>
+<td>0.88</td>
+<td>0.69</td>
+<td>22011.09</td>
+<td>27143.80</td>
+</tr>
+<tr class="odd">
+<th rowspan="3" data-quarto-table-cell-role="th" data-valign="top">RMT</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>2.66</td>
+<td>0.24</td>
+<td>0.20</td>
+<td>36078.23</td>
+<td>40779.19</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>23.17</td>
+<td>7.10</td>
+<td>6.56</td>
+<td>36078.23</td>
+<td>40779.19</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>3.32</td>
+<td>0.87</td>
+<td>0.68</td>
+<td>36078.23</td>
+<td>40779.19</td>
+</tr>
+<tr class="even">
+<th rowspan="3" data-quarto-table-cell-role="th" data-valign="top">RMT-DT</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>92.81</td>
+<td>0.01</td>
+<td>6.53</td>
+<td>2992888.75</td>
+<td>79887708.98</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>17.25</td>
+<td>0.48</td>
+<td>6.58</td>
+<td>2992888.75</td>
+<td>79887708.98</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>55.96</td>
+<td>0.01</td>
+<td>6.53</td>
+<td>2992888.75</td>
+<td>79887708.98</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-laboratorio-allocator" class="level2" data-number="4.7">
+<h2 data-number="4.7" class="anchored" data-anchor-id="sec-laboratorio-allocator"><span class="header-section-number">4.7</span> Frontiere, allocazioni e contributi al rischio</h2>
+<p>Seleziona <strong>allocatore</strong> e <strong>mandato</strong>. Ogni combinazione ammissibile ha una frontiera, la nuvola dei 15 ETF, la posizione del portafoglio e le due torte. Il rischio assoluto in punti percentuali è <span class="math inline">\(RC_i=w_i(\widehat\Sigma_a w)_i/\widehat\sigma_p\)</span>; la <strong>quota netta</strong> è <span class="math inline">\(RC_i/\widehat\sigma_p\)</span> e somma al <strong>100%</strong>. «Assoluto» qui significa espresso in punti percentuali, non valore assoluto senza segno. Quando un contributo è negativo (effetto di copertura), una torta netta sarebbe fuorviante. In quel caso la torta usa <span class="math inline">\(|RC_i|/\sum_j|RC_j|\)</span> e viene marcata <strong>100% lordo</strong>; la tabella mantiene le quote Euler con segno e la riconciliazione al 100% netto.</p>
+<p>I grafici contengono risultati pre-calcolati, non una simulazione nel browser. La tabella di sintesi è un confronto <strong>a parità di mandato</strong>. Gli scenari incompatibili rimangono nel menu e nella tabella con lo stato esplicito, non con un’allocazione sostitutiva.</p>
+<div id="66f58fd5" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>display(HTML(explorer(data)))</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>rows<span class="op">=</span>[]</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> model, design <span class="kw">in</span> cases.items():</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> regime, result <span class="kw">in</span> design.items():</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        row<span class="op">=</span>{<span class="st">"Allocatore"</span>:MODELS[model],<span class="st">"Mandato"</span>:MODES[regime],</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Stato"</span>:status_label[domains[regime].status]}</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> result <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>            weights<span class="op">=</span>np.asarray(result[<span class="st">"w"</span>])</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>            row.update({<span class="st">"E[R] annuo (%)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"ret"</span>],<span class="st">"Vol. del modello (%)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"vol"</span>],</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"Vol. con Raw (%)"</span>:<span class="dv">100</span><span class="op">*</span>np.sqrt(weights<span class="op">@</span>matrices[<span class="st">"Raw"</span>]<span class="op">@</span>weights),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"Sharpe del modello"</span>:result[<span class="st">"sharpe"</span>]})</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        rows.append(row)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>summary<span class="op">=</span>pd.DataFrame(rows).set_index([<span class="st">"Allocatore"</span>,<span class="st">"Mandato"</span>])</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>report_html<span class="op">=</span>summary.to_html(float_format<span class="op">=</span><span class="kw">lambda</span> z:<span class="ss">f"</span><span class="sc">{</span>z<span class="sc">:.3f}</span><span class="ss">"</span>,na_rep<span class="op">=</span><span class="st">"—"</span>,</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>                            classes<span class="op">=</span><span class="st">"table table-sm table-striped"</span>,border<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>display(HTML(<span class="st">'&lt;details&gt;&lt;summary&gt;Apri il confronto numerico completo (45 combinazioni)&lt;/summary&gt;'</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>             <span class="st">'&lt;div class="table-responsive" tabindex="0" role="region" aria-label="Confronto completo"&gt;'</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>             <span class="op">+</span> report_html <span class="op">+</span> <span class="st">'&lt;/div&gt;&lt;/details&gt;'</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display no-overflow-x">
+<style>
+#alloc-controls{display:flex;flex-wrap:wrap;gap:.8rem;margin:.75rem 0}
+#alloc-controls label{display:grid;min-width:0;gap:.25rem;font-weight:650}
+#alloc-controls select{max-width:100%;height:2.7rem;padding:.25rem;color:#173c54;background:#fff;border:1px solid #97aabd;border-radius:6px}
+#alloc-status{background:#edf4fa;border-radius:8px;padding:.7rem;font-variant-numeric:tabular-nums}
+#alloc-pies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+#alloc-pies>div{min-width:0}
+#alloc-report{margin:.5rem 0;color:#42596b}
+#alloc-detail{margin-top:.7rem}
+#alloc-detail table{text-align:right;font-size:.88rem}
+#alloc-detail td:nth-child(2){text-align:left}
+@media(max-width:580px){#alloc-pies{grid-template-columns:1fr}}
+</style>
+<div id="alloc-reader" aria-label="Esploratore degli scenari precalcolati">
+  <div id="alloc-controls">
+    <label>Allocatore<select id="alloc-model"></select></label>
+    <label>Mandato<select id="alloc-mode"></select></label>
+  </div>
+  <div id="alloc-status" role="status" aria-live="polite"></div>
+  <div id="alloc-front" role="img" aria-label="Frontiera efficiente, ETF e portafoglio"></div>
+  <div id="alloc-pies"><div id="alloc-weights" role="img" aria-label="Pesi del capitale"></div><div id="alloc-risk" role="img" aria-label="Quote di rischio"></div></div>
+  <p id="alloc-report"></p>
+  <details id="alloc-detail"><summary>Dettaglio per ETF: capitale, contributi in pp e quote di rischio</summary><div class="table-responsive" tabindex="0">
+<table class="table table-sm caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">ETF</th>
+<th data-quarto-table-cell-role="th">Famiglia</th>
+<th data-quarto-table-cell-role="th">Peso (%)</th>
+<th data-quarto-table-cell-role="th">Contributo (pp)</th>
+<th data-quarto-table-cell-role="th">Quota netta (%)</th>
+</tr>
+</thead>
+<tbody id="alloc-rows">
+</tbody>
+</table>
+</div></details>
+</div>
+<script id="alloc-data" type="application/json">{"names":["BIL","DBC","EEM","EFA","GLD","HYG","IEF","IWM","QQQ","SHY","SPY","TLT","VNQ","XLE","XLF"],"families":["Monetario USD","Materie prime","Azionario","Azionario","Oro","Credito","Governativi USA","Azionario","Azionario","Governativi USA","Azionario","Governativi USA","Immobiliare quotato","Azionario","Azionario"],"mu":[0.04329100435485156,0.12350368033776367,0.1470911876662979,0.144651097553033,0.21639553677357257,0.0682771961414963,0.03875408336247106,0.15368164047748967,0.18031615437290738,0.0395113622580759,0.16692835997021166,0.022982173134438177,0.1035896195310052,0.17555766948585214,0.17985965794895864],"rf":0.04,"modes":{"base":"Base long-only","etf":"1 · Cap ETF 10%","family":"2 · Cap famiglia 50%","floor":"3 · Rendimento atteso ≥ 10%","all":"1 + 2 + 3 · Vincoli congiunti"},"models":{"log":"Utilità logaritmica","quad":"Utilità quadratica","sharpe":"Massimo Sharpe","min:Raw":"Minima varianza · Raw","min:LW":"Minima varianza · LW","min:OAS":"Minima varianza · OAS","min:Diag50":"Minima varianza · Diag50","min:RMT":"Minima varianza · RMT","min:RMT-DT":"Minima varianza · RMT-DT"},"cases":{"log":{"base":{"w":[1.6160500310062755e-17,4.904741647253875e-17,0.0,0.0,0.8631784854095254,0.0,1.0593244019186252e-16,6.703212999300325e-17,0.0,0.0,2.427813021529035e-16,0.0,0.0,8.51755114644641e-16,0.13682151459047381],"rc":[7.624326950459209e-22,2.1526270118164333e-18,0.0,0.0,0.18956966522891333,0.0,1.3031051400022934e-18,4.426238521292283e-18,0.0,0.0,1.1160960683454732e-17,0.0,0.0,1.1665199843149495e-17,0.004544791350854915],"vol":0.19411445657976822,"ret":0.21139664249589485,"sharpe":0.882966913005071,"frontier":"Raw|base","engine":"Raw","binding":[]},"etf":{"w":[5.440750693372689e-17,0.09999999999999969,0.10000000000000028,0.09999999999999996,0.1,0.0,0.0,0.09999999999999996,0.10000000000000003,4.666553345605862e-17,0.09999999999999999,0.0,0.09999999999999991,0.10000000000000005,0.10000000000000006],"rc":[-3.6520280000497734e-21,0.005740910208411711,0.015970413878198732,0.012921567530089509,0.010417129752681753,0.0,0.0,0.017967017440996758,0.017156960338397472,7.330973303764112e-20,0.013840794687011135,0.0,0.00979262907902518,0.011298148025641604,0.011340688382375185],"vol":0.12644625932282907,"ret":0.15915746041170917,"sharpe":0.9423565477527419,"frontier":"Raw|etf","engine":"Raw","binding":["DBC","EEM","EFA","GLD","IWM","QQQ","SPY","VNQ","XLE","XLF"]},"family":{"w":[1.1279013631790094e-18,0.0,0.0,3.3425267641985475e-17,0.5,3.088510432616264e-17,1.6415218604947074e-16,1.0047978387842493e-16,0.022039039252272616,0.0,1.8567868137099152e-16,0.0,3.433525045605215e-18,0.07434088211472852,0.4036200786329987],"rc":[7.620014468067721e-24,0.0,0.0,3.3213451919078065e-18,0.09318884252225636,7.998138945800488e-19,1.5338638338575083e-18,1.229336851522754e-17,0.0022264856322304935,0.0,1.666100552154517e-17,0.0,2.551402848773307e-19,0.00496530828351619,0.039457246920038144],"vol":0.13983788335804123,"ret":0.1978178444866768,"sharpe":1.1285771830699098,"frontier":"Raw|family","engine":"Raw","binding":["Azionario","Oro"]},"floor":{"w":[2.532315937415296e-16,9.162810288540146e-18,0.0,0.0,0.8631784854095225,0.0,1.697453769134007e-16,1.8051099421411035e-18,0.0,5.572929359679254e-17,0.0,1.5834770157514684e-16,1.0409642786898458e-17,3.6490441750753655e-16,0.13682151459047748],"rc":[1.1947157747765138e-20,4.021437692300136e-19,0.0,0.0,0.1895696652289126,0.0,2.088086262780824e-18,1.1919429028895033e-19,0.0,2.2503897542304652e-19,0.0,2.708031405228525e-18,4.1903486133537322e-19,4.9975431678498656e-18,0.004544791350855104],"vol":0.1941144565797677,"ret":0.2113966424958948,"sharpe":0.8829669130050731,"frontier":"Raw|floor","engine":"Raw","binding":[]},"all":{"w":[0.10000000000000005,0.10000000000000002,0.0,0.0,0.09999999999999994,0.10000000000000016,0.0,0.1000000000000005,0.1,0.0,0.10000000000000017,0.0,0.10000000000000006,0.10000000000000006,0.1],"rc":[-4.313595156610145e-06,0.006749055485320142,0.0,0.0,0.009867652092177145,0.0036406354658807464,0.0,0.017874599885432,0.01630900351808542,0.0,0.013558234136349866,0.0,0.010180195703561646,0.01285385730414761,0.011831624471701769],"vol":0.10286054446749973,"ret":0.141140051939411,"sharpe":0.983273542474468,"frontier":"Raw|all","engine":"Raw","binding":["BIL","DBC","GLD","HYG","IWM","QQQ","SPY","VNQ","XLE","XLF","Azionario"]}},"quad":{"base":{"w":[0.0,3.8013035804410145e-17,7.038848763789478e-18,0.0,0.4371428137397429,1.2418778528275167e-17,4.3194494866295465e-18,0.0,0.02854361060615709,8.956107839899587e-18,0.0,0.0,9.64355530499556e-17,0.1525017565632837,0.38181181909081635],"rc":[0.0,2.2282177298774194e-18,7.771746412056583e-19,0.0,0.07564438730556655,3.3449482518196693e-19,3.052619676820747e-20,0.0,0.003012077482880973,2.059718151374824e-20,0.0,0.0,7.514743680244513e-18,0.014734992143999993,0.03996487081202428],"vol":0.13335632774447181,"ret":0.19518802407963426,"sharpe":1.163709489488904,"frontier":"Raw|base","engine":"Raw","binding":[]},"etf":{"w":[4.996384570944925e-18,0.09999999999999984,0.10000000000000007,0.10000000000000003,0.10000000000000003,0.0,2.584796299800862e-17,0.09999999999999991,0.10000000000000014,9.118101166795314e-17,0.1,0.0,0.09999999999999992,0.10000000000000013,0.10000000000000014],"rc":[-3.3537534396372747e-22,0.005740910208411725,0.015970413878198694,0.01292156753008952,0.010417129752681754,0.0,1.5992420370491218e-19,0.017967017440996748,0.017156960338397496,1.4324181314189677e-19,0.013840794687011137,0.0,0.009792629079025181,0.011298148025641622,0.011340688382375197],"vol":0.12644625932282907,"ret":0.15915746041170922,"sharpe":0.9423565477527424,"frontier":"Raw|etf","engine":"Raw","binding":["DBC","EEM","EFA","GLD","IWM","QQQ","SPY","VNQ","XLE","XLF"]},"family":{"w":[0.0,2.0648427994450885e-17,0.0,5.9104285380816675e-18,0.5000000000000001,0.0,5.381400539912256e-18,0.0,0.0029252963744471534,9.783536380019976e-18,0.0,0.0,1.057863886863693e-17,0.14002620581638217,0.35704849780917075],"rc":[0.0,1.2045861973329715e-18,0.0,5.644830396964288e-19,0.09308247903630733,0.0,4.417883337776323e-20,0.0,0.0002745977381709775,2.6326550191293987e-20,0.0,0.0,7.668098841481793e-19,0.011943908819860443,0.03322253320875112],"vol":0.13852351880308986,"ret":0.1975265416266449,"sharpe":1.1371826458622358,"frontier":"Raw|family","engine":"Raw","binding":["Azionario","Oro"]},"floor":{"w":[0.0,0.0,2.847759721562831e-17,0.0,0.43714281373974295,1.6276087610430116e-17,0.0,4.8780553444840264e-17,0.028543610606157104,1.3407267024960293e-17,0.0,0.0,4.1690464159848143e-17,0.1525017565632843,0.38181181909081574],"rc":[0.0,0.0,3.1442736079671117e-18,0.0,0.07564438730556657,4.383899002226065e-19,0.0,6.321134656033938e-18,0.0030120774828809736,3.083391998543581e-20,0.0,0.0,3.2487308068776955e-18,0.014734992144000075,0.0399648708120242],"vol":0.13335632774447181,"ret":0.19518802407963426,"sharpe":1.163709489488904,"frontier":"Raw|floor","engine":"Raw","binding":[]},"all":{"w":[0.10000000000000012,0.10000000000000003,0.0,0.10000000000000016,0.09999999999999998,0.10000000000000002,7.203793186134851e-17,0.0,0.09999999999999999,0.0,0.10000000000000003,8.013440022429519e-18,0.09999999999999996,0.09999999999999998,0.10000000000000009],"rc":[-4.122029017331721e-06,0.0069863208446889384,0.0,0.012331012516533305,0.010705798557233755,0.00360877932420514,4.3316163853007366e-19,0.0,0.016202918666221817,0.0,0.013448477524081437,1.3556523485995956e-19,0.01002843171017546,0.012720011843330976,0.01150074508447717],"vol":0.09752837404193067,"ret":0.14023699764696526,"sharpe":1.0277726726364786,"frontier":"Raw|all","engine":"Raw","binding":["BIL","DBC","EFA","GLD","HYG","QQQ","SPY","VNQ","XLE","XLF","Azionario"]}},"sharpe":{"base":{"w":[0.9846406723852926,0.002756698363884781,1.3628067531544451e-19,4.1967571258491674e-20,0.003851878155467513,8.94416089805208e-20,0.0,1.9002990903622312e-19,0.001256506251513031,0.0,0.0,4.770873835673488e-19,3.9984767506754217e-19,0.0008200789892456787,0.006674165854596441],"rc":[0.0017097002151807879,0.0001214524200419097,9.021568521977804e-21,2.5343707170795317e-21,0.00035848712655446705,1.6786749286278972e-21,0.0,1.6222022060559278e-20,9.302233142290593e-05,0.0,0.0,1.2983664611430158e-21,2.3811363810845178e-20,5.86532423843832e-05,0.0004924967817909104],"vol":0.0028338121173753644,"ret":0.04537102798982229,"sharpe":1.8953366586620624,"frontier":"Raw|base","engine":"Raw","binding":[]},"etf":{"w":[0.10000000000000007,0.10000000000000002,0.0,0.06058404960229307,0.1,0.10000000000000002,0.10000000000000002,2.1160167874706415e-18,0.039415950397706866,0.09999999999999998,0.10000000000000012,6.445176787767094e-17,0.0,0.09999999999999994,0.1],"rc":[-4.909739561470326e-06,0.008574319050184818,0.0,0.006954461987920836,0.011984125239365416,0.0034403000916323275,0.0007719892150641679,3.266381973325764e-19,0.005821619384935511,0.00020546829761137943,0.01237281916168184,1.2135867092601931e-18,0.0,0.013936871735308774,0.010751067489810619],"vol":0.07480813191395422,"ret":0.12107873692917222,"sharpe":1.0838225050510628,"frontier":"Raw|etf","engine":"Raw","binding":["BIL","DBC","GLD","HYG","IEF","SHY","SPY","XLE","XLF"]},"family":{"w":[0.49999999999999967,0.04142264283351223,3.7003701682884e-18,0.0,0.0959772093175297,6.419383464090018e-18,4.951348590861551e-18,0.0,1.1166383141815773e-16,0.16604994756910185,0.031358568413647564,2.1078664333965353e-17,0.0,0.03397930633907662,0.1312123255271323],"rc":[2.3045747157712965e-05,0.002960181033853897,4.118310601868261e-19,0.0,0.014204185507307825,1.9273953970583423e-19,3.3718192652608e-20,0.0,1.321958215492048e-17,0.00037573135694359125,0.003362883777078237,2.9014949314741646e-19,0.0,0.0038855196363228217,0.015469112858336275],"vol":0.04028065991700038,"ret":0.08889101659225034,"sharpe":1.2137590767626913,"frontier":"Raw|family","engine":"Raw","binding":["Monetario USD"]},"floor":{"w":[0.6000705187269948,0.03533324394924277,5.668300633544497e-17,5.468160711730613e-18,0.12562609383911616,0.0,0.0,0.0,0.007344180898914085,0.0,0.023645403743021338,0.0,0.0,0.04766219484861232,0.16031836399409838],"rc":[2.079052222892941e-05,0.0024489470286969558,6.305169948295679e-18,5.61878058418273e-19,0.018785575425241285,0.0,0.0,0.0,0.0008693739214604005,0.0,0.002525647464466505,0.0,0.0,0.005446176713335636,0.01891460274369915],"vol":0.04901111381912887,"ret":0.09999999999999996,"sharpe":1.224212129139211,"frontier":"Raw|floor","engine":"Raw","binding":["Rendimento atteso minimo"]},"all":{"w":[0.09999999999999999,0.1,0.0,0.060584049602292536,0.09999999999999996,0.1,0.10000000000000003,0.0,0.03941595039770732,0.09999999999999996,0.10000000000000002,8.504022979227074e-18,0.0,0.09999999999999998,0.10000000000000007],"rc":[-4.909739561470325e-06,0.008574319050184818,0.0,0.006954461987920772,0.011984125239365402,0.0034403000916323266,0.0007719892150641656,0.0,0.00582161938493558,0.00020546829761137876,0.012372819161681831,1.6012546440031287e-19,0.0,0.013936871735308783,0.010751067489810627],"vol":0.07480813191395422,"ret":0.1210787369291722,"sharpe":1.0838225050510626,"frontier":"Raw|all","engine":"Raw","binding":["BIL","DBC","GLD","HYG","IEF","SHY","SPY","XLE","XLF"]}},"min:Raw":{"base":{"w":[0.9961385460946995,0.0007379255992501038,0.0,0.0002229911700304225,5.326269675242673e-19,0.0,3.940841410889858e-19,0.0,0.00037402503178814855,0.0017681730429763372,0.0,0.0005212260679211691,8.071883653862918e-21,6.56652671819482e-19,0.00023711299333433668],"rc":[0.002240772334097981,1.6622656468565753e-06,0.0,5.004467108377581e-07,7.339819041206555e-21,0.0,9.671441184364263e-22,0.0,8.378420439524684e-07,3.9770138898016964e-06,0.0,1.1719176813059596e-06,1.4059914010661121e-22,6.378487531816601e-21,5.338432669045711e-07],"vol":0.00224945566333764,"ret":0.04343916223245227,"sharpe":1.5288864272832103,"frontier":"Raw|base","engine":"Raw","binding":[]},"etf":{"w":[0.10000000000000003,0.10000000000000024,0.0,0.037474685795963275,0.06956580284458448,0.10000000000000021,0.1000000000000001,0.0,0.0,0.09999999999999991,0.07860163991147509,0.10000000000000014,0.06707421714588549,0.04728365430209159,0.09999999999999963],"rc":[-1.914104836158116e-06,0.006479848224183539,0.0,0.00429549987099369,0.007973933291337486,0.0038447779675289022,0.002376094824242651,0.0,0.0,0.0005315857726561722,0.00900964635329845,0.005295499700106213,0.007688317427991274,0.0054198549107885245,0.011034679388252061],"vol":0.0639478236265428,"ret":0.10046244306220889,"sharpe":0.9454964943812844,"frontier":"Raw|etf","engine":"Raw","binding":["BIL","DBC","HYG","IEF","SHY","TLT","XLF"]},"family":{"w":[0.5,0.012607710938761505,0.0,5.327242000798573e-19,3.166293659291699e-18,0.0,2.5993831587795095e-17,5.614555882479118e-19,0.0009811844932723192,0.48156293621517443,5.719886237026601e-18,0.0,8.3908542918989705e-19,0.0008719288314259972,0.003976239521365804],"rc":[0.00027491583104981044,0.00019178037692206621,0.0,2.301831545720345e-20,2.383969910819078e-19,0.0,1.2371106216576171e-18,2.4288468750785264e-20,1.4926112790852586e-05,0.007325908773443392,1.131887696307798e-19,0.0,5.392852955344454e-20,1.3263602319347076e-05,6.048985440775099e-05],"vol":0.00788128455093322,"ret":0.04327497079025381,"sharpe":0.4155376917416363,"frontier":"Raw|family","engine":"Raw","binding":["Monetario USD"]},"floor":{"w":[0.6000697869966852,0.03533331819655937,0.0,1.0169419691719955e-16,0.12562613572099737,4.757363339803096e-16,5.102444453993135e-16,2.1626713512092305e-17,0.007339360900823407,9.408784105085593e-17,0.02365296855446238,6.19861393828652e-17,0.0,0.04766155658363732,0.16031687304683362],"rc":[2.0790856335811573e-05,0.002448944330907129,0.0,1.0449542578157825e-17,0.01878559114225612,1.3725602684364536e-17,2.112129023184068e-18,3.04402863504162e-18,0.0008688015838335058,1.3411342653478148e-19,0.0025264553312635486,5.847487709979687e-19,0.0,0.005446093507507644,0.018914437067012672],"vol":0.049011113819116464,"ret":0.09999999999999999,"sharpe":1.2242121291395214,"frontier":"Raw|floor","engine":"Raw","binding":["Rendimento atteso minimo"]},"all":{"w":[0.09999999999999976,0.10000000000000005,1.9704132022390405e-17,0.03747341639217406,0.06956586298175314,0.10000000000000006,0.09999999999999987,2.5759376700463726e-18,1.9908454397803917e-17,0.10000000000000014,0.07860179432998504,0.10000000000000026,0.06707537466921834,0.04728355162686877,0.10000000000000037],"rc":[-1.9140324314578893e-06,0.006479843067291449,2.3466090859565277e-18,0.004295347677458931,0.007973933606608124,0.003844777608172722,0.0023760981288998154,3.981812413265405e-19,2.531035161125516e-18,0.0005315865187817671,0.009009657056169514,0.005295506659298594,0.007688464863680709,0.005419841635326311,0.011034680837523512],"vol":0.06394782362678,"ret":0.10046240011377996,"sharpe":0.9454958227610358,"frontier":"Raw|all","engine":"Raw","binding":["BIL","DBC","HYG","IEF","SHY","TLT","XLF"]}},"min:LW":{"base":{"w":[0.5113095087949239,0.0209555477431467,0.0,0.0,0.0,0.09182764381424907,0.0094993655199422,7.051996085238614e-18,2.5985063944319316e-19,0.3659355838264336,1.6795866835909873e-18,0.0,0.0,7.027407793583968e-20,0.0004723503013044876],"rc":[0.010375103547195322,0.00042521417777695476,0.0,0.0,0.0,0.0018632952333546176,0.0001927539684712656,3.000734903859856e-19,8.107913825062422e-21,0.007425279944107762,4.693068105131858e-20,0.0,0.0,1.7109611356868747e-21,9.58460008325274e-06],"vol":0.020291231470989175,"ret":0.04590463287216919,"sharpe":0.29099430858157505,"frontier":"LW|base","engine":"LW","binding":[]},"etf":{"w":[0.10000000000000006,0.10000000000000005,6.384258517530086e-17,0.04091663625146121,0.06897860949970595,0.10000000000000003,0.09999999999999981,0.0,1.541585056880977e-17,0.09999999999999999,0.07586354112257146,0.09999999999999996,0.06646921725849993,0.04777199586776155,0.10000000000000002],"rc":[0.00012380922464168818,0.00644562271445351,7.421905117535517e-18,0.004604865688658924,0.007763046136744217,0.0038732577226242015,0.0024442232376065886,0.0,1.9069565851309557e-18,0.0006445066783966256,0.008537887486721761,0.005290648193626422,0.00748061855211108,0.005376393498237766,0.010876276808666393],"vol":0.06346115594248919,"ret":0.1003992530130284,"sharpe":0.9517515418055796,"frontier":"LW|etf","engine":"LW","binding":["BIL","DBC","HYG","IEF","SHY","TLT","XLF"]},"family":{"w":[0.5,0.021426151835800284,0.0,0.0,0.0,0.09396041498021507,0.00969711379129536,1.3536000866899524e-18,5.714998646824137e-20,0.3744467922894629,4.482129512263511e-18,0.0,0.0,0.0,0.00046952710322655325],"rc":[0.00992005852487415,0.00044465643644168713,0.0,0.0,0.0,0.0019499217284921016,0.00020124086424225046,5.892515612996535e-20,1.8248797256315855e-21,0.007770770940752014,1.2811881768402614e-19,0.0,0.0,0.0,9.743790605886163e-06],"vol":0.02029639228540809,"ret":0.04596221906471418,"sharpe":0.2937575792226218,"frontier":"LW|family","engine":"LW","binding":["Monetario USD"]},"floor":{"w":[0.44489729843231574,0.049761007309727795,0.0,0.0,0.11941432129496769,2.6532804577904405e-17,2.522743245058965e-16,2.3502224326919492e-17,5.39205406564709e-17,0.14169368165546403,0.045338937626290716,0.0,7.063944902294369e-17,0.04334084851765637,0.15555390516357726],"rc":[0.0031049334638433334,0.003447663943644028,0.0,0.0,0.016889802151259615,7.472139599956945e-19,1.377886716626148e-18,3.1516952720760347e-18,6.140197094750085e-18,0.000572887319455489,0.004670583090280573,0.0,5.636638247371208e-18,0.004755255475134589,0.017586805938505794],"vol":0.05102793138212343,"ret":0.10000000000000006,"sharpe":1.1758266183806112,"frontier":"LW|floor","engine":"LW","binding":["Rendimento atteso minimo"]},"all":{"w":[0.10000000000000037,0.10000000000000012,4.779044492938301e-17,0.04091587095034296,0.06897859940142435,0.09999999999999992,0.09999999999999991,3.6068272341057177e-17,1.0918330756614801e-16,0.09999999999999987,0.07586351360690403,0.09999999999999996,0.06647003878091207,0.047771977260416654,0.09999999999999988],"rc":[0.0001238092731670489,0.006445619948346765,5.5557838772646765e-18,0.004604774329833016,0.007763038742951511,0.0038732573899456293,0.00244422547644729,5.432762201368835e-18,1.3506071266717194e-17,0.0006445071736536224,0.008537878915493489,0.005290652969963963,0.007480722075379796,0.00537639185958341,0.010876277787814522],"vol":0.06346115594258009,"ret":0.10039921736754542,"sharpe":0.9517509801144322,"frontier":"LW|all","engine":"LW","binding":["BIL","DBC","HYG","IEF","SHY","TLT","XLF"]}},"min:OAS":{"base":{"w":[0.6674379316185061,0.01094335345226348,0.0,0.0,6.977452375704514e-19,0.006796008349966654,2.209085397620827e-18,1.2006181104434889e-18,0.00043433709322310526,0.309896153042799,7.815701837013127e-19,7.284892609636812e-20,0.0,9.030135325138986e-19,0.004492216443241778],"rc":[0.007990686054855851,0.0001310117490987884,0.0,0.0,2.5221192003675338e-20,8.136357350067332e-05,4.5015925435037523e-20,2.984546510159954e-20,5.200277683868082e-06,0.0037101458053664504,1.0554408080549429e-20,2.3540847723996845e-21,0.0,1.1728395538576202e-20,5.378007929780499e-05],"vol":0.011972187539803433,"ret":0.04384032089849511,"sharpe":0.3207701922248838,"frontier":"OAS|base","engine":"OAS","binding":[]},"etf":{"w":[0.10000000000000002,0.09999999999999992,0.0,0.03845610373943677,0.06940081657701443,0.09999999999999987,0.09999999999999999,0.0,0.0,0.09999999999999995,0.07781951806610356,0.09999999999999994,0.06690605131691137,0.04741751030053392,0.10000000000000027],"rc":[3.07017112578086e-05,0.006467656898928595,0.0,0.0043850828476864065,0.007913674798214166,0.0038502427829258806,0.002392706737980199,0.0,0.0,0.0005606474148019225,0.008873634836971287,0.005291773407342898,0.00762918146209682,0.0054069482105987615,0.010987853698391494],"vol":0.06379010480719625,"ret":0.10044422484890647,"sharpe":0.9475486054082743,"frontier":"OAS|etf","engine":"OAS","binding":["BIL","DBC","HYG","IEF","SHY","TLT","XLF"]},"family":{"w":[0.5,0.016177438417651173,0.0,2.6149737290005386e-19,0.0,0.01060073259510171,0.0,5.47476871716787e-19,0.0003778240877375994,0.4662599454649919,2.7624293210337856e-18,9.616711577527785e-18,0.0,0.0,0.006584059434517642],"rc":[0.004263532413296283,0.0002726065650498838,0.0,8.337528467099276e-21,0.0,0.00017864150812876132,0.0,1.928960157799172e-20,6.367167287755857e-06,0.007857287321966052,5.217810759626599e-20,4.439635613411677e-19,0.0,0.0,0.00011095363484691966],"vol":0.012689388610575655,"ret":0.0440421637351188,"sharpe":0.3185467684195565,"frontier":"OAS|family","engine":"OAS","binding":["Monetario USD"]},"floor":{"w":[0.5965490627802018,0.03951193345786475,3.9079263004294934e-17,0.0,0.12389383493011187,2.9898634655071187e-16,2.473514298443265e-16,6.0949812440887084e-18,0.0,5.647364221057753e-17,0.038293834991412465,0.0,0.0,0.045189138855442346,0.15656219498496646],"rc":[0.0015113746672601412,0.0027322612020284675,4.260298700361009e-18,0.0,0.01812531050192567,8.469250176552121e-18,9.826051815337116e-19,8.406284397988116e-19,0.0,7.726808971056148e-20,0.00402906515765437,0.0,0.0,0.005078406480171993,0.018154001234411764],"vol":0.04963041924345242,"ret":0.10000000000000009,"sharpe":1.2089359895527316,"frontier":"OAS|floor","engine":"OAS","binding":["Rendimento atteso minimo"]},"all":{"w":[0.09999999999999991,0.10000000000000013,0.0,0.03845522315105596,0.06940080428445301,0.10000000000000014,0.10000000000000003,3.515590146005835e-18,5.816508222770814e-17,0.09999999999999999,0.07781942419228655,0.10000000000000003,0.06690710942510505,0.04741743894709946,0.09999999999999966],"rc":[3.070177360881425e-05,0.006467651373011819,0.0,0.004384977027386325,0.007913666233667065,0.003850242516120123,0.0023927101720316183,5.395468509009786e-19,7.338811901625045e-18,0.0005606481916427089,0.008873616796495868,0.005291780483206589,0.007629316368046558,0.005406939045208218,0.010987854826924081],"vol":0.06379010480734981,"ret":0.10044417622295546,"sharpe":0.9475478431255243,"frontier":"OAS|all","engine":"OAS","binding":["BIL","DBC","HYG","IEF","SHY","TLT","XLF"]}},"min:Diag50":{"base":{"w":[0.9868971538551462,0.0005048799353557963,5.9882404182902744e-05,0.00011599883372309357,0.0,0.000456408862497987,0.0,3.0937930732628086e-05,0.00019482831236518154,0.011428706030522998,9.90698083730713e-05,1.3039545869774972e-20,2.4246999994813158e-20,0.0,0.00021213402710021966],"rc":[0.002217443341981458,1.1352327218833801e-06,1.347013343306183e-07,2.606555338028631e-07,0.0,1.0257480393884003e-06,0.0,6.956494932838709e-08,4.380585605826061e-07,2.5679399734851583e-05,2.228913485429162e-07,3.454775126505507e-23,2.405762735977552e-22,0.0,4.770944702083453e-07],"vol":0.002246886688674377,"ret":0.04338901430776639,"sharpe":1.5083156283977317,"frontier":"Diag50|base","engine":"Diag50","binding":[]},"etf":{"w":[0.10000000000000005,0.1,0.019117810499129827,0.06089649229832156,0.0479898514354209,0.09999999999999995,0.10000000000000006,4.434528607838131e-17,0.010595795519365148,0.09999999999999998,0.06382430627660145,0.09999999999999999,0.07056896098224455,0.04323989943348136,0.08376688355543505],"rc":[-1.4532462128260422e-06,0.006639962389851128,0.0017044827943487814,0.005429343315938256,0.004278622049801594,0.0026732187454602584,0.001843717261531895,4.3852692166171615e-18,0.0009446877896497486,0.0003566958333183357,0.005690372263481619,0.004851593011345451,0.006291710858519329,0.0038551328688732605,0.007468383835368074],"vol":0.05202646977127491,"ret":0.09816981620942748,"sharpe":1.1180811703188915,"frontier":"Diag50|etf","engine":"Diag50","binding":["BIL","DBC","HYG","IEF","SHY","TLT"]},"family":{"w":[0.5,0.007517277182629841,2.0497762802948026e-18,0.0,2.127888599899409e-18,0.013380977655122708,0.0,4.974720612943963e-19,0.0009445941878403184,0.4722729456196097,0.0007487174574626454,0.0,5.0321423537590984e-18,0.0026831772610521635,0.002452310636282643],"rc":[0.00021752247036479537,0.00011645989256906233,4.981831896689752e-20,0.0,7.660924139784252e-20,0.00020729864369226826,0.0,1.3732612408909265e-20,1.4633043054068901e-05,0.00731642769520128,1.1598904240004124e-05,0.0,1.807433145646428e-19,4.1567113592288255e-05,3.798858042671194e-05],"vol":0.00796349634314048,"ret":0.04335510851823224,"sharpe":0.42131098874958717,"frontier":"Diag50|family","engine":"Diag50","binding":["Monetario USD"]},"floor":{"w":[0.5738219323702408,0.04909087280603991,0.000348167575602222,0.0300978364982566,0.09314647660684452,0.0,0.0,8.700711001974378e-17,0.02814922584894268,2.911596262416857e-16,0.06662359105210901,2.0925199364989103e-17,0.0,0.04890845182514824,0.10981344541681601],"rc":[1.931956555711256e-05,0.0029782074765028164,2.733011822837134e-05,0.002307079314514476,0.012191467089091928,0.0,0.0,8.014720489246412e-18,0.0029166035811764115,1.64076577217892e-19,0.0062287788374476944,1.104456274228456e-19,0.0,0.004891587604817517,0.011340132125716176],"vol":0.04290050571305252,"ret":0.10000000000000002,"sharpe":1.3985849118264582,"frontier":"Diag50|floor","engine":"Diag50","binding":["Rendimento atteso minimo"]},"all":{"w":[0.09999999999999985,0.09999999999999998,0.015618001709233149,0.055456607981732985,0.056668539729496016,0.10000000000000002,0.10000000000000002,0.0,0.01420201649665097,0.10000000000000006,0.06614053297800526,0.10000000000000006,0.054247297442394836,0.04548581519095451,0.09218118847153231],"rc":[-1.7762992674043348e-06,0.006776848557417648,0.0013659557722833626,0.004834524479133527,0.005412887782679212,0.002644986108459958,0.001784758743850328,0.0,0.001296975501757749,0.0003439476297833095,0.0059372238022207145,0.004724379075711449,0.004470114198881743,0.0041287531682290355,0.008413394869849896],"vol":0.05213297339099053,"ret":0.10000000000000002,"sharpe":1.1509030868047332,"frontier":"Diag50|all","engine":"Diag50","binding":["BIL","DBC","HYG","IEF","SHY","TLT","Rendimento atteso minimo"]}},"min:RMT":{"base":{"w":[0.9943223351109379,0.0,0.0,6.6007399766116015e-19,2.660338468386004e-19,0.0,0.0,1.996334635472373e-20,0.0006132166748998839,0.004167236330416639,0.0005463280449109761,0.0,4.7862494054912246e-20,0.0,0.00035088383883458905],"rc":[0.0022317617443206273,0.0,0.0,3.8573579451128206e-21,5.067796943076266e-21,0.0,0.0,9.676980477640598e-23,1.3766449127361633e-06,9.352680537880158e-06,1.2266283778860864e-06,0.0,6.152714291100865e-22,0.0,7.876077126801178e-07],"vol":0.0022445053058618098,"ret":0.04347474608807051,"sharpe":1.5481122183118796,"frontier":"RMT|base","engine":"RMT","binding":[]},"etf":{"w":[0.10000000000000003,0.10000000000000003,1.2041826830425576e-17,0.0677445472438408,0.004032823432298357,0.10000000000000013,0.1000000000000001,0.0,0.0,0.10000000000000016,0.1000000000000001,0.10000000000000013,0.06988812868540885,0.0593280599132255,0.09900644072522598],"rc":[-3.7624001396241554e-07,0.006279607551290634,1.6381994604379243e-18,0.007922978670395524,0.0004716541381120715,0.003533587113061676,0.0018398663449244893,0.0,0.0,0.00044476199982502985,0.011609881160605243,0.004683366258021059,0.00817367249513592,0.006938647764586004,0.011579186285745136],"vol":0.06347683354168882,"ret":0.09645923921665228,"sharpe":0.8894463706916369,"frontier":"RMT|etf","engine":"RMT","binding":["BIL","DBC","HYG","IEF","SHY","SPY","TLT"]},"family":{"w":[0.5,0.009902386811468272,0.0,5.645021338551933e-18,4.861395824934469e-19,1.7579117639227765e-18,0.0,0.0,0.0028477371611837017,0.48442844251659134,5.5732754289638014e-05,8.000674329532297e-18,9.409239447562341e-18,0.0027657007564672255,4.107804145242038e-18],"rc":[0.0002791369464777329,0.0001515979659168474,0.0,2.2033250940302725e-19,4.015472831771913e-20,3.335813402610179e-20,0.0,0.0,4.359457883219125e-05,0.007416212828068267,8.531971786135642e-07,5.940404670716743e-19,6.360659366638962e-19,4.233897882191929e-05,6.44697221897784e-20],"vol":0.007933734495295571,"ret":0.043017247443299086,"sharpe":0.3803060771807033,"frontier":"RMT|family","engine":"RMT","binding":["Monetario USD"]},"floor":{"w":[0.5757485048314676,0.06441005413476703,0.0,2.384036369064383e-16,0.10144188330649878,1.1515695494914856e-16,1.9557222744177692e-17,0.0,3.263371738388958e-17,4.588066919796908e-16,0.09347912868431926,3.1499405006306665e-16,1.1090484955393197e-16,0.022787172910124737,0.14213325613282118],"rc":[-6.08151570718705e-06,0.004723871441992602,0.0,2.3033712135830358e-17,0.01605680366718999,3.3034330598247502e-18,1.0201557212136076e-19,0.0,4.139416970828901e-18,6.373800269897667e-19,0.010567821869669194,4.750276937045042e-18,9.487450482022385e-18,0.0027559130124714436,0.017748908282775283],"vol":0.05184723675839137,"ret":0.10000000000000003,"sharpe":1.1572458582431426,"frontier":"RMT|floor","engine":"RMT","binding":["Rendimento atteso minimo"]},"all":{"w":[0.09999999999999992,0.10000000000000009,3.0605868531252684e-17,0.07660015318431565,0.029838446575775154,0.09999999999999992,0.10000000000000005,0.0,0.0,0.10000000000000005,0.10000000000000007,0.10000000000000002,0.0315886845107048,0.061972715729204396,0.0999999999999997],"rc":[6.812220667980254e-08,0.006753036119578641,4.111857722868151e-18,0.008926160843947649,0.0038891659355477144,0.003482435436515142,0.001764745123510518,0.0,0.0,0.00042739915590431443,0.011467610887795663,0.004520507148411978,0.0034313065875831287,0.007590362739942286,0.011561928897747287],"vol":0.06381472699869102,"ret":0.10000000000000002,"sharpe":0.9402218394075517,"frontier":"RMT|all","engine":"RMT","binding":["BIL","DBC","HYG","IEF","SHY","SPY","TLT","XLF","Rendimento atteso minimo"]}},"min:RMT-DT":{"base":{"w":[0.0,0.007573285956113126,0.04007488238826472,0.05143485389180462,0.03377002226581631,0.16581416683287178,0.08563698558921838,0.038344070477189185,0.0398152584049497,0.31046702504535256,0.052863656248502505,0.04592094141631347,0.052333361044508885,0.02391858473548575,0.05203290570360893],"rc":[0.0,4.809644448258478e-06,2.6058380260703107e-05,3.361771336518275e-05,2.207812964247667e-05,0.00010686979880046509,5.5523752279353825e-05,2.4901862160277555e-05,2.5856296672287795e-05,0.00020078427650405584,3.437645384046912e-05,2.933872625353625e-05,3.437301479768229e-05,1.5732186195493585e-05,3.390573252233567e-05],"vol":0.0006482259677425779,"ret":0.09041569023804306,"sharpe":77.774869793652,"frontier":"RMT-DT|base","engine":"RMT-DT","binding":[]},"etf":{"w":[0.1,0.012336807361248604,0.050221649942098184,0.0670171292371853,0.044643593372172885,0.09999999999999999,0.1,0.048073865570629364,0.04904819558285439,0.1,0.06712489304490554,0.09615132013100325,0.07088682650497749,0.02855178468462651,0.06594393456829847],"rc":[2.6730144683875964e-05,0.0002505142281419919,0.0010196786553854599,0.0013607704825411428,0.0009063536765104183,-0.003682496813497761,-0.000928578443150808,0.0009759778708345821,0.0009958577821847878,-0.0006179733863194644,0.0013629955737928128,0.0019523851788825406,0.0014392606945887346,0.0005797123440172018,0.001338953147043954],"vol":0.00698014113563947,"ret":0.10111228831975592,"sharpe":8.755165136665573,"frontier":"RMT-DT|etf","engine":"RMT-DT","binding":["BIL","HYG","IEF","SHY"]},"family":{"w":[0.0,0.007573285956113126,0.04007488238826472,0.05143485389180462,0.03377002226581631,0.16581416683287178,0.08563698558921838,0.038344070477189185,0.0398152584049497,0.31046702504535256,0.052863656248502505,0.04592094141631347,0.052333361044508885,0.02391858473548575,0.05203290570360893],"rc":[0.0,4.809644448258478e-06,2.6058380260703107e-05,3.361771336518275e-05,2.207812964247667e-05,0.00010686979880046509,5.5523752279353825e-05,2.4901862160277555e-05,2.5856296672287795e-05,0.00020078427650405584,3.437645384046912e-05,2.933872625353625e-05,3.437301479768229e-05,1.5732186195493585e-05,3.390573252233567e-05],"vol":0.0006482259677425779,"ret":0.09041569023804306,"sharpe":77.774869793652,"frontier":"RMT-DT|family","engine":"RMT-DT","binding":[]},"floor":{"w":[0.0,0.007197473421851157,0.04728294237058378,0.061767327102767854,0.043110791375789735,0.19562439913250748,0.1106741046106989,0.04521133770254545,0.04625616805727737,0.16543274676591804,0.06201008956088524,0.06156270522681048,0.0642490570282565,0.027761952676482522,0.061858904967625625],"rc":[0.0,6.039702801313712e-05,0.000674019471164981,0.0008429530104594488,0.0013572189766926982,-0.0010444292072718324,-0.0014031144545937012,0.0007185735187232926,0.0010414535788641256,-0.0020661664658604296,0.0011897675818071853,-0.0010218401024980138,0.00022087796516737118,0.0005921763647949627,0.0013857125145044942],"vol":0.00254759977996772,"ret":0.10000000000000002,"sharpe":23.551579989836654,"frontier":"RMT-DT|floor","engine":"RMT-DT","binding":["Rendimento atteso minimo"]},"all":{"w":[0.10000000000000003,0.012335774111964603,0.050221827058488336,0.06701712890164989,0.04464414864821171,0.10000000000000002,0.1,0.04807462511063327,0.049047966737232634,0.1,0.06712497641498491,0.09615038248631508,0.07088725285309835,0.028552090671852094,0.06594382700556918],"rc":[2.672984701765905e-05,0.00025046827145496257,0.0010197152492808514,0.001360735834255908,0.0009064381519425926,-0.003682526579286589,-0.0009286189803804994,0.000976208108972072,0.0009958045939837917,-0.0006179842982389202,0.0013630165260980437,0.0019522027767521191,0.0014393022674691004,0.0005797327711271878,0.0013389165929649928],"vol":0.006980141133413273,"ret":0.10111245324060528,"sharpe":8.755188766608997,"frontier":"RMT-DT|all","engine":"RMT-DT","binding":["BIL","HYG","IEF","SHY"]}}},"frontiers":{"Raw|base":[[0.00224945566333764,0.04343916223245227],[0.007214543173812684,0.05130081562068499],[0.013836699345019706,0.05916246900891774],[0.020573090627066887,0.06702412239715047],[0.027339404911057776,0.07488577578538327],[0.0341178436824234,0.08274742917361601],[0.040902379489365114,0.09060908256184884],[0.04769041027242308,0.09847073595008154],[0.05448062967439234,0.10633238933831421],[0.06127231006899259,0.11419404272654692],[0.06806501411422405,0.12205569611477973],[0.07485846315049821,0.1299173495030124],[0.08165247122926371,0.13777900289124514],[0.08844690952285009,0.14564065627947792],[0.09524168595812955,0.15350230966771075],[0.10203673298306319,0.16136396305594336],[0.10883199991396456,0.1692256164441762],[0.11562744798016904,0.17708726983240908],[0.1224230470181827,0.1849489232206417],[0.1297648534202314,0.19281057660887466],[0.1477422382747257,0.20067222999710752],[0.18002919758980782,0.2085338833853396],[0.22107188264799715,0.21639553677357257]],"Raw|etf":[[0.0639478236265428,0.10046244306220889],[0.06411867417561028,0.10313039839627709],[0.06468510722928562,0.1057983537303453],[0.06601159609056419,0.10846630906441353],[0.06762660933242501,0.1111342643984817],[0.06937848665022797,0.11380221973254989],[0.07125713422950368,0.11647017506661814],[0.07325279923675522,0.11913813040068623],[0.07552645913442506,0.12180608573475447],[0.07826797519442326,0.1244740410688227],[0.08108543608271832,0.12714199640289092],[0.08397148685744919,0.12980995173695906],[0.08694556269131773,0.13247790707102736],[0.09019837465106764,0.1351458624050954],[0.09377170575353311,0.13781381773916365],[0.0974255750067649,0.1404817730732317],[0.10121422725296493,0.1431497284073001],[0.10522282943635537,0.14581768374136794],[0.10929092307344443,0.14848563907543647],[0.11340248514318926,0.15115359440950454],[0.11763162019914507,0.15382154974357293],[0.12198431511339627,0.15648950507764098],[0.12644625932282905,0.15915746041170917]],"Raw|family":[[0.00788128455093322,0.04327497079025381],[0.01041903504128064,0.05032410146220772],[0.015130390865168054,0.05737323213416164],[0.020477111668241885,0.06442236280611555],[0.02607013595876498,0.07147149347806948],[0.031777846410240784,0.07852062415002338],[0.037547930154296395,0.08556975482197741],[0.04335594351461078,0.09261888549393131],[0.04918873386354769,0.09966801616588522],[0.055038424414556184,0.10671714683783909],[0.060905044959162914,0.11376627750979296],[0.06699331287831374,0.12081540818174695],[0.07308451847085687,0.12786453885370086],[0.07917620642222228,0.13491366952565478],[0.0852682733518034,0.1419628001976087],[0.09136064344686902,0.1490119308695626],[0.09745325984950592,0.15606106154151633],[0.10354913774232545,0.1631101922134705],[0.10978290271470856,0.17015932288542454],[0.11624408260332479,0.17720845355737821],[0.12290380557242933,0.18425758422933225],[0.13053844983036725,0.19130671490128606],[0.16952102672086933,0.19835584557323996]],"Raw|floor":[[0.049011113819116464,0.09999999999999999],[0.05358081745157643,0.10529070621698057],[0.058151210875334994,0.11058141243396113],[0.06272214330076274,0.1158721186509417],[0.06729350489237695,0.12116282486792222],[0.0718652137521087,0.12645353108490287],[0.07643720756966621,0.13174423730188342],[0.08100943809807101,0.13703494351886394],[0.08558186739834754,0.14232564973584466],[0.09015446522616644,0.14761635595282518],[0.09472720717717809,0.1529070621698057],[0.09930007334041999,0.15819776838678648],[0.103873047311307,0.16348847460376678],[0.10844611545161544,0.1687791808207475],[0.11301926633029807,0.1740698870377281],[0.11759249029438577,0.17936059325470877],[0.12216577913586356,0.18465129947168932],[0.12691516864758942,0.18994200568866967],[0.13344024750763528,0.19523271190565028],[0.14724905385852294,0.2005234181226309],[0.16764872604712835,0.20581412433961163],[0.19263133730658985,0.21110483055659382],[0.22107188264799715,0.21639553677357257]],"Raw|all":[[0.06394782362678,0.10046240011377996],[0.06402987309836344,0.10231138428767228],[0.0642848516074592,0.10416036846156458],[0.06475326109890614,0.10600935263545688],[0.0656637819737659,0.10785833680934921],[0.06674515024586503,0.10970732098324151],[0.06789488654574405,0.11155630515713391],[0.06910957875902891,0.11340528933102617],[0.0703858640133995,0.1152542735049185],[0.07172045418880066,0.11710325767881079],[0.07311015637145997,0.11895224185270316],[0.07456113492272076,0.12080122602659549],[0.0763851439497133,0.12265021020048762],[0.07829419611116822,0.12449919437438008],[0.08023966836890371,0.1263481785482722],[0.08221897543749394,0.1281971627221647],[0.08423064917323672,0.130046146896057],[0.08628738190654041,0.13189513106994927],[0.08839122741326154,0.13374411524384155],[0.09079845718469737,0.13559309941773395],[0.0933712234559973,0.13744208359162607],[0.09608729082190726,0.13929106776551867],[0.1028605444674996,0.14114005193941087]],"LW|base":[[0.020291231470989175,0.04590463287216919],[0.021628810498976043,0.053654219413142065],[0.024758861323406666,0.061403805954114966],[0.02903446515997598,0.06915339249508787],[0.03402678208340733,0.07690297903606076],[0.039465126553173274,0.08465256557703357],[0.045202671612077666,0.09240215211800654],[0.051145821910499246,0.10015173865897938],[0.05723055956453613,0.10790132519995237],[0.06341614201717029,0.11565091174092516],[0.06967571642771556,0.12340049828189807],[0.07599569917643198,0.13115008482287105],[0.08238986049287327,0.13889967136384387],[0.0888467304179494,0.14664925790481692],[0.09535354716003219,0.1543988444457895],[0.10190060090707709,0.16214843098676232],[0.10848058293003564,0.16989801752773523],[0.11508784548714832,0.17764760406870805],[0.12171971851944244,0.18539719060968096],[0.12906618853011806,0.19314677715065387],[0.1472919001106931,0.2008963636916269],[0.17907876052284494,0.20864595023260032],[0.21927336710069278,0.21639553677357257]],"LW|etf":[[0.06346115594248919,0.1003992530130284],[0.06363785208996292,0.10307008062205937],[0.06419779473864556,0.10574090823109032],[0.06547687208937518,0.10841173584012126],[0.06704201536100023,0.11108256344915218],[0.06874817285653947,0.11375339105818312],[0.07058511968505948,0.11642421866721406],[0.0725429209032375,0.11909504627624502],[0.07475508281247985,0.12176587388527595],[0.07742929186057688,0.12443670149430697],[0.08018789329984444,0.12710752910333778],[0.08302247519684827,0.12977835671236887],[0.08594488367012094,0.13244918432139974],[0.08911998764252337,0.13512001193043058],[0.09260846853008009,0.1377908395394615],[0.09618976641886283,0.14046166714849248],[0.0999066461953173,0.14313249475752352],[0.1038348154808032,0.14580332236655438],[0.10782716467443407,0.14847414997558522],[0.11187049977445707,0.1511449775846166],[0.11601638229307085,0.15381580519364726],[0.12029130195106598,0.15648663280267802],[0.12469288205560482,0.15915746041170917]],"LW|family":[[0.02029639228540809,0.04596221906471418],[0.021403459354114265,0.052889202087829],[0.024007181111064833,0.05981618511094381],[0.027611241699539282,0.06674316813405862],[0.0318775446205706,0.0736701511571734],[0.03657528057542503,0.08059713418028823],[0.04156169387880587,0.08752411720340308],[0.04675717899668636,0.0944511002265178],[0.052100541977794776,0.1013780832496327],[0.057550607799124597,0.1083050662727475],[0.06307972525890049,0.11523204929586231],[0.0686688016239547,0.12215903231897708],[0.07430528301025946,0.12908601534209188],[0.07999993900229016,0.13601299836520667],[0.08574927102878595,0.14293998138832156],[0.09154297792852793,0.14986696441143643],[0.09737307674029516,0.15679394743455116],[0.1032527309870072,0.16372093045766611],[0.1093385644966518,0.17064791348078062],[0.11563895531579646,0.17757489650389563],[0.12214579216349239,0.18450187952701033],[0.12960205745175027,0.19142886255012528],[0.1679329533262765,0.19835584557323999]],"LW|floor":[[0.05102793138212343,0.10000000000000006],[0.0551678455165162,0.10529070621698074],[0.059359939411205424,0.11058141243396126],[0.0635938948723793,0.11587211865094178],[0.0678618770249243,0.1211628248679223],[0.07215784830371622,0.12645353108490295],[0.07648335522265218,0.1317442373018835],[0.08084498521716313,0.1370349435188641],[0.08523745603619967,0.14232564973584458],[0.0896562348993552,0.1476163559528253],[0.09409760694434358,0.15290706216980568],[0.09855844975817869,0.1581977683867863],[0.10303622006856158,0.163488474603767],[0.10752880318547214,0.16877918082074736],[0.11203441714144828,0.17406988703772788],[0.11655155071927564,0.17936059325470854],[0.12107891462667401,0.18465129947168918],[0.1258286369465687,0.18994200568866973],[0.1323368927093694,0.1952327119056503],[0.1460581322962734,0.20052341812263125],[0.1662736048550604,0.20581412433961083],[0.1910497231725683,0.21110483055659324],[0.21927336710069278,0.21639553677357257]],"LW|all":[[0.06346115594258009,0.10039921736754542],[0.06354616251959434,0.10225107348444841],[0.06380281912497872,0.1041029296013514],[0.0642651038474675,0.10595478571825427],[0.06514293758034746,0.10780664183515733],[0.0661892862128485,0.10965849795206031],[0.06730607721380362,0.11151035406896331],[0.06848986478485536,0.1133622101858662],[0.06973723721458636,0.11521406630276927],[0.07104484540196761,0.11706592241967219],[0.0724094261117185,0.11891777853657523],[0.07383098368321599,0.12076963465347823],[0.07560204413581652,0.12262149077038124],[0.07746659085009992,0.12447334688728419],[0.07937163079976584,0.12632520300418712],[0.08131431799595064,0.12817705912109004],[0.08329208553418388,0.13002891523799304],[0.08531412745940825,0.13188077135489598],[0.08738573428148465,0.13373262747179906],[0.08972588328309522,0.13558448358870198],[0.09224397912129595,0.13743633970560498],[0.09491779741439511,0.1392881958225078],[0.10156718148287384,0.14114005193941087]],"OAS|base":[[0.011972187539803433,0.04384032089849511],[0.013997577830457294,0.05168373980190772],[0.01836023407266651,0.05952715870532031],[0.02377570924093462,0.06737057760873295],[0.02967352212917619,0.0752139965121456],[0.035816665112557114,0.08305741541555826],[0.04213640139555514,0.0909008343189708],[0.04858855733845259,0.09874425322238344],[0.05512665639017937,0.106587672125796],[0.0617233938158452,0.11443109102920862],[0.06836178547420742,0.12227450993262126],[0.07503073106052055,0.1301179288360339],[0.08172274585296659,0.1379613477394465],[0.0884325928153083,0.1458047666428591],[0.0951564997797992,0.1536481855462716],[0.10189168329492111,0.16149160444968436],[0.10863604602068491,0.1693350233530969],[0.11538797840924021,0.17717844225650947],[0.12214622517184565,0.18502186115992203],[0.1294798630348161,0.19286528006333484],[0.14748051532917153,0.2007086989667475],[0.17964294964382724,0.20855211787015998],[0.22049594795918956,0.21639553677357257]],"OAS|etf":[[0.06379010480719625,0.10044422484890647],[0.0639623656093627,0.10311300828357936],[0.0645261327795395,0.10578179171825214],[0.06583918148413892,0.10845057515292506],[0.0674404558066197,0.11111935858759782],[0.06917963291668747,0.11378814202227082],[0.07104658620699238,0.11645692545694357],[0.07303151705271302,0.11912570889161642],[0.07528764347654682,0.12179449232628925],[0.07801044852097248,0.12446327576096211],[0.08081138432232844,0.12713205919563494],[0.08368272588163944,0.12980084263030783],[0.08664201589101299,0.13246962606498072],[0.08987298357361155,0.13513840949965336],[0.09342269991526939,0.13780719293432642],[0.09705610484651435,0.14047597636899922],[0.10082435290023414,0.14314475980367203],[0.10481041035130956,0.14581354323834492],[0.10885707729234799,0.14848232667301758],[0.11294913088576147,0.1511511101076906],[0.11715450842097,0.15381989354236345],[0.12148507508276049,0.1564886769770363],[0.12592931441430177,0.15915746041170917]],"OAS|family":[[0.012689388610575655,0.0440421637351188],[0.014367637062617048,0.05105642200048796],[0.01802032938071942,0.058070680265857114],[0.022645120580797724,0.06508493853122624],[0.027759984885163527,0.07209919679659542],[0.03313877970585158,0.07911345506196449],[0.038671787850537806,0.0861277133273337],[0.04430137225734766,0.09314197159270281],[0.049994919195822204,0.10015622985807202],[0.05573282928418348,0.10717048812344121],[0.06151550064585411,0.11418474638881028],[0.06744950517168279,0.12119900465417943],[0.07340890911152534,0.1282132629195486],[0.07938798672165036,0.13522752118491776],[0.08538260504501137,0.1422417794502868],[0.09138970599831621,0.149256037715656],[0.0974069801935554,0.15627029598102507],[0.10343963996208935,0.1632845542463943],[0.10962923435952637,0.1702988125117634],[0.11604154713511451,0.17731307077713257],[0.12265571585423703,0.18432732904250165],[0.1302370108079604,0.19134158730787093],[0.16902523087930055,0.19835584557323999]],"OAS|floor":[[0.04963041924345242,0.10000000000000009],[0.05404091521869752,0.10529070621698063],[0.05847952290693591,0.11058141243396127],[0.06294029519751367,0.1158721186509419],[0.06741882640780607,0.12116282486792235],[0.07191177769454549,0.12645353108490295],[0.07641660384301298,0.13174423730188364],[0.08093132193001118,0.13703494351886403],[0.08545436413961423,0.14232564973584466],[0.08998447525213006,0.14761635595282518],[0.09452063889453476,0.15290706216980582],[0.09906202361343586,0.1581977683867864],[0.10360794285410861,0.16348847460376684],[0.10815782485456397,0.1687791808207475],[0.11271118971428817,0.17406988703772805],[0.11726763172812033,0.1793605932547086],[0.12182680563028543,0.18465129947168935],[0.12657255676023546,0.18994200568866978],[0.13308979750389396,0.1952327119056503],[0.1468675305405125,0.20052341812263144],[0.16720917256645967,0.20581412433961152],[0.19212574207067556,0.2111048305565932],[0.22049594795918956,0.21639553677357257]],"OAS|all":[[0.06379010480734981,0.10044417622295546],[0.06387291916074837,0.1022939887555216],[0.0641277393927744,0.10414380128808774],[0.06459402606633124,0.10599361382065392],[0.06549521243861102,0.1078434263532201],[0.06656697210409092,0.10969323888578623],[0.06770762078792218,0.11154305141835237],[0.06891373785642899,0.1133928639509185],[0.07018194805540127,0.11524267648348466],[0.07150894779875269,0.11709248901605088],[0.07289152634322597,0.11894230154861701],[0.0743338694600123,0.1207921140811832],[0.07614325168746504,0.12264192661374945],[0.07803992389561656,0.1244917391463155],[0.07997407028974586,0.12634155167888167],[0.0819430373416034,0.12819136421144794],[0.08394496945896478,0.13004117674401397],[0.08599179172431348,0.1318909892765802],[0.08808634162549277,0.1337408018091464],[0.0904750411412007,0.1355906143417124],[0.09303250287905945,0.13744042687427885],[0.0957364134881496,0.13929023940684468],[0.1024743733622718,0.14114005193941087]],"Diag50|base":[[0.002246886688674377,0.04338901430776639],[0.006355112415179274,0.05125294714712122],[0.012106305644114333,0.059116879986476044],[0.01798901611473617,0.06698081282583089],[0.023906372453482826,0.07484474566518572],[0.02983776912743108,0.08270867850454054],[0.03577622350889031,0.09057261134389534],[0.04171872181712854,0.09843654418325017],[0.047663751541370473,0.10630047702260496],[0.05361047053869603,0.11416440986195978],[0.05955837280526118,0.12202834270131471],[0.06550713602722236,0.12989227554066948],[0.0714565451810704,0.13775620838002423],[0.07740645132923721,0.14562014121937913],[0.0833567480471871,0.153484074058734],[0.08930735726727201,0.1613480068980888],[0.09525822042517537,0.16921193973744356],[0.10121798249973551,0.17707587257679835],[0.10857084547733294,0.18493980541615337],[0.11983704193090093,0.1928037382555086],[0.14305956490374527,0.2006676710948637],[0.1784009494847308,0.20853160393421735],[0.22107188264799715,0.21639553677357257]],"Diag50|etf":[[0.05202646977127491,0.09816981620942748],[0.052270499998669624,0.10094198185498576],[0.05300433664451377,0.10371414750054402],[0.05398861708521121,0.10648631314610224],[0.055102854891978276,0.10925847879166053],[0.05633933999036157,0.11203064443721875],[0.057690212468781636,0.11480281008277707],[0.059170573325084734,0.11757497572833532],[0.06086801838668033,0.12034714137389355],[0.06293824996762126,0.12311930701945187],[0.06508471881081483,0.12589147266501005],[0.06730257480363602,0.12866363831056832],[0.06958577866294811,0.13143580395612658],[0.07198655999128303,0.13420796960168485],[0.07448105770200762,0.13698013524724303],[0.07705051279183983,0.13975230089280144],[0.0796922862779589,0.14252446653835968],[0.08254497576150915,0.14529663218391795],[0.085530926844262,0.14806879782947624],[0.08861340516328838,0.15084096347503448],[0.09183571627812556,0.1536131291205926],[0.09530577063807269,0.15638529476615096],[0.09900642011013688,0.15915746041170917]],"Diag50|family":[[0.00796349634314048,0.04335510851823224],[0.009715464365361666,0.05040059656618714],[0.013429240180613703,0.05744608461414203],[0.017906766855178738,0.06449157266209693],[0.022700521358817567,0.07153706071005184],[0.027646493522681552,0.07858254875800674],[0.03267563467835241,0.08562803680596165],[0.037754723711173846,0.09267352485391654],[0.04286600969042025,0.09971901290187145],[0.04803363311444028,0.10676450094982631],[0.05334242846668639,0.11380998899778125],[0.058671212389360204,0.12085547704573613],[0.06400071795211375,0.12790096509369103],[0.0693307787371522,0.13494645314164594],[0.07466127583175286,0.14199194118960082],[0.08008678229584587,0.14903742923755575],[0.08573547935293672,0.15608291728551058],[0.0915637766967632,0.1631284053334656],[0.09776276949284407,0.1701738933814206],[0.1044258000925417,0.17721938142937538],[0.11220355812755053,0.18426486947733015],[0.12191652900845207,0.19131035752528497],[0.1617043879507645,0.19835584557323999]],"Diag50|floor":[[0.04290050571305252,0.10000000000000002],[0.046900270050096504,0.1052907062169806],[0.05090083026745846,0.11058141243396116],[0.0549020123834362,0.11587211865094173],[0.05890368966719157,0.12116282486792232],[0.06290576761940897,0.12645353108490284],[0.06690817434347067,0.13174423730188342],[0.07091085416873055,0.13703494351886406],[0.0749137633193872,0.14232564973584452],[0.07891686689914983,0.14761635595282516],[0.08292013674892872,0.15290706216980576],[0.08692354989597285,0.15819776838678645],[0.0909270874124166,0.16348847460376678],[0.09493073356346053,0.16877918082074753],[0.09893447516037879,0.17406988703772805],[0.10311337557568659,0.17936059325470843],[0.10826171951214383,0.18465129947168898],[0.11466384784562934,0.18994200568866973],[0.1254038880356111,0.1952327119056505],[0.14250394929660307,0.2005234181226312],[0.16522376261083435,0.20581412433961158],[0.19158272398403944,0.2111048305565915],[0.22107188264799715,0.21639553677357257]],"Diag50|all":[[0.05213297339099053,0.10000000000000002],[0.052460596118837084,0.10187000236088234],[0.05301289410241115,0.10374000472176462],[0.05366307203571732,0.10561000708264692],[0.054373474307895395,0.10748000944352926],[0.05514177332256352,0.10935001180441155],[0.055965584700348556,0.11122001416529392],[0.056842494890671176,0.11309001652617617],[0.05777014910530996,0.11496001888705853],[0.05875826180527069,0.1168300212479408],[0.05981400596843933,0.11870002360882312],[0.0610304884582836,0.12057002596970544],[0.06242349520701824,0.12244002833058773],[0.06385132222426829,0.12431003069147012],[0.06531233605469172,0.12618003305235237],[0.0668058041033803,0.1280500354132347],[0.06832965291397637,0.129920037774117],[0.06988231510462528,0.13179004013499937],[0.0715030710630179,0.13366004249588165],[0.07319677758090433,0.13553004485676395],[0.0750801588536354,0.13740004721764615],[0.07714989402828301,0.1392700495785285],[0.08230551993512748,0.14114005193941087]],"RMT|base":[[0.0022445053058618098,0.04347474608807051],[0.007593392567935685,0.05133478202832059],[0.014622194305343438,0.05919481796857071],[0.02175949244965685,0.06705485390882082],[0.028925083747825896,0.0749148898490709],[0.036102125155733286,0.082774925789321],[0.04328492144490653,0.09063496172957115],[0.05047101565194405,0.09849499766982117],[0.05765917472714987,0.10635503361007129],[0.064848712032518,0.11421506955032136],[0.07203921492576204,0.12207510549057149],[0.07923042051350644,0.1299351414308217],[0.08642215338185699,0.1377951773710718],[0.09361429200902283,0.14565521331132172],[0.10080674954747441,0.15351524925157192],[0.1079994622814719,0.1613752851918219],[0.11519238240712866,0.16923532113207196],[0.12238560041435313,0.17709535707232202],[0.13067209035633426,0.18495539301257216],[0.14137077183493857,0.19281542895282222],[0.15867987573221623,0.20067546489307306],[0.18556586103218262,0.2085355008333235],[0.22107188264799718,0.21639553677357257]],"RMT|etf":[[0.06347683354168882,0.09645923921665228],[0.06369474696911022,0.09930915836188214],[0.06435628306838981,0.10215907750711206],[0.06554817914191682,0.10500899665234191],[0.06716068978318575,0.10785891579757168],[0.06886234988428595,0.11070883494280157],[0.07064671773775506,0.11355875408803137],[0.07253912998887127,0.11640867323326126],[0.07457214103706188,0.11925859237849121],[0.07701641714409821,0.12210851152372094],[0.07978774173004725,0.12495843066895083],[0.08261888290477386,0.12780834981418082],[0.08550761167364879,0.1306582689594106],[0.08850606073208041,0.13350818810464032],[0.09207624444556739,0.1363581072498703],[0.09580945573407687,0.13920802639510022],[0.09963480308703741,0.1420579455403299],[0.10354207514628064,0.14490786468555997],[0.10769299250167418,0.14775778383078972],[0.11191602993529866,0.1506077029760196],[0.11620193814403203,0.15345762212124966],[0.1207353667039107,0.15630754126647894],[0.12633424738052823,0.15915746041170917]],"RMT|family":[[0.007933734495295571,0.043017247443299086],[0.010526387796793588,0.05007809281284183],[0.015581583740279936,0.05713893818238463],[0.021286081323069708,0.0641997835519274],[0.027234898980457497,0.07126062892147016],[0.03329765029351428,0.07832147429101291],[0.03942195298258503,0.08538231966055575],[0.0455830045977279,0.09244316503009849],[0.05176768594928388,0.09950401039964128],[0.05796843432564961,0.106564855769184],[0.06430958205200794,0.11362570113872675],[0.07076887886621833,0.12068654650826958],[0.07722877284715009,0.12774739187781237],[0.08368912571051786,0.1348082372473553],[0.09014983880254814,0.1418690826168979],[0.0966108398541449,0.1489299279864407],[0.1030886589928835,0.1559907733559834],[0.10973960413350037,0.1630516187255262],[0.1165732766808355,0.17011246409506886],[0.12356020621214708,0.1771733094646121],[0.13158243765421646,0.1842341548341545],[0.1412103644130202,0.19129500020369752],[0.17061712860316147,0.19835584557323999]],"RMT|floor":[[0.05184723675839137,0.10000000000000003],[0.056685733879700516,0.10529070621698057],[0.061524882715849584,0.11058141243396122],[0.0663645407018553,0.11587211865094173],[0.07120460402003898,0.12116282486792242],[0.07604499527532552,0.126453531084903],[0.08088565559411251,0.13174423730188348],[0.08572653939735292,0.13703494351886408],[0.09056761084898854,0.1423256497358448],[0.09540884138502576,0.14761635595282516],[0.10025020795820226,0.15290706216980582],[0.1050916917676361,0.15819776838678626],[0.10993327732400278,0.16348847460376678],[0.11477495175124014,0.16877918082074733],[0.11961670425778381,0.174069887037728],[0.12455840068721055,0.1793605932547087],[0.1303141545079727,0.18465129947168898],[0.13693636207689544,0.1899420056886701],[0.1458195328913005,0.19523271190565059],[0.158256760617308,0.20052341812263133],[0.1751047478194094,0.2058141243396117],[0.19639878225356378,0.21110483055659265],[0.22107188264799718,0.21639553677357257]],"RMT|all":[[0.06381472699869102,0.10000000000000002],[0.06426927882369121,0.10187000236088234],[0.06491945479207047,0.10374000472176462],[0.06588048829877173,0.10561000708264694],[0.06694101877614972,0.1074800094435293],[0.06804030501311042,0.10935001180441153],[0.06917649942641317,0.11122001416529384],[0.07034781371646488,0.11309001652617613],[0.0715589812372455,0.11496001888705848],[0.07283110644105688,0.11683002124794084],[0.0741631243561395,0.11870002360882312],[0.07556969349419251,0.12057002596970542],[0.07733550828667177,0.12244002833058763],[0.07915173869107288,0.12431003069146998],[0.0809943329957654,0.1261800330523524],[0.0828615324549635,0.12805003541323465],[0.084751995312262,0.12992003777411695],[0.08668321626781651,0.1317900401349993],[0.08866930188576778,0.13366004249588156],[0.09127155929345926,0.13553004485676393],[0.09407072144605656,0.13740004721764607],[0.09700272412468086,0.13927004957852876],[0.10309385855215326,0.14114005193941087]],"RMT-DT|base":[[0.0006482259677425779,0.09041569023804306],[0.0016084586653333332,0.09614204689874893],[0.0030145484481940445,0.10186840355945485],[0.00446332680372012,0.10759476022016072],[0.006093630179619658,0.11332111688086663],[0.008843948704945294,0.1190474735415725],[0.012167937133719622,0.12477383020227842],[0.015717473268082455,0.13050018686298429],[0.01951485644719137,0.13622654352369018],[0.023569310435105087,0.14195290018439607],[0.027768491195369636,0.14767925684510197],[0.032055572820052884,0.15340561350580786],[0.03646508066275999,0.1591319701665137],[0.04123064171776152,0.16485832682721965],[0.04793874756558769,0.17058468348792558],[0.056525578771490136,0.17631104014863144],[0.06629912613374637,0.1820373968093373],[0.07851971330201697,0.18776375347004315],[0.09340339087685078,0.19349011013074896],[0.11401749115624318,0.1992164667914555],[0.14339733081901143,0.2049428234521608],[0.1799755864703634,0.21066918011286914],[0.22107188264799715,0.21639553677357257]],"RMT-DT|etf":[[0.00698014113563947,0.10111228831975592],[0.007367300683092312,0.1037507052330265],[0.007976856190759954,0.10638912214629713],[0.008591097384814285,0.1090275390595677],[0.009213717997607365,0.11166595597283832],[0.009963065498010673,0.11430437288610892],[0.010818028861994766,0.11694278979937953],[0.01170576877575223,0.11958120671265011],[0.012620330477165674,0.12221962362592073],[0.013584025237219194,0.12485804053919135],[0.014854434215080316,0.1274964574524619],[0.016337682715988858,0.13013487436573254],[0.017948608928944856,0.13277329127900314],[0.019832509204779112,0.13541170819227377],[0.022024442460381103,0.13805012510554435],[0.02454713997932829,0.14068854201881495],[0.0274219297094521,0.14332695893208552],[0.030465592351443783,0.1459653758453561],[0.033651323589822285,0.14860379275862676],[0.03710370291705101,0.15124220967189742],[0.04098825531771034,0.153880626585168],[0.04592468657624167,0.15651904349843848],[0.051899092350795886,0.15915746041170917]],"RMT-DT|family":[[0.0006482259677425779,0.09041569023804306],[0.001418100723798683,0.09532206093509747],[0.002604428970883004,0.1002284316321519],[0.0038387913223986688,0.10513480232920627],[0.005086336137118629,0.11004117302626067],[0.006779452296291472,0.1149475437233151],[0.009289170676731375,0.11985391442036947],[0.012159733080781965,0.12476028511742392],[0.015276794644424628,0.1296666558144783],[0.01914274791788153,0.13457302651153272],[0.02362281278400385,0.1394793972085871],[0.028421903907998855,0.1443857679056415],[0.03347949203261526,0.14929213860269594],[0.03902170437932672,0.15419850929975035],[0.04493089857909534,0.1591048799968047],[0.051079869715855326,0.16401125069385922],[0.05740442785623954,0.16891762139091362],[0.06433581025802011,0.17382399208796798],[0.07201689022413421,0.17873036278502247],[0.08038269174067367,0.1836367334820768],[0.0892586110903441,0.188543104179131],[0.09857322556511434,0.19344947487618583],[0.13218580293666646,0.1983558455732073]],"RMT-DT|floor":[[0.00254759977996772,0.10000000000000002],[0.0038782972349939117,0.10529070621698057],[0.00522410368007073,0.11058141243396113],[0.00720974504371645,0.11587211865094171],[0.010031066564679999,0.1211628248679223],[0.01319365471519569,0.12645353108490287],[0.016511491231029646,0.13174423730188348],[0.0200751304680446,0.137034943518864],[0.023839059173087714,0.14232564973584455],[0.02772181414619964,0.14761635595282513],[0.03167973445396845,0.15290706216980576],[0.03572525995162359,0.1581977683867863],[0.04001427900240066,0.16348847460376686],[0.045577040137679596,0.16877918082074742],[0.052995060854839196,0.17406988703772802],[0.061601968918056145,0.17936059325470866],[0.0715091357731541,0.18465129947168915],[0.08383754969527608,0.18994200568866962],[0.09888792995027663,0.19523271190565028],[0.11979348720055011,0.20052341812263103],[0.1486183452711933,0.20581412433961144],[0.18293633983224336,0.21110483055659343],[0.22107188264799715,0.21639553677357257]],"RMT-DT|all":[[0.006980141133413273,0.10111245324060528],[0.007179988493343112,0.10293188954509644],[0.007597851381701182,0.10475132584958757],[0.008019005269572025,0.10657076215407876],[0.008442345762139172,0.10839019845856993],[0.008867559702093318,0.11020963476306106],[0.009301749670730204,0.11202907106755226],[0.009819299023854276,0.11384850737204343],[0.010400323881270384,0.11566794367653459],[0.010998838028617277,0.11748737998102578],[0.01161213748031969,0.11930681628551693],[0.012237999568876196,0.12112625259000809],[0.012882383822022125,0.12294568889449924],[0.013681202895543273,0.12476512519899041],[0.014754112238141399,0.12658456150348155],[0.01610273781454806,0.12840399780797274],[0.017980423394068877,0.1302234341124639],[0.020396888620723308,0.1320428704169551],[0.023186529032285064,0.13386230672144622],[0.02624090579857323,0.13568174302593744],[0.030339859890617396,0.13750117933042852],[0.03762411713600784,0.1393206156349198],[0.05017362422471659,0.14114005193941087]]},"standalone":{"Raw":[0.002258526531834475,0.17322338576976878,0.207806645578159,0.1545852367303686,0.22107188264799715,0.047927685436001025,0.0605739007936272,0.21033141465653632,0.21298868833985113,0.016140684545078336,0.15645448099645717,0.1252833262833903,0.1612425578917434,0.22123988267319716,0.16309978773169687],"LW":[0.028335025171676624,0.17270821551407883,0.2063412507750186,0.15465167685337194,0.21927336710069278,0.05495702591503637,0.06593763330183214,0.20880150911603812,0.21139147000712874,0.032403474781450156,0.15645969522165232,0.12642483301027563,0.16109409822119378,0.21943723599593343,0.16289288036810076],"OAS":[0.014599167214709535,0.173004413486099,0.20732369470744821,0.15452697795457246,0.22049594795918956,0.049833853570711725,0.06198842868030471,0.2098304748559851,0.21246896905006366,0.021590271905573163,0.15637933134118037,0.12552088275414464,0.16112498588946964,0.220662793430182,0.1629660704351734],"Diag50":[0.002258526531834475,0.17322338576976878,0.207806645578159,0.1545852367303686,0.22107188264799715,0.047927685436001025,0.0605739007936272,0.21033141465653632,0.21298868833985113,0.016140684545078336,0.15645448099645717,0.1252833262833903,0.1612425578917434,0.22123988267319716,0.16309978773169687],"RMT":[0.0022585265318344747,0.1732233857697688,0.207806645578159,0.1545852367303686,0.22107188264799718,0.047927685436001025,0.060573900793627206,0.21033141465653635,0.21298868833985116,0.016140684545078336,0.15645448099645717,0.1252833262833903,0.1612425578917434,0.22123988267319714,0.16309978773169687],"RMT-DT":[0.002258526531834475,0.17322338576976884,0.207806645578159,0.15458523673036859,0.22107188264799715,0.047927685436001025,0.0605739007936272,0.21033141465653635,0.21298868833985116,0.016140684545078336,0.15645448099645715,0.1252833262833903,0.1612425578917434,0.22123988267319714,0.16309978773169687]},"domains":{"base":{"status":"ok","capacity":1.0,"maxReturn":0.21639553677357257},"etf":{"status":"ok","capacity":1.5000000000000002,"maxReturn":0.15915746041170917},"family":{"status":"ok","capacity":3.5,"maxReturn":0.19835584557323999},"floor":{"status":"ok","capacity":1.0,"maxReturn":0.21639553677357257},"all":{"status":"ok","capacity":1.3,"maxReturn":0.14114005193941087}}}</script>
+<script src="https://cdn.plot.ly/plotly-4.1.1.min.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),p=JSON.parse($("#alloc-data").textContent);
+const names=p.names,model=$("#alloc-model"),mode=$("#alloc-mode");
+for(const [id,n] of Object.entries(p.models))model.add(new Option(n,id));
+for(const [id,n] of Object.entries(p.modes))mode.add(new Option(n,id));
+const palette=["#5b839e","#c98422","#00846e","#984499","#ad8200","#dc6a88","#3d5d9c","#a24f44","#268fae","#72983f","#1b6593","#8f6c56","#6f59b5","#c54f36","#497667"];
+const fmt=x=>new Intl.NumberFormat("it-IT",{maximumFractionDigits:2,minimumFractionDigits:2}).format(x);
+const pct=x=>fmt(100*x)+"%";
+const config={responsive:true,displayModeBar:false,editable:false};
+const base={paper_bgcolor:"#fff",plot_bgcolor:"#fff",font:{size:13,color:"#19394c"}};
+function pie(node,title,z,totalLabel){
+ const values=z.map(v=>Math.max(0,v));
+ Plotly.react(node,[{type:"pie",hole:.55,labels:names,values,marker:{colors:palette},sort:false,rotation:0,
+   textinfo:"label",textposition:"inside",hovertemplate:"%{label} · %{percent:.2%}<extra></extra>",showlegend:false}],
+   {...base,height:295,title:{text:title,font:{size:14}}, margin:{l:6,r:6,t:45,b:10},
+    annotations:[{text:totalLabel,showarrow:false,x:.5,y:.5,font:{size:13}}],
+    uniformtext:{minsize:10,mode:"hide"}},config);
+}
+function encounter(){
+ const m=model.value,k=mode.value,c=p.cases[m][k],d=p.domains[k],engine=c?.engine||(m.includes(":")?m.split(":")[1]:"Raw");
+ const status=$("#alloc-status"),pies=$("#alloc-pies"),detail=$("#alloc-detail"),report=$("#alloc-report");
+ const notes=[];
+ if(c){
+   status.textContent=p.models[m]+" · "+p.modes[k]+" | E[R] "+pct(c.ret)+" · Vol. modello "+pct(c.vol)+" · Sharpe modello "+fmt(c.sharpe)+
+      (c.binding.length?" · Saturi: "+c.binding.join(", "):"");
+ }else{
+   status.textContent=d.status==="budget"?"Non ammissibile: con entrambi i cap si può investire al massimo "+pct(d.capacity)+
+     ", contro un budget del 100%. Nessun peso viene mostrato.":"Non ammissibile: rendimento atteso massimo "+pct(d.maxReturn)+".";
+ }
+ const traces=[{type:"scatter",mode:"markers+text",name:"ETF isolati",x:p.standalone[engine].map(x=>100*x),
+   y:p.mu.map(x=>100*x),text:names,textposition:"top center",textfont:{size:9,color:"#5a6c76"},
+   marker:{size:6,color:"#a6afb6"},hovertemplate:"%{text} · Vol. %{x:.2f}% · E[R] %{y:.2f}%<extra></extra>"},
+   {type:"scatter",mode:"markers",name:"Rf teorico",x:[0],y:[100*p.rf],marker:{size:7,color:"#148262",symbol:"diamond"},
+    hovertemplate:"Risk-free %{y:.2f}% · riferimento, non ETF<extra></extra>"}];
+ if(c){
+   const f=p.frontiers[c.frontier];
+   traces.push({type:"scatter",mode:"lines",name:"Frontiera efficiente",x:f.map(z=>100*z[0]),y:f.map(z=>100*z[1]),
+     line:{width:3,color:"#235d89"},hovertemplate:"Vol. %{x:.2f}% · E[R] %{y:.2f}%<extra></extra>"});
+   traces.push({type:"scatter",mode:"markers",name:"Allocazione selezionata",x:[100*c.vol],y:[100*c.ret],
+     marker:{size:11,symbol:"diamond",color:"#b63b40"},hovertemplate:"Vol. %{x:.2f}% · E[R] %{y:.2f}%<extra></extra>"});
+ }
+ Plotly.react($("#alloc-front"),traces,{...base,height:390,showlegend:true,
+  legend:{orientation:"h",x:0,y:-.22,font:{size:10}},
+  xaxis:{title:"Volatilità annualizzata (%)",rangemode:"tozero",automargin:true},
+  yaxis:{title:"Rendimento atteso annuo (%)",automargin:true},
+  margin:{l:62,r:15,t:22,b:104}},config);
+ if(k==="floor"||k==="all") notes.push("Il 10% è un vincolo sulla stima, non una garanzia.");
+ pies.style.display=c?"":"none";detail.hidden=!c;
+ const rows=$("#alloc-rows");
+ rows.replaceChildren();
+ if(c){
+   const net=c.rc.map(x=>x/c.vol), negative=net.some(x=>x<-1e-8);
+   pie($("#alloc-weights"),"Allocazione del capitale",c.w,"100% capitale");
+   pie($("#alloc-risk"),negative?"Rischio · quote lorde":"Rischio · contributi Euler",negative?c.rc.map(Math.abs):net,
+     negative?"100% lordo":"100% netto");
+   notes.push(negative?"Ci sono contribuzioni negative: la torta usa i moduli normalizzati sul totale lordo. Le quote Euler con segno sommano a 100% netto nella tabella.":"I contributi in pp sommano alla volatilità; le quote Euler della torta sommano al 100% netto.");
+   for(let i=0;i<names.length;i++){
+     if(c.w[i]<1e-8&&Math.abs(net[i])<1e-8)continue;
+     const row=rows.insertRow();
+     [names[i],p.families[i],fmt(100*c.w[i]),fmt(100*c.rc[i]),fmt(100*net[i])].forEach(t=>row.insertCell().textContent=t);
+   }
+ }
+ report.textContent=notes.join(" ");
+}
+model.addEventListener("change",encounter);mode.addEventListener("change",encounter);
+encounter();
+})();
+</script>
+</div>
+<div class="cell-output cell-output-display">
+<details><summary>Apri il confronto numerico completo (45 combinazioni)</summary><div class="table-responsive" tabindex="0" role="region" aria-label="Confronto completo">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Stato</th>
+<th data-quarto-table-cell-role="th">E[R] annuo (%)</th>
+<th data-quarto-table-cell-role="th">Vol. del modello (%)</th>
+<th data-quarto-table-cell-role="th">Vol. con Raw (%)</th>
+<th data-quarto-table-cell-role="th">Sharpe del modello</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Allocatore</th>
+<th data-quarto-table-cell-role="th">Mandato</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th rowspan="5" data-quarto-table-cell-role="th" data-valign="top">Utilità logaritmica</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>Ammissibile</td>
+<td>21.140</td>
+<td>19.411</td>
+<td>19.411</td>
+<td>0.883</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>Ammissibile</td>
+<td>15.916</td>
+<td>12.645</td>
+<td>12.645</td>
+<td>0.942</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>Ammissibile</td>
+<td>19.782</td>
+<td>13.984</td>
+<td>13.984</td>
+<td>1.129</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<td>Ammissibile</td>
+<td>21.140</td>
+<td>19.411</td>
+<td>19.411</td>
+<td>0.883</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+<td>Ammissibile</td>
+<td>14.114</td>
+<td>10.286</td>
+<td>10.286</td>
+<td>0.983</td>
+</tr>
+<tr class="even">
+<th rowspan="5" data-quarto-table-cell-role="th" data-valign="top">Utilità quadratica</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>Ammissibile</td>
+<td>19.519</td>
+<td>13.336</td>
+<td>13.336</td>
+<td>1.164</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>Ammissibile</td>
+<td>15.916</td>
+<td>12.645</td>
+<td>12.645</td>
+<td>0.942</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>Ammissibile</td>
+<td>19.753</td>
+<td>13.852</td>
+<td>13.852</td>
+<td>1.137</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<td>Ammissibile</td>
+<td>19.519</td>
+<td>13.336</td>
+<td>13.336</td>
+<td>1.164</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+<td>Ammissibile</td>
+<td>14.024</td>
+<td>9.753</td>
+<td>9.753</td>
+<td>1.028</td>
+</tr>
+<tr class="odd">
+<th rowspan="5" data-quarto-table-cell-role="th" data-valign="top">Massimo Sharpe</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>Ammissibile</td>
+<td>4.537</td>
+<td>0.283</td>
+<td>0.283</td>
+<td>1.895</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>Ammissibile</td>
+<td>12.108</td>
+<td>7.481</td>
+<td>7.481</td>
+<td>1.084</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>Ammissibile</td>
+<td>8.889</td>
+<td>4.028</td>
+<td>4.028</td>
+<td>1.214</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<td>Ammissibile</td>
+<td>10.000</td>
+<td>4.901</td>
+<td>4.901</td>
+<td>1.224</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+<td>Ammissibile</td>
+<td>12.108</td>
+<td>7.481</td>
+<td>7.481</td>
+<td>1.084</td>
+</tr>
+<tr class="even">
+<th rowspan="5" data-quarto-table-cell-role="th" data-valign="top">Minima varianza · Raw</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>Ammissibile</td>
+<td>4.344</td>
+<td>0.225</td>
+<td>0.225</td>
+<td>1.529</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>Ammissibile</td>
+<td>10.046</td>
+<td>6.395</td>
+<td>6.395</td>
+<td>0.945</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>Ammissibile</td>
+<td>4.327</td>
+<td>0.788</td>
+<td>0.788</td>
+<td>0.416</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<td>Ammissibile</td>
+<td>10.000</td>
+<td>4.901</td>
+<td>4.901</td>
+<td>1.224</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+<td>Ammissibile</td>
+<td>10.046</td>
+<td>6.395</td>
+<td>6.395</td>
+<td>0.945</td>
+</tr>
+<tr class="odd">
+<th rowspan="5" data-quarto-table-cell-role="th" data-valign="top">Minima varianza · LW</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>Ammissibile</td>
+<td>4.590</td>
+<td>2.029</td>
+<td>0.960</td>
+<td>0.291</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>Ammissibile</td>
+<td>10.040</td>
+<td>6.346</td>
+<td>6.395</td>
+<td>0.952</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>Ammissibile</td>
+<td>4.596</td>
+<td>2.030</td>
+<td>0.981</td>
+<td>0.294</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<td>Ammissibile</td>
+<td>10.000</td>
+<td>5.103</td>
+<td>4.975</td>
+<td>1.176</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+<td>Ammissibile</td>
+<td>10.040</td>
+<td>6.346</td>
+<td>6.395</td>
+<td>0.952</td>
+</tr>
+<tr class="even">
+<th rowspan="5" data-quarto-table-cell-role="th" data-valign="top">Minima varianza · OAS</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>Ammissibile</td>
+<td>4.384</td>
+<td>1.197</td>
+<td>0.556</td>
+<td>0.321</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>Ammissibile</td>
+<td>10.044</td>
+<td>6.379</td>
+<td>6.395</td>
+<td>0.948</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>Ammissibile</td>
+<td>4.404</td>
+<td>1.269</td>
+<td>0.802</td>
+<td>0.319</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<td>Ammissibile</td>
+<td>10.000</td>
+<td>4.963</td>
+<td>4.902</td>
+<td>1.209</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+<td>Ammissibile</td>
+<td>10.044</td>
+<td>6.379</td>
+<td>6.395</td>
+<td>0.948</td>
+</tr>
+<tr class="odd">
+<th rowspan="5" data-quarto-table-cell-role="th" data-valign="top">Minima varianza · Diag50</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>Ammissibile</td>
+<td>4.339</td>
+<td>0.225</td>
+<td>0.225</td>
+<td>1.508</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>Ammissibile</td>
+<td>9.817</td>
+<td>5.203</td>
+<td>6.453</td>
+<td>1.118</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>Ammissibile</td>
+<td>4.336</td>
+<td>0.796</td>
+<td>0.805</td>
+<td>0.421</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<td>Ammissibile</td>
+<td>10.000</td>
+<td>4.290</td>
+<td>5.078</td>
+<td>1.399</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+<td>Ammissibile</td>
+<td>10.000</td>
+<td>5.213</td>
+<td>6.446</td>
+<td>1.151</td>
+</tr>
+<tr class="even">
+<th rowspan="5" data-quarto-table-cell-role="th" data-valign="top">Minima varianza · RMT</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>Ammissibile</td>
+<td>4.347</td>
+<td>0.224</td>
+<td>0.226</td>
+<td>1.548</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>Ammissibile</td>
+<td>9.646</td>
+<td>6.348</td>
+<td>6.555</td>
+<td>0.889</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>Ammissibile</td>
+<td>4.302</td>
+<td>0.793</td>
+<td>0.790</td>
+<td>0.380</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<td>Ammissibile</td>
+<td>10.000</td>
+<td>5.185</td>
+<td>4.963</td>
+<td>1.157</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+<td>Ammissibile</td>
+<td>10.000</td>
+<td>6.381</td>
+<td>6.479</td>
+<td>0.940</td>
+</tr>
+<tr class="odd">
+<th rowspan="5" data-quarto-table-cell-role="th" data-valign="top">Minima varianza · RMT-DT</th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>Ammissibile</td>
+<td>9.042</td>
+<td>0.065</td>
+<td>6.415</td>
+<td>77.775</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>Ammissibile</td>
+<td>10.111</td>
+<td>0.698</td>
+<td>7.724</td>
+<td>8.755</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>Ammissibile</td>
+<td>9.042</td>
+<td>0.065</td>
+<td>6.415</td>
+<td>77.775</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<td>Ammissibile</td>
+<td>10.000</td>
+<td>0.255</td>
+<td>7.572</td>
+<td>23.552</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+<td>Ammissibile</td>
+<td>10.111</td>
+<td>0.698</td>
+<td>7.724</td>
+<td>8.755</td>
+</tr>
+</tbody>
+</table>
+</div></details>
+</div>
+</div>
+<p><strong>Come leggere il confronto.</strong> Se il cap riduce il peso dell’ETF con rendimento atteso più alto, verifica dove si sposta il contributo al rischio: una diversa ripartizione del capitale non implica la stessa rotazione dei contributi. Quando il floor del 10% è attivo, confronta il punto con il GMV senza floor sulla stessa matrice: stai pagando una richiesta di maggiore rendimento stimato con ulteriore rischio di modello. Infine, se RMT-DT mostra una volatilità molto inferiore ma la colonna Raw non conferma la stessa riduzione, le esposizioni non sono state coperte: è cambiato il metro con cui le misuriamo.</p>
+<p><strong>Risultati da confrontare.</strong> Nel mandato base, il logaritmico sceglie un profilo molto diverso dal quadratico: il primo punta a circa <strong>21,14%</strong> di rendimento stimato al <strong>19,41%</strong> di volatilità; il secondo a <strong>19,52%</strong> al <strong>13,34%</strong>. I loro obiettivi danno un peso diverso alle dispersioni e alle perdite. Con il cap ETF, i due convergono allo stesso vertice nel campione: il vincolo lascia meno spazio alle preferenze. Il massimo Sharpe base privilegia la zona monetaria: circa <strong>4,54%</strong> atteso e <strong>0,28%</strong> di volatilità stimata. Per un denominatore così piccolo, pochi punti base di errore su rendimento o risk-free possono cambiare molto il rapporto. Con il floor, Sharpe e MinVar Raw coincidono qui al <strong>10,00% / 4,90%</strong>: è un risultato del campione, non un’identità generale.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiato!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiato!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Codice scorrevole","output":"Uscita scorrevole"};
+  </script>
+<nav class="page-navigation" aria-label="Pagina">
+  <div class="nav-page nav-page-previous">
+      <a href="../capitoli/03-portafoglio-rendimento-rischio.html" class="pagination-link" aria-label="Il portafoglio: rendimenti, pesi e rischio">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Il portafoglio: rendimenti, pesi e rischio</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
