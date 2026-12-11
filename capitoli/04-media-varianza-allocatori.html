@@ -222,19 +222,32 @@ window.Quarto = {
     <h2 id="toc-title">Indice</h2>
    
   <ul>
-  <li><a href="#il-protocollo-stesso-universo-stesse-unità" id="toc-il-protocollo-stesso-universo-stesse-unità" class="nav-link active" data-scroll-target="#il-protocollo-stesso-universo-stesse-unità"><span class="header-section-number">4.1</span> Il protocollo: stesso universo, stesse unità</a></li>
-  <li><a href="#sec-frontiera-media-varianza" id="toc-sec-frontiera-media-varianza" class="nav-link" data-scroll-target="#sec-frontiera-media-varianza"><span class="header-section-number">4.2</span> Markowitz e la frontiera efficiente</a></li>
+  <li><a href="#il-protocollo-stesso-universo-stesse-unità" id="toc-il-protocollo-stesso-universo-stesse-unità" class="nav-link active" data-scroll-target="#il-protocollo-stesso-universo-stesse-unità"><span class="header-section-number">4.1</span> Il protocollo: stesso universo, stesse unità</a>
+  <ul class="collapse">
+  <li><a href="#sec-protocollo-codice" id="toc-sec-protocollo-codice" class="nav-link" data-scroll-target="#sec-protocollo-codice"><span class="header-section-number">4.1.1</span> Come leggere il codice Python</a></li>
+  </ul></li>
+  <li><a href="#sec-frontiera-media-varianza" id="toc-sec-frontiera-media-varianza" class="nav-link" data-scroll-target="#sec-frontiera-media-varianza"><span class="header-section-number">4.2</span> Markowitz e la frontiera efficiente</a>
+  <ul class="collapse">
+  <li><a href="#sec-codice-markowitz" id="toc-sec-codice-markowitz" class="nav-link" data-scroll-target="#sec-codice-markowitz"><span class="header-section-number">4.2.1</span> Codice Python: frontiera assoluta libera e vincolata</a></li>
+  </ul></li>
   <li><a href="#sec-utilita-log-quadratica" id="toc-sec-utilita-log-quadratica" class="nav-link" data-scroll-target="#sec-utilita-log-quadratica"><span class="header-section-number">4.3</span> Massimizzare l’utilità: logaritmica e quadratica</a>
   <ul class="collapse">
   <li><a href="#utilità-logaritmica" id="toc-utilità-logaritmica" class="nav-link" data-scroll-target="#utilità-logaritmica"><span class="header-section-number">4.3.1</span> Utilità logaritmica</a></li>
   <li><a href="#utilità-quadratica" id="toc-utilità-quadratica" class="nav-link" data-scroll-target="#utilità-quadratica"><span class="header-section-number">4.3.2</span> Utilità quadratica</a></li>
   </ul></li>
-  <li><a href="#sec-massimo-sharpe" id="toc-sec-massimo-sharpe" class="nav-link" data-scroll-target="#sec-massimo-sharpe"><span class="header-section-number">4.4</span> Massimo Sharpe: il rendimento in eccesso per unità di rischio</a></li>
-  <li><a href="#sec-vincoli-allocazione" id="toc-sec-vincoli-allocazione" class="nav-link" data-scroll-target="#sec-vincoli-allocazione"><span class="header-section-number">4.5</span> I quattro mandati aggiuntivi e il test di fattibilità</a></li>
+  <li><a href="#sec-massimo-sharpe" id="toc-sec-massimo-sharpe" class="nav-link" data-scroll-target="#sec-massimo-sharpe"><span class="header-section-number">4.4</span> Massimo Sharpe: il rendimento in eccesso per unità di rischio</a>
+  <ul class="collapse">
+  <li><a href="#sec-codice-sharpe" id="toc-sec-codice-sharpe" class="nav-link" data-scroll-target="#sec-codice-sharpe"><span class="header-section-number">4.4.1</span> Codice Python: massimo Sharpe</a></li>
+  </ul></li>
+  <li><a href="#sec-vincoli-allocazione" id="toc-sec-vincoli-allocazione" class="nav-link" data-scroll-target="#sec-vincoli-allocazione"><span class="header-section-number">4.5</span> I quattro mandati aggiuntivi e il test di fattibilità</a>
+  <ul class="collapse">
+  <li><a href="#sec-codice-mandato" id="toc-sec-codice-mandato" class="nav-link" data-scroll-target="#sec-codice-mandato"><span class="header-section-number">4.5.1</span> Codice Python comune: fattibilità, vincoli e solver</a></li>
+  </ul></li>
   <li><a href="#sec-minima-varianza" id="toc-sec-minima-varianza" class="nav-link" data-scroll-target="#sec-minima-varianza"><span class="header-section-number">4.6</span> Minima varianza: perché non usa la media e perché i pesi possono muoversi</a>
   <ul class="collapse">
   <li><a href="#sei-definizioni-della-matrice-stessi-portafogli-confrontabili" id="toc-sei-definizioni-della-matrice-stessi-portafogli-confrontabili" class="nav-link" data-scroll-target="#sei-definizioni-della-matrice-stessi-portafogli-confrontabili"><span class="header-section-number">4.6.1</span> Sei definizioni della matrice, stessi portafogli confrontabili</a></li>
-  <li><a href="#un-controllo-di-stabilità-su-due-metà-cronologiche" id="toc-un-controllo-di-stabilità-su-due-metà-cronologiche" class="nav-link" data-scroll-target="#un-controllo-di-stabilità-su-due-metà-cronologiche"><span class="header-section-number">4.6.2</span> Un controllo di stabilità su due metà cronologiche</a></li>
+  <li><a href="#sec-codice-minvar" id="toc-sec-codice-minvar" class="nav-link" data-scroll-target="#sec-codice-minvar"><span class="header-section-number">4.6.2</span> Codice Python: MinVar su Raw, LW, OAS, Diag50, RMT e RMT-DT</a></li>
+  <li><a href="#un-controllo-di-stabilità-su-due-metà-cronologiche" id="toc-un-controllo-di-stabilità-su-due-metà-cronologiche" class="nav-link" data-scroll-target="#un-controllo-di-stabilità-su-due-metà-cronologiche"><span class="header-section-number">4.6.3</span> Un controllo di stabilità su due metà cronologiche</a></li>
   </ul></li>
   <li><a href="#sec-risk-parity-erc-hrp" id="toc-sec-risk-parity-erc-hrp" class="nav-link" data-scroll-target="#sec-risk-parity-erc-hrp"><span class="header-section-number">4.7</span> Risk parity: ERC e HRP</a>
   <ul class="collapse">
@@ -246,9 +259,10 @@ window.Quarto = {
   <li><a href="#sec-gestione-attiva-benchmark" id="toc-sec-gestione-attiva-benchmark" class="nav-link" data-scroll-target="#sec-gestione-attiva-benchmark"><span class="header-section-number">4.9</span> Gestione attiva rispetto al benchmark EW</a>
   <ul class="collapse">
   <li><a href="#pesi-attivi-rendimento-attivo-e-tracking-error" id="toc-pesi-attivi-rendimento-attivo-e-tracking-error" class="nav-link" data-scroll-target="#pesi-attivi-rendimento-attivo-e-tracking-error"><span class="header-section-number">4.9.1</span> Pesi attivi, rendimento attivo e tracking error</a></li>
-  <li><a href="#massimo-information-ratio" id="toc-massimo-information-ratio" class="nav-link" data-scroll-target="#massimo-information-ratio"><span class="header-section-number">4.9.2</span> Massimo Information Ratio</a></li>
-  <li><a href="#minima-tracking-error-e-massimo-rendimento-attivo" id="toc-minima-tracking-error-e-massimo-rendimento-attivo" class="nav-link" data-scroll-target="#minima-tracking-error-e-massimo-rendimento-attivo"><span class="header-section-number">4.9.3</span> Minima tracking error e massimo rendimento attivo</a></li>
-  <li><a href="#sec-laboratorio-benchmark" id="toc-sec-laboratorio-benchmark" class="nav-link" data-scroll-target="#sec-laboratorio-benchmark"><span class="header-section-number">4.9.4</span> La frontiera attiva e le quattro attribuzioni</a></li>
+  <li><a href="#sec-massimo-ir" id="toc-sec-massimo-ir" class="nav-link" data-scroll-target="#sec-massimo-ir"><span class="header-section-number">4.9.2</span> Massimo Information Ratio</a></li>
+  <li><a href="#sec-minimo-te" id="toc-sec-minimo-te" class="nav-link" data-scroll-target="#sec-minimo-te"><span class="header-section-number">4.9.3</span> Minima tracking error volatility</a></li>
+  <li><a href="#sec-massimo-excess" id="toc-sec-massimo-excess" class="nav-link" data-scroll-target="#sec-massimo-excess"><span class="header-section-number">4.9.4</span> Massimo rendimento attivo</a></li>
+  <li><a href="#sec-laboratorio-benchmark" id="toc-sec-laboratorio-benchmark" class="nav-link" data-scroll-target="#sec-laboratorio-benchmark"><span class="header-section-number">4.9.5</span> La frontiera attiva e le quattro attribuzioni</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -280,7 +294,7 @@ window.Quarto = {
 <h2 data-number="4.1" class="anchored" data-anchor-id="il-protocollo-stesso-universo-stesse-unità"><span class="header-section-number">4.1</span> Il protocollo: stesso universo, stesse unità</h2>
 <p>Usiamo i 15 ETF del <a href="../capitoli/02-laboratorio-15-etf.html">Capitolo 2</a>, sulle <strong>756 sedute dal 16/11/2023 al 20/11/2026</strong>, con rendimenti semplici in USD da Yahoo Finance. Poniamo <span class="math inline">\(\widehat\mu=252\overline r\)</span> e <span class="math inline">\(\widehat\Sigma_a=252\widehat\Sigma_d\)</span>. La media è <strong>aritmetica annualizzata</strong>, non il CAGR; l’annualizzazione della varianza assume autocovarianze nulle nella somma. Sono stime <strong>in-sample</strong>, non previsioni convalidate. Manteniamo date, modalità di annualizzazione e universo fissi per ogni confronto.</p>
 <p>Il <strong>risk-free annuo è 4%</strong>, assunto costante e usato nello Sharpe come riferimento aritmetico. Non è un rendimento misurato e non è BIL: BIL conserva il proprio rendimento e la propria volatilità. I portafogli sono tutti <strong>interamente investiti</strong> nei 15 strumenti, long-only, senza leva o short, con <span class="math inline">\(\mathbf 1^\top w=1\)</span>. «Libero» significa senza altri cap o soglie, non senza vincoli. Non inseriamo costi, fiscalità o slippage e non ricostruiamo una strategia nel tempo.</p>
-<div id="720c57e5" class="cell" data-execution_count="1">
+<div id="c8145ff1" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -300,11 +314,72 @@ window.Quarto = {
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [r.index[<span class="dv">0</span>].strftime(<span class="st">"%Y-%m-</span><span class="sc">%d</span><span class="st">"</span>),r.index[<span class="op">-</span><span class="dv">1</span>].strftime(<span class="st">"%Y-%m-</span><span class="sc">%d</span><span class="st">"</span>)]<span class="op">==</span>[<span class="st">"2023-11-16"</span>,<span class="st">"2026-11-20"</span>]</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
+<section id="sec-protocollo-codice" class="level3" data-number="4.1.1">
+<h3 data-number="4.1.1" class="anchored" data-anchor-id="sec-protocollo-codice"><span class="header-section-number">4.1.1</span> Come leggere il codice Python</h3>
+<p>In ogni sezione, il primo blocco mostra <strong>la funzione realmente usata dal laboratorio</strong>, non solo una chiamata al modello. Il blocco <strong>Mostra il codice Python</strong> esegue il confronto libero/vincolato sulla stessa finestra. I quattro mandati vincolati riprendono i limiti del capitolo: 10% per ETF, 50% per famiglia, 10% di rendimento totale stimato e tutti insieme. Più avanti trovi anche il <a href="#sec-codice-mandato">codice comune per costruire il mandato e risolvere i problemi</a>; il metodo specifico cambia, il dominio resta lo stesso.</p>
+<div id="14569b46" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> allocation_lab <span class="im">import</span> (make_domain, _solve, minimum_variance,</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>                            max_log_utility, max_quadratic_utility,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                            max_sharpe, efficient_curve)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> r.to_numpy()</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>symbols <span class="op">=</span> r.columns.tolist()</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>annual_mean <span class="op">=</span> YEAR <span class="op">*</span> r.mean().to_numpy()</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> YEAR <span class="op">*</span> r.cov().to_numpy()</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>domains_code <span class="op">=</span> {key: make_domain(annual_mean, symbols, key) <span class="cf">for</span> key <span class="kw">in</span> MODES}</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>bmk <span class="op">=</span> np.full(<span class="bu">len</span>(symbols), <span class="dv">1</span> <span class="op">/</span> <span class="bu">len</span>(symbols))</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> solve_each(solve):</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {key: solve(dom) <span class="cf">if</span> dom.status <span class="op">==</span> <span class="st">"ok"</span> <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> key, dom <span class="kw">in</span> domains_code.items()}</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> weights_by_mandate(result, label):</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    values <span class="op">=</span> {MODES[key]: (<span class="dv">100</span><span class="op">*</span>w <span class="cf">if</span> w <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="cf">else</span> np.full(<span class="bu">len</span>(symbols), np.nan))</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>              <span class="cf">for</span> key,w <span class="kw">in</span> result.items()}</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    table(pd.DataFrame(values, index<span class="op">=</span>symbols), label, <span class="dv">2</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
 </section>
 <section id="sec-frontiera-media-varianza" class="level2" data-number="4.2">
 <h2 data-number="4.2" class="anchored" data-anchor-id="sec-frontiera-media-varianza"><span class="header-section-number">4.2</span> Markowitz e la frontiera efficiente</h2>
 <p>Nel piano di <a href="https://doi.org/10.1111/j.1540-6261.1952.tb01525.x">Markowitz</a>, il rendimento del portafoglio è <span class="math inline">\(\widehat\mu_p=w^\top\widehat\mu\)</span> e la volatilità è <span class="math inline">\(\widehat\sigma_p=\sqrt{w^\top\widehat\Sigma_a w}\)</span>. Un punto è efficiente se non c’è un portafoglio ammissibile con più rendimento a parità di rischio, o meno rischio a parità di rendimento. Una rappresentazione equivalente, a parità di mandati, lascia scegliere l’avversione alla varianza <span class="math inline">\(\gamma\)</span> in <span class="math inline">\(\widehat\mu_p-\gamma\widehat\sigma_p^2/2\)</span>: livelli diversi di <span class="math inline">\(\gamma\)</span> selezionano punti diversi del compromesso.</p>
 <p>Per tracciare il ramo efficiente minimizziamo <span class="math inline">\(w^\top\widehat\Sigma_a w\)</span> per una griglia di soglie <span class="math inline">\(\widehat\mu_p\ge m\)</span>, dal rendimento del minimo di varianza ammissibile al massimo rendimento ottenibile. Non usiamo una simulazione casuale dei pesi come sostituto della frontiera. I punti grigi mostrano i singoli ETF nelle stesse unità; <strong>non</strong> implicano che investire il 100% in ciascun ETF sia ammissibile. Gli obiettivi basati sull’utilità esatta possono scegliere punti non esattamente sul ramo media–varianza: in particolare il log valuta più dei primi due momenti.</p>
+<section id="sec-codice-markowitz" class="level3" data-number="4.2.1">
+<h3 data-number="4.2.1" class="anchored" data-anchor-id="sec-codice-markowitz"><span class="header-section-number">4.2.1</span> Codice Python: frontiera assoluta libera e vincolata</h3>
+<p>Per ogni mandato, la griglia collega MinVar e massimo rendimento stimato. Ogni soglia aggiunge una riga di disuguaglianza alla minimizzazione della varianza.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> risk(c,w):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    sw<span class="op">=</span>c<span class="op">@</span>w</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    sigma<span class="op">=</span><span class="bu">float</span>(np.sqrt(w<span class="op">@</span>sw))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    rc<span class="op">=</span>w<span class="op">*</span>sw<span class="op">/</span>sigma</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    np.testing.assert_allclose(rc.<span class="bu">sum</span>(),sigma,atol<span class="op">=</span><span class="fl">1e-11</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sigma,rc</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> efficient_curve(mu,cov,dom,w_min,points<span class="op">=</span><span class="dv">23</span>):</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> dom.status<span class="op">!=</span><span class="st">"ok"</span>: <span class="cf">return</span> []</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    lo,hi<span class="op">=</span><span class="bu">float</span>(mu<span class="op">@</span>w_min),dom.max_return</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    c<span class="op">=</span>cov<span class="op">/</span>(np.trace(cov)<span class="op">/</span><span class="bu">len</span>(mu))<span class="op">;</span> e<span class="op">=</span>np.ones(<span class="bu">len</span>(mu))</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> hi<span class="op">-</span>lo<span class="op">&lt;</span><span class="fl">1e-9</span>: <span class="cf">return</span> [[risk(cov,w_min)[<span class="dv">0</span>],lo]]</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    vals<span class="op">=</span>[[risk(cov,w_min)[<span class="dv">0</span>],lo]]</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> target <span class="kw">in</span> np.linspace(lo,hi,points)[<span class="dv">1</span>:]:</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>        <span class="co"># A convex combination of two feasible endpoints supplies a feasible seed.</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        frac<span class="op">=</span>(target<span class="op">-</span>lo)<span class="op">/</span>(hi<span class="op">-</span>lo)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        x<span class="op">=</span>(<span class="dv">1</span><span class="op">-</span>frac)<span class="op">*</span>w_min<span class="op">+</span>frac<span class="op">*</span>dom.max_weights</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>        A<span class="op">=</span>np.vstack([dom.A,<span class="op">-</span>mu<span class="op">/</span><span class="fl">.1</span>])<span class="op">;</span> b<span class="op">=</span>np.r_[dom.b,<span class="op">-</span>target<span class="op">/</span><span class="fl">.1</span>]</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>        w<span class="op">=</span>_solve(<span class="kw">lambda</span> w:<span class="fl">.5</span><span class="op">*</span>w<span class="op">@</span>c<span class="op">@</span>w,<span class="kw">lambda</span> w:c<span class="op">@</span>w,x,A,b,e,<span class="fl">1.</span>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>        vals.append([risk(cov,w)[<span class="dv">0</span>],<span class="bu">float</span>(mu<span class="op">@</span>w)])</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> vals</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="1dbe8238" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>efficient <span class="op">=</span> {}</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> key, dom <span class="kw">in</span> domains_code.items():</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> dom.status <span class="op">==</span> <span class="st">"ok"</span>:</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        efficient[key] <span class="op">=</span> efficient_curve(annual_mean, raw, dom, minimum_variance(raw, dom))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
 </section>
 <section id="sec-utilita-log-quadratica" class="level2" data-number="4.3">
 <h2 data-number="4.3" class="anchored" data-anchor-id="sec-utilita-log-quadratica"><span class="header-section-number">4.3</span> Massimizzare l’utilità: logaritmica e quadratica</h2>
@@ -314,6 +389,160 @@ window.Quarto = {
 \frac1n\sum_{t=1}^n \log(1+w^\top r_t).
 \]</span> L’argomento deve essere positivo; nel campione a pesi long-only non ci sono rendimenti che annullino il capitale. La funzione è crescente e concava: <span class="math inline">\(u'(W)=1/W\)</span>, e l’avversione relativa al rischio <span class="math inline">\(-Wu''(W)/u'(W)\)</span> è 1. La crescita geometrica collega questa utilità a una successione di periodi, ma qui stimiamo solo un portafoglio a pesi costanti tramite una media storica. Non è un backtest netto dei costi, né una garanzia che la crescita attesa si ripeta.</p>
 <p>Per variazioni piccole, <span class="math inline">\(\log(1+r_p)\approx r_p-r_p^2/2\)</span>. L’approssimazione chiarisce il collegamento media–varianza, perché <span class="math inline">\(E[r_p^2]=\operatorname{Var}(r_p)+E[r_p]^2\)</span>. Il calcolo usa però il <strong>logaritmo esatto</strong>, così le grandi perdite non vengono trattate come una simmetrica penalità della sola varianza.</p>
+<section id="sec-codice-log" class="level4" data-number="4.3.1.1">
+<h4 data-number="4.3.1.1" class="anchored" data-anchor-id="sec-codice-log"><span class="header-section-number">4.3.1.1</span> Codice Python: massima utilità logaritmica</h4>
+<p>Il solver minimizza l’opposto dell’utilità empirica esatta. La stessa funzione riceve il mandato libero o le righe aggiuntive dei vincoli; il gradiente è calcolato direttamente dai rendimenti giornalieri.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> max_log_utility(daily, domain):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Use the exact empirical log utility, not its quadratic approximation."""</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> _solve(<span class="kw">lambda</span> w:<span class="op">-</span>YEAR<span class="op">*</span>np.log1p(daily<span class="op">@</span>w).mean(),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>                  <span class="kw">lambda</span> w:<span class="op">-</span>YEAR<span class="op">/</span>daily.shape[<span class="dv">0</span>]<span class="op">*</span>(daily.T<span class="op">@</span>(<span class="dv">1</span><span class="op">/</span>(<span class="dv">1</span><span class="op">+</span>daily<span class="op">@</span>w))),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>                  domain.seed,domain.A,domain.b,np.ones(daily.shape[<span class="dv">1</span>]),<span class="fl">1.</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="68a51e47" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>log_weights <span class="op">=</span> solve_each(<span class="kw">lambda</span> dom: max_log_utility(daily, dom))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>weights_by_mandate(log_weights, <span class="st">"Utilità logaritmica: pesi per mandato (%)"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Utilità logaritmica: pesi per mandato (%)">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">BIL</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">DBC</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">EEM</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">EFA</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">GLD</th>
+<td>86.32</td>
+<td>10.00</td>
+<td>50.00</td>
+<td>86.32</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">HYG</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">IEF</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">IWM</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">QQQ</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>2.20</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SHY</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">SPY</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">TLT</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">VNQ</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">XLE</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>7.43</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">XLF</th>
+<td>13.68</td>
+<td>10.00</td>
+<td>40.36</td>
+<td>13.68</td>
+<td>10.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
 </section>
 <section id="utilità-quadratica" class="level3" data-number="4.3.2">
 <h3 data-number="4.3.2" class="anchored" data-anchor-id="utilità-quadratica"><span class="header-section-number">4.3.2</span> Utilità quadratica</h3>
@@ -322,6 +551,160 @@ E[u(1+r_p)]=\mu_{p,d}-\frac{\gamma}{2}
 \left(\operatorname{Var}_d(r_p)+\mu_{p,d}^{\,2}\right).
 \]</span> Nel calcolo prendiamo il <strong>secondo momento empirico</strong> <span class="math inline">\(n^{-1}\sum_t r_{p,t}^2\)</span>, non semplicemente la varianza campionaria. Moltiplicare l’obiettivo giornaliero per 252 facilita la comparazione numerica senza cambiare l’ottimo: non è l’utilità attesa della ricchezza finale a un anno. Non confondiamo dunque questa utilità con la penalità classica <span class="math inline">\(\mu_p-\gamma\sigma_p^2/2\)</span>, che omette il termine del quadrato della media; né l’una né l’altra stimano personalmente la tolleranza al rischio.</p>
 <p>La quadratica è concava, ma non è crescente per ogni rendimento: <span class="math inline">\(u'(1+r_p)=1-\gamma r_p\)</span> e a rendimenti oltre <span class="math inline">\(1/\gamma=25\%\)</span> nella singola seduta l’utilità diminuirebbe. Il campione rispetta questo dominio di monotonicità; la forma va quindi trattata come una preferenza locale, non una legge universale. Il log resta crescente su tutta la ricchezza positiva. Le due utilità <strong>non devono</strong> produrre pesi diversi: se il rendimento stimato prevale sulla penalità e si raggiunge un vertice, obiettivi distinti possono selezionare la stessa soluzione.</p>
+<section id="sec-codice-quadratica" class="level4" data-number="4.3.2.1">
+<h4 data-number="4.3.2.1" class="anchored" data-anchor-id="sec-codice-quadratica"><span class="header-section-number">4.3.2.1</span> Codice Python: massima utilità quadratica</h4>
+<p>Il termine quadratico è applicato al rendimento di ogni seduta; il codice non sostituisce il secondo momento con la sola varianza. Il parametro comune è GAMMA = 4.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> max_quadratic_utility(daily, domain):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Use the exact empirical second moment of the one-period return."""</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> _solve(<span class="kw">lambda</span> w:<span class="op">-</span>YEAR<span class="op">*</span>np.mean((v<span class="op">:=</span>daily<span class="op">@</span>w)<span class="op">-</span>GAMMA<span class="op">/</span><span class="dv">2</span><span class="op">*</span>v<span class="op">*</span>v),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>                  <span class="kw">lambda</span> w:<span class="op">-</span>YEAR<span class="op">/</span>daily.shape[<span class="dv">0</span>]<span class="op">*</span>(daily.T<span class="op">@</span>(<span class="dv">1</span><span class="op">-</span>GAMMA<span class="op">*</span>(daily<span class="op">@</span>w))),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                  domain.seed,domain.A,domain.b,np.ones(daily.shape[<span class="dv">1</span>]),<span class="fl">1.</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="fb6a0010" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>quadratic_weights <span class="op">=</span> solve_each(<span class="kw">lambda</span> dom: max_quadratic_utility(daily, dom))</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>weights_by_mandate(quadratic_weights, <span class="st">"Utilità quadratica: pesi per mandato (%)"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Utilità quadratica: pesi per mandato (%)">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">BIL</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">DBC</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">EEM</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">EFA</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">GLD</th>
+<td>43.71</td>
+<td>10.00</td>
+<td>50.00</td>
+<td>43.71</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">HYG</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">IEF</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">IWM</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">QQQ</th>
+<td>2.85</td>
+<td>10.00</td>
+<td>0.29</td>
+<td>2.85</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SHY</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">SPY</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">TLT</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">VNQ</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">XLE</th>
+<td>15.25</td>
+<td>10.00</td>
+<td>14.00</td>
+<td>15.25</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">XLF</th>
+<td>38.18</td>
+<td>10.00</td>
+<td>35.70</td>
+<td>38.18</td>
+<td>10.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
 </section>
 </section>
 <section id="sec-massimo-sharpe" class="level2" data-number="4.4">
@@ -330,6 +713,166 @@ E[u(1+r_p)]=\mu_{p,d}-\frac{\gamma}{2}
 \mathrm{SR}(w)=\frac{w^\top\widehat\mu-0{,}04}{\sqrt{w^\top\widehat\Sigma_a w}}.
 \]</span> Geometricamente è la pendenza della retta che parte dal punto <span class="math inline">\((0,4\%)\)</span> e arriva al portafoglio. La massima pendenza tocca la frontiera (può toccare un angolo sotto vincoli). Il punto risk-free nel grafico è un <strong>riferimento geometrico</strong>, non un asset negoziabile del mandato. Lo Sharpe è privo di unità, non restituisce la probabilità di perdita e non distingue le code; annualizzarlo con <span class="math inline">\(\sqrt{252}\)</span> non è corretto in presenza di dipendenza seriale non trascurabile.</p>
 <p>Il calcolo non massimizza direttamente un rapporto con una ricerca locale. Se esiste un portafoglio con eccesso positivo, poniamo <span class="math inline">\(e=\widehat\mu-r_f\mathbf1\)</span>, <span class="math inline">\(z=w/(e^\top w)\)</span>, <span class="math inline">\(e^\top z=1\)</span>. Massimizzare lo Sharpe equivale a minimizzare <span class="math inline">\(z^\top\widehat\Sigma_a z\)</span>. Un vincolo <span class="math inline">\(Aw\le b\)</span> diventa <span class="math inline">\(Az\le b\,\mathbf1^\top z\)</span> e alla fine <span class="math inline">\(w=z/(\mathbf 1^\top z)\)</span>. Il problema trasformato è quadratico convesso. Il caso senza eccessi positivi richiede un trattamento diverso: il protocollo verifica la condizione prima di usare questa trasformazione.</p>
+<section id="sec-codice-sharpe" class="level3" data-number="4.4.1">
+<h3 data-number="4.4.1" class="anchored" data-anchor-id="sec-codice-sharpe"><span class="header-section-number">4.4.1</span> Codice Python: massimo Sharpe</h3>
+<p>Il vincolo normalizzato è sul rendimento in eccesso positivo. I cap e il floor vengono omogeneizzati insieme nell’espressione domain.A - domain.b[:, None]. Il riscalamento per 0,10 non cambia l’ottimo.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> max_sharpe(mu, cov, domain):</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Positive-excess Sharpe solved by an equivalent convex program."""</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    c<span class="op">=</span>cov<span class="op">/</span>(np.trace(cov)<span class="op">/</span><span class="bu">len</span>(mu))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    excess<span class="op">=</span>(mu<span class="op">-</span>RF)<span class="op">/</span><span class="fl">.10</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span>domain.max_weights</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> excess<span class="op">@</span>x<span class="op">&lt;=</span><span class="fl">1e-10</span>:</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"No positive excess return in this domain."</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Charnes–Cooper normalization: z has excess 1 in the rescaled units.</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    z<span class="op">=</span>_solve(<span class="kw">lambda</span> z: <span class="fl">.5</span><span class="op">*</span>z<span class="op">@</span>c<span class="op">@</span>z, <span class="kw">lambda</span> z:c<span class="op">@</span>z,x<span class="op">/</span>(excess<span class="op">@</span>x),</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>             domain.A<span class="op">-</span>domain.b[:,<span class="va">None</span>],np.zeros(<span class="bu">len</span>(domain.b)),excess,<span class="fl">1.</span>)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> z<span class="op">/</span>z.<span class="bu">sum</span>()</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="5f7ece6a" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>sharpe_weights <span class="op">=</span> solve_each(<span class="kw">lambda</span> dom: max_sharpe(annual_mean, raw, dom))</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>weights_by_mandate(sharpe_weights, <span class="st">"Massimo Sharpe: pesi per mandato (%)"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Massimo Sharpe: pesi per mandato (%)">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">BIL</th>
+<td>98.46</td>
+<td>10.00</td>
+<td>50.00</td>
+<td>60.01</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">DBC</th>
+<td>0.28</td>
+<td>10.00</td>
+<td>4.14</td>
+<td>3.53</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">EEM</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">EFA</th>
+<td>0.00</td>
+<td>6.06</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>6.06</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">GLD</th>
+<td>0.39</td>
+<td>10.00</td>
+<td>9.60</td>
+<td>12.56</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">HYG</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">IEF</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">IWM</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">QQQ</th>
+<td>0.13</td>
+<td>3.94</td>
+<td>0.00</td>
+<td>0.73</td>
+<td>3.94</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SHY</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>16.60</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">SPY</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>3.14</td>
+<td>2.36</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">TLT</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">VNQ</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">XLE</th>
+<td>0.08</td>
+<td>10.00</td>
+<td>3.40</td>
+<td>4.77</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">XLF</th>
+<td>0.67</td>
+<td>10.00</td>
+<td>13.12</td>
+<td>16.03</td>
+<td>10.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
 </section>
 <section id="sec-vincoli-allocazione" class="level2" data-number="4.5">
 <h2 data-number="4.5" class="anchored" data-anchor-id="sec-vincoli-allocazione"><span class="header-section-number">4.5</span> I quattro mandati aggiuntivi e il test di fattibilità</h2>
@@ -340,30 +883,30 @@ E[u(1+r_p)]=\mu_{p,d}-\frac{\gamma}{2}
 <li><strong>Combinazione 1+2+3:</strong> tutti i vincoli contemporaneamente, con budget pieno. Prima si verifica se i pesi possono sommare a 100%; solo dopo si controlla il massimo rendimento atteso ottenibile nell’insieme risultante.</li>
 </ol>
 <p>Il test è un <strong>programma lineare</strong>: massimizziamo la somma investibile sotto i soli cap, poi imponiamo <span class="math inline">\(\mathbf1^\top w=1\)</span> e massimizziamo <span class="math inline">\(w^\top\widehat\mu\)</span>. Non rilassiamo vincoli, non sostituiamo pesi di un altro allocatore e non mostriamo una torta quando non esiste un portafoglio. Distinguere il vincolo attivo dal vincolo incompatibile evita di attribuire a una procedura numerica un problema del mandato.</p>
-<div id="d95d941d" class="cell" data-execution_count="2">
+<div id="375961cf" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> study(r)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>names, mu, matrices, domains, frontiers, cases <span class="op">=</span> data</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>family <span class="op">=</span> pd.DataFrame({<span class="st">"ETF"</span>:names, <span class="st">"Famiglia"</span>:[UNIVERSE[k][<span class="dv">0</span>] <span class="cf">for</span> k <span class="kw">in</span> names]})</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>family_table<span class="op">=</span>family.groupby(<span class="st">"Famiglia"</span>,sort<span class="op">=</span><span class="va">False</span>)[<span class="st">"ETF"</span>].agg([(<span class="st">"ETF"</span>,<span class="st">", "</span>.join),(<span class="st">"Numero"</span>,<span class="bu">len</span>)])</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>family_table[<span class="st">"Somma cap ETF (%)"</span>] <span class="op">=</span> <span class="dv">10</span><span class="op">*</span>family_table[<span class="st">"Numero"</span>]</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>family_table[<span class="st">"Cap famiglia (%)"</span>] <span class="op">=</span> <span class="dv">50</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>family_table[<span class="st">"Cap con entrambi (%)"</span>] <span class="op">=</span> np.minimum(family_table[<span class="st">"Somma cap ETF (%)"</span>],<span class="dv">50</span>)</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>table(family_table,<span class="st">"Famiglie economiche e cap simultanei"</span>)</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>status_label<span class="op">=</span>{<span class="st">"ok"</span>:<span class="st">"Ammissibile"</span>,<span class="st">"budget"</span>:<span class="st">"Budget incompatibile"</span>,<span class="st">"target"</span>:<span class="st">"Obiettivo incompatibile"</span>}</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>feasibility <span class="op">=</span> pd.DataFrame([{</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mandato"</span>:MODES[m],<span class="st">"Capacità dei cap (%)"</span>:<span class="dv">100</span><span class="op">*</span>v.capacity,</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Massimo rendimento con budget pieno (%)"</span>:<span class="va">None</span> <span class="cf">if</span> v.max_return <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> <span class="dv">100</span><span class="op">*</span>v.max_return,</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Stato"</span>:status_label[v.status]} <span class="cf">for</span> m,v <span class="kw">in</span> domains.items()]).set_index(<span class="st">"Mandato"</span>)</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>table(feasibility,<span class="st">"Diagnostica di fattibilità dei cinque mandati"</span>)</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>combined<span class="op">=</span>domains[<span class="st">"all"</span>]</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>display(Markdown(<span class="ss">f"**Esito della combinazione:** con i cap il settore azionario arriva al 50%, "</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"i governativi USA al 30% (tre ETF da massimo 10%) e le cinque famiglie con un ETF "</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>                 <span class="ss">f"al 50% complessivo. La capacità nominale è **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>combined<span class="sc">.</span>capacity<span class="sc">:.0f}</span><span class="ss">%**: "</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"basta quindi a finanziare il budget del 100%, senza significare che si investa più del capitale. "</span></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>                 <span class="ss">f"Con budget pieno il massimo rendimento atteso consentito dai cap è **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>combined<span class="sc">.</span>max_return<span class="sc">:.2f}</span><span class="ss">%**, "</span></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"perciò la soglia del 10% è raggiungibile **nel modello**."</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> study(r)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>names, mu, matrices, domains, frontiers, cases <span class="op">=</span> data</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>family <span class="op">=</span> pd.DataFrame({<span class="st">"ETF"</span>:names, <span class="st">"Famiglia"</span>:[UNIVERSE[k][<span class="dv">0</span>] <span class="cf">for</span> k <span class="kw">in</span> names]})</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>family_table<span class="op">=</span>family.groupby(<span class="st">"Famiglia"</span>,sort<span class="op">=</span><span class="va">False</span>)[<span class="st">"ETF"</span>].agg([(<span class="st">"ETF"</span>,<span class="st">", "</span>.join),(<span class="st">"Numero"</span>,<span class="bu">len</span>)])</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>family_table[<span class="st">"Somma cap ETF (%)"</span>] <span class="op">=</span> <span class="dv">10</span><span class="op">*</span>family_table[<span class="st">"Numero"</span>]</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>family_table[<span class="st">"Cap famiglia (%)"</span>] <span class="op">=</span> <span class="dv">50</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>family_table[<span class="st">"Cap con entrambi (%)"</span>] <span class="op">=</span> np.minimum(family_table[<span class="st">"Somma cap ETF (%)"</span>],<span class="dv">50</span>)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>table(family_table,<span class="st">"Famiglie economiche e cap simultanei"</span>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>status_label<span class="op">=</span>{<span class="st">"ok"</span>:<span class="st">"Ammissibile"</span>,<span class="st">"budget"</span>:<span class="st">"Budget incompatibile"</span>,<span class="st">"target"</span>:<span class="st">"Obiettivo incompatibile"</span>}</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>feasibility <span class="op">=</span> pd.DataFrame([{</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mandato"</span>:MODES[m],<span class="st">"Capacità dei cap (%)"</span>:<span class="dv">100</span><span class="op">*</span>v.capacity,</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Massimo rendimento con budget pieno (%)"</span>:<span class="va">None</span> <span class="cf">if</span> v.max_return <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> <span class="dv">100</span><span class="op">*</span>v.max_return,</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Stato"</span>:status_label[v.status]} <span class="cf">for</span> m,v <span class="kw">in</span> domains.items()]).set_index(<span class="st">"Mandato"</span>)</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>table(feasibility,<span class="st">"Diagnostica di fattibilità dei cinque mandati"</span>)</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>combined<span class="op">=</span>domains[<span class="st">"all"</span>]</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>display(Markdown(<span class="ss">f"**Esito della combinazione:** con i cap il settore azionario arriva al 50%, "</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"i governativi USA al 30% (tre ETF da massimo 10%) e le cinque famiglie con un ETF "</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>                 <span class="ss">f"al 50% complessivo. La capacità nominale è **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>combined<span class="sc">.</span>capacity<span class="sc">:.0f}</span><span class="ss">%**: "</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"basta quindi a finanziare il budget del 100%, senza significare che si investa più del capitale. "</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>                 <span class="ss">f"Con budget pieno il massimo rendimento atteso consentito dai cap è **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>combined<span class="sc">.</span>max_return<span class="sc">:.2f}</span><span class="ss">%**, "</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"perciò la soglia del 10% è raggiungibile **nel modello**."</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div class="table-responsive" tabindex="0" role="region" aria-label="Famiglie economiche e cap simultanei">
@@ -503,6 +1046,109 @@ E[u(1+r_p)]=\mu_{p,d}-\frac{\gamma}{2}
 <p><strong>Esito della combinazione:</strong> con i cap il settore azionario arriva al 50%, i governativi USA al 30% (tre ETF da massimo 10%) e le cinque famiglie con un ETF al 50% complessivo. La capacità nominale è <strong>130%</strong>: basta quindi a finanziare il budget del 100%, senza significare che si investa più del capitale. Con budget pieno il massimo rendimento atteso consentito dai cap è <strong>14.11%</strong>, perciò la soglia del 10% è raggiungibile <strong>nel modello</strong>.</p>
 </div>
 </div>
+<section id="sec-codice-mandato" class="level3" data-number="4.5.1">
+<h3 data-number="4.5.1" class="anchored" data-anchor-id="sec-codice-mandato"><span class="header-section-number">4.5.1</span> Codice Python comune: fattibilità, vincoli e solver</h3>
+<p><code>make_domain</code> costruisce <span class="math inline">\(Aw\le q\)</span> e ottiene con HiGHS sia un punto ammissibile sia il massimo rendimento possibile. Il floor viene aggiunto come <span class="math inline">\(-\widehat\mu^\top w/0{,}10\le-1\)</span>. Il mandato libero ha una matrice <span class="math inline">\(A\)</span> senza righe aggiuntive; il budget pieno e il long-only restano attivi. Nelle ottimizzazioni convesse <code>_solve</code> passa obiettivo, gradiente, uguaglianza e disuguaglianze a SLSQP. Se la ricerca non si chiude regolarmente, il problema lineare sulla funzione linearizzata controlla il divario di ottimalità prima di accettare il candidato. Il simbolo <code>b</code> nel solver indica i limiti delle disuguaglianze, non il benchmark EW.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Implementazione comune: Domain, make_domain e solver
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Domain:</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    A: np.ndarray</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    b: np.ndarray</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    names: <span class="bu">list</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    capacity: <span class="bu">float</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    max_return: <span class="bu">float</span> <span class="op">|</span> <span class="va">None</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    seed: np.ndarray <span class="op">|</span> <span class="va">None</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    max_weights: np.ndarray <span class="op">|</span> <span class="va">None</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    status: <span class="bu">str</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> make_domain(mu, names, regime):</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    mu<span class="op">=</span>np.asarray(mu)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    d<span class="op">=</span><span class="bu">len</span>(names)</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    a,b,labels<span class="op">=</span>[],[],[]</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> regime <span class="kw">in</span> {<span class="st">"etf"</span>,<span class="st">"all"</span>}:</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>        a.extend(np.eye(d))<span class="op">;</span> b.extend([<span class="fl">.10</span>]<span class="op">*</span>d)<span class="op">;</span> labels.extend(names)</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> regime <span class="kw">in</span> {<span class="st">"family"</span>,<span class="st">"all"</span>}:</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>        fs<span class="op">=</span>[UNIVERSE[k][<span class="dv">0</span>] <span class="cf">for</span> k <span class="kw">in</span> names]</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> f <span class="kw">in</span> <span class="bu">dict</span>.fromkeys(fs):</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>            a.append([<span class="bu">int</span>(g<span class="op">==</span>f) <span class="cf">for</span> g <span class="kw">in</span> fs])<span class="op">;</span> b.append(<span class="fl">.50</span>)<span class="op">;</span>labels.append(f)</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    A<span class="op">=</span>np.asarray(a,dtype<span class="op">=</span><span class="bu">float</span>).reshape(<span class="op">-</span><span class="dv">1</span>,d)<span class="op">;</span> B<span class="op">=</span>np.asarray(b,dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>    ub<span class="op">=</span>A <span class="cf">if</span> <span class="bu">len</span>(A) <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    rhs<span class="op">=</span>B <span class="cf">if</span> <span class="bu">len</span>(B) <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    eq<span class="op">=</span>np.ones((<span class="dv">1</span>,d))</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    <span class="co"># With no caps, budget alone gives a nominal capacity of 100%.</span></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    cap<span class="op">=</span>linprog(<span class="op">-</span>eq[<span class="dv">0</span>],A_ub<span class="op">=</span>ub,b_ub<span class="op">=</span>rhs,bounds<span class="op">=</span>(<span class="dv">0</span>,<span class="va">None</span>),method<span class="op">=</span><span class="st">"highs"</span>) <span class="cf">if</span> <span class="bu">len</span>(A) <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>    capacity<span class="op">=-</span><span class="bu">float</span>(cap.fun) <span class="cf">if</span> cap <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="kw">and</span> cap.success <span class="cf">else</span> <span class="fl">1.</span></span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>    lp<span class="op">=</span>linprog(<span class="op">-</span>mu,A_ub<span class="op">=</span>ub,b_ub<span class="op">=</span>rhs,A_eq<span class="op">=</span>eq,b_eq<span class="op">=</span>[<span class="fl">1.</span>],bounds<span class="op">=</span>(<span class="dv">0</span>,<span class="va">None</span>),method<span class="op">=</span><span class="st">"highs"</span>)</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>    target<span class="op">=</span>regime <span class="kw">in</span> {<span class="st">"floor"</span>,<span class="st">"all"</span>}</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> out(maxret, seed, maxw, status):</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>        z<span class="op">=</span>np.vstack([A,<span class="op">-</span>mu<span class="op">/</span><span class="fl">.10</span>]) <span class="cf">if</span> target <span class="cf">else</span> A</span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>        q<span class="op">=</span>np.r_[B,<span class="op">-</span><span class="fl">1.</span>] <span class="cf">if</span> target <span class="cf">else</span> B</span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Domain(z,q,labels<span class="op">+</span>([<span class="st">"Rendimento atteso minimo"</span>] <span class="cf">if</span> target <span class="cf">else</span> []),</span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>                      capacity,maxret,seed,maxw,status)</span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> lp.success:</span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> lp.status<span class="op">!=</span><span class="dv">2</span>:</span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="ss">f"Feasibility LP: </span><span class="sc">{</span>lp<span class="sc">.</span>message<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> out(<span class="va">None</span>,<span class="va">None</span>,<span class="va">None</span>,<span class="st">"budget"</span>)</span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>    maxret<span class="op">=</span><span class="bu">float</span>(mu<span class="op">@</span>lp.x)</span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> target <span class="kw">and</span> maxret<span class="op">&lt;</span><span class="fl">.10</span><span class="op">-</span><span class="fl">1e-10</span>:</span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> out(maxret,<span class="va">None</span>,lp.x,<span class="st">"target"</span>)</span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a>    preferred<span class="op">=</span>np.full(d,<span class="dv">1</span><span class="op">/</span>d)</span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a>    E<span class="op">=</span>np.vstack([A,<span class="op">-</span>mu<span class="op">/</span><span class="fl">.10</span>]) <span class="cf">if</span> target <span class="cf">else</span> A</span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a>    F<span class="op">=</span>np.r_[B,<span class="op">-</span><span class="fl">1.</span>] <span class="cf">if</span> target <span class="cf">else</span> B</span>
+<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(E) <span class="kw">and</span> np.<span class="bu">any</span>(E<span class="op">@</span>preferred<span class="op">&gt;</span>F<span class="op">+</span><span class="fl">1e-10</span>):</span>
+<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a>        feasible<span class="op">=</span>linprog(np.zeros(d),A_ub<span class="op">=</span>E,b_ub<span class="op">=</span>F,A_eq<span class="op">=</span>eq,b_eq<span class="op">=</span>[<span class="fl">1.</span>],bounds<span class="op">=</span>(<span class="dv">0</span>,<span class="va">None</span>),method<span class="op">=</span><span class="st">"highs"</span>)</span>
+<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> feasible.success:</span>
+<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="ss">f"Feasible point LP: </span><span class="sc">{</span>feasible<span class="sc">.</span>message<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a>        preferred<span class="op">=</span>feasible.x</span>
+<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out(maxret,preferred,lp.x,<span class="st">"ok"</span>)</span>
+<span id="cb12-52"><a href="#cb12-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-53"><a href="#cb12-53" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _solve(fun,jac,x,A,b,e,rhs):</span>
+<span id="cb12-54"><a href="#cb12-54" aria-hidden="true" tabindex="-1"></a>    cons<span class="op">=</span>[{<span class="st">"type"</span>:<span class="st">"eq"</span>,<span class="st">"fun"</span>:<span class="kw">lambda</span> v: e<span class="op">@</span>v<span class="op">-</span>rhs,<span class="st">"jac"</span>:<span class="kw">lambda</span> v:e}]</span>
+<span id="cb12-55"><a href="#cb12-55" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(A):</span>
+<span id="cb12-56"><a href="#cb12-56" aria-hidden="true" tabindex="-1"></a>        cons.append({<span class="st">"type"</span>:<span class="st">"ineq"</span>,<span class="st">"fun"</span>:<span class="kw">lambda</span> v:b<span class="op">-</span>A<span class="op">@</span>v,<span class="st">"jac"</span>:<span class="kw">lambda</span> v:<span class="op">-</span>A})</span>
+<span id="cb12-57"><a href="#cb12-57" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> feasible(v):</span>
+<span id="cb12-58"><a href="#cb12-58" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (np.isfinite(v).<span class="bu">all</span>() <span class="kw">and</span> v.<span class="bu">min</span>()<span class="op">&gt;=-</span><span class="fl">2e-7</span> <span class="kw">and</span> <span class="bu">abs</span>(e<span class="op">@</span>v<span class="op">-</span>rhs)<span class="op">&lt;=</span><span class="fl">2e-7</span></span>
+<span id="cb12-59"><a href="#cb12-59" aria-hidden="true" tabindex="-1"></a>                <span class="kw">and</span> (<span class="kw">not</span> <span class="bu">len</span>(A) <span class="kw">or</span> np.<span class="bu">max</span>(A<span class="op">@</span>v<span class="op">-</span>b)<span class="op">&lt;=</span><span class="fl">2e-7</span>))</span>
+<span id="cb12-60"><a href="#cb12-60" aria-hidden="true" tabindex="-1"></a>    fit<span class="op">=</span>minimize(fun,x,jac<span class="op">=</span>jac,method<span class="op">=</span><span class="st">"SLSQP"</span>,</span>
+<span id="cb12-61"><a href="#cb12-61" aria-hidden="true" tabindex="-1"></a>                 bounds<span class="op">=</span>[(<span class="dv">0</span>,<span class="va">None</span>)]<span class="op">*</span><span class="bu">len</span>(x),constraints<span class="op">=</span>cons,</span>
+<span id="cb12-62"><a href="#cb12-62" aria-hidden="true" tabindex="-1"></a>                 options<span class="op">=</span>{<span class="st">"maxiter"</span>:<span class="dv">700</span>,<span class="st">"ftol"</span>:<span class="fl">2e-12</span>})</span>
+<span id="cb12-63"><a href="#cb12-63" aria-hidden="true" tabindex="-1"></a>    candidates<span class="op">=</span>[fit.x,x]</span>
+<span id="cb12-64"><a href="#cb12-64" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> fit.success <span class="kw">and</span> feasible(fit.x) <span class="kw">and</span> fun(fit.x)<span class="op">&lt;=</span>fun(x)<span class="op">+</span><span class="fl">1e-8</span>:</span>
+<span id="cb12-65"><a href="#cb12-65" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> fit.x</span>
+<span id="cb12-66"><a href="#cb12-66" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Active faces can make the line search report failure even at the optimum.</span></span>
+<span id="cb12-67"><a href="#cb12-67" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Convexity yields a certificate from the linearization over the same mandate.</span></span>
+<span id="cb12-68"><a href="#cb12-68" aria-hidden="true" tabindex="-1"></a>    retry<span class="op">=</span>minimize(fun,fit.x <span class="cf">if</span> feasible(fit.x) <span class="cf">else</span> x,jac<span class="op">=</span>jac,method<span class="op">=</span><span class="st">"SLSQP"</span>,</span>
+<span id="cb12-69"><a href="#cb12-69" aria-hidden="true" tabindex="-1"></a>                   bounds<span class="op">=</span>[(<span class="dv">0</span>,<span class="va">None</span>)]<span class="op">*</span><span class="bu">len</span>(x),constraints<span class="op">=</span>cons,</span>
+<span id="cb12-70"><a href="#cb12-70" aria-hidden="true" tabindex="-1"></a>                   options<span class="op">=</span>{<span class="st">"maxiter"</span>:<span class="dv">800</span>,<span class="st">"ftol"</span>:<span class="fl">1e-10</span>})</span>
+<span id="cb12-71"><a href="#cb12-71" aria-hidden="true" tabindex="-1"></a>    candidates.append(retry.x)</span>
+<span id="cb12-72"><a href="#cb12-72" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> v <span class="kw">in</span> <span class="bu">sorted</span>((v <span class="cf">for</span> v <span class="kw">in</span> candidates <span class="cf">if</span> feasible(v)),key<span class="op">=</span>fun):</span>
+<span id="cb12-73"><a href="#cb12-73" aria-hidden="true" tabindex="-1"></a>        g<span class="op">=</span>jac(v)</span>
+<span id="cb12-74"><a href="#cb12-74" aria-hidden="true" tabindex="-1"></a>        lb<span class="op">=</span>linprog(g,A_ub<span class="op">=</span>A <span class="cf">if</span> <span class="bu">len</span>(A) <span class="cf">else</span> <span class="va">None</span>,b_ub<span class="op">=</span>b <span class="cf">if</span> <span class="bu">len</span>(A) <span class="cf">else</span> <span class="va">None</span>,</span>
+<span id="cb12-75"><a href="#cb12-75" aria-hidden="true" tabindex="-1"></a>                   A_eq<span class="op">=</span>np.atleast_2d(e),b_eq<span class="op">=</span>[rhs],bounds<span class="op">=</span>(<span class="dv">0</span>,<span class="va">None</span>),method<span class="op">=</span><span class="st">"highs"</span>)</span>
+<span id="cb12-76"><a href="#cb12-76" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> lb.success <span class="kw">and</span> g<span class="op">@</span>v<span class="op">-</span>lb.fun<span class="op">&lt;=</span><span class="fl">2e-8</span><span class="op">*</span><span class="bu">max</span>(<span class="fl">1.</span>,<span class="bu">abs</span>(fun(v))) <span class="kw">and</span> fun(v)<span class="op">&lt;=</span>fun(x)<span class="op">+</span><span class="fl">1e-8</span>:</span>
+<span id="cb12-77"><a href="#cb12-77" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> v</span>
+<span id="cb12-78"><a href="#cb12-78" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="ss">f"Optimization not certified feasible: </span><span class="sc">{</span>fit<span class="sc">.</span>message<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>Per eseguire le definizioni copiate in un file separato, oltre a NumPy servono gli import comuni qui sotto. <code>UNIVERSE</code> è la mappa ETF → famiglia già usata nel Capitolo 2. Gli esempi eseguiti sopra e sotto usano i moduli del libro e la stessa funzione di accesso ai prezzi Yahoo Finance.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dataclasses <span class="im">import</span> dataclass</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> linprog, minimize</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> etf15_universe <span class="im">import</span> UNIVERSE</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>YEAR, RF, GAMMA <span class="op">=</span> <span class="dv">252</span>, <span class="fl">0.04</span>, <span class="fl">4.0</span></span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
 </section>
 <section id="sec-minima-varianza" class="level2" data-number="4.6">
 <h2 data-number="4.6" class="anchored" data-anchor-id="sec-minima-varianza"><span class="header-section-number">4.6</span> Minima varianza: perché non usa la media e perché i pesi possono muoversi</h2>
@@ -561,16 +1207,104 @@ w_{\rm GMV}=\frac{\widehat\Sigma_a^{-1}\mathbf1}
 </table>
 <p>La teoria e le formule esatte sono nel <a href="../capitoli/02-laboratorio-15-etf.html#sec-stimatori-covarianza">Capitolo 2</a>. A parità di asset e pesi, Figure e torte di ogni MinVar usano la <strong>stessa matrice selezionata</strong> per frontiera, volatilità e contributi. Per non confondere rischio residuo di modello e rischio sulle posizioni, la tabella di sintesi aggiunge anche la volatilità ricalcolata con <strong>Raw</strong>, che offre un riferimento comune, non una misura certa del rischio futuro.</p>
 </section>
-<section id="un-controllo-di-stabilità-su-due-metà-cronologiche" class="level3" data-number="4.6.2">
-<h3 data-number="4.6.2" class="anchored" data-anchor-id="un-controllo-di-stabilità-su-due-metà-cronologiche"><span class="header-section-number">4.6.2</span> Un controllo di stabilità su due metà cronologiche</h3>
-<p>Dividiamo le 756 sedute in due blocchi da 378. Stimiamo i pesi separatamente sui due periodi. La quantità <span class="math inline">\(\tfrac12\sum_i |w_{i,2}-w_{i,1}|\)</span> misura quanto capitale andrebbe scambiato tra i due <em>target</em>, ignorando deriva e costi. Per il controllo successivo applichiamo <strong>i pesi del primo blocco</strong>, tenuti fissi nel calcolo giornaliero, ai rendimenti del secondo e ne annualizziamo la volatilità. Sono un confronto cronologico e un indicatore di stabilità, non un backtest netto. Non includiamo i mandati dipendenti dalle medie perché qui vogliamo isolare i cambiamenti di covarianza.</p>
-<div id="fdbb6f0f" class="cell" data-execution_count="3">
+<section id="sec-codice-minvar" class="level3" data-number="4.6.2">
+<h3 data-number="4.6.2" class="anchored" data-anchor-id="sec-codice-minvar"><span class="header-section-number">4.6.2</span> Codice Python: MinVar su Raw, LW, OAS, Diag50, RMT e RMT-DT</h3>
+<p>Una sola funzione minimizza la forma quadratica; cambiare la matrice cambia l’input, non l’algoritmo. L’esempio esegue tutte e sei le matrici sui cinque mandati. La volatilità della tabella è misurata con la matrice che ha generato i pesi, non con una metrica indipendente.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> minimum_variance(cov, domain):</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Only cov enters the objective; any floor is already in domain.A."""</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    c<span class="op">=</span>cov<span class="op">/</span>(np.trace(cov)<span class="op">/</span><span class="bu">len</span>(cov))</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> _solve(<span class="kw">lambda</span> w:<span class="fl">.5</span><span class="op">*</span>w<span class="op">@</span>c<span class="op">@</span>w,<span class="kw">lambda</span> w:c<span class="op">@</span>w,domain.seed,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>                  domain.A,domain.b,np.ones(<span class="bu">len</span>(cov)),<span class="fl">1.</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="bde834f0" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>stability<span class="op">=</span>pd.DataFrame(split_stability(r),columns<span class="op">=</span>[<span class="st">"Matrice"</span>,<span class="st">"Mandato"</span>,</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Differenza target (%)"</span>,<span class="st">"Vol. stimata 1º blocco (%)"</span>,<span class="st">"Vol. osservata 2º blocco (%)"</span>,</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Condizione 1º blocco"</span>,<span class="st">"Condizione 2º blocco"</span>])</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>table(stability.set_index([<span class="st">"Matrice"</span>,<span class="st">"Mandato"</span>]),<span class="st">"Sensibilità del minimo di varianza al campione"</span>,<span class="dv">2</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>minvar_weights <span class="op">=</span> {</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    name: solve_each(<span class="kw">lambda</span> dom: minimum_variance(cov, dom))</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name,cov <span class="kw">in</span> matrices.items()</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>minvar_vol <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    name: {MODES[key]: <span class="dv">100</span><span class="op">*</span>np.sqrt(w<span class="op">@</span>matrices[name]<span class="op">@</span>w) <span class="cf">if</span> w <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="cf">else</span> np.nan</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>           <span class="cf">for</span> key,w <span class="kw">in</span> result.items()}</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name,result <span class="kw">in</span> minvar_weights.items()</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>table(minvar_vol, <span class="st">"MinVar: volatilità annua di modello (%)"</span>, <span class="dv">3</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="MinVar: volatilità annua di modello (%)">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Raw</th>
+<th data-quarto-table-cell-role="th">LW</th>
+<th data-quarto-table-cell-role="th">OAS</th>
+<th data-quarto-table-cell-role="th">Diag50</th>
+<th data-quarto-table-cell-role="th">RMT</th>
+<th data-quarto-table-cell-role="th">RMT-DT</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<td>0.225</td>
+<td>2.029</td>
+<td>1.197</td>
+<td>0.225</td>
+<td>0.224</td>
+<td>0.065</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<td>6.395</td>
+<td>6.346</td>
+<td>6.379</td>
+<td>5.203</td>
+<td>6.348</td>
+<td>0.698</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<td>0.788</td>
+<td>2.030</td>
+<td>1.269</td>
+<td>0.796</td>
+<td>0.793</td>
+<td>0.065</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<td>4.901</td>
+<td>5.103</td>
+<td>4.963</td>
+<td>4.290</td>
+<td>5.185</td>
+<td>0.255</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+<td>6.395</td>
+<td>6.346</td>
+<td>6.379</td>
+<td>5.213</td>
+<td>6.381</td>
+<td>0.698</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="un-controllo-di-stabilità-su-due-metà-cronologiche" class="level3" data-number="4.6.3">
+<h3 data-number="4.6.3" class="anchored" data-anchor-id="un-controllo-di-stabilità-su-due-metà-cronologiche"><span class="header-section-number">4.6.3</span> Un controllo di stabilità su due metà cronologiche</h3>
+<p>Dividiamo le 756 sedute in due blocchi da 378. Stimiamo i pesi separatamente sui due periodi. La quantità <span class="math inline">\(\tfrac12\sum_i |w_{i,2}-w_{i,1}|\)</span> misura quanto capitale andrebbe scambiato tra i due <em>target</em>, ignorando deriva e costi. Per il controllo successivo applichiamo <strong>i pesi del primo blocco</strong>, tenuti fissi nel calcolo giornaliero, ai rendimenti del secondo e ne annualizziamo la volatilità. Sono un confronto cronologico e un indicatore di stabilità, non un backtest netto. Non includiamo i mandati dipendenti dalle medie perché qui vogliamo isolare i cambiamenti di covarianza.</p>
+<div id="3e90b22a" class="cell" data-execution_count="9">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>stability<span class="op">=</span>pd.DataFrame(split_stability(r),columns<span class="op">=</span>[<span class="st">"Matrice"</span>,<span class="st">"Mandato"</span>,</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Differenza target (%)"</span>,<span class="st">"Vol. stimata 1º blocco (%)"</span>,<span class="st">"Vol. osservata 2º blocco (%)"</span>,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Condizione 1º blocco"</span>,<span class="st">"Condizione 2º blocco"</span>])</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>table(stability.set_index([<span class="st">"Matrice"</span>,<span class="st">"Mandato"</span>]),<span class="st">"Sensibilità del minimo di varianza al campione"</span>,<span class="dv">2</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div class="table-responsive" tabindex="0" role="region" aria-label="Sensibilità del minimo di varianza al campione">
@@ -774,6 +1508,195 @@ RC_i=\frac{w_i(\Sigma w)_i}{\sqrt{w^\top\Sigma w}},
 <h4 data-number="4.7.1.1" class="anchored" data-anchor-id="erc-sotto-vincoli-budget-uguali-in-ingresso-contributi-non-necessariamente-uguali-in-uscita"><span class="header-section-number">4.7.1.1</span> ERC sotto vincoli: budget uguali in ingresso, contributi non necessariamente uguali in uscita</h4>
 <p>Trasformiamo ciascun vincolo lineare <span class="math inline">\(A_iw\le a_i\)</span> in <span class="math inline">\((A_i-a_i\mathbf1^\top)y\le0\)</span>. Questo conserva cap ETF, cap famiglia e floor di rendimento <strong>sugli stessi pesi normalizzati</strong>, senza rinormalizzare a posteriori un portafoglio tagliato. Il problema resta convesso e richiede almeno un portafoglio ammissibile con tutte le posizioni positive per il log. Quando un limite è attivo entrano i suoi moltiplicatori nelle condizioni del primo ordine; l’identità <span class="math inline">\(y_i(\Sigma y)_i=b_i\)</span> non vale più titolo per titolo. La somma Euler continua a tornare, ma le quote realizzate possono differire da 6,67% o diventare negative. È un <strong>risk budgeting vincolato con budget uguali</strong>, non una promessa di ERC esatto dopo il vincolo, né una minimizzazione della distanza tra quote Euler. Per le diverse formulazioni vincolate, si veda <a href="https://arxiv.org/abs/1902.05710">Richard e Roncalli</a>.</p>
 </section>
+<section id="sec-codice-erc" class="level4" data-number="4.7.1.2">
+<h4 data-number="4.7.1.2" class="anchored" data-anchor-id="sec-codice-erc"><span class="header-section-number">4.7.1.2</span> Codice Python: ERC libero e risk budgeting vincolato</h4>
+<p>La funzione trova prima un punto a pesi strettamente positivi con un programma lineare. SLSQP minimizza poi varianza meno log-budget nel dominio omogeneo. L’ultima parte controlla la stazionarietà: con vincoli attivi l’obiettivo resta il risk budgeting, ma i contributi non sono necessariamente uguali.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> erc_weights(cov, domain):</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Convex variance/log-budget formulation on homogeneous mandate."""</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    n<span class="op">=</span><span class="bu">len</span>(cov)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> domain.status<span class="op">!=</span><span class="st">"ok"</span>:</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    c<span class="op">=</span>np.asarray(cov,dtype<span class="op">=</span><span class="bu">float</span>)<span class="op">/</span>(np.trace(cov)<span class="op">/</span>n)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    budget<span class="op">=</span>np.full(n,<span class="dv">1</span><span class="op">/</span>n)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># True cap constraints on normalized weights become rows B y &lt;= 0.</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    B<span class="op">=</span>domain.A<span class="op">-</span>domain.b[:,<span class="va">None</span>]</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># LP obtains a strictly positive set of weights even near an active floor.</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    A<span class="op">=</span>np.vstack([np.column_stack([domain.A,np.zeros(<span class="bu">len</span>(domain.b))]),</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>                 np.column_stack([<span class="op">-</span>np.eye(n),np.ones(n)])])</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>    center<span class="op">=</span>linprog(np.r_[np.zeros(n),<span class="op">-</span><span class="fl">1.</span>],A_ub<span class="op">=</span>A,b_ub<span class="op">=</span>np.r_[domain.b,np.zeros(n)],</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>               A_eq<span class="op">=</span>np.atleast_2d(np.r_[np.ones(n),<span class="fl">0.</span>]),b_eq<span class="op">=</span>[<span class="fl">1.</span>],bounds<span class="op">=</span>(<span class="dv">0</span>,<span class="va">None</span>),method<span class="op">=</span><span class="st">"highs"</span>)</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> center.success <span class="kw">or</span> center.x[<span class="op">-</span><span class="dv">1</span>]<span class="op">&lt;=</span><span class="fl">1e-10</span>:</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"ERC richiede un portafoglio ammissibile a pesi strettamente positivi."</span>)</span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>    w<span class="op">=</span>center.x[:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>    y0<span class="op">=</span>w<span class="op">/</span>np.sqrt(w<span class="op">@</span>c<span class="op">@</span>w)</span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> f(y): <span class="cf">return</span> <span class="fl">.5</span><span class="op">*</span>y<span class="op">@</span>c<span class="op">@</span>y<span class="op">-</span>budget<span class="op">@</span>np.log(y)</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> grad(y): <span class="cf">return</span> c<span class="op">@</span>y<span class="op">-</span>budget<span class="op">/</span>y</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>    constraints<span class="op">=</span>[] <span class="cf">if</span> <span class="kw">not</span> <span class="bu">len</span>(B) <span class="cf">else</span> [</span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>        {<span class="st">"type"</span>:<span class="st">"ineq"</span>,<span class="st">"fun"</span>:<span class="kw">lambda</span> y:<span class="op">-</span>B<span class="op">@</span>y,<span class="st">"jac"</span>:<span class="kw">lambda</span> y:<span class="op">-</span>B}]</span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>    opt<span class="op">=</span>minimize(f,y0,jac<span class="op">=</span>grad,method<span class="op">=</span><span class="st">"SLSQP"</span>,bounds<span class="op">=</span>[(<span class="fl">1e-9</span>,<span class="va">None</span>)]<span class="op">*</span>n,</span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>                 constraints<span class="op">=</span>constraints,options<span class="op">=</span>{<span class="st">"ftol"</span>:<span class="fl">2e-13</span>,<span class="st">"maxiter"</span>:<span class="dv">1000</span>})</span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span>opt.x</span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>    w<span class="op">=</span>y<span class="op">/</span>y.<span class="bu">sum</span>()</span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Multipliers on the binding rows certify the convex first-order conditions.</span></span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a>    active<span class="op">=</span>B[np.<span class="bu">abs</span>(B<span class="op">@</span>y)<span class="op">&lt;=</span><span class="fl">5e-7</span>]</span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a>    g<span class="op">=</span>grad(y)</span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(active):</span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a>        <span class="im">from</span> scipy.optimize <span class="im">import</span> nnls</span>
+<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a>        mult,_<span class="op">=</span>nnls(active.T,<span class="op">-</span>g)</span>
+<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a>        stationarity<span class="op">=</span>np.linalg.norm(g<span class="op">+</span>active.T<span class="op">@</span>mult,<span class="bu">ord</span><span class="op">=</span>np.inf)</span>
+<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb17-35"><a href="#cb17-35" aria-hidden="true" tabindex="-1"></a>        stationarity<span class="op">=</span>np.linalg.norm(g,<span class="bu">ord</span><span class="op">=</span>np.inf)</span>
+<span id="cb17-36"><a href="#cb17-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (stationarity<span class="op">&gt;</span><span class="fl">2e-5</span> <span class="kw">or</span> (<span class="bu">len</span>(B) <span class="kw">and</span> (domain.A<span class="op">@</span>w<span class="op">-</span>domain.b).<span class="bu">max</span>()<span class="op">&gt;</span><span class="fl">2e-8</span>)</span>
+<span id="cb17-37"><a href="#cb17-37" aria-hidden="true" tabindex="-1"></a>            <span class="kw">or</span> <span class="kw">not</span> np.isfinite(w).<span class="bu">all</span>() <span class="kw">or</span> w.<span class="bu">min</span>()<span class="op">&lt;=</span><span class="dv">0</span>):</span>
+<span id="cb17-38"><a href="#cb17-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="ss">f"ERC certificate failed: </span><span class="sc">{</span>opt<span class="sc">.</span>message<span class="sc">}</span><span class="ss">; residual=</span><span class="sc">{</span>stationarity<span class="sc">:.3g}</span><span class="ss">"</span>)</span>
+<span id="cb17-39"><a href="#cb17-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> w</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="021a26cf" class="cell" data-execution_count="10">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> risk_parity_lab <span class="im">import</span> erc_weights</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>erc_code <span class="op">=</span> solve_each(<span class="kw">lambda</span> dom: erc_weights(raw, dom))</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>weights_by_mandate(erc_code, <span class="st">"Risk parity ERC: pesi per mandato (%)"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Risk parity ERC: pesi per mandato (%)">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">BIL</th>
+<td>84.89</td>
+<td>10.00</td>
+<td>50.00</td>
+<td>16.16</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">DBC</th>
+<td>0.97</td>
+<td>10.00</td>
+<td>2.82</td>
+<td>7.87</td>
+<td>9.71</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">EEM</th>
+<td>0.37</td>
+<td>3.69</td>
+<td>1.03</td>
+<td>3.37</td>
+<td>3.65</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">EFA</th>
+<td>0.43</td>
+<td>4.45</td>
+<td>1.19</td>
+<td>4.06</td>
+<td>4.38</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">GLD</th>
+<td>0.45</td>
+<td>5.05</td>
+<td>1.27</td>
+<td>6.47</td>
+<td>5.46</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">HYG</th>
+<td>1.24</td>
+<td>10.00</td>
+<td>3.60</td>
+<td>7.89</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">IEF</th>
+<td>1.69</td>
+<td>10.00</td>
+<td>4.77</td>
+<td>9.02</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">IWM</th>
+<td>0.32</td>
+<td>3.11</td>
+<td>0.89</td>
+<td>2.95</td>
+<td>3.11</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">QQQ</th>
+<td>0.37</td>
+<td>3.56</td>
+<td>1.04</td>
+<td>3.67</td>
+<td>3.65</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SHY</th>
+<td>6.52</td>
+<td>10.00</td>
+<td>25.65</td>
+<td>13.08</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">SPY</th>
+<td>0.44</td>
+<td>4.40</td>
+<td>1.23</td>
+<td>4.41</td>
+<td>4.46</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">TLT</th>
+<td>0.83</td>
+<td>10.00</td>
+<td>2.25</td>
+<td>5.49</td>
+<td>9.79</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">VNQ</th>
+<td>0.45</td>
+<td>5.22</td>
+<td>1.28</td>
+<td>4.11</td>
+<td>4.88</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">XLE</th>
+<td>0.51</td>
+<td>5.00</td>
+<td>1.47</td>
+<td>5.37</td>
+<td>5.17</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">XLF</th>
+<td>0.53</td>
+<td>5.52</td>
+<td>1.50</td>
+<td>6.08</td>
+<td>5.73</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
 </section>
 <section id="sec-hrp" class="level3" data-number="4.7.2">
 <h3 data-number="4.7.2" class="anchored" data-anchor-id="sec-hrp"><span class="header-section-number">4.7.2</span> HRP: organizzare le dipendenze prima di assegnare i pesi</h3>
@@ -792,21 +1715,21 @@ w^{\rm HRP,vincolato}=\arg\min_{w\in\mathcal W}\;
 \tfrac12\sum_i(w_i-w_i^{\rm HRP})^2.
 \]</span></p>
 <p>È una <strong>proiezione euclidea sui pesi</strong>, non una nuova bisezione né la minimizzazione della variazione dei contributi Euler. Se i pesi HRP originali sono già ammissibili, non cambiano. Altrimenti la soluzione minimizza lo spostamento quadratico necessario per rispettare simultaneamente i limiti, ma può alterare i rapporti fra i cluster. Il floor non modifica la gerarchia: modifica solo la proiezione. In particolare, fissare i pesi eccedenti a 10% e rinormalizzare gli altri può violare altri cap o l’obiettivo; non lo facciamo.</p>
-<div id="cell-fig-hrp-dendrogramma" class="cell" data-execution_count="4">
+<div id="cell-fig-hrp-dendrogramma" class="cell" data-execution_count="11">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.cluster.hierarchy <span class="im">import</span> dendrogram</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> risk_parity_lab <span class="im">import</span> hierarchy</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>tree, ordered <span class="op">=</span> hierarchy(matrices[<span class="st">"Raw"</span>])</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>fig, axis <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>,<span class="fl">5.25</span>), layout<span class="op">=</span><span class="st">"constrained"</span>)</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>dendrogram(tree, labels<span class="op">=</span>names, orientation<span class="op">=</span><span class="st">"right"</span>, ax<span class="op">=</span>axis, leaf_font_size<span class="op">=</span><span class="dv">9</span>,</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>           above_threshold_color<span class="op">=</span><span class="st">"#235d89"</span>, color_threshold<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>axis.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Distanza di correlazione al collegamento"</span>, title<span class="op">=</span><span class="st">"HRP · albero single linkage (Raw)"</span>)</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>axis.grid(axis<span class="op">=</span><span class="st">"x"</span>,alpha<span class="op">=</span><span class="fl">.22</span>)</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>plt.close(fig)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.cluster.hierarchy <span class="im">import</span> dendrogram</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> risk_parity_lab <span class="im">import</span> hierarchy</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>tree, ordered <span class="op">=</span> hierarchy(matrices[<span class="st">"Raw"</span>])</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>fig, axis <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>,<span class="fl">5.25</span>), layout<span class="op">=</span><span class="st">"constrained"</span>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>dendrogram(tree, labels<span class="op">=</span>names, orientation<span class="op">=</span><span class="st">"right"</span>, ax<span class="op">=</span>axis, leaf_font_size<span class="op">=</span><span class="dv">9</span>,</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>           above_threshold_color<span class="op">=</span><span class="st">"#235d89"</span>, color_threshold<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>axis.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Distanza di correlazione al collegamento"</span>, title<span class="op">=</span><span class="st">"HRP · albero single linkage (Raw)"</span>)</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>axis.grid(axis<span class="op">=</span><span class="st">"x"</span>,alpha<span class="op">=</span><span class="fl">.22</span>)</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>plt.close(fig)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-hrp-dendrogramma" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Dendrogramma dei 15 ETF in base alla distanza di correlazione.">
@@ -822,38 +1745,230 @@ Figura&nbsp;4.1
 </div>
 </div>
 </section>
+<section id="sec-codice-hrp" class="level4" data-number="4.7.2.2">
+<h4 data-number="4.7.2.2" class="anchored" data-anchor-id="sec-codice-hrp"><span class="header-section-number">4.7.2.2</span> Codice Python: HRP libero e proiezione vincolata</h4>
+<p>La funzione hierarchy calcola l’ordine dell’albero. La bisezione assegna il capitale ai sotto-cluster; project_hrp conserva quei pesi se sono ammissibili e minimizza la distanza euclidea dal riferimento altrimenti.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> hierarchy(cov):</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    c<span class="op">=</span>np.asarray(cov,dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    vol<span class="op">=</span>np.sqrt(np.diag(c))</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    corr<span class="op">=</span>np.clip(c<span class="op">/</span>np.outer(vol,vol),<span class="op">-</span><span class="dv">1</span>,<span class="dv">1</span>)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    distance<span class="op">=</span>np.sqrt(np.maximum(<span class="dv">0</span>,(<span class="dv">1</span><span class="op">-</span>corr)<span class="op">/</span><span class="dv">2</span>))</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    distance<span class="op">=</span>(distance<span class="op">+</span>distance.T)<span class="op">/</span><span class="dv">2</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    np.fill_diagonal(distance,<span class="dv">0</span>)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    tree<span class="op">=</span>linkage(squareform(distance,checks<span class="op">=</span><span class="va">True</span>),method<span class="op">=</span><span class="st">"single"</span>,optimal_ordering<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> tree, leaves_list(tree)</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> hrp_weights(cov):</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Single linkage, deterministic input order, recursive half-bisection."""</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>    c<span class="op">=</span>np.asarray(cov,dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>    _,order<span class="op">=</span>hierarchy(c)</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>    w<span class="op">=</span>np.ones(<span class="bu">len</span>(c))</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> variance(ids):</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>        sub<span class="op">=</span>c[np.ix_(ids,ids)]</span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>        z<span class="op">=</span><span class="dv">1</span><span class="op">/</span>np.diag(sub)</span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>        z<span class="op">/=</span>z.<span class="bu">sum</span>()</span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">float</span>(z<span class="op">@</span>sub<span class="op">@</span>z)</span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> split(ids):</span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">len</span>(ids)<span class="op">&lt;</span><span class="dv">2</span>:</span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span></span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a>        left,right<span class="op">=</span>np.split(ids,[<span class="bu">len</span>(ids)<span class="op">//</span><span class="dv">2</span>])</span>
+<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a>        vl,vr<span class="op">=</span>variance(left),variance(right)</span>
+<span id="cb20-26"><a href="#cb20-26" aria-hidden="true" tabindex="-1"></a>        w[left]<span class="op">*=</span>vr<span class="op">/</span>(vl<span class="op">+</span>vr)</span>
+<span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a>        w[right]<span class="op">*=</span>vl<span class="op">/</span>(vl<span class="op">+</span>vr)</span>
+<span id="cb20-28"><a href="#cb20-28" aria-hidden="true" tabindex="-1"></a>        split(left)</span>
+<span id="cb20-29"><a href="#cb20-29" aria-hidden="true" tabindex="-1"></a>        split(right)</span>
+<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a>    split(order)</span>
+<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a>    np.testing.assert_allclose(w.<span class="bu">sum</span>(),<span class="dv">1</span>,atol<span class="op">=</span><span class="fl">1e-13</span>)</span>
+<span id="cb20-32"><a href="#cb20-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> w</span>
+<span id="cb20-33"><a href="#cb20-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-34"><a href="#cb20-34" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> project_hrp(cov, domain, solve):</span>
+<span id="cb20-35"><a href="#cb20-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> domain.status<span class="op">!=</span><span class="st">"ok"</span>: <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb20-36"><a href="#cb20-36" aria-hidden="true" tabindex="-1"></a>    ref<span class="op">=</span>hrp_weights(cov)</span>
+<span id="cb20-37"><a href="#cb20-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="bu">len</span>(domain.A) <span class="kw">or</span> np.<span class="bu">max</span>(domain.A<span class="op">@</span>ref<span class="op">-</span>domain.b)<span class="op">&lt;=</span><span class="fl">1e-10</span>:</span>
+<span id="cb20-38"><a href="#cb20-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> ref</span>
+<span id="cb20-39"><a href="#cb20-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> solve(<span class="kw">lambda</span> w:<span class="fl">.5</span><span class="op">*</span>np.dot(w<span class="op">-</span>ref,w<span class="op">-</span>ref), <span class="kw">lambda</span> w:w<span class="op">-</span>ref,</span>
+<span id="cb20-40"><a href="#cb20-40" aria-hidden="true" tabindex="-1"></a>                 domain.seed,domain.A,domain.b,np.ones(<span class="bu">len</span>(ref)),<span class="fl">1.</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="30b9849d" class="cell" data-execution_count="12">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.cluster.hierarchy <span class="im">import</span> linkage, leaves_list</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.spatial.distance <span class="im">import</span> squareform</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> risk_parity_lab <span class="im">import</span> hrp_weights, project_hrp</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>hrp_code <span class="op">=</span> solve_each(<span class="kw">lambda</span> dom: project_hrp(raw, dom, _solve))</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>weights_by_mandate(hrp_code, <span class="st">"HRP e proiezione: pesi per mandato (%)"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="HRP e proiezione: pesi per mandato (%)">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">BIL</th>
+<td>98.64</td>
+<td>10.00</td>
+<td>50.00</td>
+<td>62.81</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">DBC</th>
+<td>0.01</td>
+<td>6.34</td>
+<td>3.48</td>
+<td>0.00</td>
+<td>6.34</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">EEM</th>
+<td>0.00</td>
+<td>6.33</td>
+<td>3.48</td>
+<td>0.00</td>
+<td>6.33</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">EFA</th>
+<td>0.00</td>
+<td>6.34</td>
+<td>3.48</td>
+<td>0.00</td>
+<td>6.34</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">GLD</th>
+<td>0.01</td>
+<td>6.34</td>
+<td>3.48</td>
+<td>17.47</td>
+<td>6.34</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">HYG</th>
+<td>0.06</td>
+<td>6.39</td>
+<td>3.54</td>
+<td>0.00</td>
+<td>6.39</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">IEF</th>
+<td>0.05</td>
+<td>6.38</td>
+<td>3.52</td>
+<td>0.00</td>
+<td>6.38</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">IWM</th>
+<td>0.00</td>
+<td>6.33</td>
+<td>3.48</td>
+<td>0.00</td>
+<td>6.33</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">QQQ</th>
+<td>0.00</td>
+<td>6.33</td>
+<td>3.48</td>
+<td>6.36</td>
+<td>6.33</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SHY</th>
+<td>1.19</td>
+<td>7.52</td>
+<td>4.66</td>
+<td>0.00</td>
+<td>7.52</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">SPY</th>
+<td>0.00</td>
+<td>6.33</td>
+<td>3.48</td>
+<td>2.24</td>
+<td>6.33</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">TLT</th>
+<td>0.01</td>
+<td>6.34</td>
+<td>3.49</td>
+<td>0.00</td>
+<td>6.34</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">VNQ</th>
+<td>0.00</td>
+<td>6.34</td>
+<td>3.48</td>
+<td>0.00</td>
+<td>6.34</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">XLE</th>
+<td>0.01</td>
+<td>6.34</td>
+<td>3.48</td>
+<td>4.90</td>
+<td>6.34</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">XLF</th>
+<td>0.00</td>
+<td>6.34</td>
+<td>3.48</td>
+<td>6.22</td>
+<td>6.34</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
 </section>
 <section id="che-cosa-mostrano-i-mandati-nel-campione" class="level3" data-number="4.7.3">
 <h3 data-number="4.7.3" class="anchored" data-anchor-id="che-cosa-mostrano-i-mandati-nel-campione"><span class="header-section-number">4.7.3</span> Che cosa mostrano i mandati nel campione</h3>
 <p>La diagnostica riporta la posizione dominante, la quota massima di rischio netto e la <strong>distanza in quote Euler</strong> da un budget uniforme: <span class="math inline">\((1/2)\sum_i|q_i-1/15|\)</span>. Valore zero significa quote uguali. Per HRP è solo un confronto diagnostico, non un obiettivo. La distanza in <strong>capitale</strong> dalla versione libera è <span class="math inline">\((1/2)\sum_i|w_i-w_i^{\rm base}|\)</span> e non è turnover realizzato. Tutte le statistiche sono in-sample.</p>
-<div id="0798c550" class="cell" data-execution_count="5">
+<div id="ab4d871e" class="cell" data-execution_count="13">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>comparison<span class="op">=</span>[]</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m <span class="kw">in</span> (<span class="st">"erc"</span>,<span class="st">"hrp"</span>):</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    w0<span class="op">=</span>np.array(cases[m][<span class="st">"base"</span>][<span class="st">"w"</span>])</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k,item <span class="kw">in</span> cases[m].items():</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> item <span class="kw">is</span> <span class="va">None</span>:</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        w<span class="op">=</span>np.array(item[<span class="st">"w"</span>])</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        rc<span class="op">=</span>np.array(item[<span class="st">"rc"</span>])<span class="op">/</span>item[<span class="st">"vol"</span>]</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        j<span class="op">=</span><span class="bu">int</span>(np.argmax(w))</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        comparison.append({<span class="st">"Allocatore"</span>: MODELS[m],<span class="st">"Mandato"</span>: MODES[k],</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Posizione dominante"</span>: names[j],<span class="st">"Peso dominante (%)"</span>:<span class="dv">100</span><span class="op">*</span>w[j],</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Quota Euler massima (%)"</span>:<span class="dv">100</span><span class="op">*</span>rc.<span class="bu">max</span>(),</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Distanza da budget uniforme (pp)"</span>:<span class="dv">50</span><span class="op">*</span><span class="bu">abs</span>(rc<span class="op">-</span><span class="dv">1</span><span class="op">/</span><span class="bu">len</span>(w)).<span class="bu">sum</span>(),</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Distanza dal capitale libero (pp)"</span>:<span class="dv">50</span><span class="op">*</span><span class="bu">abs</span>(w<span class="op">-</span>w0).<span class="bu">sum</span>(),</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>             <span class="st">"E[R] annuo (%)"</span>:<span class="dv">100</span><span class="op">*</span>item[<span class="st">"ret"</span>],<span class="st">"Vol. annua (%)"</span>:<span class="dv">100</span><span class="op">*</span>item[<span class="st">"vol"</span>]})</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>parity<span class="op">=</span>pd.DataFrame(comparison).set_index([<span class="st">"Allocatore"</span>,<span class="st">"Mandato"</span>])</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>table(parity,<span class="st">"ERC e HRP: come i vincoli cambiano capitale e rischio"</span>,<span class="dv">2</span>)</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m <span class="kw">in</span> (<span class="st">"erc"</span>,<span class="st">"hrp"</span>):</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    free, joint <span class="op">=</span> cases[m][<span class="st">"base"</span>], cases[m][<span class="st">"all"</span>]</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    j<span class="op">=</span><span class="bu">int</span>(np.argmax(free[<span class="st">"w"</span>]))</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    risk_share<span class="op">=</span><span class="dv">100</span><span class="op">*</span>free[<span class="st">"rc"</span>][j]<span class="op">/</span>free[<span class="st">"vol"</span>]</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    display(Markdown(<span class="ss">f"**</span><span class="sc">{</span>MODELS[m]<span class="sc">}</span><span class="ss">**: nel mandato libero </span><span class="sc">{</span>names[j]<span class="sc">}</span><span class="ss"> ha il **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>free[<span class="st">'w'</span>][j]<span class="sc">:.2f}</span><span class="ss">%** "</span></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>                     <span class="ss">f"del capitale e il **</span><span class="sc">{</span>risk_share<span class="sc">:.2f}</span><span class="ss">%** del rischio netto. Con tutti i vincoli "</span></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>                     <span class="ss">f"il rendimento atteso è **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>joint[<span class="st">'ret'</span>]<span class="sc">:.2f}</span><span class="ss">%** e la volatilità stimata "</span></span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>                     <span class="ss">f"**</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>joint[<span class="st">'vol'</span>]<span class="sc">:.2f}</span><span class="ss">%**."</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>comparison<span class="op">=</span>[]</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m <span class="kw">in</span> (<span class="st">"erc"</span>,<span class="st">"hrp"</span>):</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    w0<span class="op">=</span>np.array(cases[m][<span class="st">"base"</span>][<span class="st">"w"</span>])</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k,item <span class="kw">in</span> cases[m].items():</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> item <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>        w<span class="op">=</span>np.array(item[<span class="st">"w"</span>])</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>        rc<span class="op">=</span>np.array(item[<span class="st">"rc"</span>])<span class="op">/</span>item[<span class="st">"vol"</span>]</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>        j<span class="op">=</span><span class="bu">int</span>(np.argmax(w))</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>        comparison.append({<span class="st">"Allocatore"</span>: MODELS[m],<span class="st">"Mandato"</span>: MODES[k],</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Posizione dominante"</span>: names[j],<span class="st">"Peso dominante (%)"</span>:<span class="dv">100</span><span class="op">*</span>w[j],</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Quota Euler massima (%)"</span>:<span class="dv">100</span><span class="op">*</span>rc.<span class="bu">max</span>(),</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Distanza da budget uniforme (pp)"</span>:<span class="dv">50</span><span class="op">*</span><span class="bu">abs</span>(rc<span class="op">-</span><span class="dv">1</span><span class="op">/</span><span class="bu">len</span>(w)).<span class="bu">sum</span>(),</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Distanza dal capitale libero (pp)"</span>:<span class="dv">50</span><span class="op">*</span><span class="bu">abs</span>(w<span class="op">-</span>w0).<span class="bu">sum</span>(),</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>             <span class="st">"E[R] annuo (%)"</span>:<span class="dv">100</span><span class="op">*</span>item[<span class="st">"ret"</span>],<span class="st">"Vol. annua (%)"</span>:<span class="dv">100</span><span class="op">*</span>item[<span class="st">"vol"</span>]})</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>parity<span class="op">=</span>pd.DataFrame(comparison).set_index([<span class="st">"Allocatore"</span>,<span class="st">"Mandato"</span>])</span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>table(parity,<span class="st">"ERC e HRP: come i vincoli cambiano capitale e rischio"</span>,<span class="dv">2</span>)</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m <span class="kw">in</span> (<span class="st">"erc"</span>,<span class="st">"hrp"</span>):</span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>    free, joint <span class="op">=</span> cases[m][<span class="st">"base"</span>], cases[m][<span class="st">"all"</span>]</span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>    j<span class="op">=</span><span class="bu">int</span>(np.argmax(free[<span class="st">"w"</span>]))</span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>    risk_share<span class="op">=</span><span class="dv">100</span><span class="op">*</span>free[<span class="st">"rc"</span>][j]<span class="op">/</span>free[<span class="st">"vol"</span>]</span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>    display(Markdown(<span class="ss">f"**</span><span class="sc">{</span>MODELS[m]<span class="sc">}</span><span class="ss">**: nel mandato libero </span><span class="sc">{</span>names[j]<span class="sc">}</span><span class="ss"> ha il **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>free[<span class="st">'w'</span>][j]<span class="sc">:.2f}</span><span class="ss">%** "</span></span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>                     <span class="ss">f"del capitale e il **</span><span class="sc">{</span>risk_share<span class="sc">:.2f}</span><span class="ss">%** del rischio netto. Con tutti i vincoli "</span></span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>                     <span class="ss">f"il rendimento atteso è **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>joint[<span class="st">'ret'</span>]<span class="sc">:.2f}</span><span class="ss">%** e la volatilità stimata "</span></span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a>                     <span class="ss">f"**</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>joint[<span class="st">'vol'</span>]<span class="sc">:.2f}</span><span class="ss">%**."</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div class="table-responsive" tabindex="0" role="region" aria-label="ERC e HRP: come i vincoli cambiano capitale e rischio">
@@ -1004,27 +2119,27 @@ Figura&nbsp;4.1
 <h2 data-number="4.8" class="anchored" data-anchor-id="sec-laboratorio-allocator"><span class="header-section-number">4.8</span> Frontiere, allocazioni e contributi al rischio</h2>
 <p>Seleziona <strong>allocatore</strong> e <strong>mandato</strong>. Ogni combinazione ammissibile ha una frontiera, la nuvola dei 15 ETF, la posizione del portafoglio e le due torte. Il rischio assoluto in punti percentuali è <span class="math inline">\(RC_i=w_i(\widehat\Sigma_a w)_i/\widehat\sigma_p\)</span>; la <strong>quota netta</strong> è <span class="math inline">\(RC_i/\widehat\sigma_p\)</span> e somma al <strong>100%</strong>. «Assoluto» qui significa espresso in punti percentuali, non valore assoluto senza segno. Quando un contributo è negativo (effetto di copertura), una torta netta sarebbe fuorviante. In quel caso la torta usa <span class="math inline">\(|RC_i|/\sum_j|RC_j|\)</span> e viene marcata <strong>100% lordo</strong>; la tabella mantiene le quote Euler con segno e la riconciliazione al 100% netto.</p>
 <p>I grafici contengono risultati pre-calcolati, non una simulazione nel browser. La tabella di sintesi è un confronto <strong>a parità di mandato</strong>. Gli scenari incompatibili rimangono nel menu e nella tabella con lo stato esplicito, non con un’allocazione sostitutiva.</p>
-<div id="029b03ce" class="cell" data-execution_count="6">
+<div id="2becd362" class="cell" data-execution_count="14">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>display(HTML(explorer(data)))</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>rows<span class="op">=</span>[]</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> model, design <span class="kw">in</span> cases.items():</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> regime, result <span class="kw">in</span> design.items():</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        row<span class="op">=</span>{<span class="st">"Allocatore"</span>:MODELS[model],<span class="st">"Mandato"</span>:MODES[regime],</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Stato"</span>:status_label[domains[regime].status]}</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> result <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>            weights<span class="op">=</span>np.asarray(result[<span class="st">"w"</span>])</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>            row.update({<span class="st">"E[R] annuo (%)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"ret"</span>],<span class="st">"Vol. del modello (%)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"vol"</span>],</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"Vol. con Raw (%)"</span>:<span class="dv">100</span><span class="op">*</span>np.sqrt(weights<span class="op">@</span>matrices[<span class="st">"Raw"</span>]<span class="op">@</span>weights),</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"Sharpe del modello"</span>:result[<span class="st">"sharpe"</span>]})</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        rows.append(row)</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>summary<span class="op">=</span>pd.DataFrame(rows).set_index([<span class="st">"Allocatore"</span>,<span class="st">"Mandato"</span>])</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>report_html<span class="op">=</span>summary.to_html(float_format<span class="op">=</span><span class="kw">lambda</span> z:<span class="ss">f"</span><span class="sc">{</span>z<span class="sc">:.3f}</span><span class="ss">"</span>,na_rep<span class="op">=</span><span class="st">"—"</span>,</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>                            classes<span class="op">=</span><span class="st">"table table-sm table-striped"</span>,border<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>display(HTML(<span class="st">'&lt;details&gt;&lt;summary&gt;Apri il confronto numerico completo (55 combinazioni)&lt;/summary&gt;'</span></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>             <span class="st">'&lt;div class="table-responsive" tabindex="0" role="region" aria-label="Confronto completo"&gt;'</span></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>             <span class="op">+</span> report_html <span class="op">+</span> <span class="st">'&lt;/div&gt;&lt;/details&gt;'</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>display(HTML(explorer(data)))</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>rows<span class="op">=</span>[]</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> model, design <span class="kw">in</span> cases.items():</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> regime, result <span class="kw">in</span> design.items():</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>        row<span class="op">=</span>{<span class="st">"Allocatore"</span>:MODELS[model],<span class="st">"Mandato"</span>:MODES[regime],</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Stato"</span>:status_label[domains[regime].status]}</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> result <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>            weights<span class="op">=</span>np.asarray(result[<span class="st">"w"</span>])</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>            row.update({<span class="st">"E[R] annuo (%)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"ret"</span>],<span class="st">"Vol. del modello (%)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"vol"</span>],</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"Vol. con Raw (%)"</span>:<span class="dv">100</span><span class="op">*</span>np.sqrt(weights<span class="op">@</span>matrices[<span class="st">"Raw"</span>]<span class="op">@</span>weights),</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"Sharpe del modello"</span>:result[<span class="st">"sharpe"</span>]})</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>        rows.append(row)</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>summary<span class="op">=</span>pd.DataFrame(rows).set_index([<span class="st">"Allocatore"</span>,<span class="st">"Mandato"</span>])</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>report_html<span class="op">=</span>summary.to_html(float_format<span class="op">=</span><span class="kw">lambda</span> z:<span class="ss">f"</span><span class="sc">{</span>z<span class="sc">:.3f}</span><span class="ss">"</span>,na_rep<span class="op">=</span><span class="st">"—"</span>,</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>                            classes<span class="op">=</span><span class="st">"table table-sm table-striped"</span>,border<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>display(HTML(<span class="st">'&lt;details&gt;&lt;summary&gt;Apri il confronto numerico completo (55 combinazioni)&lt;/summary&gt;'</span></span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>             <span class="st">'&lt;div class="table-responsive" tabindex="0" role="region" aria-label="Confronto completo"&gt;'</span></span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>             <span class="op">+</span> report_html <span class="op">+</span> <span class="st">'&lt;/div&gt;&lt;/details&gt;'</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display no-overflow-x">
 <style>
@@ -1635,20 +2750,501 @@ r_{A,t}=r_{p,t}-r_{b,t}=(w-b)^\top r_t,\qquad
 =\sqrt{\widehat\sigma_p^2+\widehat\sigma_b^2-2w^\top\widehat\Sigma_a b}.
 \]</span> Due portafogli possono avere la stessa volatilità standalone, ma una TE elevata se i loro rendimenti si muovono diversamente. Viceversa una TE nulla con <span class="math inline">\(w=b\)</span> lascia interamente in essere il rischio di mercato del benchmark. Qui la TE è simmetrica rispetto a sovra- e sottoperformance; non misura il rischio di trovarsi sotto il benchmark a una scadenza. La stima giornaliera è scalata con <span class="math inline">\(\sqrt{252}\)</span> sotto l’ipotesi di autocovarianze nulle, non come regola per ogni orizzonte.</p>
 </section>
-<section id="massimo-information-ratio" class="level3" data-number="4.9.2">
-<h3 data-number="4.9.2" class="anchored" data-anchor-id="massimo-information-ratio"><span class="header-section-number">4.9.2</span> Massimo Information Ratio</h3>
+<section id="sec-massimo-ir" class="level3" data-number="4.9.2">
+<h3 data-number="4.9.2" class="anchored" data-anchor-id="sec-massimo-ir"><span class="header-section-number">4.9.2</span> Massimo Information Ratio</h3>
 <p>L’<a href="https://www.mheducation.com/highered/mhp/product/active-portfolio-management-quantitative-approach-producing-superior-returns-selecting-superior-returns-controlling-risk.html">Information Ratio</a> divide il rendimento attivo medio per la tracking error: <span class="math inline">\(\mathrm{IR}(w)=\widehat\mu_A/\widehat{\mathrm{TE}}\)</span>. È privo di unità e descrive il rendimento attivo per unità di rischio attivo. Diversamente dallo Sharpe della sezione precedente, il termine di confronto è un <strong>portafoglio rischioso</strong> e il risk-free del 4% non entra nel rapporto. A benchmark replicato l’IR è <strong>non definito</strong> (<span class="math inline">\(0/0\)</span>). Anche un elevato IR con TE minuscola può corrispondere a pochi punti base di rendimento attivo, vulnerabili a costi o errori nella stima.</p>
 <p>Se esiste un rendimento attivo positivo ammissibile, il rapporto si risolve come problema quadratico convesso. Con <span class="math inline">\(e=\widehat\mu-(b^\top\widehat\mu)\mathbf1\)</span> e <span class="math inline">\(z=w/(e^\top w)\)</span> si impone <span class="math inline">\(e^\top z=1\)</span>. Posto <span class="math inline">\(H=I-b\mathbf1^\top\)</span>, minimizziamo <span class="math inline">\((Hz)^\top\widehat\Sigma_a(Hz)\)</span> con <span class="math inline">\(z\ge0\)</span> e <span class="math inline">\(Az\le q\,\mathbf1^\top z\)</span>, poi recuperiamo <span class="math inline">\(w=z/(\mathbf1^\top z)\)</span>. La pendenza della retta che parte dall’origine nel piano TE–rendimento attivo è l’IR. Se la stessa direzione è percorribile a più intensità, <span class="math inline">\(a\)</span> e <span class="math inline">\(\lambda a\)</span> (<span class="math inline">\(\lambda&gt;0\)</span>) hanno lo stesso IR: tra i punti con tale direzione riportiamo quello ammissibile con più rendimento attivo. Da qui un risultato importante: <strong>un cap può ridurre TE e rendimento attivo senza cambiare l’IR massimo</strong>. Se manca un eccesso positivo la procedura non pubblica un massimo costruito con questa trasformazione.</p>
+<section id="sec-codice-max-ir" class="level4" data-number="4.9.2.1">
+<h4 data-number="4.9.2.1" class="anchored" data-anchor-id="sec-codice-max-ir"><span class="header-section-number">4.9.2.1</span> Codice Python: massimo Information Ratio</h4>
+<p>La trasformazione sottrae il benchmark anche nel termine quadratico. Alla fine si percorre la stessa direzione attiva fino all’ultimo punto ammissibile: così il criterio di spareggio è esplicito, anziché dipendere dal punto trovato dal solver.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> max_information(mu, cov, bmk, domain):</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Global convex reformulation if a positive active mean is attainable."""</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    n<span class="op">=</span><span class="bu">len</span>(mu)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    e<span class="op">=</span>(mu<span class="op">-</span>mu<span class="op">@</span>bmk)<span class="op">/</span><span class="fl">.10</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    q<span class="op">=</span>domain.max_weights</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> e<span class="op">@</span>q<span class="op">&lt;=</span>EPS:</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>    h<span class="op">=</span>np.eye(n)<span class="op">-</span>bmk[:,<span class="va">None</span>]</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>    c<span class="op">=</span>h.T<span class="op">@</span>cov<span class="op">@</span>h<span class="op">/</span>(np.trace(cov)<span class="op">/</span>n)</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>    z<span class="op">=</span>_solve(<span class="kw">lambda</span> z:<span class="fl">.5</span><span class="op">*</span>z<span class="op">@</span>c<span class="op">@</span>z,<span class="kw">lambda</span> z:c<span class="op">@</span>z,q<span class="op">/</span>(e<span class="op">@</span>q),</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>             domain.A<span class="op">-</span>domain.b[:,<span class="va">None</span>],np.zeros(<span class="bu">len</span>(domain.b)),e,<span class="fl">1.</span>)</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># For equivalent IR along a ray, pick its last feasible point (largest alpha).</span></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>    w<span class="op">=</span>z<span class="op">/</span>z.<span class="bu">sum</span>()</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>    a<span class="op">=</span>w<span class="op">-</span>bmk</span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>    A<span class="op">=</span>np.vstack([domain.A,<span class="op">-</span>np.eye(n)])</span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>    cap<span class="op">=</span>np.r_[domain.b,np.zeros(n)]</span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>    slope<span class="op">=</span>A<span class="op">@</span>a</span>
+<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a>    upper<span class="op">=</span><span class="bu">min</span>((cap<span class="op">-</span>A<span class="op">@</span>bmk)[slope<span class="op">&gt;</span>EPS]<span class="op">/</span>slope[slope<span class="op">&gt;</span>EPS])</span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> bmk<span class="op">+</span>upper<span class="op">*</span>a</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="b98c874c" class="cell" data-execution_count="15">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> active_lab <span class="im">import</span> max_information, tracking_min, max_excess_return, EPS</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>ir_code <span class="op">=</span> solve_each(<span class="kw">lambda</span> dom: max_information(annual_mean, raw, bmk, dom))</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>weights_by_mandate(ir_code, <span class="st">"Massimo Information Ratio: pesi per mandato (%)"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Massimo Information Ratio: pesi per mandato (%)">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">BIL</th>
+<td>10.39</td>
+<td>10.00</td>
+<td>10.39</td>
+<td>10.39</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">DBC</th>
+<td>6.66</td>
+<td>6.66</td>
+<td>6.66</td>
+<td>6.66</td>
+<td>6.66</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">EEM</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">EFA</th>
+<td>6.61</td>
+<td>6.61</td>
+<td>6.61</td>
+<td>6.61</td>
+<td>6.61</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">GLD</th>
+<td>6.84</td>
+<td>6.82</td>
+<td>6.84</td>
+<td>6.84</td>
+<td>6.82</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">HYG</th>
+<td>6.64</td>
+<td>6.65</td>
+<td>6.64</td>
+<td>6.64</td>
+<td>6.65</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">IEF</th>
+<td>10.17</td>
+<td>9.80</td>
+<td>10.17</td>
+<td>10.17</td>
+<td>9.80</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">IWM</th>
+<td>6.51</td>
+<td>6.53</td>
+<td>6.51</td>
+<td>6.51</td>
+<td>6.53</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">QQQ</th>
+<td>6.50</td>
+<td>6.52</td>
+<td>6.50</td>
+<td>6.50</td>
+<td>6.52</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SHY</th>
+<td>0.00</td>
+<td>0.70</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.70</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">SPY</th>
+<td>7.21</td>
+<td>7.15</td>
+<td>7.21</td>
+<td>7.21</td>
+<td>7.15</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">TLT</th>
+<td>5.61</td>
+<td>5.72</td>
+<td>5.61</td>
+<td>5.61</td>
+<td>5.72</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">VNQ</th>
+<td>6.62</td>
+<td>6.63</td>
+<td>6.62</td>
+<td>6.62</td>
+<td>6.63</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">XLE</th>
+<td>6.75</td>
+<td>6.74</td>
+<td>6.75</td>
+<td>6.75</td>
+<td>6.74</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">XLF</th>
+<td>6.82</td>
+<td>6.81</td>
+<td>6.82</td>
+<td>6.82</td>
+<td>6.81</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
 </section>
-<section id="minima-tracking-error-e-massimo-rendimento-attivo" class="level3" data-number="4.9.3">
-<h3 data-number="4.9.3" class="anchored" data-anchor-id="minima-tracking-error-e-massimo-rendimento-attivo"><span class="header-section-number">4.9.3</span> Minima tracking error e massimo rendimento attivo</h3>
-<ul>
-<li><strong>Min TE.</strong> Minimizza <span class="math inline">\(a^\top\widehat\Sigma_a a\)</span>; la funzione obiettivo dipende dalla covarianza, non dalle medie. Se EW rispetta i vincoli, è la soluzione con TE zero; se non li rispetta, cerchiamo il portafoglio ammissibile più vicino a EW <strong>in termini di covarianza</strong>. Un floor sul rendimento può far entrare le medie nell’insieme ammissibile. Questo modello serve a contenere lo scostamento, non a proteggere da un ribasso comune.</li>
-<li><strong>Max Excess Return.</strong> Massimizza <span class="math inline">\(a^\top\widehat\mu\)</span>. Sottrarre il rendimento del benchmark, che è fisso, non cambia l’ottimo rispetto a massimizzare <span class="math inline">\(w^\top\widehat\mu\)</span>. Il problema è lineare e tende a selezionare un vertice: nel caso libero può investire tutto nel singolo ETF con media più elevata. Tra soluzioni con lo stesso massimo scegliamo quella con TE minore. L’obiettivo non penalizza né volatilità né TE: massimizzare i punti percentuali attivi può ridurre l’efficienza per unità di rischio e amplificare l’errore di stima.</li>
-</ul>
 </section>
-<section id="sec-laboratorio-benchmark" class="level3" data-number="4.9.4">
-<h3 data-number="4.9.4" class="anchored" data-anchor-id="sec-laboratorio-benchmark"><span class="header-section-number">4.9.4</span> La frontiera attiva e le quattro attribuzioni</h3>
+<section id="sec-minimo-te" class="level3" data-number="4.9.3">
+<h3 data-number="4.9.3" class="anchored" data-anchor-id="sec-minimo-te"><span class="header-section-number">4.9.3</span> Minima tracking error volatility</h3>
+<p>Minimizza <span class="math inline">\(a^\top\widehat\Sigma_a a\)</span>; la funzione obiettivo dipende dalla covarianza, non dalle medie. Se EW rispetta i vincoli, è la soluzione con TE zero; se non li rispetta, cerchiamo il portafoglio ammissibile più vicino a EW <strong>in termini di covarianza</strong>. Un floor sul rendimento può far entrare le medie nell’insieme ammissibile. Questo modello serve a contenere lo scostamento, non a proteggere da un ribasso comune.</p>
+<section id="sec-codice-min-te" class="level4" data-number="4.9.3.1">
+<h4 data-number="4.9.3.1" class="anchored" data-anchor-id="sec-codice-min-te"><span class="header-section-number">4.9.3.1</span> Codice Python: minima tracking error</h4>
+<p>Il controllo iniziale evita di invocare un solver quando EW è già ammissibile. Se EW è escluso, la forma quadratica viene centrata sui suoi pesi, non sull’origine.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tracking_min(cov, bmk, domain):</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> np.<span class="bu">all</span>(domain.A<span class="op">@</span>bmk <span class="op">&lt;=</span> domain.b <span class="op">+</span> EPS):</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> bmk.copy()</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    c<span class="op">=</span>cov<span class="op">/</span>(np.trace(cov)<span class="op">/</span><span class="bu">len</span>(bmk))</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> _solve(<span class="kw">lambda</span> w:<span class="fl">.5</span><span class="op">*</span>(w<span class="op">-</span>bmk)<span class="op">@</span>c<span class="op">@</span>(w<span class="op">-</span>bmk),<span class="kw">lambda</span> w:c<span class="op">@</span>(w<span class="op">-</span>bmk),</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>                  domain.seed,domain.A,domain.b,np.ones(<span class="bu">len</span>(bmk)),<span class="fl">1.</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="474febb0" class="cell" data-execution_count="16">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>min_te_code <span class="op">=</span> solve_each(<span class="kw">lambda</span> dom: tracking_min(raw, bmk, dom))</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>weights_by_mandate(min_te_code, <span class="st">"Minima TE: pesi per mandato (%)"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Minima TE: pesi per mandato (%)">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">BIL</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">DBC</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">EEM</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">EFA</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">GLD</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">HYG</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">IEF</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">IWM</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">QQQ</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SHY</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">SPY</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">TLT</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">VNQ</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">XLE</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">XLF</th>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+<td>6.67</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-massimo-excess" class="level3" data-number="4.9.4">
+<h3 data-number="4.9.4" class="anchored" data-anchor-id="sec-massimo-excess"><span class="header-section-number">4.9.4</span> Massimo rendimento attivo</h3>
+<p>Massimizza <span class="math inline">\(a^\top\widehat\mu\)</span>. Sottrarre il rendimento del benchmark, che è fisso, non cambia l’ottimo rispetto a massimizzare <span class="math inline">\(w^\top\widehat\mu\)</span>. Il problema è lineare e tende a selezionare un vertice: nel caso libero può investire tutto nel singolo ETF con media più elevata. Tra soluzioni con lo stesso massimo scegliamo quella con TE minore. L’obiettivo non penalizza né volatilità né TE: massimizzare i punti percentuali attivi può ridurre l’efficienza per unità di rischio e amplificare l’errore di stima.</p>
+<section id="sec-codice-max-excess" class="level4" data-number="4.9.4.1">
+<h4 data-number="4.9.4.1" class="anchored" data-anchor-id="sec-codice-max-excess"><span class="header-section-number">4.9.4.1</span> Codice Python: massimo Excess Return</h4>
+<p>Il programma lineare in make_domain trova già il massimo rendimento, anche quando si lavora in coordinate assolute. Il secondo passo impone quell’ottimo e minimizza la TE soltanto per sciogliere eventuali parità.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> max_excess_return(mu, cov, bmk, domain):</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""LP optimum already in domain; minimize tracking error on its optimal face."""</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    ex<span class="op">=</span>mu<span class="op">-</span>mu<span class="op">@</span>bmk</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    hi<span class="op">=</span><span class="bu">float</span>(ex<span class="op">@</span>domain.max_weights)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    c<span class="op">=</span>cov<span class="op">/</span>(np.trace(cov)<span class="op">/</span><span class="bu">len</span>(bmk))</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> _solve(<span class="kw">lambda</span> w:<span class="fl">.5</span><span class="op">*</span>(w<span class="op">-</span>bmk)<span class="op">@</span>c<span class="op">@</span>(w<span class="op">-</span>bmk),<span class="kw">lambda</span> w:c<span class="op">@</span>(w<span class="op">-</span>bmk),domain.max_weights,</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>                  np.vstack([domain.A,<span class="op">-</span>ex<span class="op">/</span><span class="fl">.10</span>]),np.r_[domain.b,<span class="op">-</span>hi<span class="op">/</span><span class="fl">.10</span>],np.ones(<span class="bu">len</span>(bmk)),<span class="fl">1.</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="47a2331a" class="cell" data-execution_count="17">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>excess_code <span class="op">=</span> solve_each(<span class="kw">lambda</span> dom: max_excess_return(annual_mean, raw, bmk, dom))</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>weights_by_mandate(excess_code, <span class="st">"Massimo rendimento attivo: pesi per mandato (%)"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Massimo rendimento attivo: pesi per mandato (%)">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Base long-only</th>
+<th data-quarto-table-cell-role="th">1 · Cap ETF 10%</th>
+<th data-quarto-table-cell-role="th">2 · Cap famiglia 50%</th>
+<th data-quarto-table-cell-role="th">3 · Rendimento atteso ≥ 10%</th>
+<th data-quarto-table-cell-role="th">1 + 2 + 3 · Vincoli congiunti</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">BIL</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">DBC</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">EEM</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">EFA</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">GLD</th>
+<td>100.00</td>
+<td>10.00</td>
+<td>50.00</td>
+<td>100.00</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">HYG</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">IEF</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">IWM</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">QQQ</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>50.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SHY</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">SPY</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">TLT</th>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">VNQ</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">XLE</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">XLF</th>
+<td>0.00</td>
+<td>10.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>10.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-laboratorio-benchmark" class="level3" data-number="4.9.5">
+<h3 data-number="4.9.5" class="anchored" data-anchor-id="sec-laboratorio-benchmark"><span class="header-section-number">4.9.5</span> La frontiera attiva e le quattro attribuzioni</h3>
 <p>La <strong>frontiera attiva</strong> minimizza la TE per una soglia di rendimento attivo <span class="math inline">\(a^\top\widehat\mu\ge m\)</span>. Il ramo mostrato parte dal Min TE e termina al Max Excess Return; Max IR individua la pendenza più elevata, non uno dei due estremi per definizione. Sovrapponiamo la frontiera libera a quella vincolata; la nuvola dei singoli ETF è attivabile dalla legenda e non rappresenta pesi necessariamente ammissibili. Il pulsante di zoom è utile quando il punto selezionato è molto vicino all’origine.</p>
 <p>Il mandato libero resta <strong>long-only e integralmente investito</strong>. I quattro mandati aggiuntivi mantengono le regole del capitolo: 10% per ETF, 50% per famiglia, rendimento <strong>totale</strong> atteso almeno 10%, e vincoli congiunti. Il floor non è un’aspettativa di sovraperformance del 10% né una garanzia; in coordinate attive equivale a <span class="math inline">\(\mu_A\ge10\%-b^\top\widehat\mu\)</span>. Il benchmark non viene ristimato o sostituito se un mandato lo esclude.</p>
 <p>Le torte rispondono a quattro domande diverse:</p>
@@ -1659,39 +3255,72 @@ r_{A,t}=r_{p,t}-r_{b,t}=(w-b)^\top r_t,\qquad
 <li><strong>Rischio rispetto a EW:</strong> la quantità da decomporre è la <strong>TE</strong>, quindi usiamo i pesi attivi: <span class="math inline">\(RC_i^{\mathrm{TE}}=a_i(\widehat\Sigma_a a)_i/\widehat{\mathrm{TE}}\)</span>. I contributi sommano alla TE e le percentuali nette al <strong>100%</strong> quando la TE è positiva. Il segno dipende sia dal peso attivo sia dalla covarianza con il portafoglio attivo; un sottopeso può contribuire positivamente al rischio. Non è il rischio standalone meno il rischio del benchmark.</li>
 </ol>
 <p>Se un contributo di rischio è negativo, la sua presenza riduce il totale: la torta mostra allora il <strong>100% lordo</strong> delle magnitudini con segno in etichetta, mentre la tabella conserva il <strong>100% netto</strong> con segno. Con TE zero la quota attiva non esiste: lasciamo quel riquadro senza torta. Lo stesso vale per il delta quando i pesi coincidono. Le selezioni mostrano risultati precomputati e non rilanciano gli ottimizzatori nel browser.</p>
-<div id="053f6fdd" class="cell" data-execution_count="7">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Codice Python della frontiera attiva, libero e vincolato
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Gli stessi problemi quadratici sono risolti sul rendimento attivo; la griglia parte da Min TE e termina al massimo eccesso. La funzione <code>te</code> è comune al grafico e alle attribuzioni dei singoli portafogli.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> te(cov, active):</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(np.sqrt(<span class="bu">max</span>(<span class="fl">0.</span>, active <span class="op">@</span> cov <span class="op">@</span> active)))</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> frontier(mu,cov,bmk,domain,w0,points<span class="op">=</span><span class="dv">35</span>,include<span class="op">=</span>()):</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    c<span class="op">=</span>cov<span class="op">/</span>(np.trace(cov)<span class="op">/</span><span class="bu">len</span>(bmk))</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    ex<span class="op">=</span>mu<span class="op">-</span>mu<span class="op">@</span>bmk</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    lo,hi<span class="op">=</span><span class="bu">float</span>(ex<span class="op">@</span>w0),<span class="bu">float</span>(ex<span class="op">@</span>domain.max_weights)</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    vals<span class="op">=</span>[[te(cov,w0<span class="op">-</span>bmk),lo]]</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> hi<span class="op">-</span>lo<span class="op">&lt;</span><span class="fl">1e-9</span>:</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> vals</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> goal <span class="kw">in</span> <span class="bu">sorted</span>(<span class="bu">set</span>(np.linspace(lo,hi,points)[<span class="dv">1</span>:].tolist()<span class="op">+</span>[x <span class="cf">for</span> x <span class="kw">in</span> include <span class="cf">if</span> lo<span class="op">+</span><span class="fl">1e-9</span><span class="op">&lt;</span>x<span class="op">&lt;</span>hi<span class="op">-</span><span class="fl">1e-9</span>])):</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>        f<span class="op">=</span>(goal<span class="op">-</span>lo)<span class="op">/</span>(hi<span class="op">-</span>lo)</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>        seed<span class="op">=</span>(<span class="dv">1</span><span class="op">-</span>f)<span class="op">*</span>w0<span class="op">+</span>f<span class="op">*</span>domain.max_weights</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>        w<span class="op">=</span>_solve(<span class="kw">lambda</span> w:<span class="fl">.5</span><span class="op">*</span>(w<span class="op">-</span>bmk)<span class="op">@</span>c<span class="op">@</span>(w<span class="op">-</span>bmk),<span class="kw">lambda</span> w:c<span class="op">@</span>(w<span class="op">-</span>bmk),seed,</span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a>                 np.vstack([domain.A,<span class="op">-</span>ex<span class="op">/</span><span class="fl">.10</span>]),np.r_[domain.b,<span class="op">-</span>goal<span class="op">/</span><span class="fl">.10</span>],np.ones(<span class="bu">len</span>(bmk)),<span class="fl">1.</span>)</span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>        vals.append([te(cov,w<span class="op">-</span>bmk),<span class="bu">float</span>(ex<span class="op">@</span>w)])</span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> vals</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div id="f338b1c9" class="cell" data-execution_count="18">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> active_lab <span class="im">import</span> MODELS <span class="im">as</span> ACTIVE_MODELS, study <span class="im">as</span> benchmark_study, explorer <span class="im">as</span> benchmark_explorer</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>active <span class="op">=</span> benchmark_study(r)</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>display(HTML(benchmark_explorer(active)))</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>records<span class="op">=</span>[]</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> mandate, results <span class="kw">in</span> active[<span class="st">"cases"</span>].items():</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> method, result <span class="kw">in</span> results.items():</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> result <span class="kw">is</span> <span class="va">None</span>:</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        records.append({<span class="st">"Mandato"</span>: MODES[mandate],<span class="st">"Allocatore"</span>: ACTIVE_MODELS[method],</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">"E[R] totale (%)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"ret"</span>],<span class="st">"E[R] attivo (pp)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"alpha"</span>],</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>            <span class="st">"TE (%)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"te"</span>],<span class="st">"IR"</span>:result[<span class="st">"ir"</span>],</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Vol. totale (%)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"vol"</span>],<span class="st">"Scostamento da EW (pp)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"rotation"</span>]})</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>summary_active<span class="op">=</span>pd.DataFrame(records).set_index([<span class="st">"Mandato"</span>,<span class="st">"Allocatore"</span>])</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>table(summary_active,<span class="st">"Risultati dei 15 confronti relativi al benchmark"</span>,<span class="dv">3</span>)</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>base_ir, joint_ir <span class="op">=</span> active[<span class="st">"cases"</span>][<span class="st">"base"</span>][<span class="st">"ir"</span>], active[<span class="st">"cases"</span>][<span class="st">"all"</span>][<span class="st">"ir"</span>]</span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>base_max, joint_max <span class="op">=</span> active[<span class="st">"cases"</span>][<span class="st">"base"</span>][<span class="st">"excess"</span>], active[<span class="st">"cases"</span>][<span class="st">"all"</span>][<span class="st">"excess"</span>]</span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>display(Markdown(</span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"**Lettura del campione.** EW ha un rendimento aritmetico annuo stimato del **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>active[<span class="st">'bret'</span>]<span class="sc">:.2f}</span><span class="ss">%** "</span></span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"e una volatilità standalone del **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>active[<span class="st">'bvol'</span>]<span class="sc">:.2f}</span><span class="ss">%**. Rispetta tutti e cinque i mandati: "</span></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Min TE replica quindi EW, con TE zero e IR non definito. "</span></span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"Per Max IR la stima libera è **</span><span class="sc">{</span>base_ir[<span class="st">'ir'</span>]<span class="sc">:.2f}</span><span class="ss">**, ma vale solo **</span><span class="sc">{</span><span class="dv">10000</span><span class="op">*</span>base_ir[<span class="st">'alpha'</span>]<span class="sc">:.1f}</span><span class="ss"> pb** di rendimento attivo "</span></span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"con **</span><span class="sc">{</span><span class="dv">10000</span><span class="op">*</span>base_ir[<span class="st">'te'</span>]<span class="sc">:.1f}</span><span class="ss"> pb** di TE. Con tutti i vincoli rimane **</span><span class="sc">{</span>joint_ir[<span class="st">'ir'</span>]<span class="sc">:.2f}</span><span class="ss">**, mentre "</span></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"il rendimento attivo scende a **</span><span class="sc">{</span><span class="dv">10000</span><span class="op">*</span>joint_ir[<span class="st">'alpha'</span>]<span class="sc">:.1f}</span><span class="ss"> pb**. "</span></span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"Max Excess Return libero punta invece a **+</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>base_max[<span class="st">'alpha'</span>]<span class="sc">:.2f}</span><span class="ss"> pp** di rendimento attivo "</span></span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"con **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>base_max[<span class="st">'te'</span>]<span class="sc">:.2f}</span><span class="ss">%** di TE; con tutti i vincoli passa a **+</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>joint_max[<span class="st">'alpha'</span>]<span class="sc">:.2f}</span><span class="ss"> pp** "</span></span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"e **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>joint_max[<span class="st">'te'</span>]<span class="sc">:.2f}</span><span class="ss">%** di TE. I due massimi scelgono portafogli diversi perché un punto percentuale "</span></span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"aggiuntivo di rendimento attivo e l’efficienza per unità di TE sono obiettivi distinti."</span></span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> active_lab <span class="im">import</span> MODELS <span class="im">as</span> ACTIVE_MODELS, study <span class="im">as</span> benchmark_study, explorer <span class="im">as</span> benchmark_explorer</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>active <span class="op">=</span> benchmark_study(r)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>display(HTML(benchmark_explorer(active)))</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>records<span class="op">=</span>[]</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> mandate, results <span class="kw">in</span> active[<span class="st">"cases"</span>].items():</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> method, result <span class="kw">in</span> results.items():</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> result <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>        records.append({<span class="st">"Mandato"</span>: MODES[mandate],<span class="st">"Allocatore"</span>: ACTIVE_MODELS[method],</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">"E[R] totale (%)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"ret"</span>],<span class="st">"E[R] attivo (pp)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"alpha"</span>],</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>            <span class="st">"TE (%)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"te"</span>],<span class="st">"IR"</span>:result[<span class="st">"ir"</span>],</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Vol. totale (%)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"vol"</span>],<span class="st">"Scostamento da EW (pp)"</span>:<span class="dv">100</span><span class="op">*</span>result[<span class="st">"rotation"</span>]})</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>summary_active<span class="op">=</span>pd.DataFrame(records).set_index([<span class="st">"Mandato"</span>,<span class="st">"Allocatore"</span>])</span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>table(summary_active,<span class="st">"Risultati dei 15 confronti relativi al benchmark"</span>,<span class="dv">3</span>)</span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a>base_ir, joint_ir <span class="op">=</span> active[<span class="st">"cases"</span>][<span class="st">"base"</span>][<span class="st">"ir"</span>], active[<span class="st">"cases"</span>][<span class="st">"all"</span>][<span class="st">"ir"</span>]</span>
+<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a>base_max, joint_max <span class="op">=</span> active[<span class="st">"cases"</span>][<span class="st">"base"</span>][<span class="st">"excess"</span>], active[<span class="st">"cases"</span>][<span class="st">"all"</span>][<span class="st">"excess"</span>]</span>
+<span id="cb31-19"><a href="#cb31-19" aria-hidden="true" tabindex="-1"></a>display(Markdown(</span>
+<span id="cb31-20"><a href="#cb31-20" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"**Lettura del campione.** EW ha un rendimento aritmetico annuo stimato del **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>active[<span class="st">'bret'</span>]<span class="sc">:.2f}</span><span class="ss">%** "</span></span>
+<span id="cb31-21"><a href="#cb31-21" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"e una volatilità standalone del **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>active[<span class="st">'bvol'</span>]<span class="sc">:.2f}</span><span class="ss">%**. Rispetta tutti e cinque i mandati: "</span></span>
+<span id="cb31-22"><a href="#cb31-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Min TE replica quindi EW, con TE zero e IR non definito. "</span></span>
+<span id="cb31-23"><a href="#cb31-23" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"Per Max IR la stima libera è **</span><span class="sc">{</span>base_ir[<span class="st">'ir'</span>]<span class="sc">:.2f}</span><span class="ss">**, ma vale solo **</span><span class="sc">{</span><span class="dv">10000</span><span class="op">*</span>base_ir[<span class="st">'alpha'</span>]<span class="sc">:.1f}</span><span class="ss"> pb** di rendimento attivo "</span></span>
+<span id="cb31-24"><a href="#cb31-24" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"con **</span><span class="sc">{</span><span class="dv">10000</span><span class="op">*</span>base_ir[<span class="st">'te'</span>]<span class="sc">:.1f}</span><span class="ss"> pb** di TE. Con tutti i vincoli rimane **</span><span class="sc">{</span>joint_ir[<span class="st">'ir'</span>]<span class="sc">:.2f}</span><span class="ss">**, mentre "</span></span>
+<span id="cb31-25"><a href="#cb31-25" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"il rendimento attivo scende a **</span><span class="sc">{</span><span class="dv">10000</span><span class="op">*</span>joint_ir[<span class="st">'alpha'</span>]<span class="sc">:.1f}</span><span class="ss"> pb**. "</span></span>
+<span id="cb31-26"><a href="#cb31-26" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"Max Excess Return libero punta invece a **+</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>base_max[<span class="st">'alpha'</span>]<span class="sc">:.2f}</span><span class="ss"> pp** di rendimento attivo "</span></span>
+<span id="cb31-27"><a href="#cb31-27" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"con **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>base_max[<span class="st">'te'</span>]<span class="sc">:.2f}</span><span class="ss">%** di TE; con tutti i vincoli passa a **+</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>joint_max[<span class="st">'alpha'</span>]<span class="sc">:.2f}</span><span class="ss"> pp** "</span></span>
+<span id="cb31-28"><a href="#cb31-28" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"e **</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>joint_max[<span class="st">'te'</span>]<span class="sc">:.2f}</span><span class="ss">%** di TE. I due massimi scelgono portafogli diversi perché un punto percentuale "</span></span>
+<span id="cb31-29"><a href="#cb31-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"aggiuntivo di rendimento attivo e l’efficienza per unità di TE sono obiettivi distinti."</span></span>
+<span id="cb31-30"><a href="#cb31-30" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display no-overflow-x">
 <style>
