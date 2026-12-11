@@ -1,0 +1,21 @@
+/* Keep wide formulas and tables readable without widening the page. */
+main .math.display {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+main .math.inline {
+  overflow-wrap: anywhere;
+}
+main table.caption-top {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+main .cell,
+main .cell-output,
+main .cell-output-display {
+  min-width: 0;
+  max-width: 100%;
+}
