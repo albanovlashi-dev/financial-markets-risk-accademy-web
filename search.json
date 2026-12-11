@@ -4,7 +4,7 @@
     "href": "index.html",
     "title": "Financial Markets & Risk Accademy",
     "section": "",
-    "text": "Prefazione\n\n\n\n\n\n\nNotaUltimo aggiornamento · 11 dicembre 2026\n\n\n\nApri la verifica di covarianza e correlazione: livelli, rendimenti e confronto con la finestra del paper.\nApri correlazione e copule in 2D e 3D: quattro famiglie a parità di Kendall τ, con marginali e curve di livello.\nApri la nuova analisi multivariata del Laboratorio: covarianze, distribuzioni congiunte e confronto mensile dei 15 ETF.\nIl Capitolo 1 include ora la nuova analisi univariata: CDF, quantili, skewness, curtosi, Jarque–Bera e confronto tra normale, Cauchy e miscela di normali.\nApri direttamente le statistiche univariate di SPY.\n\n\nFinancial Markets & Risk Accademy è un libro-laboratorio di finanza quantitativa. Ogni capitolo introduce un problema, mostra come tradurlo in Python e mette in evidenza i limiti del risultato.\nLeggi il capitolo 1: Serie storiche finanziarie e rendimenti.\nEdizione pubblica in sola lettura. Puoi esplorare i grafici e leggere il codice. Il sito non esegue Python e non modifica i dati. Le figure pubbliche di questo capitolo sono dimostrazioni su dati sintetici dichiarati; il codice descrive come replicare in locale il caso SPY con Yahoo Finance.\nNuovo: Laboratorio: 15 ETF, un solo campione. Dai rendimenti composti al fit delle distribuzioni, con codice Python.",
+    "text": "Matrice interattiva dei 15 ETF sui rendimenti reali del Parquet.\nPrefazione\n\n\n\n\n\n\nNotaUltimo aggiornamento · 11 dicembre 2026\n\n\n\nApri la verifica di covarianza e correlazione: livelli, rendimenti e confronto con la finestra del paper.\nApri correlazione e copule in 2D e 3D: quattro famiglie a parità di Kendall τ, con marginali e curve di livello.\nApri la nuova analisi multivariata del Laboratorio: covarianze, distribuzioni congiunte e confronto mensile dei 15 ETF.\nIl Capitolo 1 include ora la nuova analisi univariata: CDF, quantili, skewness, curtosi, Jarque–Bera e confronto tra normale, Cauchy e miscela di normali.\nApri direttamente le statistiche univariate di SPY.\n\n\nFinancial Markets & Risk Accademy è un libro-laboratorio di finanza quantitativa. Ogni capitolo introduce un problema, mostra come tradurlo in Python e mette in evidenza i limiti del risultato.\nLeggi il capitolo 1: Serie storiche finanziarie e rendimenti.\nEdizione pubblica in sola lettura. Puoi esplorare i grafici e leggere il codice. Il sito non esegue Python e non modifica i dati. Le figure pubbliche di questo capitolo sono dimostrazioni su dati sintetici dichiarati; il codice descrive come replicare in locale il caso SPY con Yahoo Finance.\nNuovo: Laboratorio: 15 ETF, un solo campione. Dai rendimenti composti al fit delle distribuzioni, con codice Python.",
     "crumbs": [
       "Prefazione"
     ]
@@ -298,5 +298,12 @@
     "crumbs": [
       "<span class='chapter-number'>2</span>  <span class='chapter-title'>Laboratorio: 15 ETF, un solo campione</span>"
     ]
+  },
+  {
+    "objectID": "capitoli/matrice-correlazioni-etf.html",
+    "href": "capitoli/matrice-correlazioni-etf.html",
+    "title": "Matrice interattiva dei 15 ETF",
+    "section": "",
+    "text": "Pearson, distribuzioni marginali e congiunte, diagonale e triangoli. Rendimenti osservati, senza dati sintetici; intero storico e 756 sedute del paper."
   }
 ]
