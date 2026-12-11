@@ -82,7 +82,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-b7c139f33763884809d90367a074c327.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-48bcd5b7815ebb29a80f372a9ad5b922.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -211,9 +211,21 @@ window.Quarto = {
   <li><a href="#rendimento-logaritmico-e-capitalizzazione-continua" id="toc-rendimento-logaritmico-e-capitalizzazione-continua" class="nav-link" data-scroll-target="#rendimento-logaritmico-e-capitalizzazione-continua"><span class="header-section-number">1.4</span> Rendimento logaritmico e capitalizzazione continua</a></li>
   <li><a href="#riaggregare-a-settimana-mese-e-anno" id="toc-riaggregare-a-settimana-mese-e-anno" class="nav-link" data-scroll-target="#riaggregare-a-settimana-mese-e-anno"><span class="header-section-number">1.5</span> Riaggregare a settimana, mese e anno</a></li>
   <li><a href="#intero-orizzonte-tre-calcoli-uno-stesso-valore-finale" id="toc-intero-orizzonte-tre-calcoli-uno-stesso-valore-finale" class="nav-link" data-scroll-target="#intero-orizzonte-tre-calcoli-uno-stesso-valore-finale"><span class="header-section-number">1.6</span> Intero orizzonte: tre calcoli, uno stesso valore finale</a></li>
-  <li><a href="#prime-caratteristiche-empiriche-scala-asimmetria-e-code" id="toc-prime-caratteristiche-empiriche-scala-asimmetria-e-code" class="nav-link" data-scroll-target="#prime-caratteristiche-empiriche-scala-asimmetria-e-code"><span class="header-section-number">1.7</span> Prime caratteristiche empiriche: scala, asimmetria e code</a></li>
-  <li><a href="#riscontro-sul-caso-reale-spy" id="toc-riscontro-sul-caso-reale-spy" class="nav-link" data-scroll-target="#riscontro-sul-caso-reale-spy"><span class="header-section-number">1.8</span> Riscontro sul caso reale: SPY</a></li>
-  <li><a href="#controlli-ed-esercizi" id="toc-controlli-ed-esercizi" class="nav-link" data-scroll-target="#controlli-ed-esercizi"><span class="header-section-number">1.9</span> Controlli ed esercizi</a></li>
+  <li><a href="#un-unico-investimento-quattro-modi-di-leggerlo" id="toc-un-unico-investimento-quattro-modi-di-leggerlo" class="nav-link" data-scroll-target="#un-unico-investimento-quattro-modi-di-leggerlo"><span class="header-section-number">1.7</span> Un unico investimento, quattro modi di leggerlo</a>
+  <ul class="collapse">
+  <li><a href="#python-confronto-a-parità-di-intervallo" id="toc-python-confronto-a-parità-di-intervallo" class="nav-link" data-scroll-target="#python-confronto-a-parità-di-intervallo"><span class="header-section-number">1.7.1</span> Python: confronto a parità di intervallo</a></li>
+  </ul></li>
+  <li><a href="#la-stessa-serie-su-scala-lineare-e-logaritmica" id="toc-la-stessa-serie-su-scala-lineare-e-logaritmica" class="nav-link" data-scroll-target="#la-stessa-serie-su-scala-lineare-e-logaritmica"><span class="header-section-number">1.8</span> La stessa serie su scala lineare e logaritmica</a>
+  <ul class="collapse">
+  <li><a href="#python-stessi-dati-due-assi-verticali" id="toc-python-stessi-dati-due-assi-verticali" class="nav-link" data-scroll-target="#python-stessi-dati-due-assi-verticali"><span class="header-section-number">1.8.1</span> Python: stessi dati, due assi verticali</a></li>
+  </ul></li>
+  <li><a href="#misure-di-dispersione-volatilità-e-semideviazione-negativa" id="toc-misure-di-dispersione-volatilità-e-semideviazione-negativa" class="nav-link" data-scroll-target="#misure-di-dispersione-volatilità-e-semideviazione-negativa"><span class="header-section-number">1.9</span> Misure di dispersione: volatilità e semideviazione negativa</a>
+  <ul class="collapse">
+  <li><a href="#python-frequenze-soglie-e-unità-a-confronto" id="toc-python-frequenze-soglie-e-unità-a-confronto" class="nav-link" data-scroll-target="#python-frequenze-soglie-e-unità-a-confronto"><span class="header-section-number">1.9.1</span> Python: frequenze, soglie e unità a confronto</a></li>
+  </ul></li>
+  <li><a href="#prime-caratteristiche-empiriche-scala-asimmetria-e-code" id="toc-prime-caratteristiche-empiriche-scala-asimmetria-e-code" class="nav-link" data-scroll-target="#prime-caratteristiche-empiriche-scala-asimmetria-e-code"><span class="header-section-number">1.10</span> Prime caratteristiche empiriche: scala, asimmetria e code</a></li>
+  <li><a href="#riscontro-sul-caso-reale-spy" id="toc-riscontro-sul-caso-reale-spy" class="nav-link" data-scroll-target="#riscontro-sul-caso-reale-spy"><span class="header-section-number">1.11</span> Riscontro sul caso reale: SPY</a></li>
+  <li><a href="#controlli-ed-esercizi" id="toc-controlli-ed-esercizi" class="nav-link" data-scroll-target="#controlli-ed-esercizi"><span class="header-section-number">1.12</span> Controlli ed esercizi</a></li>
   </ul>
 </nav>
     </div>
@@ -244,13 +256,13 @@ window.Quarto = {
 </blockquote>
 <section id="una-serie-storica-non-è-una-lista-di-numeri" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="una-serie-storica-non-è-una-lista-di-numeri"><span class="header-section-number">1.1</span> Una serie storica non è una lista di numeri</h2>
-<p>Una serie storica associa a ogni osservazione un istante e un ordine. Indichiamo con (P_t) il prezzo rettificato alla chiusura della seduta (t). Per costruire il rendimento servono <strong>due</strong> osservazioni valide; sul primo prezzo non esiste ancora un rendimento. L’indice contiene sedute effettivamente osservate, non tutti i giorni di calendario. Un fine settimana non è una sequenza di rendimenti nulli. Se manca eccezionalmente una seduta, il rapporto tra due prezzi osservati copre l’intero intervallo: non va descritto come se fosse necessariamente di una seduta.</p>
+<p>Una serie storica associa a ogni osservazione un istante e un ordine. Indichiamo con <span class="math inline">\(P_t\)</span> il prezzo rettificato alla chiusura della seduta <span class="math inline">\(t\)</span>. Per costruire il rendimento servono <strong>due</strong> osservazioni valide; sul primo prezzo non esiste ancora un rendimento. L’indice contiene sedute effettivamente osservate, non tutti i giorni di calendario. Un fine settimana non è una sequenza di rendimenti nulli. Se manca eccezionalmente una seduta, il rapporto tra due prezzi osservati copre l’intero intervallo: non va descritto come se fosse necessariamente di una seduta.</p>
 <p>Il laboratorio reale usa <strong>SPY</strong> in <strong>USD</strong>, con la colonna <strong>Adj Close</strong> di Yahoo Finance. I risultati e i grafici visualizzati in questa edizione web, salvo il riepilogo SPY dichiarato sotto, usano un <strong>percorso sintetico</strong> su giorni feriali, non il calendario effettivo della borsa. Le rettifiche del provider incorporano split e distribuzioni secondo le sue convenzioni: sono una <em>proxy</em> di total return, non una serie di NAV ufficiali e non il rendimento netto di un investitore. Non aggiungiamo di nuovo dividendi ai prezzi già rettificati. Le rettifiche storiche possono cambiare con nuovi scarichi.</p>
 <section id="python-unico-scarico-e-istantanea" class="level3" data-number="1.1.1">
 <h3 data-number="1.1.1" class="anchored" data-anchor-id="python-unico-scarico-e-istantanea"><span class="header-section-number">1.1.1</span> Python: unico scarico e istantanea</h3>
-<p>Il comando seguente, eseguito dalla radice del progetto, scarica una sola volta l’intera serie disponibile e salva prezzi e metadati. Il codice in <code>scarica_spy.py</code> usa <code>yfinance.download("SPY", period="max", interval="1d", auto_adjust=False, ...)</code> e seleziona espressamente <code>Adj Close</code>. Il cutoff è l’ultima seduta che decidiamo di includere, non una data ottenuta per interpolazione. Per replicare l’analisi di SPY si legge il file locale. Questa edizione pubblica non incorpora né riscarica il feed Yahoo.</p>
+<p>Il comando seguente è per chi ha il progetto dell’autore: dalla sua radice, scarica una sola volta l’intera serie disponibile e salva prezzi e metadati. Il codice in <code>scarica_spy.py</code> usa <code>yfinance.download("SPY", period="max", interval="1d", auto_adjust=False, ...)</code> e seleziona espressamente <code>Adj Close</code>. Il cutoff è l’ultima seduta che decidiamo di includere, non una data ottenuta per interpolazione. Per replicare l’analisi di SPY si legge il file locale. Il sito non include gli script privati, non incorpora il feed Yahoo e non esegue Python nel browser.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scarica_spy.py <span class="at">--as-of</span> 2026-12-10</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="1733486e" class="cell" data-execution_count="1">
+<div id="c64c977c" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
@@ -265,7 +277,7 @@ window.Quarto = {
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Nel libro pubblico: percorso di esempio generato in Python, non SPY.</span></span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">20261210</span>)</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>date <span class="op">=</span> pd.bdate_range(<span class="st">"2018-01-02"</span>, <span class="st">"2026-12-10"</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>date <span class="op">=</span> pd.bdate_range(<span class="st">"1993-01-29"</span>, <span class="st">"2026-12-10"</span>)</span>
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> rng.standard_t(<span class="dv">5</span>, <span class="bu">len</span>(date) <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> <span class="fl">0.008</span> <span class="op">+</span> <span class="fl">0.00028</span></span>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> pd.Series(<span class="dv">100</span> <span class="op">*</span> np.exp(np.r_[<span class="dv">0</span>, z].cumsum()), index<span class="op">=</span>date,</span>
 <span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>              name<span class="op">=</span><span class="st">"Prezzo sintetico"</span>)</span>
@@ -275,7 +287,7 @@ window.Quarto = {
 <span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>display(p.to_frame().head(<span class="dv">3</span>).<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display cell-output-markdown">
-<p><strong>Esempio sintetico:</strong> 2,333 prezzi; nessun dato Yahoo incorporato.</p>
+<p><strong>Esempio sintetico:</strong> 8,835 prezzi; nessun dato Yahoo incorporato.</p>
 </div>
 <div class="cell-output cell-output-display">
 <div>
@@ -290,15 +302,15 @@ window.Quarto = {
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2018-01-02</th>
+<th data-quarto-table-cell-role="th">1993-01-29</th>
 <td>100.000000</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">2018-01-03</th>
+<th data-quarto-table-cell-role="th">1993-02-01</th>
 <td>99.881339</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2018-01-04</th>
+<th data-quarto-table-cell-role="th">1993-02-02</th>
 <td>101.173999</td>
 </tr>
 </tbody>
@@ -311,12 +323,12 @@ window.Quarto = {
 </section>
 <section id="rendimento-semplice-un-confronto-moltiplicativo-fra-due-prezzi" class="level2" data-number="1.2">
 <h2 data-number="1.2" class="anchored" data-anchor-id="rendimento-semplice-un-confronto-moltiplicativo-fra-due-prezzi"><span class="header-section-number">1.2</span> Rendimento semplice: un confronto moltiplicativo fra due prezzi</h2>
-<p>Il rendimento semplice (R_t) è la variazione del valore divisa per il valore <strong>iniziale</strong>. Il fattore di crescita (1+R_t) è il rapporto dei prezzi. Usiamo decimali nei calcoli e percentuali per leggere i risultati.</p>
+<p>Il rendimento semplice <span class="math inline">\(R_t\)</span> è la variazione del valore divisa per il valore <strong>iniziale</strong>. Il fattore di crescita <span class="math inline">\(1+R_t\)</span> è il rapporto dei prezzi. Usiamo decimali nei calcoli e percentuali per leggere i risultati.</p>
 <p><span class="math display">\[
 R_t=\frac{P_t-P_{t-1}}{P_{t-1}}=\frac{P_t}{P_{t-1}}-1.
 \]</span></p>
-<p>Ad esempio, un prezzo che passa da 100 a 110 fa (+10%). Il passaggio inverso da 110 a 100 vale invece (-9{,}09%), perché è cambiata la base del calcolo.</p>
-<div id="7861803b" class="cell" data-execution_count="2">
+<p>Ad esempio, un prezzo che passa da 100 a 110 fa <span class="math inline">\(+10\%\)</span>. Il passaggio inverso da 110 a 100 vale invece <span class="math inline">\(-9{,}09\%\)</span>, perché è cambiata la base del calcolo.</p>
+<div id="b7f20b23" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> p.pct_change(fill_method<span class="op">=</span><span class="va">None</span>)</span>
@@ -338,27 +350,27 @@ R_t=\frac{P_t-P_{t-1}}{P_{t-1}}=\frac{P_t}{P_{t-1}}-1.
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2018-01-02</th>
+<th data-quarto-table-cell-role="th">1993-01-29</th>
 <td>100.0000</td>
 <td>NaN</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">2018-01-03</th>
+<th data-quarto-table-cell-role="th">1993-02-01</th>
 <td>99.8813</td>
 <td>-0.1187</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2018-01-04</th>
+<th data-quarto-table-cell-role="th">1993-02-02</th>
 <td>101.1740</td>
 <td>1.2942</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">2018-01-05</th>
+<th data-quarto-table-cell-role="th">1993-02-03</th>
 <td>100.5326</td>
 <td>-0.6340</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2018-01-08</th>
+<th data-quarto-table-cell-role="th">1993-02-04</th>
 <td>101.5374</td>
 <td>0.9995</td>
 </tr>
@@ -371,11 +383,11 @@ R_t=\frac{P_t-P_{t-1}}{P_{t-1}}=\frac{P_t}{P_{t-1}}-1.
 </section>
 <section id="rendimento-composto-da-una-seduta-a-più-sedute" class="level2" data-number="1.3">
 <h2 data-number="1.3" class="anchored" data-anchor-id="rendimento-composto-da-una-seduta-a-più-sedute"><span class="header-section-number">1.3</span> Rendimento composto: da una seduta a più sedute</h2>
-<p>Il rendimento semplice <strong>cumulato</strong> fra (t-k) e (t) è un rendimento semplice su (k) intervalli. I fattori si moltiplicano; sommare le percentuali non conserva il capitale. Per una sequenza (+10%) e (-10%), il capitale finale è (1001090=99).</p>
+<p>Il rendimento semplice <strong>cumulato</strong> fra <span class="math inline">\(t-k\)</span> e <span class="math inline">\(t\)</span> è un rendimento semplice su <span class="math inline">\(k\)</span> intervalli. I fattori si moltiplicano; sommare le percentuali non conserva il capitale. Per una sequenza <span class="math inline">\(+10\%\)</span> e <span class="math inline">\(-10\%\)</span>, il capitale finale è <span class="math inline">\(100\times1{,}10\times0{,}90=99\)</span>.</p>
 <p><span class="math display">\[
 R_{t,k}=\prod_{j=0}^{k-1}(1+R_{t-j})-1=\frac{P_t}{P_{t-k}}-1.
 \]</span></p>
-<div id="a5213953" class="cell" data-execution_count="3">
+<div id="ca973822" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> <span class="dv">5</span></span>
@@ -399,27 +411,27 @@ R_{t,k}=\prod_{j=0}^{k-1}(1+R_{t-j})-1=\frac{P_t}{P_{t-k}}-1.
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2018-01-09</th>
+<th data-quarto-table-cell-role="th">1993-02-05</th>
 <td>0.7566</td>
 <td>0.7566</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">2018-01-10</th>
+<th data-quarto-table-cell-role="th">1993-02-08</th>
 <td>1.7169</td>
 <td>1.7169</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2018-01-11</th>
+<th data-quarto-table-cell-role="th">1993-02-09</th>
 <td>-0.4371</td>
 <td>-0.4371</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">2018-01-12</th>
+<th data-quarto-table-cell-role="th">1993-02-10</th>
 <td>1.1040</td>
 <td>1.1040</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2018-01-15</th>
+<th data-quarto-table-cell-role="th">1993-02-11</th>
 <td>0.5293</td>
 <td>0.5293</td>
 </tr>
@@ -433,13 +445,13 @@ R_{t,k}=\prod_{j=0}^{k-1}(1+R_{t-j})-1=\frac{P_t}{P_{t-k}}-1.
 </section>
 <section id="rendimento-logaritmico-e-capitalizzazione-continua" class="level2" data-number="1.4">
 <h2 data-number="1.4" class="anchored" data-anchor-id="rendimento-logaritmico-e-capitalizzazione-continua"><span class="header-section-number">1.4</span> Rendimento logaritmico e capitalizzazione continua</h2>
-<p>Il log-rendimento (_t) è il logaritmo naturale del fattore di crescita, non il logaritmo del rendimento semplice, che può essere negativo. Per <strong>lo stesso intervallo</strong>, “rendimento logaritmico” e “rendimento a capitalizzazione continua” indicano la stessa rappresentazione. La differenza fra un log-rendimento di periodo e un <strong>tasso continuo annuo</strong> è l’unità di tempo.</p>
+<p>Il log-rendimento <span class="math inline">\(\ell_t\)</span> è il logaritmo naturale del fattore di crescita, non il logaritmo del rendimento semplice, che può essere negativo. Per <strong>lo stesso intervallo</strong>, “rendimento logaritmico” e “rendimento a capitalizzazione continua” indicano la stessa rappresentazione. La differenza fra un log-rendimento di periodo e un <strong>tasso continuo annuo</strong> è l’unità di tempo.</p>
 <p><span class="math display">\[
 \ell_t=\log(P_t/P_{t-1})=\log(1+R_t),
 \qquad R_t=\exp(\ell_t)-1 .
 \]</span></p>
-<p>Tra due date distanti (T) anni, il tasso continuo annuo equivalente è (c=_{0,T}/T), dato che (P_T/P_0=(cT)). Se vogliamo il tasso effettivo annuo composto, usiamo ((c)-1), non (c). Qui (T) è la distanza effettiva in giorni divisa per 365,2425: è una convenzione per questo esercizio, dichiarata per rendere il calcolo riproducibile.</p>
-<div id="f58809ef" class="cell" data-execution_count="4">
+<p>Tra due date distanti <span class="math inline">\(T\)</span> anni, il tasso continuo annuo equivalente è <span class="math inline">\(c=\ell_{0,T}/T\)</span>, dato che <span class="math inline">\(P_T/P_0=\exp(cT)\)</span>. Se vogliamo il tasso effettivo annuo composto, usiamo <span class="math inline">\(\exp(c)-1\)</span>, non <span class="math inline">\(c\)</span>. Qui <span class="math inline">\(T\)</span> è la distanza effettiva in giorni divisa per 365,2425: è una convenzione per questo esercizio, dichiarata per rendere il calcolo riproducibile.</p>
+<div id="8918ffda" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ell <span class="op">=</span> np.log(p).diff()</span>
@@ -464,31 +476,31 @@ R_{t,k}=\prod_{j=0}^{k-1}(1+R_{t-j})-1=\frac{P_t}{P_{t-k}}-1.
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2018-01-09</th>
+<th data-quarto-table-cell-role="th">1993-02-05</th>
 <td>-0.7690</td>
 <td>-0.7719</td>
 <td>0.7537</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">2018-01-10</th>
+<th data-quarto-table-cell-role="th">1993-02-08</th>
 <td>0.8333</td>
 <td>0.8299</td>
 <td>1.7023</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2018-01-11</th>
+<th data-quarto-table-cell-role="th">1993-02-09</th>
 <td>-0.8508</td>
 <td>-0.8545</td>
 <td>-0.4380</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">2018-01-12</th>
+<th data-quarto-table-cell-role="th">1993-02-10</th>
 <td>0.9040</td>
 <td>0.9000</td>
 <td>1.0979</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2018-01-15</th>
+<th data-quarto-table-cell-role="th">1993-02-11</th>
 <td>0.4254</td>
 <td>0.4245</td>
 <td>0.5279</td>
@@ -509,7 +521,7 @@ R_{t,k}=\prod_{j=0}^{k-1}(1+R_{t-j})-1=\frac{P_t}{P_{t-k}}-1.
 \qquad R_{\mathcal P}=\exp(\ell_{\mathcal P})-1 .
 \]</span></p>
 <p>Le settimane terminano il venerdì di calendario (<code>W-FRI</code>), ma il prezzo finale è quello dell’ultima seduta effettivamente disponibile; non creiamo prezzi per i festivi. Mostriamo le date effettive degli estremi. I periodi ai bordi possono essere parziali: dicembre 2026 qui si ferma al 10, e il dato dell’anno 2026 è YTD al cutoff. Se il primo periodo contiene un solo prezzo iniziale senza una variazione, non compare come rendimento zero.</p>
-<div id="f5fea354" class="cell" data-execution_count="5">
+<div id="1be7c473" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>week <span class="op">=</span> calendar_returns(p, <span class="st">"W-FRI"</span>)</span>
@@ -526,34 +538,34 @@ R_{t,k}=\prod_{j=0}^{k-1}(1+R_{t-j})-1=\frac{P_t}{P_{t-k}}-1.
 </div>
 <div class="cell-output cell-output-display">
 <pre><code>                      Dal prezzo del Al prezzo del  N Semplice     Log Da estremi
-2026-11-21/2026-11-27     2026-11-20    2026-11-27  5  -0.252% -0.252%    -0.252%
-2026-11-28/2026-12-04     2026-11-27    2026-12-04  5  -0.732% -0.735%    -0.732%
-2026-12-05/2026-12-11     2026-12-04    2026-12-10  4   3.733%  3.665%     3.733%</code></pre>
+2026-11-21/2026-11-27     2026-11-20    2026-11-27  5  -3.440% -3.500%    -3.440%
+2026-11-28/2026-12-04     2026-11-27    2026-12-04  5   0.955%  0.950%     0.955%
+2026-12-05/2026-12-11     2026-12-04    2026-12-10  4   1.466%  1.455%     1.466%</code></pre>
 </div>
 <div class="cell-output cell-output-display cell-output-markdown">
 <p><strong>Mese: ultime tre osservazioni</strong></p>
 </div>
 <div class="cell-output cell-output-display">
 <pre><code>        Dal prezzo del Al prezzo del   N Semplice     Log Da estremi
-2026-10     2026-09-30    2026-10-30  22  -3.455% -3.516%    -3.455%
-2026-11     2026-10-30    2026-11-30  21   0.736%  0.733%     0.736%
-2026-12     2026-11-30    2026-12-10   8   3.119%  3.072%     3.119%</code></pre>
+2026-10     2026-09-30    2026-10-30  22  -2.862% -2.904%    -2.862%
+2026-11     2026-10-30    2026-11-30  21   3.024%  2.980%     3.024%
+2026-12     2026-11-30    2026-12-10   8   1.269%  1.261%     1.269%</code></pre>
 </div>
 <div class="cell-output cell-output-display cell-output-markdown">
 <p><strong>Anno: ultime tre osservazioni</strong></p>
 </div>
 <div class="cell-output cell-output-display">
 <pre><code>     Dal prezzo del Al prezzo del    N Semplice     Log Da estremi
-2024     2023-12-29    2024-12-31  262  17.331% 15.983%    17.331%
-2025     2024-12-31    2025-12-31  261   3.761%  3.692%     3.761%
-2026     2025-12-31    2026-12-10  246  18.210% 16.730%    18.210%</code></pre>
+2024     2023-12-29    2024-12-31  262  11.707% 11.071%    11.707%
+2025     2024-12-31    2025-12-31  261  12.549% 11.822%    12.549%
+2026     2025-12-31    2026-12-10  246  -8.012% -8.351%    -8.012%</code></pre>
 </div>
 </div>
 </section>
 <section id="intero-orizzonte-tre-calcoli-uno-stesso-valore-finale" class="level2" data-number="1.6">
 <h2 data-number="1.6" class="anchored" data-anchor-id="intero-orizzonte-tre-calcoli-uno-stesso-valore-finale"><span class="header-section-number">1.6</span> Intero orizzonte: tre calcoli, uno stesso valore finale</h2>
-<p>Sullo stesso campione il rapporto (P_T/P_0), il prodotto ((1+R_t)) e l’esponenziale ((_t)) ricostruiscono lo stesso <strong>multiplo</strong>. Sottraendo uno otteniamo il cumulato semplice. La somma dei log-rendimenti è un’altra unità: non equivale alla percentuale di crescita del capitale. Il CAGR è la crescita annuale costante equivalente, non la media aritmetica dei rendimenti giornalieri.</p>
-<div id="3884fd2f" class="cell" data-execution_count="6">
+<p>Sullo stesso campione il rapporto <span class="math inline">\(P_T/P_0\)</span>, il prodotto <span class="math inline">\(\prod(1+R_t)\)</span> e l’esponenziale <span class="math inline">\(\exp(\sum\ell_t)\)</span> ricostruiscono lo stesso <strong>multiplo</strong>. Sottraendo uno otteniamo il cumulato semplice. La somma dei log-rendimenti è un’altra unità: non equivale alla percentuale di crescita del capitale. Il CAGR è la crescita annuale costante equivalente, non la media aritmetica dei rendimenti giornalieri.</p>
+<div id="48f66935" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> whole_span(p)</span>
@@ -587,31 +599,31 @@ R_{t,k}=\prod_{j=0}^{k-1}(1+R_{t-j})-1=\frac{P_t}{P_{t-k}}-1.
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Prezzo sintetico finale</th>
-<td>264.191565</td>
+<td>461.152281</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Multiplo finale</th>
-<td>2.6419×</td>
+<td>4.6115×</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Rendimento cumulato semplice</th>
-<td>164.1916%</td>
+<td>361.1523%</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Somma dei log-rendimenti</th>
-<td>0.971504</td>
+<td>1.528558</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Tasso continuo annuo equivalente</th>
-<td>10.8712%</td>
+<td>4.5140%</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">CAGR effettivo</th>
-<td>11.4841%</td>
+<td>4.6175%</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Scarto massimo delle identità (decimale)</th>
-<td>3.55e-15</td>
+<td>2.31e-14</td>
 </tr>
 </tbody>
 </table>
@@ -619,60 +631,386 @@ R_{t,k}=\prod_{j=0}^{k-1}(1+R_{t-j})-1=\frac{P_t}{P_{t-k}}-1.
 </div>
 </div>
 </div>
-<div id="cell-fig-spy-wealth" class="cell" data-execution_count="7">
+</section>
+<section id="un-unico-investimento-quattro-modi-di-leggerlo" class="level2" data-number="1.7">
+<h2 data-number="1.7" class="anchored" data-anchor-id="un-unico-investimento-quattro-modi-di-leggerlo"><span class="header-section-number">1.7</span> Un unico investimento, quattro modi di leggerlo</h2>
+<p>Il <strong>multiplo periodale</strong> <span class="math inline">\(G\)</span> dice quante unità finali otteniamo per ogni unità investita: <span class="math inline">\(G=1+R=\exp(\ell)\)</span>. Un multiplo <span class="math inline">\(1{,}05\)</span> vale una crescita del 5%, non del 105%. <strong>Fra periodi consecutivi:</strong> i multipli si moltiplicano, i rendimenti semplici si ricavano sottraendo 1 al prodotto, i log-rendimenti si sommano. “Continuo” e “logaritmico” non sono due rendimenti distinti sullo stesso intervallo: la distinzione è fra log-rendimento del periodo e tasso continuo per anno.</p>
+<p>Se <span class="math inline">\(a\)</span> è il numero di periodi equivalenti in un anno, lo stesso risultato annualizzato si può leggere in tre modi:</p>
+<p><span class="math display">\[
+G_{\mathrm{ann}}=G^a,\qquad
+R_{\mathrm{ann}}=(1+R)^a-1=\exp(a\ell)-1,\qquad
+c_{\mathrm{ann}}=a\ell.
+\]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rappresentazione</th>
+<th>Sul periodo</th>
+<th>Equivalente su un anno</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Multiplo lordo</td>
+<td><span class="math inline">\(G=P_1/P_0\)</span></td>
+<td><span class="math inline">\(G^a\)</span></td>
+</tr>
+<tr class="even">
+<td>Semplice, anche composto su più sedute</td>
+<td><span class="math inline">\(R=G-1=\prod_t(1+R_t)-1\)</span></td>
+<td><span class="math inline">\(G^a-1\)</span></td>
+</tr>
+<tr class="odd">
+<td>Logaritmico / a capitalizzazione continua</td>
+<td><span class="math inline">\(\ell=\log G=\sum_t\ell_t\)</span></td>
+<td><span class="math inline">\(c_{\mathrm{ann}}=a\ell\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Nel confronto qui sotto usiamo <span class="math inline">\(a=252\)</span> per una variazione giornaliera, <span class="math inline">\(52\)</span> per una settimana, <span class="math inline">\(12\)</span> per un mese e <span class="math inline">\(1\)</span> per un anno di calendario. Prendiamo un periodo interno per ciascuna frequenza di calendario: così il dato YTD non viene scambiato per un anno intero. Per lo <strong>storico intero</strong> usiamo <span class="math inline">\(a=1/T\)</span>, con <span class="math inline">\(T\)</span> in anni di calendario secondo la convenzione dichiarata sopra. Annualizzare una singola settimana buona significa ripeterla matematicamente 52 volte: <strong>non è una previsione</strong>. Per esempio, un mese da +2% dà 26,82% annuo effettivo e 23,76% continuo; <span class="math inline">\(12\times2\%=24\%\)</span> è invece un’estrapolazione lineare, non la capitalizzazione composta.</p>
+<section id="python-confronto-a-parità-di-intervallo" class="level3" data-number="1.7.1">
+<h3 data-number="1.7.1" class="anchored" data-anchor-id="python-confronto-a-parità-di-intervallo"><span class="header-section-number">1.7.1</span> Python: confronto a parità di intervallo</h3>
+<div id="b6f125b8" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>wealth <span class="op">=</span> (<span class="dv">100</span><span class="op">*</span>p<span class="op">/</span>p.iloc[<span class="dv">0</span>]).resample(<span class="st">"ME"</span>).last()</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"># In figura usiamo la data realmente osservata, non la fine mese fittizia.</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>obs_dates <span class="op">=</span> pd.Series(p.index,index<span class="op">=</span>p.index).resample(<span class="st">"ME"</span>).last()</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> go.Figure(go.Scatter(x<span class="op">=</span>obs_dates, y<span class="op">=</span>wealth, mode<span class="op">=</span><span class="st">"lines"</span>,</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>                          line<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span><span class="st">"#155B83"</span>,width<span class="op">=</span><span class="dv">2</span>),</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>                          hovertemplate<span class="op">=</span><span class="st">"%{x|</span><span class="sc">%d</span><span class="st">/%m/%Y}&lt;br&gt;Base 100: %</span><span class="sc">{y:,.2f}</span><span class="st">&lt;extra&gt;&lt;/extra&gt;"</span>))</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>q.update_layout(template<span class="op">=</span><span class="st">"plotly_white"</span>, height<span class="op">=</span><span class="dv">410</span>, xaxis_title<span class="op">=</span><span class="st">"Data osservata"</span>,</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>                yaxis_title<span class="op">=</span><span class="st">"Base 100 · scala log"</span>, yaxis_type<span class="op">=</span><span class="st">"log"</span>,</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>                margin<span class="op">=</span><span class="bu">dict</span>(l<span class="op">=</span><span class="dv">55</span>,r<span class="op">=</span><span class="dv">20</span>,t<span class="op">=</span><span class="dv">25</span>,b<span class="op">=</span><span class="dv">55</span>))</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>HTML(q.to_html(full_html<span class="op">=</span><span class="va">False</span>,include_plotlyjs<span class="op">=</span><span class="st">"cdn"</span>,</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>               config<span class="op">=</span><span class="bu">dict</span>(editable<span class="op">=</span><span class="va">False</span>,displayModeBar<span class="op">=</span><span class="va">False</span>,responsive<span class="op">=</span><span class="va">True</span>)))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> equivalent_rates(gross, periods_per_year):</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    log_return <span class="op">=</span> np.log(gross)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    continuous <span class="op">=</span> periods_per_year <span class="op">*</span> log_return</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    gross_annual <span class="op">=</span> np.exp(continuous)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    effective <span class="op">=</span> np.expm1(continuous)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    np.testing.assert_allclose(effective, gross<span class="op">**</span>periods_per_year <span class="op">-</span> <span class="dv">1</span>, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [gross, gross <span class="op">-</span> <span class="dv">1</span>, log_return, gross_annual, effective, continuous]</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>examples <span class="op">=</span> [(<span class="st">"Giorno"</span>, p.index[<span class="op">-</span><span class="dv">2</span>], p.index[<span class="op">-</span><span class="dv">1</span>], <span class="dv">252</span>)]</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, frame, scale <span class="kw">in</span> ((<span class="st">"Settimana"</span>, week, <span class="dv">52</span>), (<span class="st">"Mese"</span>, month, <span class="dv">12</span>),</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>                           (<span class="st">"Anno di calendario"</span>, year, <span class="dv">1</span>)):</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    row <span class="op">=</span> frame.iloc[<span class="op">-</span><span class="dv">2</span>]</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    examples.append((name, row[<span class="st">"Dal prezzo del"</span>], row[<span class="st">"Al prezzo del"</span>], scale))</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>examples.append((<span class="st">"Intero storico"</span>, p.index[<span class="dv">0</span>], p.index[<span class="op">-</span><span class="dv">1</span>], <span class="dv">1</span><span class="op">/</span>m[<span class="st">"years"</span>]))</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>columns <span class="op">=</span> [<span class="st">"Multiplo"</span>, <span class="st">"Semplice"</span>, <span class="st">"Log"</span>, <span class="st">"Multiplo annuo"</span>,</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>           <span class="st">"Effettivo annuo"</span>, <span class="st">"Continuo annuo"</span>]</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>comparison <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    [equivalent_rates(p.loc[end] <span class="op">/</span> p.loc[start], a)</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>     <span class="cf">for</span> _, start, end, a <span class="kw">in</span> examples], columns<span class="op">=</span>columns)</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>comparison.insert(<span class="dv">0</span>, <span class="st">"Prezzi dal → al"</span>,</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>                  [<span class="ss">f"</span><span class="sc">{</span>start<span class="sc">:</span><span class="op">%</span>d<span class="op">/%</span>m<span class="op">/%</span>y<span class="sc">}</span><span class="ss"> → </span><span class="sc">{</span>end<span class="sc">:</span><span class="op">%</span>d<span class="op">/%</span>m<span class="op">/%</span>y<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> _, start, end, _ <span class="kw">in</span> examples])</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>comparison.index <span class="op">=</span> [name <span class="cf">for</span> name, <span class="op">*</span>_ <span class="kw">in</span> examples]</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> columns:</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    fmt <span class="op">=</span> <span class="st">"</span><span class="sc">{:.4f}</span><span class="st">×"</span> <span class="cf">if</span> c.startswith(<span class="st">"Multiplo"</span>) <span class="cf">else</span> <span class="st">"</span><span class="sc">{:.3%}</span><span class="st">"</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    comparison[c] <span class="op">=</span> comparison[c].<span class="bu">map</span>(fmt.<span class="bu">format</span>)</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> readable_table(frame, label):</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    table <span class="op">=</span> frame.to_html(classes<span class="op">=</span><span class="st">"table table-sm table-striped"</span>, border<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    display(HTML(<span class="st">'&lt;div class="table-responsive" tabindex="0" role="region" '</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>                 <span class="ss">f'aria-label="</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">"&gt;</span><span class="sc">{</span>table<span class="sc">}</span><span class="ss">&lt;/div&gt;'</span>))</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>readable_table(comparison, <span class="st">"Confronto dei rendimenti per orizzonte"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div id="fig-spy-wealth" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-spy-wealth-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div style="height:410px; width:100%;">                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
-        <script charset="utf-8" src="https://cdn.plot.ly/plotly-4.1.1.min.js" integrity="sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=" crossorigin="anonymous"></script>                <div id="3dc127b9-59a9-4fc7-bb3b-a820fea52598" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("3dc127b9-59a9-4fc7-bb3b-a820fea52598")) {                    Plotly.newPlot(                        "3dc127b9-59a9-4fc7-bb3b-a820fea52598",                        [{"hovertemplate":"%{x|%d\u002f%m\u002f%Y}\u003cbr\u003eBase 100: %{y:,.2f}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#155B83","width":2},"mode":"lines","x":["2018-01-31T00:00:00.000000000","2018-02-28T00:00:00.000000000","2018-03-30T00:00:00.000000000","2018-04-30T00:00:00.000000000","2018-05-31T00:00:00.000000000","2018-06-29T00:00:00.000000000","2018-07-31T00:00:00.000000000","2018-08-31T00:00:00.000000000","2018-09-28T00:00:00.000000000","2018-10-31T00:00:00.000000000","2018-11-30T00:00:00.000000000","2018-12-31T00:00:00.000000000","2019-01-31T00:00:00.000000000","2019-02-28T00:00:00.000000000","2019-03-29T00:00:00.000000000","2019-04-30T00:00:00.000000000","2019-05-31T00:00:00.000000000","2019-06-28T00:00:00.000000000","2019-07-31T00:00:00.000000000","2019-08-30T00:00:00.000000000","2019-09-30T00:00:00.000000000","2019-10-31T00:00:00.000000000","2019-11-29T00:00:00.000000000","2019-12-31T00:00:00.000000000","2020-01-31T00:00:00.000000000","2020-02-28T00:00:00.000000000","2020-03-31T00:00:00.000000000","2020-04-30T00:00:00.000000000","2020-05-29T00:00:00.000000000","2020-06-30T00:00:00.000000000","2020-07-31T00:00:00.000000000","2020-08-31T00:00:00.000000000","2020-09-30T00:00:00.000000000","2020-10-30T00:00:00.000000000","2020-11-30T00:00:00.000000000","2020-12-31T00:00:00.000000000","2021-01-29T00:00:00.000000000","2021-02-26T00:00:00.000000000","2021-03-31T00:00:00.000000000","2021-04-30T00:00:00.000000000","2021-05-31T00:00:00.000000000","2021-06-30T00:00:00.000000000","2021-07-30T00:00:00.000000000","2021-08-31T00:00:00.000000000","2021-09-30T00:00:00.000000000","2021-10-29T00:00:00.000000000","2021-11-30T00:00:00.000000000","2021-12-31T00:00:00.000000000","2022-01-31T00:00:00.000000000","2022-02-28T00:00:00.000000000","2022-03-31T00:00:00.000000000","2022-04-29T00:00:00.000000000","2022-05-31T00:00:00.000000000","2022-06-30T00:00:00.000000000","2022-07-29T00:00:00.000000000","2022-08-31T00:00:00.000000000","2022-09-30T00:00:00.000000000","2022-10-31T00:00:00.000000000","2022-11-30T00:00:00.000000000","2022-12-30T00:00:00.000000000","2023-01-31T00:00:00.000000000","2023-02-28T00:00:00.000000000","2023-03-31T00:00:00.000000000","2023-04-28T00:00:00.000000000","2023-05-31T00:00:00.000000000","2023-06-30T00:00:00.000000000","2023-07-31T00:00:00.000000000","2023-08-31T00:00:00.000000000","2023-09-29T00:00:00.000000000","2023-10-31T00:00:00.000000000","2023-11-30T00:00:00.000000000","2023-12-29T00:00:00.000000000","2024-01-31T00:00:00.000000000","2024-02-29T00:00:00.000000000","2024-03-29T00:00:00.000000000","2024-04-30T00:00:00.000000000","2024-05-31T00:00:00.000000000","2024-06-28T00:00:00.000000000","2024-07-31T00:00:00.000000000","2024-08-30T00:00:00.000000000","2024-09-30T00:00:00.000000000","2024-10-31T00:00:00.000000000","2024-11-29T00:00:00.000000000","2024-12-31T00:00:00.000000000","2025-01-31T00:00:00.000000000","2025-02-28T00:00:00.000000000","2025-03-31T00:00:00.000000000","2025-04-30T00:00:00.000000000","2025-05-30T00:00:00.000000000","2025-06-30T00:00:00.000000000","2025-07-31T00:00:00.000000000","2025-08-29T00:00:00.000000000","2025-09-30T00:00:00.000000000","2025-10-31T00:00:00.000000000","2025-11-28T00:00:00.000000000","2025-12-31T00:00:00.000000000","2026-01-30T00:00:00.000000000","2026-02-27T00:00:00.000000000","2026-03-31T00:00:00.000000000","2026-04-30T00:00:00.000000000","2026-05-29T00:00:00.000000000","2026-06-30T00:00:00.000000000","2026-07-31T00:00:00.000000000","2026-08-31T00:00:00.000000000","2026-09-30T00:00:00.000000000","2026-10-30T00:00:00.000000000","2026-11-30T00:00:00.000000000","2026-12-10T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"bHU3r5pdWUC264sMp\u002fBaQHF\u002fytbHTV1AuEdDX3scXUC98UTvdvJcQBHkBR9Ds1tAfZXjy3nzXEBIdgobsvRcQFRNo\u002fIVyFpA8dVDRF\u002foXEBlnykBs0NgQAK4YxjZXmFA1gx4lLQBYkClJMoMfShiQEAi6aY+lmFAQ1YZpmUtYkBna+aPUtljQAGm9\u002fszxWNA+3qPGm02Y0DlzQ9CMGxkQN7+oBqTU2RAuc9bEyNyZEAEJERN5p1lQM+GzSdXj2ZA8XZHrf51ZUCyiLFYPMtlQJ2IWyJ0nWRA8uOKUjr3Y0A0IEJGwJplQLGHtI7USWVAzbd9LO1WZEDsAG9IVWBjQIACldCADGRAsx3nhK+QZEA6MstwEZVlQAMioGdXemRA9Fp5l9aSZkDuN1X11ehlQMTt\u002fBSH7WZARGPw5M0WZkDJ\u002fvpvDbxkQLqIYdMYxmRAzSA1by7QY0BTxjFCrJBjQM7hYYjCaWRA2A4GVI0xZEC02gI2TtxjQFYBHVs26mNApclHs2BWZUD41QBEc2ZjQCwYU64Y52RAhkivE7khZkCYPt79qKtmQAbSLkMfamZADI1+TLpSZ0BN7jxz0oJnQNuGtIIkPGZA7E111IHnZUCb+VwldmZmQAiBdVootmZA\u002fF\u002fEXFyxZkC7rpfJf4hlQNZIPWXC0GRAvLuRTEjuY0CBRVSuUKJjQOiEWouvomRA+z\u002fZcaKpZEC\u002f9V8MGFBlQI9Iznjuv2dAV42g\u002fDH8ZUCgao3WaVBmQIH6UUFw8mZAf1NFtTMSZkAzxNG0Yw1nQBS\u002fSjMz6WdAaiZvTu52ZkA93ljeafNlQNxnQidW9WZA8cf7IsESakDaExsDLetpQA9nK78ebGpAuGG8S7eiaUB9yARisShpQI2dOC+K7GpA4QWbPeFxakCyFYBIdVdrQF2z3bCzAm1AEmolobAtbUAjFclsP6ZsQEDiFU+0Mm5AVCdotleBb0C9nU4B3S5uQCbOVtWBPm5ALJuCDjPubkBskEBCQ8VsQFQ6457C72tAg8fb2U7Xa0C0AeURFR5sQJgTC4waIm1ArK3kClINbEBk6fFXzGVtQKjkF5OMKW5ArCOW+FvJbkCu52nnE7ZwQJP7TN3ddnBAz\u002f8hzXvKb0DQjqn1MANwQNcrZKYQg3BA"},"type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"yaxis":{"title":{"text":"Base 100 \u00b7 scala log"},"type":"log"},"margin":{"l":55,"r":20,"t":25,"b":55},"height":410,"xaxis":{"title":{"text":"Data osservata"}}},                        {"editable": false, "displayModeBar": false, "responsive": true}                    )                };            </script>        </div>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Confronto dei rendimenti per orizzonte">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Prezzi dal → al</th>
+<th data-quarto-table-cell-role="th">Multiplo</th>
+<th data-quarto-table-cell-role="th">Semplice</th>
+<th data-quarto-table-cell-role="th">Log</th>
+<th data-quarto-table-cell-role="th">Multiplo annuo</th>
+<th data-quarto-table-cell-role="th">Effettivo annuo</th>
+<th data-quarto-table-cell-role="th">Continuo annuo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Giorno</th>
+<td>09/12/26 → 10/12/26</td>
+<td>1.0000×</td>
+<td>0.000%</td>
+<td>0.000%</td>
+<td>1.0002×</td>
+<td>0.021%</td>
+<td>0.021%</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Settimana</th>
+<td>27/11/26 → 04/12/26</td>
+<td>1.0095×</td>
+<td>0.955%</td>
+<td>0.950%</td>
+<td>1.6391×</td>
+<td>63.910%</td>
+<td>49.415%</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Mese</th>
+<td>30/10/26 → 30/11/26</td>
+<td>1.0302×</td>
+<td>3.024%</td>
+<td>2.980%</td>
+<td>1.4298×</td>
+<td>42.982%</td>
+<td>35.755%</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Anno di calendario</th>
+<td>31/12/24 → 31/12/25</td>
+<td>1.1255×</td>
+<td>12.549%</td>
+<td>11.822%</td>
+<td>1.1255×</td>
+<td>12.549%</td>
+<td>11.822%</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Intero storico</th>
+<td>29/01/93 → 10/12/26</td>
+<td>4.6115×</td>
+<td>361.152%</td>
+<td>152.856%</td>
+<td>1.0462×</td>
+<td>4.617%</td>
+<td>4.514%</td>
+</tr>
+</tbody>
+</table>
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spy-wealth-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;1.1: Percorso sintetico: valori mensili, base 100 e asse verticale logaritmico.
-</figcaption>
-</figure>
+</div>
+</div>
+<p>Confronta le ultime due colonne: non coincidono numericamente, ma descrivono <strong>lo stesso capitale finale</strong>. Applicando <span class="math inline">\(\exp(c_{\mathrm{ann}})-1\)</span> al tasso continuo ottieni il tasso effettivo. Sullo storico intero quest’ultimo è il CAGR. Una media aritmetica giornaliera moltiplicata per 252 risponde a un’altra domanda e non ricostruisce il capitale finale.</p>
+</section>
+</section>
+<section id="la-stessa-serie-su-scala-lineare-e-logaritmica" class="level2" data-number="1.8">
+<h2 data-number="1.8" class="anchored" data-anchor-id="la-stessa-serie-su-scala-lineare-e-logaritmica"><span class="header-section-number">1.8</span> La stessa serie su scala lineare e logaritmica</h2>
+<p>I due grafici usano <strong>gli stessi valori</strong>, indicizzati a 100 al primo prezzo, e lo stesso campionamento: primo valore e ultima osservazione disponibile di ogni mese. A sinistra (o sopra, su schermi stretti), la scala <strong>lineare</strong> assegna la stessa distanza allo stesso aumento in punti: 100 → 200 si vede come 900 → 1.000, anche se il primo è +100% e il secondo +11,1%. È utile per vedere di quanti punti è salito il capitale indicizzato.</p>
+<p>A destra, la scala <strong>logaritmica</strong> assegna la stessa distanza verticale allo stesso rapporto: 100 → 200 e 500 → 1.000 sono entrambi raddoppi. I livelli restano leggibili in base 100; cambia la loro spaziatura. Su una serie lunga e crescente, la scala lineare schiaccia le oscillazioni iniziali perché le variazioni in punti sono molto maggiori quando il capitale è alto. La scala logaritmica rende più confrontabili i movimenti <strong>percentuali</strong> nel tempo: se il tasso composto è costante, il percorso diventa una retta. Non rimuove il trend né dimostra che il tasso sia costante; inoltre richiede valori strettamente positivi.</p>
+<p><strong>Serie mostrata: Serie sintetica · non SPY.</strong></p>
+<section id="python-stessi-dati-due-assi-verticali" class="level3" data-number="1.8.1">
+<h3 data-number="1.8.1" class="anchored" data-anchor-id="python-stessi-dati-due-assi-verticali"><span class="header-section-number">1.8.1</span> Python: stessi dati, due assi verticali</h3>
+<div id="0bd60ffb" class="cell" data-execution_count="8">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>wealth <span class="op">=</span> (<span class="dv">100</span> <span class="op">*</span> p <span class="op">/</span> p.iloc[<span class="dv">0</span>]).rename(<span class="st">"Base 100"</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>monthly <span class="op">=</span> wealth.groupby(wealth.index.to_period(<span class="st">"M"</span>)).tail(<span class="dv">1</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>levels <span class="op">=</span> pd.concat([wealth.iloc[:<span class="dv">1</span>], monthly])</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>levels <span class="op">=</span> levels.loc[<span class="op">~</span>levels.index.duplicated()]</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> levels.iloc[<span class="dv">0</span>] <span class="op">==</span> <span class="dv">100</span> <span class="kw">and</span> (levels <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">all</span>()</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> level_chart(axis_type, title, js):</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    q <span class="op">=</span> go.Figure(go.Scatter(</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>        x<span class="op">=</span>levels.index, y<span class="op">=</span>levels, mode<span class="op">=</span><span class="st">"lines"</span>,</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>        line<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span><span class="st">"#155B83"</span>, width<span class="op">=</span><span class="dv">2</span>),</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>        hovertemplate<span class="op">=</span><span class="st">"%{x|</span><span class="sc">%d</span><span class="st">/%m/%Y}&lt;br&gt;Base 100: %</span><span class="sc">{y:,.2f}</span><span class="st">&lt;extra&gt;&lt;/extra&gt;"</span>))</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    q.update_layout(template<span class="op">=</span><span class="st">"plotly_white"</span>, height<span class="op">=</span><span class="dv">330</span>, title<span class="op">=</span>title,</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>                    yaxis<span class="op">=</span><span class="bu">dict</span>(<span class="bu">type</span><span class="op">=</span>axis_type, title<span class="op">=</span><span class="st">"Indice base 100"</span>,</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>                               rangemode<span class="op">=</span><span class="st">"tozero"</span> <span class="cf">if</span> axis_type <span class="op">==</span> <span class="st">"linear"</span> <span class="cf">else</span> <span class="st">"normal"</span>),</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>                    xaxis<span class="op">=</span><span class="bu">dict</span>(<span class="bu">range</span><span class="op">=</span>[levels.index[<span class="dv">0</span>], levels.index[<span class="op">-</span><span class="dv">1</span>]], nticks<span class="op">=</span><span class="dv">6</span>),</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>                    margin<span class="op">=</span><span class="bu">dict</span>(l<span class="op">=</span><span class="dv">60</span>, r<span class="op">=</span><span class="dv">10</span>, t<span class="op">=</span><span class="dv">55</span>, b<span class="op">=</span><span class="dv">35</span>))</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> q.to_html(full_html<span class="op">=</span><span class="va">False</span>, include_plotlyjs<span class="op">=</span>js,</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>                     config<span class="op">=</span><span class="bu">dict</span>(editable<span class="op">=</span><span class="va">False</span>, displayModeBar<span class="op">=</span><span class="va">False</span>, responsive<span class="op">=</span><span class="va">True</span>))</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>charts <span class="op">=</span> [</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    level_chart(<span class="st">"linear"</span>, <span class="st">"Scala lineare"</span>, <span class="st">"cdn"</span>),</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    level_chart(<span class="st">"log"</span>, <span class="st">"Scala logaritmica"</span>, <span class="va">False</span>),</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>HTML(</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">'&lt;div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 290px),1fr));gap:12px"&gt;'</span></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span> <span class="st">""</span>.join(<span class="st">'&lt;div style="min-width:0"&gt;'</span> <span class="op">+</span> chart <span class="op">+</span> <span class="st">'&lt;/div&gt;'</span> <span class="cf">for</span> chart <span class="kw">in</span> charts) <span class="op">+</span> <span class="st">'&lt;/div&gt;'</span></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 290px),1fr));gap:12px"><div style="min-width:0"><div style="height:330px; width:100%;">                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-4.1.1.min.js" integrity="sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=" crossorigin="anonymous"></script>                <div id="ed58421c-b7c6-4bdc-b460-ce143dae78c5" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("ed58421c-b7c6-4bdc-b460-ce143dae78c5")) {                    Plotly.newPlot(                        "ed58421c-b7c6-4bdc-b460-ce143dae78c5",                        [{"hovertemplate":"%{x|%d\u002f%m\u002f%Y}\u003cbr\u003eBase 100: %{y:,.2f}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#155B83","width":2},"mode":"lines","x":["1993-01-29T00:00:00.000000000","1993-02-26T00:00:00.000000000","1993-03-31T00:00:00.000000000","1993-04-30T00:00:00.000000000","1993-05-31T00:00:00.000000000","1993-06-30T00:00:00.000000000","1993-07-30T00:00:00.000000000","1993-08-31T00:00:00.000000000","1993-09-30T00:00:00.000000000","1993-10-29T00:00:00.000000000","1993-11-30T00:00:00.000000000","1993-12-31T00:00:00.000000000","1994-01-31T00:00:00.000000000","1994-02-28T00:00:00.000000000","1994-03-31T00:00:00.000000000","1994-04-29T00:00:00.000000000","1994-05-31T00:00:00.000000000","1994-06-30T00:00:00.000000000","1994-07-29T00:00:00.000000000","1994-08-31T00:00:00.000000000","1994-09-30T00:00:00.000000000","1994-10-31T00:00:00.000000000","1994-11-30T00:00:00.000000000","1994-12-30T00:00:00.000000000","1995-01-31T00:00:00.000000000","1995-02-28T00:00:00.000000000","1995-03-31T00:00:00.000000000","1995-04-28T00:00:00.000000000","1995-05-31T00:00:00.000000000","1995-06-30T00:00:00.000000000","1995-07-31T00:00:00.000000000","1995-08-31T00:00:00.000000000","1995-09-29T00:00:00.000000000","1995-10-31T00:00:00.000000000","1995-11-30T00:00:00.000000000","1995-12-29T00:00:00.000000000","1996-01-31T00:00:00.000000000","1996-02-29T00:00:00.000000000","1996-03-29T00:00:00.000000000","1996-04-30T00:00:00.000000000","1996-05-31T00:00:00.000000000","1996-06-28T00:00:00.000000000","1996-07-31T00:00:00.000000000","1996-08-30T00:00:00.000000000","1996-09-30T00:00:00.000000000","1996-10-31T00:00:00.000000000","1996-11-29T00:00:00.000000000","1996-12-31T00:00:00.000000000","1997-01-31T00:00:00.000000000","1997-02-28T00:00:00.000000000","1997-03-31T00:00:00.000000000","1997-04-30T00:00:00.000000000","1997-05-30T00:00:00.000000000","1997-06-30T00:00:00.000000000","1997-07-31T00:00:00.000000000","1997-08-29T00:00:00.000000000","1997-09-30T00:00:00.000000000","1997-10-31T00:00:00.000000000","1997-11-28T00:00:00.000000000","1997-12-31T00:00:00.000000000","1998-01-30T00:00:00.000000000","1998-02-27T00:00:00.000000000","1998-03-31T00:00:00.000000000","1998-04-30T00:00:00.000000000","1998-05-29T00:00:00.000000000","1998-06-30T00:00:00.000000000","1998-07-31T00:00:00.000000000","1998-08-31T00:00:00.000000000","1998-09-30T00:00:00.000000000","1998-10-30T00:00:00.000000000","1998-11-30T00:00:00.000000000","1998-12-31T00:00:00.000000000","1999-01-29T00:00:00.000000000","1999-02-26T00:00:00.000000000","1999-03-31T00:00:00.000000000","1999-04-30T00:00:00.000000000","1999-05-31T00:00:00.000000000","1999-06-30T00:00:00.000000000","1999-07-30T00:00:00.000000000","1999-08-31T00:00:00.000000000","1999-09-30T00:00:00.000000000","1999-10-29T00:00:00.000000000","1999-11-30T00:00:00.000000000","1999-12-31T00:00:00.000000000","2000-01-31T00:00:00.000000000","2000-02-29T00:00:00.000000000","2000-03-31T00:00:00.000000000","2000-04-28T00:00:00.000000000","2000-05-31T00:00:00.000000000","2000-06-30T00:00:00.000000000","2000-07-31T00:00:00.000000000","2000-08-31T00:00:00.000000000","2000-09-29T00:00:00.000000000","2000-10-31T00:00:00.000000000","2000-11-30T00:00:00.000000000","2000-12-29T00:00:00.000000000","2001-01-31T00:00:00.000000000","2001-02-28T00:00:00.000000000","2001-03-30T00:00:00.000000000","2001-04-30T00:00:00.000000000","2001-05-31T00:00:00.000000000","2001-06-29T00:00:00.000000000","2001-07-31T00:00:00.000000000","2001-08-31T00:00:00.000000000","2001-09-28T00:00:00.000000000","2001-10-31T00:00:00.000000000","2001-11-30T00:00:00.000000000","2001-12-31T00:00:00.000000000","2002-01-31T00:00:00.000000000","2002-02-28T00:00:00.000000000","2002-03-29T00:00:00.000000000","2002-04-30T00:00:00.000000000","2002-05-31T00:00:00.000000000","2002-06-28T00:00:00.000000000","2002-07-31T00:00:00.000000000","2002-08-30T00:00:00.000000000","2002-09-30T00:00:00.000000000","2002-10-31T00:00:00.000000000","2002-11-29T00:00:00.000000000","2002-12-31T00:00:00.000000000","2003-01-31T00:00:00.000000000","2003-02-28T00:00:00.000000000","2003-03-31T00:00:00.000000000","2003-04-30T00:00:00.000000000","2003-05-30T00:00:00.000000000","2003-06-30T00:00:00.000000000","2003-07-31T00:00:00.000000000","2003-08-29T00:00:00.000000000","2003-09-30T00:00:00.000000000","2003-10-31T00:00:00.000000000","2003-11-28T00:00:00.000000000","2003-12-31T00:00:00.000000000","2004-01-30T00:00:00.000000000","2004-02-27T00:00:00.000000000","2004-03-31T00:00:00.000000000","2004-04-30T00:00:00.000000000","2004-05-31T00:00:00.000000000","2004-06-30T00:00:00.000000000","2004-07-30T00:00:00.000000000","2004-08-31T00:00:00.000000000","2004-09-30T00:00:00.000000000","2004-10-29T00:00:00.000000000","2004-11-30T00:00:00.000000000","2004-12-31T00:00:00.000000000","2005-01-31T00:00:00.000000000","2005-02-28T00:00:00.000000000","2005-03-31T00:00:00.000000000","2005-04-29T00:00:00.000000000","2005-05-31T00:00:00.000000000","2005-06-30T00:00:00.000000000","2005-07-29T00:00:00.000000000","2005-08-31T00:00:00.000000000","2005-09-30T00:00:00.000000000","2005-10-31T00:00:00.000000000","2005-11-30T00:00:00.000000000","2005-12-30T00:00:00.000000000","2006-01-31T00:00:00.000000000","2006-02-28T00:00:00.000000000","2006-03-31T00:00:00.000000000","2006-04-28T00:00:00.000000000","2006-05-31T00:00:00.000000000","2006-06-30T00:00:00.000000000","2006-07-31T00:00:00.000000000","2006-08-31T00:00:00.000000000","2006-09-29T00:00:00.000000000","2006-10-31T00:00:00.000000000","2006-11-30T00:00:00.000000000","2006-12-29T00:00:00.000000000","2007-01-31T00:00:00.000000000","2007-02-28T00:00:00.000000000","2007-03-30T00:00:00.000000000","2007-04-30T00:00:00.000000000","2007-05-31T00:00:00.000000000","2007-06-29T00:00:00.000000000","2007-07-31T00:00:00.000000000","2007-08-31T00:00:00.000000000","2007-09-28T00:00:00.000000000","2007-10-31T00:00:00.000000000","2007-11-30T00:00:00.000000000","2007-12-31T00:00:00.000000000","2008-01-31T00:00:00.000000000","2008-02-29T00:00:00.000000000","2008-03-31T00:00:00.000000000","2008-04-30T00:00:00.000000000","2008-05-30T00:00:00.000000000","2008-06-30T00:00:00.000000000","2008-07-31T00:00:00.000000000","2008-08-29T00:00:00.000000000","2008-09-30T00:00:00.000000000","2008-10-31T00:00:00.000000000","2008-11-28T00:00:00.000000000","2008-12-31T00:00:00.000000000","2009-01-30T00:00:00.000000000","2009-02-27T00:00:00.000000000","2009-03-31T00:00:00.000000000","2009-04-30T00:00:00.000000000","2009-05-29T00:00:00.000000000","2009-06-30T00:00:00.000000000","2009-07-31T00:00:00.000000000","2009-08-31T00:00:00.000000000","2009-09-30T00:00:00.000000000","2009-10-30T00:00:00.000000000","2009-11-30T00:00:00.000000000","2009-12-31T00:00:00.000000000","2010-01-29T00:00:00.000000000","2010-02-26T00:00:00.000000000","2010-03-31T00:00:00.000000000","2010-04-30T00:00:00.000000000","2010-05-31T00:00:00.000000000","2010-06-30T00:00:00.000000000","2010-07-30T00:00:00.000000000","2010-08-31T00:00:00.000000000","2010-09-30T00:00:00.000000000","2010-10-29T00:00:00.000000000","2010-11-30T00:00:00.000000000","2010-12-31T00:00:00.000000000","2011-01-31T00:00:00.000000000","2011-02-28T00:00:00.000000000","2011-03-31T00:00:00.000000000","2011-04-29T00:00:00.000000000","2011-05-31T00:00:00.000000000","2011-06-30T00:00:00.000000000","2011-07-29T00:00:00.000000000","2011-08-31T00:00:00.000000000","2011-09-30T00:00:00.000000000","2011-10-31T00:00:00.000000000","2011-11-30T00:00:00.000000000","2011-12-30T00:00:00.000000000","2012-01-31T00:00:00.000000000","2012-02-29T00:00:00.000000000","2012-03-30T00:00:00.000000000","2012-04-30T00:00:00.000000000","2012-05-31T00:00:00.000000000","2012-06-29T00:00:00.000000000","2012-07-31T00:00:00.000000000","2012-08-31T00:00:00.000000000","2012-09-28T00:00:00.000000000","2012-10-31T00:00:00.000000000","2012-11-30T00:00:00.000000000","2012-12-31T00:00:00.000000000","2013-01-31T00:00:00.000000000","2013-02-28T00:00:00.000000000","2013-03-29T00:00:00.000000000","2013-04-30T00:00:00.000000000","2013-05-31T00:00:00.000000000","2013-06-28T00:00:00.000000000","2013-07-31T00:00:00.000000000","2013-08-30T00:00:00.000000000","2013-09-30T00:00:00.000000000","2013-10-31T00:00:00.000000000","2013-11-29T00:00:00.000000000","2013-12-31T00:00:00.000000000","2014-01-31T00:00:00.000000000","2014-02-28T00:00:00.000000000","2014-03-31T00:00:00.000000000","2014-04-30T00:00:00.000000000","2014-05-30T00:00:00.000000000","2014-06-30T00:00:00.000000000","2014-07-31T00:00:00.000000000","2014-08-29T00:00:00.000000000","2014-09-30T00:00:00.000000000","2014-10-31T00:00:00.000000000","2014-11-28T00:00:00.000000000","2014-12-31T00:00:00.000000000","2015-01-30T00:00:00.000000000","2015-02-27T00:00:00.000000000","2015-03-31T00:00:00.000000000","2015-04-30T00:00:00.000000000","2015-05-29T00:00:00.000000000","2015-06-30T00:00:00.000000000","2015-07-31T00:00:00.000000000","2015-08-31T00:00:00.000000000","2015-09-30T00:00:00.000000000","2015-10-30T00:00:00.000000000","2015-11-30T00:00:00.000000000","2015-12-31T00:00:00.000000000","2016-01-29T00:00:00.000000000","2016-02-29T00:00:00.000000000","2016-03-31T00:00:00.000000000","2016-04-29T00:00:00.000000000","2016-05-31T00:00:00.000000000","2016-06-30T00:00:00.000000000","2016-07-29T00:00:00.000000000","2016-08-31T00:00:00.000000000","2016-09-30T00:00:00.000000000","2016-10-31T00:00:00.000000000","2016-11-30T00:00:00.000000000","2016-12-30T00:00:00.000000000","2017-01-31T00:00:00.000000000","2017-02-28T00:00:00.000000000","2017-03-31T00:00:00.000000000","2017-04-28T00:00:00.000000000","2017-05-31T00:00:00.000000000","2017-06-30T00:00:00.000000000","2017-07-31T00:00:00.000000000","2017-08-31T00:00:00.000000000","2017-09-29T00:00:00.000000000","2017-10-31T00:00:00.000000000","2017-11-30T00:00:00.000000000","2017-12-29T00:00:00.000000000","2018-01-31T00:00:00.000000000","2018-02-28T00:00:00.000000000","2018-03-30T00:00:00.000000000","2018-04-30T00:00:00.000000000","2018-05-31T00:00:00.000000000","2018-06-29T00:00:00.000000000","2018-07-31T00:00:00.000000000","2018-08-31T00:00:00.000000000","2018-09-28T00:00:00.000000000","2018-10-31T00:00:00.000000000","2018-11-30T00:00:00.000000000","2018-12-31T00:00:00.000000000","2019-01-31T00:00:00.000000000","2019-02-28T00:00:00.000000000","2019-03-29T00:00:00.000000000","2019-04-30T00:00:00.000000000","2019-05-31T00:00:00.000000000","2019-06-28T00:00:00.000000000","2019-07-31T00:00:00.000000000","2019-08-30T00:00:00.000000000","2019-09-30T00:00:00.000000000","2019-10-31T00:00:00.000000000","2019-11-29T00:00:00.000000000","2019-12-31T00:00:00.000000000","2020-01-31T00:00:00.000000000","2020-02-28T00:00:00.000000000","2020-03-31T00:00:00.000000000","2020-04-30T00:00:00.000000000","2020-05-29T00:00:00.000000000","2020-06-30T00:00:00.000000000","2020-07-31T00:00:00.000000000","2020-08-31T00:00:00.000000000","2020-09-30T00:00:00.000000000","2020-10-30T00:00:00.000000000","2020-11-30T00:00:00.000000000","2020-12-31T00:00:00.000000000","2021-01-29T00:00:00.000000000","2021-02-26T00:00:00.000000000","2021-03-31T00:00:00.000000000","2021-04-30T00:00:00.000000000","2021-05-31T00:00:00.000000000","2021-06-30T00:00:00.000000000","2021-07-30T00:00:00.000000000","2021-08-31T00:00:00.000000000","2021-09-30T00:00:00.000000000","2021-10-29T00:00:00.000000000","2021-11-30T00:00:00.000000000","2021-12-31T00:00:00.000000000","2022-01-31T00:00:00.000000000","2022-02-28T00:00:00.000000000","2022-03-31T00:00:00.000000000","2022-04-29T00:00:00.000000000","2022-05-31T00:00:00.000000000","2022-06-30T00:00:00.000000000","2022-07-29T00:00:00.000000000","2022-08-31T00:00:00.000000000","2022-09-30T00:00:00.000000000","2022-10-31T00:00:00.000000000","2022-11-30T00:00:00.000000000","2022-12-30T00:00:00.000000000","2023-01-31T00:00:00.000000000","2023-02-28T00:00:00.000000000","2023-03-31T00:00:00.000000000","2023-04-28T00:00:00.000000000","2023-05-31T00:00:00.000000000","2023-06-30T00:00:00.000000000","2023-07-31T00:00:00.000000000","2023-08-31T00:00:00.000000000","2023-09-29T00:00:00.000000000","2023-10-31T00:00:00.000000000","2023-11-30T00:00:00.000000000","2023-12-29T00:00:00.000000000","2024-01-31T00:00:00.000000000","2024-02-29T00:00:00.000000000","2024-03-29T00:00:00.000000000","2024-04-30T00:00:00.000000000","2024-05-31T00:00:00.000000000","2024-06-28T00:00:00.000000000","2024-07-31T00:00:00.000000000","2024-08-30T00:00:00.000000000","2024-09-30T00:00:00.000000000","2024-10-31T00:00:00.000000000","2024-11-29T00:00:00.000000000","2024-12-31T00:00:00.000000000","2025-01-31T00:00:00.000000000","2025-02-28T00:00:00.000000000","2025-03-31T00:00:00.000000000","2025-04-30T00:00:00.000000000","2025-05-30T00:00:00.000000000","2025-06-30T00:00:00.000000000","2025-07-31T00:00:00.000000000","2025-08-29T00:00:00.000000000","2025-09-30T00:00:00.000000000","2025-10-31T00:00:00.000000000","2025-11-28T00:00:00.000000000","2025-12-31T00:00:00.000000000","2026-01-30T00:00:00.000000000","2026-02-27T00:00:00.000000000","2026-03-31T00:00:00.000000000","2026-04-30T00:00:00.000000000","2026-05-29T00:00:00.000000000","2026-06-30T00:00:00.000000000","2026-07-31T00:00:00.000000000","2026-08-31T00:00:00.000000000","2026-09-30T00:00:00.000000000","2026-10-30T00:00:00.000000000","2026-11-30T00:00:00.000000000","2026-12-10T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"AAAAAAAAWUA6X2AQWvlYQOnEnEAD7VpA+Bb6dhfIXUAjXT1uSs9cQPcnU54KvVxAXzSjBXDhW0AlWuyHKiBeQADMUUs8+VxA3I9oJWpkW0DU1q9W4xxdQJ2Z3XgOK2BAcXyxtowMYkCTs1ZdD+FhQGQaP1J5HGJAal2X4WvdYUCVXCs27xNiQNaOezZk1GNAmYYCzTEnY0AVnwpPWpFjQCZ8MWBp02RA99wphSCkZEAaEHcu6mdkQJb10uFsEWVAg+OoPepfZkBP+usrXWBlQKGkd0C7dmVAnYhbInSdZEAT7UiyQw1kQISf06+ydGVA3\u002frQDMijZEBpBRVsU1hkQFnwLAZwO2NAp2BK5083ZEDK2dpCe6JkQM7935tQo2VAn6F2JFPYZEAfjCenX+tmQAaOtRx2OWZAnTQRfLuVZkCt2oTiKh5mQPsJ6IYOAGVA7IPXTDrBZEAiAVG495JjQJJKJYYIiGNAeMbpWzsJZEDwS7aqLZ5jQDlxvMFS62NAjhcgf\u002fo7ZECk7LLBqTRlQCMRUZkX3GNAW5veWNXbZEBlkwaH6P5lQMy\u002f3kcTvmZAWGg01kKWZkD3lhARsnJnQGTIVB50VWdAIyctPKaRZUD61lFbYa5lQHoLA4OGQ2ZA+oKMWIPwZkD8X8RcXLFmQBQHp1uCeWVAzvKFIkrFZEC7GuKLYZNjQCZ5Tcgdk2NAup7meag4ZECAFTeZXdVkQN\u002fmP3JSdmVA0+0r2VjYZ0D3D0lSlzRmQGmmPveycWZA2FAhB5bzZkBU0z2f4jVmQJQxzUfrTWdAdkAH8PlmZ0Cs8IYYCn1mQD3eWN5p82VACT1QWgreZ0DEEAHdzgdqQJQpiSuMFmpAwH5AEVWYakC4YbxLt6JpQCO8cMlMjmlA8WQdK3a5akDsjquQyGlqQM9CdAG19GtAuoSX3EvXbEA\u002fwiUJegNtQC9gC6QJgmxAWr1t5CZcbkAMG3SJBUZvQOxWtw66YG5AVk4WYqCebkA9NVOuY7huQIyhPjN+u2xABlclW2h0a0CDx9vZTtdrQFomsSMKQWxAvUjQ8YJDbEBdNrwxhDhsQBQwT5mtp21AoN9KzOPhbkD4qFdtw59uQOE8MvgueHBAUp2hQI2hcEA\u002fxlPgR+RvQHhY26n+L3BACarWKT9acEBOCk5EMQVxQOih3Cxu13JA5UwbLqZTcUB4wgIEkXRxQHiXALP73XFATcfKqUVeckDiqZpuaZVyQLsM\u002fUKlLHJAXRq5BvjZcEBsyI16EipyQMoyUhZMVHJA0TMw9zybckBQ4dKZqoNxQKRk+96wBnJAMpthBbzhcUBpHRay0vxwQLJ2oR7yg3FAXZ1P\u002fnPnb0CMVLjiCQlvQJrHqA2IBW5ASvhslS0kbUAFS8UqrSBsQGmCPg\u002fOxW9ADsruhwxucEBBpiMGmBJwQNi1zl1TbnBAMWuPLFI\u002fcUAgZGrNOo5wQFTifG+sbHBAwd1LLKTlcUDn3EVxQW5xQG6rAvR9VHJAhPUGdihGc0DPOjym5sVyQMBVN4p6B3NA77oAfQGFc0DkFT\u002fM+rtzQPnz0LOU0nNAqJUDIMu9c0AMr2ezco10QDKuGJQ9K3RATwQMNpfbckBGvlPj1u9zQLhH2ZAyPHNABJ1P3bM0dEAB15MyFrZzQJwL5qm5InNAqqV8wrnkc0AuiCXLOhhzQM51tcVP63JAOstYzNpTckAEUb1prgNyQNuCmVYGF3NAcvdb6pGCc0CAdU2nSmlyQNc0rXnMGXNAplRoJ7Kec0B8gmx2f8FzQHRGjJjTaHRAvMVl5lHKdECmFkw\u002fLd50QE0pNcN77nRAczvFZmgNdUCOsqDWaDt1QHZkHfF4V3RAbyw5i1gEdUBPrgWeDdR2QIrAUCLxH3hAzan0P1bddkDtDL0vJyx2QKrFFoBu\u002fnZA2vhv\u002fOgYdkAIu5s9i3F1QESU\u002fW5M4XNAc2sFyDOWdEBeGZcoRj90QKPgS4NKH3VAEiiGCuw1dUAUg5l9pfhzQK6mXpHZWHJAW1\u002fCc9KzckDoK3hNqoxzQLjM9MuRNHVAV+dXEogbdECYgmBDXH50QEYZauswUnVAMcVLGj\u002ftdEDGaIn\u002fJiF0QLdhS0bHLnVAzntqqMvXdUBalT7xNbl2QKzALdyd6HVAbifEW9XmdkBPCZhArNF3QDNll7r9o3ZAcW+ZizmOdkCIGIPhURR6QMQLFFvrLnpAyKNbFaaHe0DyWdCUXVl7QB\u002fGGnJrSH1Aht9AKADpfECF9nvCmld8QI9Pc5CEsXlAdLD\u002ffOlseUAsBHqfmo16QHrrsqNIJnpAabyebPxWeUBjJdzjivB6QJHOJHEsTnxAnZcp0NxLfkAPG0T+uTl+QH\u002fH2he2mHtA0b2m49JYfEBhuQfYgwB8QI1YX5bJQ3pAxNb31mVifEC2PFT0Wk18QG6GvqK5v3tAzq7TeHtaekCmAuxhQ7R6QIOAb9fcnHpANrPR4s1Ye0D9v4lREAJ6QBqTYhuipXdACAKESOdGd0CmBPBXj7l3QIgI9GpV93dAuww\u002fh3\u002fbdEAB9u6kai52QAXeOcM1LXZAMRGGL4RkdED0cgJ\u002f90F0QCY47xZsoXVAoHfzB5i2dUBsCoOmVwh3QNGs3\u002fMvGXhAhv1c7O2+d0BoXqi3Bxp5QIYLMU4BiHpAOPqO+sqAeUDuLimwZnV4QPFP04rtMndAN\u002fSAfzwDdkB9nUNX1t52QKivRq04XHdAIZ8uEuMreECoPceRZTB5QF3u7Ey5uHdAxekj0YBbd0BmRa1+PZh5QOPxVDvzC3pALCkH19oke0BafXIplox7QATEikK3cXtAhQTszvvvfECmnCyIClx+QEaYoCNmm39A\u002fWjG8qKgfkAGpsB1Stt9QOM064GBen5Afdm5lZdgf0B9icQzYh9+QLrAGa1E3n9AC87V5jM3gUB51QmIe82BQL9\u002fU5tgTYBACvzR\u002fdzcf0CPOSmRfKCAQNhkKZp1b4BA7ccLKfHgfUBfLuxT6Wl8QJJJUoBFCoBAGuSsNGaqfEDxse+uY796QHFEoJYK53pAm\u002flHzGo8eUARWRnmsIZ6QOplkLPCDXtA\u002fb4rxHbCd0CsvOgG8LN5QL0IbWqCsHhAwPCbJefKdkAdYzechYl0QGEkcLo1IXRAhXCdMB+2dUBPLT3PbH52QKFDy3oYYHVAUZeEsjnTc0ALTtG\u002fixtzQN8q5vRRNnFARkP7RwUFcUB5UVI77UZyQD1gtY8m2HNABTnuT6+Jc0AJwAtbewlzQI3\u002fkjMHXHNADGnOxPDackDDfJJGPh5yQB1YDEi\u002fMXJAODC8cqbdcUC1brzZvXxzQJt+CaoeH3RAg4Dx8ASxdEATPGpXFAV2QBpZfU9OUXRAJOy7VTGXc0ALhJfo9eBzQO6gJBeFpXNA9hio9A9tc0CP6BW\u002fDrlyQPyOdqSuPHJA7YFK0cujdECL3PS2Bz50QNZPipdxGnRA2ZU\u002f12FZc0CrKuLQKK9zQLyUNq7xvXRAiTSBhxq3c0CEQ2\u002fwtst1QAjQ0qrb\u002fHVAOPMP1mDMdUBU0HRu+fl1QLRqVOw9GXdA+vaWGUKRdUAajEF+Aoh1QDi5YkFmw3VAg7PF7HBwdkBgX9Vu5nF2QHco\u002f4EsWHdAhKJfePuHd0CBrM51reR2QHzLkpSjmHZAnwTZFUAIdUDzOIn2I2l0QFHhb7uyDXZAV7BZf8iDdEDnWrAAi+VyQHkpq0UE6HFAUYMtNVwSckAKF3VruIxyQIPbZJ6tkXJApu3NG5K1c0ALGp3T6QN0QE2LIIG9uHRAXwjRCPZidECmBr1Ay7FzQEak73+NhXNA1DI1OPLadEBt2AMchZNyQE0k2LTgm3RAMVL0s6s4dUDhZCmhtZ10QA5vF2fx4HVAY7lgdSChdkCyBuXk0Th3QD2+9BBnB3hAsdS4CcOOeUCmzdEPBRN6QK0+f\u002fxRcnpAnRsm97uGeUCcB+gzEUJ5QCzerJzb63hAeMRLo3Fee0DMqixQYp96QIGj\u002ft1ZqXlALLpWMztDeUCDrd\u002fCxkh6QIQu+SfarHtAc8Shws7tfEDS4hUVKIB7QMN3hfgVEXtASYOm+LN0ekD0XrKJ+Gx7QByeG2e91ntAKFk60QNpekCD\u002fYUZIiZ6QMmbBm7H7XlAWl5d54UDe0BDDDs0Q6V5QIxcOSVqq3tA3VRcwmkHfUDfTBn+Mhl8QFvLi+p8zHxA18OlpKy5fUDaKNKgV5J9QCb8GDMVVX9AQHS\u002fOA5vgEB79X5FR7iAQMqibyedhn9ASZY6bzd4fEAs2u\u002fu9lB7QKPvwBtgGX1A\u002fOaQxrA8fkDp6\u002fBvIAh\u002fQGhXbM1ucHxArPO3kBWge0DpvJ29+HV8QNqKF75v0nxA"},"type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"yaxis":{"type":"linear","title":{"text":"Indice base 100"},"rangemode":"tozero"},"xaxis":{"range":["1993-01-29T00:00:00","2026-12-10T00:00:00"],"nticks":6},"margin":{"l":60,"r":10,"t":55,"b":35},"height":330,"title":{"text":"Scala lineare"}},                        {"editable": false, "displayModeBar": false, "responsive": true}                    )                };            </script>        </div></div><div style="min-width:0"><div style="height:330px; width:100%;">                            <div id="32f5fded-b209-4e82-9ad0-1187cbf8fc44" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("32f5fded-b209-4e82-9ad0-1187cbf8fc44")) {                    Plotly.newPlot(                        "32f5fded-b209-4e82-9ad0-1187cbf8fc44",                        [{"hovertemplate":"%{x|%d\u002f%m\u002f%Y}\u003cbr\u003eBase 100: %{y:,.2f}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#155B83","width":2},"mode":"lines","x":["1993-01-29T00:00:00.000000000","1993-02-26T00:00:00.000000000","1993-03-31T00:00:00.000000000","1993-04-30T00:00:00.000000000","1993-05-31T00:00:00.000000000","1993-06-30T00:00:00.000000000","1993-07-30T00:00:00.000000000","1993-08-31T00:00:00.000000000","1993-09-30T00:00:00.000000000","1993-10-29T00:00:00.000000000","1993-11-30T00:00:00.000000000","1993-12-31T00:00:00.000000000","1994-01-31T00:00:00.000000000","1994-02-28T00:00:00.000000000","1994-03-31T00:00:00.000000000","1994-04-29T00:00:00.000000000","1994-05-31T00:00:00.000000000","1994-06-30T00:00:00.000000000","1994-07-29T00:00:00.000000000","1994-08-31T00:00:00.000000000","1994-09-30T00:00:00.000000000","1994-10-31T00:00:00.000000000","1994-11-30T00:00:00.000000000","1994-12-30T00:00:00.000000000","1995-01-31T00:00:00.000000000","1995-02-28T00:00:00.000000000","1995-03-31T00:00:00.000000000","1995-04-28T00:00:00.000000000","1995-05-31T00:00:00.000000000","1995-06-30T00:00:00.000000000","1995-07-31T00:00:00.000000000","1995-08-31T00:00:00.000000000","1995-09-29T00:00:00.000000000","1995-10-31T00:00:00.000000000","1995-11-30T00:00:00.000000000","1995-12-29T00:00:00.000000000","1996-01-31T00:00:00.000000000","1996-02-29T00:00:00.000000000","1996-03-29T00:00:00.000000000","1996-04-30T00:00:00.000000000","1996-05-31T00:00:00.000000000","1996-06-28T00:00:00.000000000","1996-07-31T00:00:00.000000000","1996-08-30T00:00:00.000000000","1996-09-30T00:00:00.000000000","1996-10-31T00:00:00.000000000","1996-11-29T00:00:00.000000000","1996-12-31T00:00:00.000000000","1997-01-31T00:00:00.000000000","1997-02-28T00:00:00.000000000","1997-03-31T00:00:00.000000000","1997-04-30T00:00:00.000000000","1997-05-30T00:00:00.000000000","1997-06-30T00:00:00.000000000","1997-07-31T00:00:00.000000000","1997-08-29T00:00:00.000000000","1997-09-30T00:00:00.000000000","1997-10-31T00:00:00.000000000","1997-11-28T00:00:00.000000000","1997-12-31T00:00:00.000000000","1998-01-30T00:00:00.000000000","1998-02-27T00:00:00.000000000","1998-03-31T00:00:00.000000000","1998-04-30T00:00:00.000000000","1998-05-29T00:00:00.000000000","1998-06-30T00:00:00.000000000","1998-07-31T00:00:00.000000000","1998-08-31T00:00:00.000000000","1998-09-30T00:00:00.000000000","1998-10-30T00:00:00.000000000","1998-11-30T00:00:00.000000000","1998-12-31T00:00:00.000000000","1999-01-29T00:00:00.000000000","1999-02-26T00:00:00.000000000","1999-03-31T00:00:00.000000000","1999-04-30T00:00:00.000000000","1999-05-31T00:00:00.000000000","1999-06-30T00:00:00.000000000","1999-07-30T00:00:00.000000000","1999-08-31T00:00:00.000000000","1999-09-30T00:00:00.000000000","1999-10-29T00:00:00.000000000","1999-11-30T00:00:00.000000000","1999-12-31T00:00:00.000000000","2000-01-31T00:00:00.000000000","2000-02-29T00:00:00.000000000","2000-03-31T00:00:00.000000000","2000-04-28T00:00:00.000000000","2000-05-31T00:00:00.000000000","2000-06-30T00:00:00.000000000","2000-07-31T00:00:00.000000000","2000-08-31T00:00:00.000000000","2000-09-29T00:00:00.000000000","2000-10-31T00:00:00.000000000","2000-11-30T00:00:00.000000000","2000-12-29T00:00:00.000000000","2001-01-31T00:00:00.000000000","2001-02-28T00:00:00.000000000","2001-03-30T00:00:00.000000000","2001-04-30T00:00:00.000000000","2001-05-31T00:00:00.000000000","2001-06-29T00:00:00.000000000","2001-07-31T00:00:00.000000000","2001-08-31T00:00:00.000000000","2001-09-28T00:00:00.000000000","2001-10-31T00:00:00.000000000","2001-11-30T00:00:00.000000000","2001-12-31T00:00:00.000000000","2002-01-31T00:00:00.000000000","2002-02-28T00:00:00.000000000","2002-03-29T00:00:00.000000000","2002-04-30T00:00:00.000000000","2002-05-31T00:00:00.000000000","2002-06-28T00:00:00.000000000","2002-07-31T00:00:00.000000000","2002-08-30T00:00:00.000000000","2002-09-30T00:00:00.000000000","2002-10-31T00:00:00.000000000","2002-11-29T00:00:00.000000000","2002-12-31T00:00:00.000000000","2003-01-31T00:00:00.000000000","2003-02-28T00:00:00.000000000","2003-03-31T00:00:00.000000000","2003-04-30T00:00:00.000000000","2003-05-30T00:00:00.000000000","2003-06-30T00:00:00.000000000","2003-07-31T00:00:00.000000000","2003-08-29T00:00:00.000000000","2003-09-30T00:00:00.000000000","2003-10-31T00:00:00.000000000","2003-11-28T00:00:00.000000000","2003-12-31T00:00:00.000000000","2004-01-30T00:00:00.000000000","2004-02-27T00:00:00.000000000","2004-03-31T00:00:00.000000000","2004-04-30T00:00:00.000000000","2004-05-31T00:00:00.000000000","2004-06-30T00:00:00.000000000","2004-07-30T00:00:00.000000000","2004-08-31T00:00:00.000000000","2004-09-30T00:00:00.000000000","2004-10-29T00:00:00.000000000","2004-11-30T00:00:00.000000000","2004-12-31T00:00:00.000000000","2005-01-31T00:00:00.000000000","2005-02-28T00:00:00.000000000","2005-03-31T00:00:00.000000000","2005-04-29T00:00:00.000000000","2005-05-31T00:00:00.000000000","2005-06-30T00:00:00.000000000","2005-07-29T00:00:00.000000000","2005-08-31T00:00:00.000000000","2005-09-30T00:00:00.000000000","2005-10-31T00:00:00.000000000","2005-11-30T00:00:00.000000000","2005-12-30T00:00:00.000000000","2006-01-31T00:00:00.000000000","2006-02-28T00:00:00.000000000","2006-03-31T00:00:00.000000000","2006-04-28T00:00:00.000000000","2006-05-31T00:00:00.000000000","2006-06-30T00:00:00.000000000","2006-07-31T00:00:00.000000000","2006-08-31T00:00:00.000000000","2006-09-29T00:00:00.000000000","2006-10-31T00:00:00.000000000","2006-11-30T00:00:00.000000000","2006-12-29T00:00:00.000000000","2007-01-31T00:00:00.000000000","2007-02-28T00:00:00.000000000","2007-03-30T00:00:00.000000000","2007-04-30T00:00:00.000000000","2007-05-31T00:00:00.000000000","2007-06-29T00:00:00.000000000","2007-07-31T00:00:00.000000000","2007-08-31T00:00:00.000000000","2007-09-28T00:00:00.000000000","2007-10-31T00:00:00.000000000","2007-11-30T00:00:00.000000000","2007-12-31T00:00:00.000000000","2008-01-31T00:00:00.000000000","2008-02-29T00:00:00.000000000","2008-03-31T00:00:00.000000000","2008-04-30T00:00:00.000000000","2008-05-30T00:00:00.000000000","2008-06-30T00:00:00.000000000","2008-07-31T00:00:00.000000000","2008-08-29T00:00:00.000000000","2008-09-30T00:00:00.000000000","2008-10-31T00:00:00.000000000","2008-11-28T00:00:00.000000000","2008-12-31T00:00:00.000000000","2009-01-30T00:00:00.000000000","2009-02-27T00:00:00.000000000","2009-03-31T00:00:00.000000000","2009-04-30T00:00:00.000000000","2009-05-29T00:00:00.000000000","2009-06-30T00:00:00.000000000","2009-07-31T00:00:00.000000000","2009-08-31T00:00:00.000000000","2009-09-30T00:00:00.000000000","2009-10-30T00:00:00.000000000","2009-11-30T00:00:00.000000000","2009-12-31T00:00:00.000000000","2010-01-29T00:00:00.000000000","2010-02-26T00:00:00.000000000","2010-03-31T00:00:00.000000000","2010-04-30T00:00:00.000000000","2010-05-31T00:00:00.000000000","2010-06-30T00:00:00.000000000","2010-07-30T00:00:00.000000000","2010-08-31T00:00:00.000000000","2010-09-30T00:00:00.000000000","2010-10-29T00:00:00.000000000","2010-11-30T00:00:00.000000000","2010-12-31T00:00:00.000000000","2011-01-31T00:00:00.000000000","2011-02-28T00:00:00.000000000","2011-03-31T00:00:00.000000000","2011-04-29T00:00:00.000000000","2011-05-31T00:00:00.000000000","2011-06-30T00:00:00.000000000","2011-07-29T00:00:00.000000000","2011-08-31T00:00:00.000000000","2011-09-30T00:00:00.000000000","2011-10-31T00:00:00.000000000","2011-11-30T00:00:00.000000000","2011-12-30T00:00:00.000000000","2012-01-31T00:00:00.000000000","2012-02-29T00:00:00.000000000","2012-03-30T00:00:00.000000000","2012-04-30T00:00:00.000000000","2012-05-31T00:00:00.000000000","2012-06-29T00:00:00.000000000","2012-07-31T00:00:00.000000000","2012-08-31T00:00:00.000000000","2012-09-28T00:00:00.000000000","2012-10-31T00:00:00.000000000","2012-11-30T00:00:00.000000000","2012-12-31T00:00:00.000000000","2013-01-31T00:00:00.000000000","2013-02-28T00:00:00.000000000","2013-03-29T00:00:00.000000000","2013-04-30T00:00:00.000000000","2013-05-31T00:00:00.000000000","2013-06-28T00:00:00.000000000","2013-07-31T00:00:00.000000000","2013-08-30T00:00:00.000000000","2013-09-30T00:00:00.000000000","2013-10-31T00:00:00.000000000","2013-11-29T00:00:00.000000000","2013-12-31T00:00:00.000000000","2014-01-31T00:00:00.000000000","2014-02-28T00:00:00.000000000","2014-03-31T00:00:00.000000000","2014-04-30T00:00:00.000000000","2014-05-30T00:00:00.000000000","2014-06-30T00:00:00.000000000","2014-07-31T00:00:00.000000000","2014-08-29T00:00:00.000000000","2014-09-30T00:00:00.000000000","2014-10-31T00:00:00.000000000","2014-11-28T00:00:00.000000000","2014-12-31T00:00:00.000000000","2015-01-30T00:00:00.000000000","2015-02-27T00:00:00.000000000","2015-03-31T00:00:00.000000000","2015-04-30T00:00:00.000000000","2015-05-29T00:00:00.000000000","2015-06-30T00:00:00.000000000","2015-07-31T00:00:00.000000000","2015-08-31T00:00:00.000000000","2015-09-30T00:00:00.000000000","2015-10-30T00:00:00.000000000","2015-11-30T00:00:00.000000000","2015-12-31T00:00:00.000000000","2016-01-29T00:00:00.000000000","2016-02-29T00:00:00.000000000","2016-03-31T00:00:00.000000000","2016-04-29T00:00:00.000000000","2016-05-31T00:00:00.000000000","2016-06-30T00:00:00.000000000","2016-07-29T00:00:00.000000000","2016-08-31T00:00:00.000000000","2016-09-30T00:00:00.000000000","2016-10-31T00:00:00.000000000","2016-11-30T00:00:00.000000000","2016-12-30T00:00:00.000000000","2017-01-31T00:00:00.000000000","2017-02-28T00:00:00.000000000","2017-03-31T00:00:00.000000000","2017-04-28T00:00:00.000000000","2017-05-31T00:00:00.000000000","2017-06-30T00:00:00.000000000","2017-07-31T00:00:00.000000000","2017-08-31T00:00:00.000000000","2017-09-29T00:00:00.000000000","2017-10-31T00:00:00.000000000","2017-11-30T00:00:00.000000000","2017-12-29T00:00:00.000000000","2018-01-31T00:00:00.000000000","2018-02-28T00:00:00.000000000","2018-03-30T00:00:00.000000000","2018-04-30T00:00:00.000000000","2018-05-31T00:00:00.000000000","2018-06-29T00:00:00.000000000","2018-07-31T00:00:00.000000000","2018-08-31T00:00:00.000000000","2018-09-28T00:00:00.000000000","2018-10-31T00:00:00.000000000","2018-11-30T00:00:00.000000000","2018-12-31T00:00:00.000000000","2019-01-31T00:00:00.000000000","2019-02-28T00:00:00.000000000","2019-03-29T00:00:00.000000000","2019-04-30T00:00:00.000000000","2019-05-31T00:00:00.000000000","2019-06-28T00:00:00.000000000","2019-07-31T00:00:00.000000000","2019-08-30T00:00:00.000000000","2019-09-30T00:00:00.000000000","2019-10-31T00:00:00.000000000","2019-11-29T00:00:00.000000000","2019-12-31T00:00:00.000000000","2020-01-31T00:00:00.000000000","2020-02-28T00:00:00.000000000","2020-03-31T00:00:00.000000000","2020-04-30T00:00:00.000000000","2020-05-29T00:00:00.000000000","2020-06-30T00:00:00.000000000","2020-07-31T00:00:00.000000000","2020-08-31T00:00:00.000000000","2020-09-30T00:00:00.000000000","2020-10-30T00:00:00.000000000","2020-11-30T00:00:00.000000000","2020-12-31T00:00:00.000000000","2021-01-29T00:00:00.000000000","2021-02-26T00:00:00.000000000","2021-03-31T00:00:00.000000000","2021-04-30T00:00:00.000000000","2021-05-31T00:00:00.000000000","2021-06-30T00:00:00.000000000","2021-07-30T00:00:00.000000000","2021-08-31T00:00:00.000000000","2021-09-30T00:00:00.000000000","2021-10-29T00:00:00.000000000","2021-11-30T00:00:00.000000000","2021-12-31T00:00:00.000000000","2022-01-31T00:00:00.000000000","2022-02-28T00:00:00.000000000","2022-03-31T00:00:00.000000000","2022-04-29T00:00:00.000000000","2022-05-31T00:00:00.000000000","2022-06-30T00:00:00.000000000","2022-07-29T00:00:00.000000000","2022-08-31T00:00:00.000000000","2022-09-30T00:00:00.000000000","2022-10-31T00:00:00.000000000","2022-11-30T00:00:00.000000000","2022-12-30T00:00:00.000000000","2023-01-31T00:00:00.000000000","2023-02-28T00:00:00.000000000","2023-03-31T00:00:00.000000000","2023-04-28T00:00:00.000000000","2023-05-31T00:00:00.000000000","2023-06-30T00:00:00.000000000","2023-07-31T00:00:00.000000000","2023-08-31T00:00:00.000000000","2023-09-29T00:00:00.000000000","2023-10-31T00:00:00.000000000","2023-11-30T00:00:00.000000000","2023-12-29T00:00:00.000000000","2024-01-31T00:00:00.000000000","2024-02-29T00:00:00.000000000","2024-03-29T00:00:00.000000000","2024-04-30T00:00:00.000000000","2024-05-31T00:00:00.000000000","2024-06-28T00:00:00.000000000","2024-07-31T00:00:00.000000000","2024-08-30T00:00:00.000000000","2024-09-30T00:00:00.000000000","2024-10-31T00:00:00.000000000","2024-11-29T00:00:00.000000000","2024-12-31T00:00:00.000000000","2025-01-31T00:00:00.000000000","2025-02-28T00:00:00.000000000","2025-03-31T00:00:00.000000000","2025-04-30T00:00:00.000000000","2025-05-30T00:00:00.000000000","2025-06-30T00:00:00.000000000","2025-07-31T00:00:00.000000000","2025-08-29T00:00:00.000000000","2025-09-30T00:00:00.000000000","2025-10-31T00:00:00.000000000","2025-11-28T00:00:00.000000000","2025-12-31T00:00:00.000000000","2026-01-30T00:00:00.000000000","2026-02-27T00:00:00.000000000","2026-03-31T00:00:00.000000000","2026-04-30T00:00:00.000000000","2026-05-29T00:00:00.000000000","2026-06-30T00:00:00.000000000","2026-07-31T00:00:00.000000000","2026-08-31T00:00:00.000000000","2026-09-30T00:00:00.000000000","2026-10-30T00:00:00.000000000","2026-11-30T00:00:00.000000000","2026-12-10T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"AAAAAAAAWUA6X2AQWvlYQOnEnEAD7VpA+Bb6dhfIXUAjXT1uSs9cQPcnU54KvVxAXzSjBXDhW0AlWuyHKiBeQADMUUs8+VxA3I9oJWpkW0DU1q9W4xxdQJ2Z3XgOK2BAcXyxtowMYkCTs1ZdD+FhQGQaP1J5HGJAal2X4WvdYUCVXCs27xNiQNaOezZk1GNAmYYCzTEnY0AVnwpPWpFjQCZ8MWBp02RA99wphSCkZEAaEHcu6mdkQJb10uFsEWVAg+OoPepfZkBP+usrXWBlQKGkd0C7dmVAnYhbInSdZEAT7UiyQw1kQISf06+ydGVA3\u002frQDMijZEBpBRVsU1hkQFnwLAZwO2NAp2BK5083ZEDK2dpCe6JkQM7935tQo2VAn6F2JFPYZEAfjCenX+tmQAaOtRx2OWZAnTQRfLuVZkCt2oTiKh5mQPsJ6IYOAGVA7IPXTDrBZEAiAVG495JjQJJKJYYIiGNAeMbpWzsJZEDwS7aqLZ5jQDlxvMFS62NAjhcgf\u002fo7ZECk7LLBqTRlQCMRUZkX3GNAW5veWNXbZEBlkwaH6P5lQMy\u002f3kcTvmZAWGg01kKWZkD3lhARsnJnQGTIVB50VWdAIyctPKaRZUD61lFbYa5lQHoLA4OGQ2ZA+oKMWIPwZkD8X8RcXLFmQBQHp1uCeWVAzvKFIkrFZEC7GuKLYZNjQCZ5Tcgdk2NAup7meag4ZECAFTeZXdVkQN\u002fmP3JSdmVA0+0r2VjYZ0D3D0lSlzRmQGmmPveycWZA2FAhB5bzZkBU0z2f4jVmQJQxzUfrTWdAdkAH8PlmZ0Cs8IYYCn1mQD3eWN5p82VACT1QWgreZ0DEEAHdzgdqQJQpiSuMFmpAwH5AEVWYakC4YbxLt6JpQCO8cMlMjmlA8WQdK3a5akDsjquQyGlqQM9CdAG19GtAuoSX3EvXbEA\u002fwiUJegNtQC9gC6QJgmxAWr1t5CZcbkAMG3SJBUZvQOxWtw66YG5AVk4WYqCebkA9NVOuY7huQIyhPjN+u2xABlclW2h0a0CDx9vZTtdrQFomsSMKQWxAvUjQ8YJDbEBdNrwxhDhsQBQwT5mtp21AoN9KzOPhbkD4qFdtw59uQOE8MvgueHBAUp2hQI2hcEA\u002fxlPgR+RvQHhY26n+L3BACarWKT9acEBOCk5EMQVxQOih3Cxu13JA5UwbLqZTcUB4wgIEkXRxQHiXALP73XFATcfKqUVeckDiqZpuaZVyQLsM\u002fUKlLHJAXRq5BvjZcEBsyI16EipyQMoyUhZMVHJA0TMw9zybckBQ4dKZqoNxQKRk+96wBnJAMpthBbzhcUBpHRay0vxwQLJ2oR7yg3FAXZ1P\u002fnPnb0CMVLjiCQlvQJrHqA2IBW5ASvhslS0kbUAFS8UqrSBsQGmCPg\u002fOxW9ADsruhwxucEBBpiMGmBJwQNi1zl1TbnBAMWuPLFI\u002fcUAgZGrNOo5wQFTifG+sbHBAwd1LLKTlcUDn3EVxQW5xQG6rAvR9VHJAhPUGdihGc0DPOjym5sVyQMBVN4p6B3NA77oAfQGFc0DkFT\u002fM+rtzQPnz0LOU0nNAqJUDIMu9c0AMr2ezco10QDKuGJQ9K3RATwQMNpfbckBGvlPj1u9zQLhH2ZAyPHNABJ1P3bM0dEAB15MyFrZzQJwL5qm5InNAqqV8wrnkc0AuiCXLOhhzQM51tcVP63JAOstYzNpTckAEUb1prgNyQNuCmVYGF3NAcvdb6pGCc0CAdU2nSmlyQNc0rXnMGXNAplRoJ7Kec0B8gmx2f8FzQHRGjJjTaHRAvMVl5lHKdECmFkw\u002fLd50QE0pNcN77nRAczvFZmgNdUCOsqDWaDt1QHZkHfF4V3RAbyw5i1gEdUBPrgWeDdR2QIrAUCLxH3hAzan0P1bddkDtDL0vJyx2QKrFFoBu\u002fnZA2vhv\u002fOgYdkAIu5s9i3F1QESU\u002fW5M4XNAc2sFyDOWdEBeGZcoRj90QKPgS4NKH3VAEiiGCuw1dUAUg5l9pfhzQK6mXpHZWHJAW1\u002fCc9KzckDoK3hNqoxzQLjM9MuRNHVAV+dXEogbdECYgmBDXH50QEYZauswUnVAMcVLGj\u002ftdEDGaIn\u002fJiF0QLdhS0bHLnVAzntqqMvXdUBalT7xNbl2QKzALdyd6HVAbifEW9XmdkBPCZhArNF3QDNll7r9o3ZAcW+ZizmOdkCIGIPhURR6QMQLFFvrLnpAyKNbFaaHe0DyWdCUXVl7QB\u002fGGnJrSH1Aht9AKADpfECF9nvCmld8QI9Pc5CEsXlAdLD\u002ffOlseUAsBHqfmo16QHrrsqNIJnpAabyebPxWeUBjJdzjivB6QJHOJHEsTnxAnZcp0NxLfkAPG0T+uTl+QH\u002fH2he2mHtA0b2m49JYfEBhuQfYgwB8QI1YX5bJQ3pAxNb31mVifEC2PFT0Wk18QG6GvqK5v3tAzq7TeHtaekCmAuxhQ7R6QIOAb9fcnHpANrPR4s1Ye0D9v4lREAJ6QBqTYhuipXdACAKESOdGd0CmBPBXj7l3QIgI9GpV93dAuww\u002fh3\u002fbdEAB9u6kai52QAXeOcM1LXZAMRGGL4RkdED0cgJ\u002f90F0QCY47xZsoXVAoHfzB5i2dUBsCoOmVwh3QNGs3\u002fMvGXhAhv1c7O2+d0BoXqi3Bxp5QIYLMU4BiHpAOPqO+sqAeUDuLimwZnV4QPFP04rtMndAN\u002fSAfzwDdkB9nUNX1t52QKivRq04XHdAIZ8uEuMreECoPceRZTB5QF3u7Ey5uHdAxekj0YBbd0BmRa1+PZh5QOPxVDvzC3pALCkH19oke0BafXIplox7QATEikK3cXtAhQTszvvvfECmnCyIClx+QEaYoCNmm39A\u002fWjG8qKgfkAGpsB1Stt9QOM064GBen5Afdm5lZdgf0B9icQzYh9+QLrAGa1E3n9AC87V5jM3gUB51QmIe82BQL9\u002fU5tgTYBACvzR\u002fdzcf0CPOSmRfKCAQNhkKZp1b4BA7ccLKfHgfUBfLuxT6Wl8QJJJUoBFCoBAGuSsNGaqfEDxse+uY796QHFEoJYK53pAm\u002flHzGo8eUARWRnmsIZ6QOplkLPCDXtA\u002fb4rxHbCd0CsvOgG8LN5QL0IbWqCsHhAwPCbJefKdkAdYzechYl0QGEkcLo1IXRAhXCdMB+2dUBPLT3PbH52QKFDy3oYYHVAUZeEsjnTc0ALTtG\u002fixtzQN8q5vRRNnFARkP7RwUFcUB5UVI77UZyQD1gtY8m2HNABTnuT6+Jc0AJwAtbewlzQI3\u002fkjMHXHNADGnOxPDackDDfJJGPh5yQB1YDEi\u002fMXJAODC8cqbdcUC1brzZvXxzQJt+CaoeH3RAg4Dx8ASxdEATPGpXFAV2QBpZfU9OUXRAJOy7VTGXc0ALhJfo9eBzQO6gJBeFpXNA9hio9A9tc0CP6BW\u002fDrlyQPyOdqSuPHJA7YFK0cujdECL3PS2Bz50QNZPipdxGnRA2ZU\u002f12FZc0CrKuLQKK9zQLyUNq7xvXRAiTSBhxq3c0CEQ2\u002fwtst1QAjQ0qrb\u002fHVAOPMP1mDMdUBU0HRu+fl1QLRqVOw9GXdA+vaWGUKRdUAajEF+Aoh1QDi5YkFmw3VAg7PF7HBwdkBgX9Vu5nF2QHco\u002f4EsWHdAhKJfePuHd0CBrM51reR2QHzLkpSjmHZAnwTZFUAIdUDzOIn2I2l0QFHhb7uyDXZAV7BZf8iDdEDnWrAAi+VyQHkpq0UE6HFAUYMtNVwSckAKF3VruIxyQIPbZJ6tkXJApu3NG5K1c0ALGp3T6QN0QE2LIIG9uHRAXwjRCPZidECmBr1Ay7FzQEak73+NhXNA1DI1OPLadEBt2AMchZNyQE0k2LTgm3RAMVL0s6s4dUDhZCmhtZ10QA5vF2fx4HVAY7lgdSChdkCyBuXk0Th3QD2+9BBnB3hAsdS4CcOOeUCmzdEPBRN6QK0+f\u002fxRcnpAnRsm97uGeUCcB+gzEUJ5QCzerJzb63hAeMRLo3Fee0DMqixQYp96QIGj\u002ft1ZqXlALLpWMztDeUCDrd\u002fCxkh6QIQu+SfarHtAc8Shws7tfEDS4hUVKIB7QMN3hfgVEXtASYOm+LN0ekD0XrKJ+Gx7QByeG2e91ntAKFk60QNpekCD\u002fYUZIiZ6QMmbBm7H7XlAWl5d54UDe0BDDDs0Q6V5QIxcOSVqq3tA3VRcwmkHfUDfTBn+Mhl8QFvLi+p8zHxA18OlpKy5fUDaKNKgV5J9QCb8GDMVVX9AQHS\u002fOA5vgEB79X5FR7iAQMqibyedhn9ASZY6bzd4fEAs2u\u002fu9lB7QKPvwBtgGX1A\u002fOaQxrA8fkDp6\u002fBvIAh\u002fQGhXbM1ucHxArPO3kBWge0DpvJ29+HV8QNqKF75v0nxA"},"type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"yaxis":{"type":"log","title":{"text":"Indice base 100"},"rangemode":"normal"},"xaxis":{"range":["1993-01-29T00:00:00","2026-12-10T00:00:00"],"nticks":6},"margin":{"l":60,"r":10,"t":55,"b":35},"height":330,"title":{"text":"Scala logaritmica"}},                        {"editable": false, "displayModeBar": false, "responsive": true}                    )                };            </script>        </div></div></div>
 </div>
 </div>
 </section>
-<section id="prime-caratteristiche-empiriche-scala-asimmetria-e-code" class="level2" data-number="1.7">
-<h2 data-number="1.7" class="anchored" data-anchor-id="prime-caratteristiche-empiriche-scala-asimmetria-e-code"><span class="header-section-number">1.7</span> Prime caratteristiche empiriche: scala, asimmetria e code</h2>
-<p>Il prezzo in livello e la distribuzione dei rendimenti rispondono a domande diverse. Per leggere le variazioni dell’esempio sintetico usiamo un istogramma e statistiche descrittive. L’asimmetria misura il bilanciamento delle code; la curtosi in eccesso confronta la forma delle code con quella normale (riferimento zero). Le stime sono descrittive, sensibili agli estremi, e non implicano indipendenza o normalità. I periodi mensili incompleti ai bordi sono esclusi dal confronto distributivo.</p>
-<div class="cell" data-execution_count="8">
+</section>
+<section id="misure-di-dispersione-volatilità-e-semideviazione-negativa" class="level2" data-number="1.9">
+<h2 data-number="1.9" class="anchored" data-anchor-id="misure-di-dispersione-volatilità-e-semideviazione-negativa"><span class="header-section-number">1.9</span> Misure di dispersione: volatilità e semideviazione negativa</h2>
+<p>Calcoliamo la dispersione sui <strong>rendimenti</strong>, non sui livelli di prezzo. La <strong>deviazione standard campionaria</strong> misura quanto i rendimenti <span class="math inline">\(x_t\)</span> si discostano dalla media campionaria <span class="math inline">\(\bar x\)</span>. Poiché gli scarti sono al quadrato, un grande rialzo pesa quanto un ribasso di pari distanza dalla media.</p>
+<p><span class="math display">\[
+s=\sqrt{\frac{1}{n-1}\sum_{t=1}^n(x_t-\bar x)^2}.
+\]</span></p>
+<p>La <strong>semideviazione standard negativa</strong> misura invece gli scarti sotto una soglia <span class="math inline">\(\tau\)</span>. Usiamo la radice della media degli scarti negativi al quadrato, calcolata su <strong>tutti</strong> gli <span class="math inline">\(n\)</span> rendimenti: chi è sopra soglia contribuisce zero. Dividere per il solo numero delle violazioni risponderebbe a una domanda diversa, relativa alla loro gravità <em>quando si verificano</em>.</p>
+<p><span class="math display">\[
+D_\tau=\sqrt{\frac{1}{n}\sum_{t=1}^n\min(x_t-\tau,0)^2}.
+\]</span></p>
+<p>Con <span class="math inline">\(\tau=0\)</span> misuriamo gli scostamenti sotto zero; con <span class="math inline">\(\tau=\bar x\)</span> misuriamo gli scostamenti sotto la media, anche se positivi. Un obiettivo diverso da zero va espresso nella stessa unità e frequenza dei rendimenti: con un obiettivo annuo effettivo <span class="math inline">\(h\)</span>, il corrispondente target mensile semplice è <span class="math inline">\((1+h)^{1/12}-1\)</span>; quello logaritmico è <span class="math inline">\(\log(1+h)/12\)</span>.</p>
+<section id="python-frequenze-soglie-e-unità-a-confronto" class="level3" data-number="1.9.1">
+<h3 data-number="1.9.1" class="anchored" data-anchor-id="python-frequenze-soglie-e-unità-a-confronto"><span class="header-section-number">1.9.1</span> Python: frequenze, soglie e unità a confronto</h3>
+<div id="5bd56f74" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> ell.dropna()<span class="op">*</span><span class="dv">100</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>), layout<span class="op">=</span><span class="st">"constrained"</span>)</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>ax.hist(s, bins<span class="op">=</span><span class="dv">100</span>, density<span class="op">=</span><span class="va">True</span>, color<span class="op">=</span><span class="st">"#6BA8CA"</span>, alpha<span class="op">=</span><span class="fl">.85</span>, label<span class="op">=</span><span class="st">"Simulazione"</span>)</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> np.linspace(s.<span class="bu">min</span>(),s.<span class="bu">max</span>(),<span class="dv">600</span>)</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>mu, sd <span class="op">=</span> s.mean(), s.std(ddof<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>ax.plot(grid,np.exp(<span class="op">-</span><span class="fl">.5</span><span class="op">*</span>((grid<span class="op">-</span>mu)<span class="op">/</span>sd)<span class="op">**</span><span class="dv">2</span>)<span class="op">/</span>(np.sqrt(<span class="dv">2</span><span class="op">*</span>np.pi)<span class="op">*</span>sd),</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>        color<span class="op">=</span><span class="st">"#9B3D17"</span>, linewidth<span class="op">=</span><span class="fl">1.6</span>, label<span class="op">=</span><span class="st">"Normale, stessa media e varianza"</span>)</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Log-rendimento per intervallo osservato (%)"</span>,ylabel<span class="op">=</span><span class="st">"Densità"</span>)</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>plt.close(fig)</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>m_complete <span class="op">=</span> month.iloc[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>][<span class="st">"Log"</span>]<span class="op">*</span><span class="dv">100</span>  <span class="co"># criterio conservativo: si escludono entrambi i bordi</span></span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> pd.DataFrame({<span class="st">"Giornaliero"</span>: s,})  <span class="co"># frequenze distinte: nessuna annualizzazione implicita</span></span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>ud <span class="op">=</span> <span class="kw">lambda</span> x: pd.Series({<span class="st">"N"</span>:x.count(),<span class="st">"Media (%)"</span>:x.mean(),<span class="st">"Vol. periodo (%)"</span>:x.std(),</span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>                          <span class="st">"Asimmetria"</span>:x.skew(),<span class="st">"Curtosi in eccesso"</span>:x.kurt(),</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>                          <span class="st">"Min (%)"</span>:x.<span class="bu">min</span>(),<span class="st">"Max (%)"</span>:x.<span class="bu">max</span>()})</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>display(pd.DataFrame({<span class="st">"Giornaliero"</span>: ud(s),<span class="st">"Mensile, interni"</span>: ud(m_complete)}).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dispersion(x):</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> x.dropna().to_numpy(dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.Series({</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">"N"</span>: <span class="bu">len</span>(v),</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Deviazione standard (%)"</span>: <span class="dv">100</span> <span class="op">*</span> v.std(ddof<span class="op">=</span><span class="dv">1</span>),</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Semideviazione sotto 0 (%)"</span>: <span class="dv">100</span> <span class="op">*</span> np.sqrt(np.mean(np.minimum(v, <span class="dv">0</span>)<span class="op">**</span><span class="dv">2</span>)),</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Semideviazione sotto media (%)"</span>:</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>            <span class="dv">100</span> <span class="op">*</span> np.sqrt(np.mean(np.minimum(v <span class="op">-</span> v.mean(), <span class="dv">0</span>)<span class="op">**</span><span class="dv">2</span>)),</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Rendimenti sotto 0 (%)"</span>: <span class="dv">100</span> <span class="op">*</span> np.mean(v <span class="op">&lt;</span> <span class="dv">0</span>),</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>disp <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Giorno · semplice"</span>: dispersion(r),</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Giorno · log"</span>: dispersion(ell),</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mese · semplice"</span>: dispersion(month.iloc[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>][<span class="st">"Semplice"</span>]),</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mese · log"</span>: dispersion(month.iloc[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>][<span class="st">"Log"</span>]),</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>}).T</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>disp[<span class="st">"N"</span>] <span class="op">=</span> disp[<span class="st">"N"</span>].astype(<span class="bu">int</span>)</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>readable_table(disp.<span class="bu">round</span>(<span class="dv">3</span>), <span class="st">"Misure di dispersione per frequenza"</span>)</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> pd.Series([<span class="op">-</span><span class="fl">0.03</span>, <span class="fl">0.01</span>, <span class="fl">0.01</span>, <span class="fl">0.01</span>])</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="op">-</span>a</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>readable_table(pd.DataFrame({<span class="st">"Serie A"</span>: dispersion(a), <span class="st">"Serie B"</span>: dispersion(b)}).T.<span class="bu">round</span>(<span class="dv">3</span>),</span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Confronto didattico fra due serie"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div id="fig-spy-daily" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="8">
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Misure di dispersione per frequenza">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">N</th>
+<th data-quarto-table-cell-role="th">Deviazione standard (%)</th>
+<th data-quarto-table-cell-role="th">Semideviazione sotto 0 (%)</th>
+<th data-quarto-table-cell-role="th">Semideviazione sotto media (%)</th>
+<th data-quarto-table-cell-role="th">Rendimenti sotto 0 (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Giorno · semplice</th>
+<td>8834</td>
+<td>1.055</td>
+<td>0.736</td>
+<td>0.747</td>
+<td>48.359</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Giorno · log</th>
+<td>8834</td>
+<td>1.055</td>
+<td>0.744</td>
+<td>0.753</td>
+<td>48.359</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Mese · semplice</th>
+<td>405</td>
+<td>4.871</td>
+<td>3.129</td>
+<td>3.408</td>
+<td>46.914</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Mese · log</th>
+<td>405</td>
+<td>4.852</td>
+<td>3.247</td>
+<td>3.457</td>
+<td>46.914</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Confronto didattico fra due serie">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">N</th>
+<th data-quarto-table-cell-role="th">Deviazione standard (%)</th>
+<th data-quarto-table-cell-role="th">Semideviazione sotto 0 (%)</th>
+<th data-quarto-table-cell-role="th">Semideviazione sotto media (%)</th>
+<th data-quarto-table-cell-role="th">Rendimenti sotto 0 (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Serie A</th>
+<td>4.0</td>
+<td>2.0</td>
+<td>1.500</td>
+<td>1.500</td>
+<td>25.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Serie B</th>
+<td>4.0</td>
+<td>2.0</td>
+<td>0.866</td>
+<td>0.866</td>
+<td>75.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>Nell’esempio A e B la deviazione standard è <strong>2,00%</strong> per entrambe. Ma la semideviazione a zero è <strong>1,50%</strong> per A contro <strong>0,87%</strong> per B: una sola perdita del 3% pesa più di tre perdite dell’1% perché gli scarti sono al quadrato. Una semideviazione pari a zero significa che nel campione non ci sono state violazioni, non che il rischio futuro sia nullo.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Misura</th>
+<th>Utile per</th>
+<th>Limite principale</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Deviazione standard</td>
+<td>Confrontare la dispersione complessiva a parità di frequenza</td>
+<td>Tratta rialzi e ribassi allo stesso modo; è sensibile agli estremi</td>
+</tr>
+<tr class="even">
+<td>Semideviazione negativa</td>
+<td>Confrontare frequenza e gravità degli scostamenti sotto un obiettivo</td>
+<td>Dipende dalla soglia e può essere instabile con poche violazioni</td>
+</tr>
+</tbody>
+</table>
+<p>Nessuna delle due misura l’ordine delle perdite, la perdita dal massimo precedente (<em>drawdown</em>) o la gravità della coda estrema. Entrambe dipendono dalla finestra scelta. Nel confronto giornaliero/mensile le misure sono <strong>per periodo</strong>: le mensili si calcolano sui rendimenti mensili composti, escludendo i due periodi ai bordi. Per una somma di log-rendimenti, <span class="math inline">\(s_{\log,d}\sqrt{252}\)</span> è una stima della deviazione standard annuale solo se la varianza giornaliera è stabile e le autocovarianze sono nulle. Non è un’identità per i rendimenti semplici composti e non si estende automaticamente alla semideviazione; per quest’ultima è preferibile ricalcolare la misura sui rendimenti dell’orizzonte con una soglia coerente.</p>
+</section>
+</section>
+<section id="prime-caratteristiche-empiriche-scala-asimmetria-e-code" class="level2" data-number="1.10">
+<h2 data-number="1.10" class="anchored" data-anchor-id="prime-caratteristiche-empiriche-scala-asimmetria-e-code"><span class="header-section-number">1.10</span> Prime caratteristiche empiriche: scala, asimmetria e code</h2>
+<p>Il prezzo in livello e la distribuzione dei rendimenti rispondono a domande diverse. Per leggere le variazioni dell’esempio sintetico usiamo un istogramma e statistiche descrittive. L’asimmetria misura il bilanciamento delle code; la curtosi in eccesso confronta la forma delle code con quella normale (riferimento zero). Le stime sono descrittive, sensibili agli estremi, e non implicano indipendenza o normalità. I periodi mensili incompleti ai bordi sono esclusi dal confronto distributivo.</p>
+<div class="cell" data-execution_count="10">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> ell.dropna()<span class="op">*</span><span class="dv">100</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>), layout<span class="op">=</span><span class="st">"constrained"</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>ax.hist(s, bins<span class="op">=</span><span class="dv">100</span>, density<span class="op">=</span><span class="va">True</span>, color<span class="op">=</span><span class="st">"#6BA8CA"</span>, alpha<span class="op">=</span><span class="fl">.85</span>, label<span class="op">=</span><span class="st">"Simulazione"</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> np.linspace(s.<span class="bu">min</span>(),s.<span class="bu">max</span>(),<span class="dv">600</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>mu, sd <span class="op">=</span> s.mean(), s.std(ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>ax.plot(grid,np.exp(<span class="op">-</span><span class="fl">.5</span><span class="op">*</span>((grid<span class="op">-</span>mu)<span class="op">/</span>sd)<span class="op">**</span><span class="dv">2</span>)<span class="op">/</span>(np.sqrt(<span class="dv">2</span><span class="op">*</span>np.pi)<span class="op">*</span>sd),</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>        color<span class="op">=</span><span class="st">"#9B3D17"</span>, linewidth<span class="op">=</span><span class="fl">1.6</span>, label<span class="op">=</span><span class="st">"Normale, stessa media e varianza"</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Log-rendimento per intervallo osservato (%)"</span>,ylabel<span class="op">=</span><span class="st">"Densità"</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>plt.close(fig)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>m_complete <span class="op">=</span> month.iloc[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>][<span class="st">"Log"</span>]<span class="op">*</span><span class="dv">100</span>  <span class="co"># criterio conservativo: si escludono entrambi i bordi</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> pd.DataFrame({<span class="st">"Giornaliero"</span>: s,})  <span class="co"># frequenze distinte: nessuna annualizzazione implicita</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>ud <span class="op">=</span> <span class="kw">lambda</span> x: pd.Series({<span class="st">"N"</span>:x.count(),<span class="st">"Media (%)"</span>:x.mean(),<span class="st">"Vol. periodo (%)"</span>:x.std(),</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>                          <span class="st">"Asimmetria"</span>:x.skew(),<span class="st">"Curtosi in eccesso"</span>:x.kurt(),</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>                          <span class="st">"Min (%)"</span>:x.<span class="bu">min</span>(),<span class="st">"Max (%)"</span>:x.<span class="bu">max</span>()})</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>display(pd.DataFrame({<span class="st">"Giornaliero"</span>: ud(s),<span class="st">"Mensile, interni"</span>: ud(m_complete)}).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="fig-spy-daily" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="10">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-spy-daily-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output cell-output-display">
@@ -704,38 +1042,38 @@ Figura&nbsp;1.1: Percorso sintetico: valori mensili, base 100 e asse verticale l
 <tbody>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">N</th>
-<td>2332.0000</td>
-<td>106.0000</td>
+<td>8834.0000</td>
+<td>405.0000</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Media (%)</th>
-<td>0.0417</td>
-<td>0.8738</td>
+<td>0.0173</td>
+<td>0.3746</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Vol. periodo (%)</th>
-<td>1.0518</td>
-<td>4.6604</td>
+<td>1.0547</td>
+<td>4.8517</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Asimmetria</th>
-<td>-0.1566</td>
-<td>0.1953</td>
+<td>-0.1068</td>
+<td>-0.0578</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Curtosi in eccesso</th>
-<td>4.2073</td>
-<td>-0.4198</td>
+<td>3.9646</td>
+<td>-0.1474</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Min (%)</th>
 <td>-8.7944</td>
-<td>-9.5179</td>
+<td>-13.8933</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Max (%)</th>
-<td>5.5282</td>
-<td>12.7229</td>
+<td>7.8630</td>
+<td>14.5163</td>
 </tr>
 </tbody>
 </table>
@@ -749,21 +1087,21 @@ Figura&nbsp;1.1: Percorso sintetico: valori mensili, base 100 e asse verticale l
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-spy-daily-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figura&nbsp;1.2
+Figura&nbsp;1.1
 </figcaption>
 </figure>
 </div>
 </div>
 </section>
-<section id="riscontro-sul-caso-reale-spy" class="level2" data-number="1.8">
-<h2 data-number="1.8" class="anchored" data-anchor-id="riscontro-sul-caso-reale-spy"><span class="header-section-number">1.8</span> Riscontro sul caso reale: SPY</h2>
-<p>Nel calcolo su SPY in USD dal <strong>29 gennaio 1993 al 10 dicembre 2026</strong>, il rapporto tra prezzo rettificato finale e iniziale è <strong>29,2473×</strong>. Equivale a un rendimento composto annuo effettivo di <strong>10,48%</strong> o a un tasso continuo annuo di <strong>9,97%</strong>. I tre metodi concordano sullo stesso intervallo. Sono stime storiche calcolate sui prezzi rettificati di <a href="https://finance.yahoo.com/quote/SPY/history/">Yahoo Finance</a>, non risultati della simulazione mostrata nei grafici. La serie giornaliera originale non è inclusa.</p>
+<section id="riscontro-sul-caso-reale-spy" class="level2" data-number="1.11">
+<h2 data-number="1.11" class="anchored" data-anchor-id="riscontro-sul-caso-reale-spy"><span class="header-section-number">1.11</span> Riscontro sul caso reale: SPY</h2>
+<p>Nel calcolo su SPY in USD dal <strong>29 gennaio 1993 al 10 dicembre 2026</strong>, il rapporto tra prezzo rettificato finale e iniziale è <strong>29,2473×</strong>. Equivale a un rendimento composto annuo effettivo di <strong>10,48%</strong> o a un tasso continuo annuo di <strong>9,97%</strong>. I tre metodi concordano sullo stesso intervallo. Sono stime storiche calcolate sui prezzi rettificati di <a href="https://finance.yahoo.com/quote/SPY/history/">Yahoo Finance</a>, non risultati della simulazione mostrata nei grafici. La serie giornaliera originale non è inclusa. Nel medesimo campione, sugli <strong>8.524 rendimenti semplici giornalieri</strong>, la deviazione standard è <strong>1,169% per seduta</strong> e la semideviazione rispetto a zero è <strong>0,822% per seduta</strong>. Sui 405 mesi interni, calcolati direttamente dai rendimenti composti mensili, le due misure sono rispettivamente <strong>4,251%</strong> e <strong>2,764%</strong> per mese.</p>
 </section>
-<section id="controlli-ed-esercizi" class="level2" data-number="1.9">
-<h2 data-number="1.9" class="anchored" data-anchor-id="controlli-ed-esercizi"><span class="header-section-number">1.9</span> Controlli ed esercizi</h2>
+<section id="controlli-ed-esercizi" class="level2" data-number="1.12">
+<h2 data-number="1.12" class="anchored" data-anchor-id="controlli-ed-esercizi"><span class="header-section-number">1.12</span> Controlli ed esercizi</h2>
 <ol type="1">
 <li>Verifica che il prodotto dei mesi disponibili riproduca il rendimento intero. Se escludi il mese parziale finale, quale prezzo diventa il nuovo estremo?</li>
-<li>Confronta una finestra di 21 sedute con il rendimento di novembre 2026. Perché la differenza non identifica un errore di calcolo?</li>
+<li>Sul percorso sintetico, confronta le ultime 21 osservazioni fino al 30 novembre 2026 con il rendimento di quel mese di calendario. Perché la differenza non identifica un errore di calcolo?</li>
 <li>Individua il periodo con il rendimento semplice peggiore e isola il suo contributo additivo nella somma dei log. Non rimuoverlo dall’analisi solo perché estremo.</li>
 </ol>
 <p><strong>Riferimento principale:</strong> Ruey S. Tsay, <em>Analysis of Financial Time Series</em>, seconda edizione (2005), cap. 1, §§1.1–1.2. <a href="https://pzs.dstu.dp.ua/DataMining/times/bibl/Tsay.pdf">PDF di riferimento</a>. Formulazione didattica, codice e caso SPY originali. <strong>Provenienza dei dati:</strong> <a href="https://finance.yahoo.com/quote/SPY/history/">Yahoo Finance, SPY</a> tramite <a href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">yfinance</a>.</p>
