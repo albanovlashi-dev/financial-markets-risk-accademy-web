@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="it" xml:lang="it"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>3&nbsp; Il portafoglio: rendimenti, pesi e rischio – Financial Markets &amp; Risk Accademy</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../capitoli/02-laboratorio-15-etf.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-48bcd5b7815ebb29a80f372a9ad5b922.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nessun risultato",
+    "search-matching-documents-text": "documenti trovati",
+    "search-copy-link-title": "Copiare il link nella ricerca",
+    "search-hide-matches-text": "Nascondere i risultati aggiuntivi",
+    "search-more-match-text": "ci sono altri risultati in questo documento",
+    "search-more-matches-text": "ulteriori risultati in questo documento",
+    "search-clear-button-title": "Pulire",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancellare",
+    "search-submit-button-title": "Inviare",
+    "search-label": "Ricerca"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../book-reader.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Vai al contenuto principale</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Barra degli strumenti">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Attiva/disattiva la barra laterale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Percorso"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../capitoli/03-portafoglio-rendimento-rischio.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Il portafoglio: rendimenti, pesi e rischio</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Ricerca" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Sito web">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Financial Markets &amp; Risk Accademy</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Ricerca"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefazione</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/01-serie-storiche-rendimenti.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Serie storiche finanziarie e rendimenti</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/02-laboratorio-15-etf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Laboratorio: 15 ETF, un solo campione</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/03-portafoglio-rendimento-rischio.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Il portafoglio: rendimenti, pesi e rischio</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Indice</h2>
+   
+  <ul>
+  <li><a href="#che-cosa-rende-un-insieme-di-titoli-un-portafoglio" id="toc-che-cosa-rende-un-insieme-di-titoli-un-portafoglio" class="nav-link active" data-scroll-target="#che-cosa-rende-un-insieme-di-titoli-un-portafoglio"><span class="header-section-number">3.1</span> 1. Che cosa rende un insieme di titoli un portafoglio?</a></li>
+  <li><a href="#sec-portafoglio-rendimento" id="toc-sec-portafoglio-rendimento" class="nav-link" data-scroll-target="#sec-portafoglio-rendimento"><span class="header-section-number">3.2</span> 2. Il rendimento: somma, media o prodotto?</a>
+  <ul class="collapse">
+  <li><a href="#fra-asset-nello-stesso-periodo" id="toc-fra-asset-nello-stesso-periodo" class="nav-link" data-scroll-target="#fra-asset-nello-stesso-periodo"><span class="header-section-number">3.2.1</span> Fra asset, nello stesso periodo</a></li>
+  <li><a href="#fra-periodi-per-lo-stesso-portafoglio" id="toc-fra-periodi-per-lo-stesso-portafoglio" class="nav-link" data-scroll-target="#fra-periodi-per-lo-stesso-portafoglio"><span class="header-section-number">3.2.2</span> Fra periodi, per lo stesso portafoglio</a></li>
+  <li><a href="#python-riconciliazione-su-un-mese-reale" id="toc-python-riconciliazione-su-un-mese-reale" class="nav-link" data-scroll-target="#python-riconciliazione-su-un-mese-reale"><span class="header-section-number">3.2.3</span> Python: riconciliazione su un mese reale</a></li>
+  </ul></li>
+  <li><a href="#sec-portafoglio-ribilanciamento" id="toc-sec-portafoglio-ribilanciamento" class="nav-link" data-scroll-target="#sec-portafoglio-ribilanciamento"><span class="header-section-number">3.3</span> 3. Pesi target, pesi effettivi e ribilanciamento</a></li>
+  <li><a href="#sec-portafoglio-rischio" id="toc-sec-portafoglio-rischio" class="nav-link" data-scroll-target="#sec-portafoglio-rischio"><span class="header-section-number">3.4</span> 4. Il rischio: entra la covarianza</a>
+  <ul class="collapse">
+  <li><a href="#volatilità-unesposizione-ai-movimenti-comuni" id="toc-volatilità-unesposizione-ai-movimenti-comuni" class="nav-link" data-scroll-target="#volatilità-unesposizione-ai-movimenti-comuni"><span class="header-section-number">3.4.1</span> Volatilità: un’esposizione ai movimenti comuni</a></li>
+  <li><a href="#python-stessi-pesi-finestre-diverse" id="toc-python-stessi-pesi-finestre-diverse" class="nav-link" data-scroll-target="#python-stessi-pesi-finestre-diverse"><span class="header-section-number">3.4.2</span> Python: stessi pesi, finestre diverse</a></li>
+  <li><a href="#perché-50-del-capitale-non-significa-50-del-rischio" id="toc-perché-50-del-capitale-non-significa-50-del-rischio" class="nav-link" data-scroll-target="#perché-50-del-capitale-non-significa-50-del-rischio"><span class="header-section-number">3.4.3</span> Perché 50% del capitale non significa 50% del rischio</a></li>
+  </ul></li>
+  <li><a href="#sec-rischi-portafoglio" id="toc-sec-rischi-portafoglio" class="nav-link" data-scroll-target="#sec-rischi-portafoglio"><span class="header-section-number">3.5</span> 5. Rischi diversi rispondono a domande diverse</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-portafoglio" class="quarto-section-identifier"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Il portafoglio: rendimenti, pesi e rischio</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Consiglio
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Risposta breve.</strong> In un periodo, il <strong>rendimento semplice</strong> del portafoglio è la media dei rendimenti degli asset ponderata per il capitale investito <strong>all’inizio</strong> del periodo. Fra periodi, i rendimenti del portafoglio si <strong>compongono</strong>. La <strong>volatilità</strong> non è la media delle volatilità: dipende anche da come gli asset si muovono insieme.</p>
+</div>
+</div>
+<section id="che-cosa-rende-un-insieme-di-titoli-un-portafoglio" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="che-cosa-rende-un-insieme-di-titoli-un-portafoglio"><span class="header-section-number">3.1</span> 1. Che cosa rende un insieme di titoli un portafoglio?</h2>
+<p>Un portafoglio è capitale distribuito fra posizioni con un obiettivo e una regola di gestione. L’elenco dei ticker è l’<strong>universo</strong>; le posizioni dicono quanto capitale è esposto a ciascun titolo. Gli stessi ETF possono dare portafogli diversi per pesi, valuta di riferimento, liquidità, ribilanciamento e costi. Per esempio, un 50/50 SPY–TLT investe metà del capitale in azioni USA e metà in Treasury USA a lunga scadenza. Non investe metà del <strong>rischio</strong> per lato.</p>
+<p>Indichiamo con <span class="math inline">\(V_{i,t-1}\)</span> il valore della posizione <span class="math inline">\(i\)</span> prima della variazione e con <span class="math inline">\(V_{p,t-1}=\sum_i V_{i,t-1}\)</span> il valore totale. I pesi di inizio periodo sono <span class="math inline">\(w_{i,t-1}=V_{i,t-1}/V_{p,t-1}\)</span>. In un portafoglio long-only senza leva sono non negativi e sommano a uno. Se c’è liquidità, la trattiamo come una posizione con il proprio rendimento; con short e leva, i pesi possono essere negativi o superiori a uno, e la <strong>somma ponderata</strong> non è più una media compresa fra il migliore e il peggiore degli asset. Finanziamento, collateral e costi vanno trattati esplicitamente.</p>
+<p><strong>Il caso pratico.</strong> Usiamo soltanto i rendimenti semplici in USD del <a href="../capitoli/02-laboratorio-15-etf.html">Parquet del laboratorio</a>, senza imputazione. Le 4.902 sedute vanno dal 31 maggio 2007 al 20 novembre 2026. Si tratta di valutazioni storiche senza commissioni, imposte, ritenute, slippage o copertura valutaria. Non sono raccomandazioni.</p>
+<div id="f44432c7" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> plotly.graph_objects <span class="im">as</span> go</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> HTML, Markdown, display</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> canonical_data <span class="im">import</span> BASE, read_canonical, monthly_last</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> portfolio_basics <span class="im">import</span> portfolio_path, variance_attribution, observed_metrics</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>all_r <span class="op">=</span> read_canonical()</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> all_r[[<span class="st">"SPY"</span>, <span class="st">"TLT"</span>]]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> pd.Series({<span class="st">"SPY"</span>: <span class="fl">.5</span>, <span class="st">"TLT"</span>: <span class="fl">.5</span>})</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> table(frame, label):</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    content <span class="op">=</span> frame.to_html(float_format<span class="op">=</span><span class="kw">lambda</span> x: <span class="ss">f"</span><span class="sc">{</span>x<span class="sc">:.4f}</span><span class="ss">"</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>                            classes<span class="op">=</span><span class="st">"table table-sm table-striped"</span>, border<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    display(HTML(<span class="ss">f'&lt;div class="table-responsive" tabindex="0" role="region" aria-label="</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">"&gt;'</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>                 <span class="op">+</span> content <span class="op">+</span> <span class="st">'&lt;/div&gt;'</span>))</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show(fig, title, y_title, js<span class="op">=</span><span class="va">False</span>, x_title<span class="op">=</span><span class="va">None</span>, scale<span class="op">=</span><span class="st">"linear"</span>):</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    fig.update_layout(title<span class="op">=</span>title, template<span class="op">=</span><span class="st">"plotly_white"</span>, height<span class="op">=</span><span class="dv">370</span>,</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        margin<span class="op">=</span><span class="bu">dict</span>(l<span class="op">=</span><span class="dv">58</span>, r<span class="op">=</span><span class="dv">16</span>, t<span class="op">=</span><span class="dv">55</span>, b<span class="op">=</span><span class="dv">100</span>), xaxis_title<span class="op">=</span>x_title,</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>        yaxis<span class="op">=</span><span class="bu">dict</span>(title<span class="op">=</span>y_title, <span class="bu">type</span><span class="op">=</span>scale), hovermode<span class="op">=</span><span class="st">"x unified"</span>,</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>        legend<span class="op">=</span><span class="bu">dict</span>(orientation<span class="op">=</span><span class="st">"h"</span>, x<span class="op">=</span><span class="dv">0</span>, y<span class="op">=-</span><span class="fl">.29</span>, yanchor<span class="op">=</span><span class="st">"top"</span>))</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    display(HTML(fig.to_html(full_html<span class="op">=</span><span class="va">False</span>, include_plotlyjs<span class="op">=</span><span class="st">"cdn"</span> <span class="cf">if</span> js <span class="cf">else</span> <span class="va">False</span>,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        config<span class="op">=</span><span class="bu">dict</span>(editable<span class="op">=</span><span class="va">False</span>, displayModeBar<span class="op">=</span><span class="va">False</span>, responsive<span class="op">=</span><span class="va">True</span>))))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="sec-portafoglio-rendimento" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="sec-portafoglio-rendimento"><span class="header-section-number">3.2</span> 2. Il rendimento: somma, media o prodotto?</h2>
+<section id="fra-asset-nello-stesso-periodo" class="level3" data-number="3.2.1">
+<h3 data-number="3.2.1" class="anchored" data-anchor-id="fra-asset-nello-stesso-periodo"><span class="header-section-number">3.2.1</span> Fra asset, nello stesso periodo</h3>
+<p>Senza operazioni intraperiodali o flussi esterni, il valore finale della posizione è <span class="math inline">\(V_{i,t-1}(1+R_{i,t})\)</span>. Sommando i valori finali e dividendo per il capitale iniziale si ottiene:</p>
+<p><span class="math display">\[
+R_{p,t}=\sum_i w_{i,t-1}R_{i,t}=w_{t-1}^{\top}R_t.
+\]</span></p>
+<p>È una <strong>somma di contributi</strong> <span class="math inline">\(w_iR_i\)</span>; è una <strong>media ponderata</strong> se i pesi sono non negativi e sommano a uno. È la media aritmetica semplice dei titoli solo se tutti hanno lo stesso peso iniziale. I contributi si leggono in <strong>punti percentuali di rendimento</strong>. In dollari, invece, il profitto o la perdita sono la somma dei P&amp;L delle singole posizioni.</p>
+<p>Se i pesi sono noti prima della seduta, anche il rendimento <strong>atteso condizionato</strong> è lineare: <span class="math inline">\(\mu_{p,t}=w_{t-1}^{\top}\mu_t\)</span>. La media passata non è però una previsione. Usare i pesi <strong>dopo</strong> il movimento per calcolare il rendimento di quel giorno attribuirebbe più capitale ai vincitori già noti.</p>
+</section>
+<section id="fra-periodi-per-lo-stesso-portafoglio" class="level3" data-number="3.2.2">
+<h3 data-number="3.2.2" class="anchored" data-anchor-id="fra-periodi-per-lo-stesso-portafoglio"><span class="header-section-number">3.2.2</span> Fra periodi, per lo stesso portafoglio</h3>
+<p>Un rendimento cambia la base su cui agisce il successivo:</p>
+<p><span class="math display">\[
+1+R_{p,1:T}=\prod_{t=1}^T(1+R_{p,t}),\qquad
+\ell_{p,1:T}=\sum_{t=1}^T\log(1+R_{p,t}).
+\]</span></p>
+<p><strong>Prima aggrega i rendimenti semplici fra asset, poi passa ai log</strong> se vuoi sommare i periodi. In generale <span class="math inline">\(\log(1+\sum_i w_iR_i)\ne\sum_i w_i\log(1+R_i)\)</span>. A pesi long-only il log del portafoglio è almeno pari alla media ponderata dei log dei titoli, per concavità del logaritmo; ciò non implica che il portafoglio batta il titolo migliore. Anche il <strong>CAGR</strong> del portafoglio non è la media dei CAGR dei titoli.</p>
+</section>
+<section id="python-riconciliazione-su-un-mese-reale" class="level3" data-number="3.2.3">
+<h3 data-number="3.2.3" class="anchored" data-anchor-id="python-riconciliazione-su-un-mese-reale"><span class="header-section-number">3.2.3</span> Python: riconciliazione su un mese reale</h3>
+<p>Guardiamo ottobre 2022. Due posizioni avviate al 50/50 e lasciate invariate <strong>durante il mese</strong> producono la media ponderata dei rendimenti composti mensili degli ETF. Un 50/50 ripristinato <strong>ogni seduta</strong> segue invece un percorso diverso: compone i rendimenti giornalieri del portafoglio. I due calcoli rispondono a domande diverse.</p>
+<div id="cfcc73af" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>october <span class="op">=</span> r.loc[<span class="st">"2022-10"</span>]</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>asset_m <span class="op">=</span> (<span class="dv">1</span><span class="op">+</span>october).prod()<span class="op">-</span><span class="dv">1</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>contrib <span class="op">=</span> w<span class="op">*</span>asset_m</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>month_bh, _, _ <span class="op">=</span> portfolio_path(october, w, <span class="st">"buy-and-hold"</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>month_daily, _, _ <span class="op">=</span> portfolio_path(october, w, <span class="st">"giornaliero"</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>hold <span class="op">=</span> (<span class="dv">1</span><span class="op">+</span>month_bh).prod()<span class="op">-</span><span class="dv">1</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> (<span class="dv">1</span><span class="op">+</span>month_daily).prod()<span class="op">-</span><span class="dv">1</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(hold, contrib.<span class="bu">sum</span>(), atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>table(pd.DataFrame({<span class="st">"Peso iniziale (%)"</span>:<span class="dv">100</span><span class="op">*</span>w, <span class="st">"Rendimento mensile (%)"</span>:<span class="dv">100</span><span class="op">*</span>asset_m,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"Contributo al rendimento (pp)"</span>:<span class="dv">100</span><span class="op">*</span>contrib}),</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Contributi al rendimento, ottobre 2022"</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>display(Markdown(<span class="ss">f"**Ottobre 2022:** </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>hold<span class="sc">:+.2f}</span><span class="ss">% senza ribilanciamento "</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>                 <span class="ss">f"nel mese, contro </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>daily<span class="sc">:+.2f}</span><span class="ss">% ripristinando i pesi ogni seduta."</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Contributi al rendimento, ottobre 2022">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Peso iniziale (%)</th>
+<th data-quarto-table-cell-role="th">Rendimento mensile (%)</th>
+<th data-quarto-table-cell-role="th">Contributo al rendimento (pp)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">SPY</th>
+<td>50.0000</td>
+<td>8.1276</td>
+<td>4.0638</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">TLT</th>
+<td>50.0000</td>
+<td>-5.9645</td>
+<td>-2.9822</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell-output cell-output-display cell-output-markdown">
+<p><strong>Ottobre 2022:</strong> +1.08% senza ribilanciamento nel mese, contro +0.94% ripristinando i pesi ogni seduta.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-portafoglio-ribilanciamento" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="sec-portafoglio-ribilanciamento"><span class="header-section-number">3.3</span> 3. Pesi target, pesi effettivi e ribilanciamento</h2>
+<p>Dopo un periodo senza scambi, ogni posizione cresce a un ritmo diverso. Il peso di fine periodo diventa:</p>
+<p><span class="math display">\[
+w_{i,t}^{\mathrm{dopo}}=
+\frac{w_{i,t-1}(1+R_{i,t})}{1+R_{p,t}}.
+\]</span></p>
+<p>Confrontiamo tre regole, tutte avviate dallo <strong>stesso 50/50</strong>: (1) <strong>buy and hold</strong>, nessun ripristino; (2) <strong>mensile</strong>, ripristino prima della prima seduta del mese; (3) <strong>giornaliera</strong>, ripristino prima di ogni seduta. Il giornaliero è un riferimento analitico, non un’ipotesi sui costi o sulla praticabilità. In buy and hold il cumulato sull’intero orizzonte è la media ponderata dei cumulati degli asset <strong>con i pesi iniziali</strong>: è come trattare tutto lo storico come un periodo senza scambi. Questa scorciatoia non vale per i portafogli ribilanciati.</p>
+<div id="0e21956d" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>policies <span class="op">=</span> {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Buy and hold"</span>: <span class="st">"buy-and-hold"</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Ribilanciamento mensile"</span>: <span class="st">"mensile"</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Ribilanciamento giornaliero"</span>: <span class="st">"giornaliero"</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>paths <span class="op">=</span> {label: portfolio_path(r, w, policy) <span class="cf">for</span> label,policy <span class="kw">in</span> policies.items()}</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>panel <span class="op">=</span> pd.DataFrame({label: row[<span class="dv">0</span>] <span class="cf">for</span> label,row <span class="kw">in</span> paths.items()})</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>wealth <span class="op">=</span> <span class="dv">100</span><span class="op">*</span>np.exp(np.log1p(panel).cumsum())</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>origin <span class="op">=</span> pd.DataFrame(<span class="fl">100.</span>, index<span class="op">=</span>[BASE], columns<span class="op">=</span>panel.columns)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>levels <span class="op">=</span> pd.concat([origin, monthly_last(wealth)]).<span class="bu">round</span>(<span class="dv">2</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(wealth[<span class="st">"Buy and hold"</span>].iloc[<span class="op">-</span><span class="dv">1</span>],</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>                           <span class="dv">100</span><span class="op">*</span>(np.exp(np.log1p(r).<span class="bu">sum</span>())<span class="op">@</span>w), rtol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> [<span class="st">"#a83638"</span>, <span class="st">"#147968"</span>, <span class="st">"#225e9b"</span>]</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> go.Figure()</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, color <span class="kw">in</span> <span class="bu">zip</span>(levels,colors):</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    fig.add_scatter(x<span class="op">=</span>levels.index,y<span class="op">=</span>levels[label],name<span class="op">=</span>label,mode<span class="op">=</span><span class="st">"lines"</span>,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>                    line<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span>color,width<span class="op">=</span><span class="dv">2</span>))</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>show(fig, <span class="st">"SPY–TLT · capitale con tre regole"</span>, <span class="st">"Base 100 · scala log"</span>, js<span class="op">=</span><span class="va">True</span>, scale<span class="op">=</span><span class="st">"log"</span>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> go.Figure()</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (label, (_, _, after)),color <span class="kw">in</span> <span class="bu">zip</span>(paths.items(),colors):</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    v<span class="op">=</span>monthly_last(after)[<span class="st">"SPY"</span>].mul(<span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">2</span>)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    fig.add_scatter(x<span class="op">=</span>v.index,y<span class="op">=</span>v,name<span class="op">=</span>label,mode<span class="op">=</span><span class="st">"lines"</span>,line<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span>color,width<span class="op">=</span><span class="dv">2</span>))</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>fig.add_hline(y<span class="op">=</span><span class="dv">50</span>,line_color<span class="op">=</span><span class="st">"#68798b"</span>,line_dash<span class="op">=</span><span class="st">"dot"</span>)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>fig.update_yaxes(<span class="bu">range</span><span class="op">=</span>[<span class="dv">0</span>,<span class="dv">100</span>])</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>show(fig, <span class="st">"SPY · peso effettivo a fine mese"</span>, <span class="st">"Peso (%)"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div style="height:370px; width:100%;">                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-4.1.1.min.js" integrity="sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=" crossorigin="anonymous"></script>                <div id="fb021c69-4cad-4888-bb23-1bd661306410" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("fb021c69-4cad-4888-bb23-1bd661306410")) {                    Plotly.newPlot(                        "fb021c69-4cad-4888-bb23-1bd661306410",                        [{"line":{"color":"#a83638","width":2},"mode":"lines","name":"Buy and hold","x":["2007-05-30T00:00:00.000000000","2007-05-31T00:00:00.000000000","2007-06-29T00:00:00.000000000","2007-07-31T00:00:00.000000000","2007-08-31T00:00:00.000000000","2007-09-28T00:00:00.000000000","2007-10-31T00:00:00.000000000","2007-11-30T00:00:00.000000000","2007-12-31T00:00:00.000000000","2008-01-31T00:00:00.000000000","2008-02-29T00:00:00.000000000","2008-03-31T00:00:00.000000000","2008-04-30T00:00:00.000000000","2008-05-30T00:00:00.000000000","2008-06-30T00:00:00.000000000","2008-07-31T00:00:00.000000000","2008-08-29T00:00:00.000000000","2008-09-30T00:00:00.000000000","2008-10-31T00:00:00.000000000","2008-11-28T00:00:00.000000000","2008-12-31T00:00:00.000000000","2009-01-30T00:00:00.000000000","2009-02-27T00:00:00.000000000","2009-03-31T00:00:00.000000000","2009-04-30T00:00:00.000000000","2009-05-29T00:00:00.000000000","2009-06-30T00:00:00.000000000","2009-07-31T00:00:00.000000000","2009-08-31T00:00:00.000000000","2009-09-30T00:00:00.000000000","2009-10-30T00:00:00.000000000","2009-11-30T00:00:00.000000000","2009-12-31T00:00:00.000000000","2010-01-29T00:00:00.000000000","2010-02-26T00:00:00.000000000","2010-03-31T00:00:00.000000000","2010-04-30T00:00:00.000000000","2010-05-28T00:00:00.000000000","2010-06-30T00:00:00.000000000","2010-07-30T00:00:00.000000000","2010-08-31T00:00:00.000000000","2010-09-30T00:00:00.000000000","2010-10-29T00:00:00.000000000","2010-11-30T00:00:00.000000000","2010-12-31T00:00:00.000000000","2011-01-31T00:00:00.000000000","2011-02-28T00:00:00.000000000","2011-03-31T00:00:00.000000000","2011-04-29T00:00:00.000000000","2011-05-31T00:00:00.000000000","2011-06-30T00:00:00.000000000","2011-07-29T00:00:00.000000000","2011-08-31T00:00:00.000000000","2011-09-30T00:00:00.000000000","2011-10-31T00:00:00.000000000","2011-11-30T00:00:00.000000000","2011-12-30T00:00:00.000000000","2012-01-31T00:00:00.000000000","2012-02-29T00:00:00.000000000","2012-03-30T00:00:00.000000000","2012-04-30T00:00:00.000000000","2012-05-31T00:00:00.000000000","2012-06-29T00:00:00.000000000","2012-07-31T00:00:00.000000000","2012-08-31T00:00:00.000000000","2012-09-28T00:00:00.000000000","2012-10-31T00:00:00.000000000","2012-11-30T00:00:00.000000000","2012-12-31T00:00:00.000000000","2013-01-31T00:00:00.000000000","2013-02-28T00:00:00.000000000","2013-03-28T00:00:00.000000000","2013-04-30T00:00:00.000000000","2013-05-31T00:00:00.000000000","2013-06-28T00:00:00.000000000","2013-07-31T00:00:00.000000000","2013-08-30T00:00:00.000000000","2013-09-30T00:00:00.000000000","2013-10-31T00:00:00.000000000","2013-11-29T00:00:00.000000000","2013-12-31T00:00:00.000000000","2014-01-31T00:00:00.000000000","2014-02-28T00:00:00.000000000","2014-03-31T00:00:00.000000000","2014-04-30T00:00:00.000000000","2014-05-30T00:00:00.000000000","2014-06-30T00:00:00.000000000","2014-07-31T00:00:00.000000000","2014-08-29T00:00:00.000000000","2014-09-30T00:00:00.000000000","2014-10-31T00:00:00.000000000","2014-11-28T00:00:00.000000000","2014-12-31T00:00:00.000000000","2015-01-30T00:00:00.000000000","2015-02-27T00:00:00.000000000","2015-03-31T00:00:00.000000000","2015-04-30T00:00:00.000000000","2015-05-29T00:00:00.000000000","2015-06-30T00:00:00.000000000","2015-07-31T00:00:00.000000000","2015-08-31T00:00:00.000000000","2015-09-30T00:00:00.000000000","2015-10-30T00:00:00.000000000","2015-11-30T00:00:00.000000000","2015-12-31T00:00:00.000000000","2016-01-29T00:00:00.000000000","2016-02-29T00:00:00.000000000","2016-03-31T00:00:00.000000000","2016-04-29T00:00:00.000000000","2016-05-31T00:00:00.000000000","2016-06-30T00:00:00.000000000","2016-07-29T00:00:00.000000000","2016-08-31T00:00:00.000000000","2016-09-30T00:00:00.000000000","2016-10-31T00:00:00.000000000","2016-11-30T00:00:00.000000000","2016-12-30T00:00:00.000000000","2017-01-31T00:00:00.000000000","2017-02-28T00:00:00.000000000","2017-03-31T00:00:00.000000000","2017-04-28T00:00:00.000000000","2017-05-31T00:00:00.000000000","2017-06-30T00:00:00.000000000","2017-07-31T00:00:00.000000000","2017-08-31T00:00:00.000000000","2017-09-29T00:00:00.000000000","2017-10-31T00:00:00.000000000","2017-11-30T00:00:00.000000000","2017-12-29T00:00:00.000000000","2018-01-31T00:00:00.000000000","2018-02-28T00:00:00.000000000","2018-03-29T00:00:00.000000000","2018-04-30T00:00:00.000000000","2018-05-31T00:00:00.000000000","2018-06-29T00:00:00.000000000","2018-07-31T00:00:00.000000000","2018-08-31T00:00:00.000000000","2018-09-28T00:00:00.000000000","2018-10-31T00:00:00.000000000","2018-11-30T00:00:00.000000000","2018-12-31T00:00:00.000000000","2019-01-31T00:00:00.000000000","2019-02-28T00:00:00.000000000","2019-03-29T00:00:00.000000000","2019-04-30T00:00:00.000000000","2019-05-31T00:00:00.000000000","2019-06-28T00:00:00.000000000","2019-07-31T00:00:00.000000000","2019-08-30T00:00:00.000000000","2019-09-30T00:00:00.000000000","2019-10-31T00:00:00.000000000","2019-11-29T00:00:00.000000000","2019-12-31T00:00:00.000000000","2020-01-31T00:00:00.000000000","2020-02-28T00:00:00.000000000","2020-03-31T00:00:00.000000000","2020-04-30T00:00:00.000000000","2020-05-29T00:00:00.000000000","2020-06-30T00:00:00.000000000","2020-07-31T00:00:00.000000000","2020-08-31T00:00:00.000000000","2020-09-30T00:00:00.000000000","2020-10-30T00:00:00.000000000","2020-11-30T00:00:00.000000000","2020-12-31T00:00:00.000000000","2021-01-29T00:00:00.000000000","2021-02-26T00:00:00.000000000","2021-03-31T00:00:00.000000000","2021-04-30T00:00:00.000000000","2021-05-28T00:00:00.000000000","2021-06-30T00:00:00.000000000","2021-07-30T00:00:00.000000000","2021-08-31T00:00:00.000000000","2021-09-30T00:00:00.000000000","2021-10-29T00:00:00.000000000","2021-11-30T00:00:00.000000000","2021-12-31T00:00:00.000000000","2022-01-31T00:00:00.000000000","2022-02-28T00:00:00.000000000","2022-03-31T00:00:00.000000000","2022-04-29T00:00:00.000000000","2022-05-31T00:00:00.000000000","2022-06-30T00:00:00.000000000","2022-07-29T00:00:00.000000000","2022-08-31T00:00:00.000000000","2022-09-30T00:00:00.000000000","2022-10-31T00:00:00.000000000","2022-11-30T00:00:00.000000000","2022-12-30T00:00:00.000000000","2023-01-31T00:00:00.000000000","2023-02-28T00:00:00.000000000","2023-03-31T00:00:00.000000000","2023-04-28T00:00:00.000000000","2023-05-31T00:00:00.000000000","2023-06-30T00:00:00.000000000","2023-07-31T00:00:00.000000000","2023-08-31T00:00:00.000000000","2023-09-29T00:00:00.000000000","2023-10-31T00:00:00.000000000","2023-11-30T00:00:00.000000000","2023-12-29T00:00:00.000000000","2024-01-31T00:00:00.000000000","2024-02-29T00:00:00.000000000","2024-03-28T00:00:00.000000000","2024-04-30T00:00:00.000000000","2024-05-31T00:00:00.000000000","2024-06-28T00:00:00.000000000","2024-07-31T00:00:00.000000000","2024-08-30T00:00:00.000000000","2024-09-30T00:00:00.000000000","2024-10-31T00:00:00.000000000","2024-11-29T00:00:00.000000000","2024-12-31T00:00:00.000000000","2025-01-31T00:00:00.000000000","2025-02-28T00:00:00.000000000","2025-03-31T00:00:00.000000000","2025-04-30T00:00:00.000000000","2025-05-30T00:00:00.000000000","2025-06-30T00:00:00.000000000","2025-07-31T00:00:00.000000000","2025-08-29T00:00:00.000000000","2025-09-30T00:00:00.000000000","2025-10-31T00:00:00.000000000","2025-11-28T00:00:00.000000000","2025-12-31T00:00:00.000000000","2026-01-30T00:00:00.000000000","2026-02-27T00:00:00.000000000","2026-03-31T00:00:00.000000000","2026-04-30T00:00:00.000000000","2026-05-29T00:00:00.000000000","2026-06-30T00:00:00.000000000","2026-07-31T00:00:00.000000000","2026-08-31T00:00:00.000000000","2026-09-30T00:00:00.000000000","2026-10-30T00:00:00.000000000","2026-11-20T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"AAAAAAAAWUDXo3A9CvdYQEjhehSup1hArkfhehSuWECPwvUoXA9ZQB+F61G4jllA16NwPQr3WUCuR+F6FC5aQBSuR+F69FlAFK5H4XqEWUC4HoXrUShZQM3MzMzMXFlAZmZmZmaGWUDD9Shcj1JZQPYoXI\u002fCtVhAAAAAAACQWEBcj8L1KBxZQI\u002fC9ShcT1hArkfhehRuVkAK16NwPepXQClcj8L1OFpACtejcD0qV0AK16NwPSpWQBSuR+F6VFdACtejcD3aVkC4HoXrUbhWQDMzMzMz01ZAAAAAAACAV0D2KFyPwiVYQGZmZmZm1lhAAAAAAABAWEBcj8L1KPxYQK5H4XoULlhAKVyPwvU4WED2KFyPwnVYQM3MzMzMvFhA4XoUrkdhWUCkcD0K11NZQHE9CtejwFlA9ihcj8I1WkB7FK5H4SpbQArXo3A9iltApHA9CtcjW0DsUbgehdtaQOF6FK5H8VpA16NwPQq3WkDNzMzMzFxbQK5H4XoUXltAw\u002fUoXI8SXEBcj8L1KHxcQGZmZmZm5ltAcT0K16NgXECPwvUoXF9dQB+F61G4Dl9AzczMzMxcX0BI4XoUrrdfQIXrUbgeRWBAj8L1KFx\u002fYEB7FK5H4XpgQPYoXI\u002fCPWBAhetRuB6tYEB7FK5H4TphQLgehetRSGFAj8L1KFzHYUBxPQrXo8hhQHE9CtejqGFAXI\u002fC9Sh8YUBmZmZmZqZhQK5H4XoUbmFA7FG4HoVrYUDsUbgehaNhQKRwPQrX22FAH4XrUbh+YkAzMzMzM+thQMP1KFyPemFA7FG4HoWjYUA9CtejcEVhQDMzMzMzk2FApHA9CtcTYkCuR+F6FA5iQLgehetRGGJAUrgehethYkApXI\u002fC9dBiQGZmZmZm9mJAFK5H4Xo8Y0CPwvUoXL9jQHE9Ctej6GNAw\u002fUoXI\u002faY0BxPQrXo7hkQArXo3A9WmRACtejcD3iZEAzMzMzM3tlQD0K16Nw1WVAAAAAAAC4ZkDD9Shcj3JmQM3MzMzMbGZAuB6F61EYZkAAAAAAAPBlQLgehetRQGVAPQrXo3D9ZUCamZmZmUllQGZmZmZmRmVAFK5H4XoEZkDsUbgehfNlQPYoXI\u002fCvWVAH4XrUbjmZUAfhetRuEZmQB+F61G45mZAKVyPwvXYZkDXo3A9Ch9nQKRwPQrXC2hArkfhehS2aECF61G4HpVoQEjhehSuX2hAj8L1KFyXZ0BxPQrXo+hmQDMzMzMzE2dAj8L1KFxfZ0AK16NwPQJoQJqZmZmZ8WdAuB6F61FAaEDXo3A9CqdoQFyPwvUo1GhA16NwPQr\u002faECuR+F6FHZpQClcj8L1aGlAFK5H4Xq0aUDD9ShcjzJqQEjhehSul2pAj8L1KFzvakBI4XoUrgdqQAAAAAAAAGpAH4XrUbjOaUBSuB6F62FqQHsUrkfhimpAcT0K16PgakC4HoXrUYBrQHsUrkfhOmtA9ihcj8LVaUBmZmZmZk5qQHsUrkfhwmlA4XoUrkfZakAAAAAAACBrQEjhehSuF2xAPQrXo3BtbEApXI\u002fC9VhsQMP1KFyPem1A16NwPQq\u002fbUA9CtejcA1vQD0K16Nw7W5ACtejcD0ab0BmZmZmZp5vQPYoXI\u002fCnW9A9ihcj8JdcEB7FK5H4TZwQHsUrkfhim9AAAAAAADAcEA9CtejcPVwQPYoXI\u002fCIXFA16NwPQoDckAfhetRuCZyQHsUrkfh3nFAFK5H4XpYcUDNzMzMzHByQD0K16NwsXJA16NwPQpHckCkcD0K1xNyQPYoXI\u002fCIXJACtejcD3ickCF61G4HvVyQBSuR+F6jHNAFK5H4XogdECkcD0K13N0QM3MzMzMpHNAcT0K16OodEApXI\u002fC9ch0QLgehetRMHVAexSuR+EudECF61G4HrFzQI\u002fC9Shct3NAXI\u002fC9SjwcUBcj8L1KNBxQLgehetRzHBAzczMzMzocUD2KFyPwiVxQLgehetRQG9A4XoUrkcVcEC4HoXrURBxQI\u002fC9ShcQ3BAzczMzMxccUAUrkfheshwQHE9CtejeHFAFK5H4XqscUAzMzMzM4txQI\u002fC9ShcT3JAFK5H4XqQckDNzMzMzCxyQArXo3A9InFASOF6FK6XcEA9CtejcCVyQFK4HoXrMXNA16NwPQpHc0CkcD0K19tzQB+F61G4XnRA9ihcj8Jpc0AAAAAAAEh0QOxRuB6F53RAZmZmZmZKdUBmZmZmZsZ1QK5H4XoUOnZArkfhehTCdUDhehSuR9V2QGZmZmZmDnZAXI\u002fC9SiIdkAfhetRuJ52QOxRuB6Fm3VAFK5H4XpkdUCuR+F6FDZ2QLgehetROHdAzczMzMyQd0Bcj8L1KPB3QHsUrkfhynhASOF6FK5TeUCamZmZmWF5QMP1KFyPPnlAuB6F61GIeUAK16NwPZ55QClcj8L1ZHhAexSuR+FSekBmZmZmZnJ7QD0K16NwSXtAexSuR+EKe0CamZmZmal7QFyPwvUoTHtAH4XrUbhie0DsUbgehXd5QA=="},"type":"scatter"},{"line":{"color":"#147968","width":2},"mode":"lines","name":"Ribilanciamento mensile","x":["2007-05-30T00:00:00.000000000","2007-05-31T00:00:00.000000000","2007-06-29T00:00:00.000000000","2007-07-31T00:00:00.000000000","2007-08-31T00:00:00.000000000","2007-09-28T00:00:00.000000000","2007-10-31T00:00:00.000000000","2007-11-30T00:00:00.000000000","2007-12-31T00:00:00.000000000","2008-01-31T00:00:00.000000000","2008-02-29T00:00:00.000000000","2008-03-31T00:00:00.000000000","2008-04-30T00:00:00.000000000","2008-05-30T00:00:00.000000000","2008-06-30T00:00:00.000000000","2008-07-31T00:00:00.000000000","2008-08-29T00:00:00.000000000","2008-09-30T00:00:00.000000000","2008-10-31T00:00:00.000000000","2008-11-28T00:00:00.000000000","2008-12-31T00:00:00.000000000","2009-01-30T00:00:00.000000000","2009-02-27T00:00:00.000000000","2009-03-31T00:00:00.000000000","2009-04-30T00:00:00.000000000","2009-05-29T00:00:00.000000000","2009-06-30T00:00:00.000000000","2009-07-31T00:00:00.000000000","2009-08-31T00:00:00.000000000","2009-09-30T00:00:00.000000000","2009-10-30T00:00:00.000000000","2009-11-30T00:00:00.000000000","2009-12-31T00:00:00.000000000","2010-01-29T00:00:00.000000000","2010-02-26T00:00:00.000000000","2010-03-31T00:00:00.000000000","2010-04-30T00:00:00.000000000","2010-05-28T00:00:00.000000000","2010-06-30T00:00:00.000000000","2010-07-30T00:00:00.000000000","2010-08-31T00:00:00.000000000","2010-09-30T00:00:00.000000000","2010-10-29T00:00:00.000000000","2010-11-30T00:00:00.000000000","2010-12-31T00:00:00.000000000","2011-01-31T00:00:00.000000000","2011-02-28T00:00:00.000000000","2011-03-31T00:00:00.000000000","2011-04-29T00:00:00.000000000","2011-05-31T00:00:00.000000000","2011-06-30T00:00:00.000000000","2011-07-29T00:00:00.000000000","2011-08-31T00:00:00.000000000","2011-09-30T00:00:00.000000000","2011-10-31T00:00:00.000000000","2011-11-30T00:00:00.000000000","2011-12-30T00:00:00.000000000","2012-01-31T00:00:00.000000000","2012-02-29T00:00:00.000000000","2012-03-30T00:00:00.000000000","2012-04-30T00:00:00.000000000","2012-05-31T00:00:00.000000000","2012-06-29T00:00:00.000000000","2012-07-31T00:00:00.000000000","2012-08-31T00:00:00.000000000","2012-09-28T00:00:00.000000000","2012-10-31T00:00:00.000000000","2012-11-30T00:00:00.000000000","2012-12-31T00:00:00.000000000","2013-01-31T00:00:00.000000000","2013-02-28T00:00:00.000000000","2013-03-28T00:00:00.000000000","2013-04-30T00:00:00.000000000","2013-05-31T00:00:00.000000000","2013-06-28T00:00:00.000000000","2013-07-31T00:00:00.000000000","2013-08-30T00:00:00.000000000","2013-09-30T00:00:00.000000000","2013-10-31T00:00:00.000000000","2013-11-29T00:00:00.000000000","2013-12-31T00:00:00.000000000","2014-01-31T00:00:00.000000000","2014-02-28T00:00:00.000000000","2014-03-31T00:00:00.000000000","2014-04-30T00:00:00.000000000","2014-05-30T00:00:00.000000000","2014-06-30T00:00:00.000000000","2014-07-31T00:00:00.000000000","2014-08-29T00:00:00.000000000","2014-09-30T00:00:00.000000000","2014-10-31T00:00:00.000000000","2014-11-28T00:00:00.000000000","2014-12-31T00:00:00.000000000","2015-01-30T00:00:00.000000000","2015-02-27T00:00:00.000000000","2015-03-31T00:00:00.000000000","2015-04-30T00:00:00.000000000","2015-05-29T00:00:00.000000000","2015-06-30T00:00:00.000000000","2015-07-31T00:00:00.000000000","2015-08-31T00:00:00.000000000","2015-09-30T00:00:00.000000000","2015-10-30T00:00:00.000000000","2015-11-30T00:00:00.000000000","2015-12-31T00:00:00.000000000","2016-01-29T00:00:00.000000000","2016-02-29T00:00:00.000000000","2016-03-31T00:00:00.000000000","2016-04-29T00:00:00.000000000","2016-05-31T00:00:00.000000000","2016-06-30T00:00:00.000000000","2016-07-29T00:00:00.000000000","2016-08-31T00:00:00.000000000","2016-09-30T00:00:00.000000000","2016-10-31T00:00:00.000000000","2016-11-30T00:00:00.000000000","2016-12-30T00:00:00.000000000","2017-01-31T00:00:00.000000000","2017-02-28T00:00:00.000000000","2017-03-31T00:00:00.000000000","2017-04-28T00:00:00.000000000","2017-05-31T00:00:00.000000000","2017-06-30T00:00:00.000000000","2017-07-31T00:00:00.000000000","2017-08-31T00:00:00.000000000","2017-09-29T00:00:00.000000000","2017-10-31T00:00:00.000000000","2017-11-30T00:00:00.000000000","2017-12-29T00:00:00.000000000","2018-01-31T00:00:00.000000000","2018-02-28T00:00:00.000000000","2018-03-29T00:00:00.000000000","2018-04-30T00:00:00.000000000","2018-05-31T00:00:00.000000000","2018-06-29T00:00:00.000000000","2018-07-31T00:00:00.000000000","2018-08-31T00:00:00.000000000","2018-09-28T00:00:00.000000000","2018-10-31T00:00:00.000000000","2018-11-30T00:00:00.000000000","2018-12-31T00:00:00.000000000","2019-01-31T00:00:00.000000000","2019-02-28T00:00:00.000000000","2019-03-29T00:00:00.000000000","2019-04-30T00:00:00.000000000","2019-05-31T00:00:00.000000000","2019-06-28T00:00:00.000000000","2019-07-31T00:00:00.000000000","2019-08-30T00:00:00.000000000","2019-09-30T00:00:00.000000000","2019-10-31T00:00:00.000000000","2019-11-29T00:00:00.000000000","2019-12-31T00:00:00.000000000","2020-01-31T00:00:00.000000000","2020-02-28T00:00:00.000000000","2020-03-31T00:00:00.000000000","2020-04-30T00:00:00.000000000","2020-05-29T00:00:00.000000000","2020-06-30T00:00:00.000000000","2020-07-31T00:00:00.000000000","2020-08-31T00:00:00.000000000","2020-09-30T00:00:00.000000000","2020-10-30T00:00:00.000000000","2020-11-30T00:00:00.000000000","2020-12-31T00:00:00.000000000","2021-01-29T00:00:00.000000000","2021-02-26T00:00:00.000000000","2021-03-31T00:00:00.000000000","2021-04-30T00:00:00.000000000","2021-05-28T00:00:00.000000000","2021-06-30T00:00:00.000000000","2021-07-30T00:00:00.000000000","2021-08-31T00:00:00.000000000","2021-09-30T00:00:00.000000000","2021-10-29T00:00:00.000000000","2021-11-30T00:00:00.000000000","2021-12-31T00:00:00.000000000","2022-01-31T00:00:00.000000000","2022-02-28T00:00:00.000000000","2022-03-31T00:00:00.000000000","2022-04-29T00:00:00.000000000","2022-05-31T00:00:00.000000000","2022-06-30T00:00:00.000000000","2022-07-29T00:00:00.000000000","2022-08-31T00:00:00.000000000","2022-09-30T00:00:00.000000000","2022-10-31T00:00:00.000000000","2022-11-30T00:00:00.000000000","2022-12-30T00:00:00.000000000","2023-01-31T00:00:00.000000000","2023-02-28T00:00:00.000000000","2023-03-31T00:00:00.000000000","2023-04-28T00:00:00.000000000","2023-05-31T00:00:00.000000000","2023-06-30T00:00:00.000000000","2023-07-31T00:00:00.000000000","2023-08-31T00:00:00.000000000","2023-09-29T00:00:00.000000000","2023-10-31T00:00:00.000000000","2023-11-30T00:00:00.000000000","2023-12-29T00:00:00.000000000","2024-01-31T00:00:00.000000000","2024-02-29T00:00:00.000000000","2024-03-28T00:00:00.000000000","2024-04-30T00:00:00.000000000","2024-05-31T00:00:00.000000000","2024-06-28T00:00:00.000000000","2024-07-31T00:00:00.000000000","2024-08-30T00:00:00.000000000","2024-09-30T00:00:00.000000000","2024-10-31T00:00:00.000000000","2024-11-29T00:00:00.000000000","2024-12-31T00:00:00.000000000","2025-01-31T00:00:00.000000000","2025-02-28T00:00:00.000000000","2025-03-31T00:00:00.000000000","2025-04-30T00:00:00.000000000","2025-05-30T00:00:00.000000000","2025-06-30T00:00:00.000000000","2025-07-31T00:00:00.000000000","2025-08-29T00:00:00.000000000","2025-09-30T00:00:00.000000000","2025-10-31T00:00:00.000000000","2025-11-28T00:00:00.000000000","2025-12-31T00:00:00.000000000","2026-01-30T00:00:00.000000000","2026-02-27T00:00:00.000000000","2026-03-31T00:00:00.000000000","2026-04-30T00:00:00.000000000","2026-05-29T00:00:00.000000000","2026-06-30T00:00:00.000000000","2026-07-31T00:00:00.000000000","2026-08-31T00:00:00.000000000","2026-09-30T00:00:00.000000000","2026-10-30T00:00:00.000000000","2026-11-20T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"AAAAAAAAWUDXo3A9CvdYQEjhehSup1hAPQrXo3CtWEAfhetRuA5ZQFK4HoXrkVlACtejcD36WUB7FK5H4SpaQAAAAAAA8FlAPQrXo3BtWUAK16NwPQpZQFK4HoXrMVlA7FG4HoV7WUCF61G4HlVZQFyPwvUonFhAFK5H4Xp0WEB7FK5H4fpYQM3MzMzM\u002fFdAuB6F61HIVUBmZmZmZpZWQD0K16NwPVhAKVyPwvWoVUAUrkfhelRUQGZmZmZmllVAKVyPwvXoVUCF61G4HiVWQClcj8L1OFZAPQrXo3AdV0DNzMzMzMxXQKRwPQrXg1hAhetRuB71V0DXo3A9CtdYQArXo3A9SlhAzczMzMwsWEDD9Shcj4JYQOF6FK5HAVlAPQrXo3CdWUAAAAAAAEBZQBSuR+F6VFlAMzMzMzMTWkCF61G4HpVaQAAAAAAAcFtAKVyPwvVYW0CuR+F6FB5bQPYoXI\u002fChVtA7FG4HoVrW0AfhetRuB5cQHE9CtejIFxAzczMzMzcXEBSuB6F6zFdQFyPwvUonFxAFK5H4Xr0XECPwvUoXI9dQFyPwvUofF5AcT0K16OQX0BxPQrXo9BfQKRwPQrXQ2BAPQrXo3CdYEDD9Shcj8JgQBSuR+F6rGBAPQrXo3AFYUCPwvUoXEdhQKRwPQrXe2FApHA9CtfrYUDXo3A9CgdiQNejcD0KB2JAUrgehevRYUDhehSuR\u002flhQBSuR+F61GFAcT0K16MAYkDD9ShcjzpiQJqZmZmZiWJAZmZmZmYmY0DD9Shcj7piQKRwPQrXS2JAAAAAAACQYkApXI\u002fC9ShiQJqZmZmZgWJA4XoUrkcRY0BI4XoUrhdjQOF6FK5HKWNAPQrXo3BtY0CkcD0K1+tjQOxRuB6FE2RAMzMzMzNbZEAUrkfheuRkQIXrUbgeFWVAw\u002fUoXI8CZUCkcD0K1+tlQFK4HoXriWVAcT0K16MYZkAK16NwPbpmQOF6FK5HEWdApHA9CtfbZ0CkcD0K18tnQD0K16NwvWdAMzMzMzNzZ0DD9Shcj1JnQFyPwvUonGZA4XoUrkdhZ0CuR+F6FJZmQD0K16NwhWZAH4XrUbhuZ0BI4XoUrl9nQDMzMzMzI2dAzczMzMw0Z0D2KFyPwo1nQPYoXI\u002fCVWhAMzMzMzNLaEDhehSuR5loQGZmZmZmfmlAUrgehes5akBcj8L1KBxqQFK4HoXr6WlA16NwPQofaUA9CtejcI1oQGZmZmZmvmhAKVyPwvUQaUBSuB6F68FpQLgehetRsGlAzczMzMwEakDD9Shcj3JqQHsUrkfhompAw\u002fUoXI\u002fSakCamZmZmVFrQNejcD0KR2tAAAAAAACYa0CuR+F6FB5sQHsUrkfhimxAUrgehevhbEAzMzMzM+trQI\u002fC9Shc72tA16NwPQq3a0AUrkfhelRsQHE9CtejgGxA7FG4HoXTbECamZmZmXltQFyPwvUoJG1AhetRuB61a0CuR+F6FDZsQOxRuB6Fy2tA9ihcj8L1bEB7FK5H4TptQI\u002fC9ShcT25AuB6F61GgbkDD9Shcj7JuQOF6FK5H6W9AzczMzMwYcEBSuB6F69lwQK5H4XoUynBA9ihcj8LhcEDXo3A9CidxQHE9CtejIHFAFK5H4XrIcUDXo3A9CqtxQM3MzMzMIHFArkfhehRSckAUrkfhephyQMP1KFyPynJA16NwPQrDc0CkcD0K1\u002fNzQAAAAAAAqHNAXI\u002fC9SgUc0BmZmZmZkZ0QB+F61G4hnRAFK5H4XoMdEBxPQrXo8BzQHsUrkfhrnNA16NwPQpzdEC4HoXrUYR0QDMzMzMzM3VACtejcD3adUAAAAAAACR2QJqZmZmZTXVAXI\u002fC9ShQdkC4HoXrUYh2QOxRuB6F03ZAMzMzMzPHdUCPwvUoXEd1QD0K16NwGXVAUrgehestc0Bcj8L1KPxyQM3MzMzMFHJArkfhehQic0AfhetRuE5yQIXrUbgetXBAj8L1KFzjcECuR+F6FPZxQD0K16NwNXFAuB6F61FockAfhetRuLpxQHE9CtejfHJAw\u002fUoXI+qckA9CtejcG1yQOxRuB6FC3NA4XoUrkcdc0BxPQrXo6hyQD0K16NweXFAH4XrUbjOcEBxPQrXo2hyQClcj8L1oHNAFK5H4XqQc0B7FK5H4dpzQPYoXI\u002fCQXRAUrgehesxc0CF61G4HvVzQJqZmZmZfXRAcT0K16P8dEBcj8L1KHR1QHE9Ctej5HVAexSuR+EydUDD9Shcjwp2QMP1KFyPEnVAuB6F61FodUCamZmZmeF1QKRwPQrXI3VA7FG4HoXndEBSuB6F6zl1QFK4HoXrDXZAH4XrUbgudkDhehSuR2l2QMP1KFyPNndAZmZmZmamd0AUrkfherR3QArXo3A9ZndAPQrXo3CRd0DXo3A9CgN4QOF6FK5H6XZAzczMzMwEeEB7FK5H4bZ4QI\u002fC9Shcu3hAH4XrUbgueEC4HoXrUZh4QBSuR+F65HdAPQrXo3B1eEDD9Shcj2J3QA=="},"type":"scatter"},{"line":{"color":"#225e9b","width":2},"mode":"lines","name":"Ribilanciamento giornaliero","x":["2007-05-30T00:00:00.000000000","2007-05-31T00:00:00.000000000","2007-06-29T00:00:00.000000000","2007-07-31T00:00:00.000000000","2007-08-31T00:00:00.000000000","2007-09-28T00:00:00.000000000","2007-10-31T00:00:00.000000000","2007-11-30T00:00:00.000000000","2007-12-31T00:00:00.000000000","2008-01-31T00:00:00.000000000","2008-02-29T00:00:00.000000000","2008-03-31T00:00:00.000000000","2008-04-30T00:00:00.000000000","2008-05-30T00:00:00.000000000","2008-06-30T00:00:00.000000000","2008-07-31T00:00:00.000000000","2008-08-29T00:00:00.000000000","2008-09-30T00:00:00.000000000","2008-10-31T00:00:00.000000000","2008-11-28T00:00:00.000000000","2008-12-31T00:00:00.000000000","2009-01-30T00:00:00.000000000","2009-02-27T00:00:00.000000000","2009-03-31T00:00:00.000000000","2009-04-30T00:00:00.000000000","2009-05-29T00:00:00.000000000","2009-06-30T00:00:00.000000000","2009-07-31T00:00:00.000000000","2009-08-31T00:00:00.000000000","2009-09-30T00:00:00.000000000","2009-10-30T00:00:00.000000000","2009-11-30T00:00:00.000000000","2009-12-31T00:00:00.000000000","2010-01-29T00:00:00.000000000","2010-02-26T00:00:00.000000000","2010-03-31T00:00:00.000000000","2010-04-30T00:00:00.000000000","2010-05-28T00:00:00.000000000","2010-06-30T00:00:00.000000000","2010-07-30T00:00:00.000000000","2010-08-31T00:00:00.000000000","2010-09-30T00:00:00.000000000","2010-10-29T00:00:00.000000000","2010-11-30T00:00:00.000000000","2010-12-31T00:00:00.000000000","2011-01-31T00:00:00.000000000","2011-02-28T00:00:00.000000000","2011-03-31T00:00:00.000000000","2011-04-29T00:00:00.000000000","2011-05-31T00:00:00.000000000","2011-06-30T00:00:00.000000000","2011-07-29T00:00:00.000000000","2011-08-31T00:00:00.000000000","2011-09-30T00:00:00.000000000","2011-10-31T00:00:00.000000000","2011-11-30T00:00:00.000000000","2011-12-30T00:00:00.000000000","2012-01-31T00:00:00.000000000","2012-02-29T00:00:00.000000000","2012-03-30T00:00:00.000000000","2012-04-30T00:00:00.000000000","2012-05-31T00:00:00.000000000","2012-06-29T00:00:00.000000000","2012-07-31T00:00:00.000000000","2012-08-31T00:00:00.000000000","2012-09-28T00:00:00.000000000","2012-10-31T00:00:00.000000000","2012-11-30T00:00:00.000000000","2012-12-31T00:00:00.000000000","2013-01-31T00:00:00.000000000","2013-02-28T00:00:00.000000000","2013-03-28T00:00:00.000000000","2013-04-30T00:00:00.000000000","2013-05-31T00:00:00.000000000","2013-06-28T00:00:00.000000000","2013-07-31T00:00:00.000000000","2013-08-30T00:00:00.000000000","2013-09-30T00:00:00.000000000","2013-10-31T00:00:00.000000000","2013-11-29T00:00:00.000000000","2013-12-31T00:00:00.000000000","2014-01-31T00:00:00.000000000","2014-02-28T00:00:00.000000000","2014-03-31T00:00:00.000000000","2014-04-30T00:00:00.000000000","2014-05-30T00:00:00.000000000","2014-06-30T00:00:00.000000000","2014-07-31T00:00:00.000000000","2014-08-29T00:00:00.000000000","2014-09-30T00:00:00.000000000","2014-10-31T00:00:00.000000000","2014-11-28T00:00:00.000000000","2014-12-31T00:00:00.000000000","2015-01-30T00:00:00.000000000","2015-02-27T00:00:00.000000000","2015-03-31T00:00:00.000000000","2015-04-30T00:00:00.000000000","2015-05-29T00:00:00.000000000","2015-06-30T00:00:00.000000000","2015-07-31T00:00:00.000000000","2015-08-31T00:00:00.000000000","2015-09-30T00:00:00.000000000","2015-10-30T00:00:00.000000000","2015-11-30T00:00:00.000000000","2015-12-31T00:00:00.000000000","2016-01-29T00:00:00.000000000","2016-02-29T00:00:00.000000000","2016-03-31T00:00:00.000000000","2016-04-29T00:00:00.000000000","2016-05-31T00:00:00.000000000","2016-06-30T00:00:00.000000000","2016-07-29T00:00:00.000000000","2016-08-31T00:00:00.000000000","2016-09-30T00:00:00.000000000","2016-10-31T00:00:00.000000000","2016-11-30T00:00:00.000000000","2016-12-30T00:00:00.000000000","2017-01-31T00:00:00.000000000","2017-02-28T00:00:00.000000000","2017-03-31T00:00:00.000000000","2017-04-28T00:00:00.000000000","2017-05-31T00:00:00.000000000","2017-06-30T00:00:00.000000000","2017-07-31T00:00:00.000000000","2017-08-31T00:00:00.000000000","2017-09-29T00:00:00.000000000","2017-10-31T00:00:00.000000000","2017-11-30T00:00:00.000000000","2017-12-29T00:00:00.000000000","2018-01-31T00:00:00.000000000","2018-02-28T00:00:00.000000000","2018-03-29T00:00:00.000000000","2018-04-30T00:00:00.000000000","2018-05-31T00:00:00.000000000","2018-06-29T00:00:00.000000000","2018-07-31T00:00:00.000000000","2018-08-31T00:00:00.000000000","2018-09-28T00:00:00.000000000","2018-10-31T00:00:00.000000000","2018-11-30T00:00:00.000000000","2018-12-31T00:00:00.000000000","2019-01-31T00:00:00.000000000","2019-02-28T00:00:00.000000000","2019-03-29T00:00:00.000000000","2019-04-30T00:00:00.000000000","2019-05-31T00:00:00.000000000","2019-06-28T00:00:00.000000000","2019-07-31T00:00:00.000000000","2019-08-30T00:00:00.000000000","2019-09-30T00:00:00.000000000","2019-10-31T00:00:00.000000000","2019-11-29T00:00:00.000000000","2019-12-31T00:00:00.000000000","2020-01-31T00:00:00.000000000","2020-02-28T00:00:00.000000000","2020-03-31T00:00:00.000000000","2020-04-30T00:00:00.000000000","2020-05-29T00:00:00.000000000","2020-06-30T00:00:00.000000000","2020-07-31T00:00:00.000000000","2020-08-31T00:00:00.000000000","2020-09-30T00:00:00.000000000","2020-10-30T00:00:00.000000000","2020-11-30T00:00:00.000000000","2020-12-31T00:00:00.000000000","2021-01-29T00:00:00.000000000","2021-02-26T00:00:00.000000000","2021-03-31T00:00:00.000000000","2021-04-30T00:00:00.000000000","2021-05-28T00:00:00.000000000","2021-06-30T00:00:00.000000000","2021-07-30T00:00:00.000000000","2021-08-31T00:00:00.000000000","2021-09-30T00:00:00.000000000","2021-10-29T00:00:00.000000000","2021-11-30T00:00:00.000000000","2021-12-31T00:00:00.000000000","2022-01-31T00:00:00.000000000","2022-02-28T00:00:00.000000000","2022-03-31T00:00:00.000000000","2022-04-29T00:00:00.000000000","2022-05-31T00:00:00.000000000","2022-06-30T00:00:00.000000000","2022-07-29T00:00:00.000000000","2022-08-31T00:00:00.000000000","2022-09-30T00:00:00.000000000","2022-10-31T00:00:00.000000000","2022-11-30T00:00:00.000000000","2022-12-30T00:00:00.000000000","2023-01-31T00:00:00.000000000","2023-02-28T00:00:00.000000000","2023-03-31T00:00:00.000000000","2023-04-28T00:00:00.000000000","2023-05-31T00:00:00.000000000","2023-06-30T00:00:00.000000000","2023-07-31T00:00:00.000000000","2023-08-31T00:00:00.000000000","2023-09-29T00:00:00.000000000","2023-10-31T00:00:00.000000000","2023-11-30T00:00:00.000000000","2023-12-29T00:00:00.000000000","2024-01-31T00:00:00.000000000","2024-02-29T00:00:00.000000000","2024-03-28T00:00:00.000000000","2024-04-30T00:00:00.000000000","2024-05-31T00:00:00.000000000","2024-06-28T00:00:00.000000000","2024-07-31T00:00:00.000000000","2024-08-30T00:00:00.000000000","2024-09-30T00:00:00.000000000","2024-10-31T00:00:00.000000000","2024-11-29T00:00:00.000000000","2024-12-31T00:00:00.000000000","2025-01-31T00:00:00.000000000","2025-02-28T00:00:00.000000000","2025-03-31T00:00:00.000000000","2025-04-30T00:00:00.000000000","2025-05-30T00:00:00.000000000","2025-06-30T00:00:00.000000000","2025-07-31T00:00:00.000000000","2025-08-29T00:00:00.000000000","2025-09-30T00:00:00.000000000","2025-10-31T00:00:00.000000000","2025-11-28T00:00:00.000000000","2025-12-31T00:00:00.000000000","2026-01-30T00:00:00.000000000","2026-02-27T00:00:00.000000000","2026-03-31T00:00:00.000000000","2026-04-30T00:00:00.000000000","2026-05-29T00:00:00.000000000","2026-06-30T00:00:00.000000000","2026-07-31T00:00:00.000000000","2026-08-31T00:00:00.000000000","2026-09-30T00:00:00.000000000","2026-10-30T00:00:00.000000000","2026-11-20T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"AAAAAAAAWUDXo3A9CvdYQClcj8L1qFhAj8L1KFyvWED2KFyPwhVZQHsUrkfhmllAZmZmZmYGWkApXI\u002fC9ThaQBSuR+F6BFpAUrgeheuBWUCkcD0K1yNZQIXrUbgeVVlAj8L1KFyfWUAK16NwPXpZQHsUrkfhulhAKVyPwvWYWECkcD0K1yNZQEjhehSuN1hAhetRuB4lVkAUrkfhegRXQFK4HoXrwVhAPQrXo3AtVkBmZmZmZtZUQKRwPQrXM1ZAH4XrUbh+VkBcj8L1KLxWQNejcD0K11ZAZmZmZmbGV0BxPQrXo4BYQAAAAAAAQFlAFK5H4Xq0WEA9CtejcJ1ZQClcj8L1CFlA7FG4HoXrWEDXo3A9CkdZQPYoXI\u002fCxVlACtejcD1qWkDNzMzMzAxaQFK4HoXrIVpAuB6F61HoWkCamZmZmWlbQEjhehSuR1xAzczMzMwsXECF61G4HvVbQHsUrkfhWlxAAAAAAABAXEDsUbgehftcQDMzMzMzA11A16NwPQrHXUAAAAAAACBeQOxRuB6Fi11A16NwPQrnXUDD9Shcj6JeQOxRuB6Fi19Aj8L1KFxXYEAK16NwPYJgQGZmZmZm5mBAFK5H4XpEYUAK16NwPWphQDMzMzMzU2FAKVyPwvWwYUBcj8L1KOxhQB+F61G4JmJAPQrXo3CdYkB7FK5H4bpiQFyPwvUovGJA16NwPQqHYkB7FK5H4bJiQGZmZmZmjmJAUrgeheu5YkApXI\u002fC9fhiQDMzMzMzS2NAKVyPwvXwY0BmZmZmZn5jQD0K16NwDWNAexSuR+FSY0DhehSuR+liQGZmZmZmRmNAXI\u002fC9SjcY0DD9Shcj+JjQM3MzMzM9GNASOF6FK43ZEDsUbgehbtkQI\u002fC9Shc52RApHA9CtczZUBcj8L1KMRlQI\u002fC9Shc92VA9ihcj8LlZUBSuB6F69lmQD0K16NwdWZAH4XrUbgOZ0BI4XoUrrdnQB+F61G4FmhAFK5H4XrkaEBcj8L1KMxoQB+F61G4vmhACtejcD1yaEBSuB6F61FoQLgehetRmGdAKVyPwvVoaEDD9Shcj5pnQI\u002fC9Shcj2dAKVyPwvWAaEDD9Shcj3JoQEjhehSuN2hAj8L1KFxHaEBSuB6F66loQHsUrkfhemlAmpmZmZlxaUD2KFyPwsVpQFK4HoXruWpAcT0K16OAa0BSuB6F62FrQB+F61G4LmtACtejcD1aakCamZmZmblpQPYoXI\u002fC7WlA9ihcj8JFakBI4XoUrv9qQI\u002fC9Shc72pA4XoUrkdJa0CuR+F6FL5rQJqZmZmZ8WtA7FG4HoUjbEBSuB6F66lsQB+F61G4nmxApHA9CtfzbECamZmZmYFtQIXrUbge9W1ACtejcD1KbkD2KFyPwk1tQBSuR+F6VG1AXI\u002fC9SgcbUCkcD0K18NtQFyPwvUo9G1AUrgehetJbkDhehSuR\u002fluQB+F61G4nm5AUrgeheshbUCF61G4Hq1tQArXo3A9Mm1A7FG4HoVrbkAzMzMzM7NuQNejcD0K129AhetRuB4VcECkcD0K1xdwQK5H4XoUunBAcT0K16PgcEBSuB6F66lxQGZmZmZmmnFAcT0K16O0cUA9CtejcP1xQK5H4XoU9nFAhetRuB6lckBI4XoUrn9yQLgehetRLHJACtejcD12c0BI4XoUrsNzQK5H4XoUAnRAKVyPwvUMdUApXI\u002fC9Th1QHsUrkfh6nRAPQrXo3BRdED2KFyPwpV1QK5H4XoU2nVA9ihcj8JZdUDD9ShcjwZ1QKRwPQrX73RAhetRuB7BdUAAAAAAANR1QAAAAAAAkHZAKVyPwvVEd0AAAAAAAJR3QPYoXI\u002fCsXZACtejcD3Gd0CamZmZmQV4QI\u002fC9ShcV3hAhetRuB49d0DNzMzMzLh2QK5H4XoUinZAuB6F61GAdEAAAAAAAFR0QDMzMzMzX3NAKVyPwvWAdEBSuB6F66FzQB+F61G47nFArkfhehQackCkcD0K10NzQKRwPQrXd3JAcT0K16PEc0B7FK5H4QpzQOF6FK5H4XNAcT0K16MUdECF61G4HtVzQMP1KFyPfnRApHA9CtePdEBcj8L1KBR0QB+F61G4znJAPQrXo3AZckC4HoXrUdRzQPYoXI\u002fCJXVAcT0K16MUdUDD9Shcj2J1QGZmZmZm0nVAexSuR+GudECamZmZmYF1QFK4HoXrFXZApHA9CtefdkCuR+F6FCZ3QFK4HoXroXdACtejcD3idkD2KFyPws13QK5H4XoUwnZA7FG4HoUfd0ApXI\u002fC9aB3QNejcD0K13ZAuB6F61GkdkA9CtejcPl2QFyPwvUo4HdApHA9CtcDeEBxPQrXo0R4QKRwPQrXI3lA7FG4HoWfeUBxPQrXo7B5QEjhehSuW3lAH4XrUbiKeUBSuB6F6wV6QArXo3A91nhAKVyPwvUAekC4HoXrUcB6QHsUrkfhxnpArkfhehQuekApXI\u002fC9aB6QHE9Ctej3HlAFK5H4Xp4ekCuR+F6FE55QA=="},"type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"margin":{"l":58,"r":16,"t":55,"b":100},"yaxis":{"title":{"text":"Base 100 \u00b7 scala log"},"type":"log"},"legend":{"orientation":"h","x":0,"y":-0.29,"yanchor":"top"},"title":{"text":"SPY\u2013TLT \u00b7 capitale con tre regole"},"height":370,"xaxis":{"title":{}},"hovermode":"x unified"},                        {"editable": false, "displayModeBar": false, "responsive": true}                    )                };            </script>        </div>
+</div>
+<div class="cell-output cell-output-display">
+<div style="height:370px; width:100%;">                            <div id="6cd97507-2f8d-42d9-ab57-b42cd85eac12" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("6cd97507-2f8d-42d9-ab57-b42cd85eac12")) {                    Plotly.newPlot(                        "6cd97507-2f8d-42d9-ab57-b42cd85eac12",                        [{"line":{"color":"#a83638","width":2},"mode":"lines","name":"Buy and hold","x":["2007-05-31T00:00:00.000000000","2007-06-29T00:00:00.000000000","2007-07-31T00:00:00.000000000","2007-08-31T00:00:00.000000000","2007-09-28T00:00:00.000000000","2007-10-31T00:00:00.000000000","2007-11-30T00:00:00.000000000","2007-12-31T00:00:00.000000000","2008-01-31T00:00:00.000000000","2008-02-29T00:00:00.000000000","2008-03-31T00:00:00.000000000","2008-04-30T00:00:00.000000000","2008-05-30T00:00:00.000000000","2008-06-30T00:00:00.000000000","2008-07-31T00:00:00.000000000","2008-08-29T00:00:00.000000000","2008-09-30T00:00:00.000000000","2008-10-31T00:00:00.000000000","2008-11-28T00:00:00.000000000","2008-12-31T00:00:00.000000000","2009-01-30T00:00:00.000000000","2009-02-27T00:00:00.000000000","2009-03-31T00:00:00.000000000","2009-04-30T00:00:00.000000000","2009-05-29T00:00:00.000000000","2009-06-30T00:00:00.000000000","2009-07-31T00:00:00.000000000","2009-08-31T00:00:00.000000000","2009-09-30T00:00:00.000000000","2009-10-30T00:00:00.000000000","2009-11-30T00:00:00.000000000","2009-12-31T00:00:00.000000000","2010-01-29T00:00:00.000000000","2010-02-26T00:00:00.000000000","2010-03-31T00:00:00.000000000","2010-04-30T00:00:00.000000000","2010-05-28T00:00:00.000000000","2010-06-30T00:00:00.000000000","2010-07-30T00:00:00.000000000","2010-08-31T00:00:00.000000000","2010-09-30T00:00:00.000000000","2010-10-29T00:00:00.000000000","2010-11-30T00:00:00.000000000","2010-12-31T00:00:00.000000000","2011-01-31T00:00:00.000000000","2011-02-28T00:00:00.000000000","2011-03-31T00:00:00.000000000","2011-04-29T00:00:00.000000000","2011-05-31T00:00:00.000000000","2011-06-30T00:00:00.000000000","2011-07-29T00:00:00.000000000","2011-08-31T00:00:00.000000000","2011-09-30T00:00:00.000000000","2011-10-31T00:00:00.000000000","2011-11-30T00:00:00.000000000","2011-12-30T00:00:00.000000000","2012-01-31T00:00:00.000000000","2012-02-29T00:00:00.000000000","2012-03-30T00:00:00.000000000","2012-04-30T00:00:00.000000000","2012-05-31T00:00:00.000000000","2012-06-29T00:00:00.000000000","2012-07-31T00:00:00.000000000","2012-08-31T00:00:00.000000000","2012-09-28T00:00:00.000000000","2012-10-31T00:00:00.000000000","2012-11-30T00:00:00.000000000","2012-12-31T00:00:00.000000000","2013-01-31T00:00:00.000000000","2013-02-28T00:00:00.000000000","2013-03-28T00:00:00.000000000","2013-04-30T00:00:00.000000000","2013-05-31T00:00:00.000000000","2013-06-28T00:00:00.000000000","2013-07-31T00:00:00.000000000","2013-08-30T00:00:00.000000000","2013-09-30T00:00:00.000000000","2013-10-31T00:00:00.000000000","2013-11-29T00:00:00.000000000","2013-12-31T00:00:00.000000000","2014-01-31T00:00:00.000000000","2014-02-28T00:00:00.000000000","2014-03-31T00:00:00.000000000","2014-04-30T00:00:00.000000000","2014-05-30T00:00:00.000000000","2014-06-30T00:00:00.000000000","2014-07-31T00:00:00.000000000","2014-08-29T00:00:00.000000000","2014-09-30T00:00:00.000000000","2014-10-31T00:00:00.000000000","2014-11-28T00:00:00.000000000","2014-12-31T00:00:00.000000000","2015-01-30T00:00:00.000000000","2015-02-27T00:00:00.000000000","2015-03-31T00:00:00.000000000","2015-04-30T00:00:00.000000000","2015-05-29T00:00:00.000000000","2015-06-30T00:00:00.000000000","2015-07-31T00:00:00.000000000","2015-08-31T00:00:00.000000000","2015-09-30T00:00:00.000000000","2015-10-30T00:00:00.000000000","2015-11-30T00:00:00.000000000","2015-12-31T00:00:00.000000000","2016-01-29T00:00:00.000000000","2016-02-29T00:00:00.000000000","2016-03-31T00:00:00.000000000","2016-04-29T00:00:00.000000000","2016-05-31T00:00:00.000000000","2016-06-30T00:00:00.000000000","2016-07-29T00:00:00.000000000","2016-08-31T00:00:00.000000000","2016-09-30T00:00:00.000000000","2016-10-31T00:00:00.000000000","2016-11-30T00:00:00.000000000","2016-12-30T00:00:00.000000000","2017-01-31T00:00:00.000000000","2017-02-28T00:00:00.000000000","2017-03-31T00:00:00.000000000","2017-04-28T00:00:00.000000000","2017-05-31T00:00:00.000000000","2017-06-30T00:00:00.000000000","2017-07-31T00:00:00.000000000","2017-08-31T00:00:00.000000000","2017-09-29T00:00:00.000000000","2017-10-31T00:00:00.000000000","2017-11-30T00:00:00.000000000","2017-12-29T00:00:00.000000000","2018-01-31T00:00:00.000000000","2018-02-28T00:00:00.000000000","2018-03-29T00:00:00.000000000","2018-04-30T00:00:00.000000000","2018-05-31T00:00:00.000000000","2018-06-29T00:00:00.000000000","2018-07-31T00:00:00.000000000","2018-08-31T00:00:00.000000000","2018-09-28T00:00:00.000000000","2018-10-31T00:00:00.000000000","2018-11-30T00:00:00.000000000","2018-12-31T00:00:00.000000000","2019-01-31T00:00:00.000000000","2019-02-28T00:00:00.000000000","2019-03-29T00:00:00.000000000","2019-04-30T00:00:00.000000000","2019-05-31T00:00:00.000000000","2019-06-28T00:00:00.000000000","2019-07-31T00:00:00.000000000","2019-08-30T00:00:00.000000000","2019-09-30T00:00:00.000000000","2019-10-31T00:00:00.000000000","2019-11-29T00:00:00.000000000","2019-12-31T00:00:00.000000000","2020-01-31T00:00:00.000000000","2020-02-28T00:00:00.000000000","2020-03-31T00:00:00.000000000","2020-04-30T00:00:00.000000000","2020-05-29T00:00:00.000000000","2020-06-30T00:00:00.000000000","2020-07-31T00:00:00.000000000","2020-08-31T00:00:00.000000000","2020-09-30T00:00:00.000000000","2020-10-30T00:00:00.000000000","2020-11-30T00:00:00.000000000","2020-12-31T00:00:00.000000000","2021-01-29T00:00:00.000000000","2021-02-26T00:00:00.000000000","2021-03-31T00:00:00.000000000","2021-04-30T00:00:00.000000000","2021-05-28T00:00:00.000000000","2021-06-30T00:00:00.000000000","2021-07-30T00:00:00.000000000","2021-08-31T00:00:00.000000000","2021-09-30T00:00:00.000000000","2021-10-29T00:00:00.000000000","2021-11-30T00:00:00.000000000","2021-12-31T00:00:00.000000000","2022-01-31T00:00:00.000000000","2022-02-28T00:00:00.000000000","2022-03-31T00:00:00.000000000","2022-04-29T00:00:00.000000000","2022-05-31T00:00:00.000000000","2022-06-30T00:00:00.000000000","2022-07-29T00:00:00.000000000","2022-08-31T00:00:00.000000000","2022-09-30T00:00:00.000000000","2022-10-31T00:00:00.000000000","2022-11-30T00:00:00.000000000","2022-12-30T00:00:00.000000000","2023-01-31T00:00:00.000000000","2023-02-28T00:00:00.000000000","2023-03-31T00:00:00.000000000","2023-04-28T00:00:00.000000000","2023-05-31T00:00:00.000000000","2023-06-30T00:00:00.000000000","2023-07-31T00:00:00.000000000","2023-08-31T00:00:00.000000000","2023-09-29T00:00:00.000000000","2023-10-31T00:00:00.000000000","2023-11-30T00:00:00.000000000","2023-12-29T00:00:00.000000000","2024-01-31T00:00:00.000000000","2024-02-29T00:00:00.000000000","2024-03-28T00:00:00.000000000","2024-04-30T00:00:00.000000000","2024-05-31T00:00:00.000000000","2024-06-28T00:00:00.000000000","2024-07-31T00:00:00.000000000","2024-08-30T00:00:00.000000000","2024-09-30T00:00:00.000000000","2024-10-31T00:00:00.000000000","2024-11-29T00:00:00.000000000","2024-12-31T00:00:00.000000000","2025-01-31T00:00:00.000000000","2025-02-28T00:00:00.000000000","2025-03-31T00:00:00.000000000","2025-04-30T00:00:00.000000000","2025-05-30T00:00:00.000000000","2025-06-30T00:00:00.000000000","2025-07-31T00:00:00.000000000","2025-08-29T00:00:00.000000000","2025-09-30T00:00:00.000000000","2025-10-31T00:00:00.000000000","2025-11-28T00:00:00.000000000","2025-12-31T00:00:00.000000000","2026-01-30T00:00:00.000000000","2026-02-27T00:00:00.000000000","2026-03-31T00:00:00.000000000","2026-04-30T00:00:00.000000000","2026-05-29T00:00:00.000000000","2026-06-30T00:00:00.000000000","2026-07-31T00:00:00.000000000","2026-08-31T00:00:00.000000000","2026-09-30T00:00:00.000000000","2026-10-30T00:00:00.000000000","2026-11-20T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"w\u002fUoXI8CSUAUrkfhevRIQGZmZmZmJkhA9ihcj8IVSEBI4XoUrodIQJqZmZmZeUhAFK5H4XpUR0CF61G4HkVHQD0K16NwPUZAmpmZmZn5RUCamZmZmZlFQFyPwvUofEZAw\u002fUoXI8CR0Bcj8L1KJxFQOxRuB6Fi0VAZmZmZmZmRUBmZmZmZgZEQD0K16NwHUJAH4XrUbieP0AfhetRuB49QAAAAAAAQD5AuB6F61E4PEAK16NwPQo9QM3MzMzMTEBAexSuR+FaQUDD9Shcj0JBQKRwPQrXA0JArkfhehQuQkCuR+F6FE5CQMP1KFyPYkJAUrgehevxQkBSuB6F6\u002fFDQHE9CtejMENAuB6F61GYQ0CuR+F6FI5EQLgehetRWERApHA9CtfDQkAAAAAAAIBBQB+F61G4XkJAzczMzMzsQEBSuB6F6zFCQOxRuB6FK0NAH4XrUbheQ0CamZmZmZlEQMP1KFyPQkVAmpmZmZl5RUCamZmZmXlFQArXo3A9ikVAPQrXo3D9REBSuB6F6xFFQM3MzMzMTERAKVyPwvWIQkCPwvUoXE9AQArXo3A96kFAhetRuB6lQUDhehSuR2FBQI\u002fC9Shc70FAexSuR+G6QkAfhetRuJ5DQHsUrkfh+kJApHA9CtdDQUApXI\u002fC9ehBQB+F61G4nkFArkfhehQOQkCF61G4HqVCQFyPwvUofEJACtejcD1qQkBxPQrXo9BCQArXo3A9ykNA7FG4HoXLQ0AK16NwPUpEQLgehetR+ENAmpmZmZkZRUDXo3A9CldFQD0K16NwPUZAKVyPwvUIRkD2KFyPwlVGQLgehetRuEZAzczMzMxsR0B7FK5H4fpHQGZmZmZmxkZAw\u002fUoXI9CR0CF61G4HkVHQJqZmZmZGUdAZmZmZmYGR0CPwvUoXE9HQI\u002fC9ShcD0dA16NwPQr3RkCPwvUoXA9HQOF6FK5HAUdAmpmZmZn5RkDNzMzMzIxGQEjhehSuB0VAexSuR+F6RkBmZmZmZiZGQDMzMzMzs0ZASOF6FK4nR0DsUbgehWtHQIXrUbgeJUdAMzMzMzNzRkCkcD0K1+NFQDMzMzMz80ZAexSuR+EaR0DNzMzMzOxGQAAAAAAAoEVAPQrXo3A9RUDNzMzMzAxGQHE9CtejMEZAzczMzMxMRkCF61G4HoVFQBSuR+F6tEVAuB6F61HYRUBI4XoUrgdGQB+F61G4XkZA4XoUrkfhR0BxPQrXozBIQI\u002fC9ShcT0hAuB6F61GYSEBSuB6F67FIQB+F61G4nkhAcT0K16OQSEDsUbgehYtIQOF6FK5H4UhAAAAAAACASEAK16NwPQpJQNejcD0KV0lAH4XrUbieSUDNzMzMzIxJQIXrUbgepUpAUrgeheuRSkAfhetRuN5JQFK4HoXrMUpAAAAAAABASkA9CtejcD1KQAAAAAAA4EpAmpmZmZkZS0ApXI\u002fC9YhLQKRwPQrXA0tAZmZmZmYGS0AK16NwPSpJQBSuR+F6FEpAZmZmZmamSkAzMzMzMzNKQDMzMzMz80pAzczMzMxMSUBmZmZmZgZKQK5H4XoULkpAKVyPwvWoSEA9CtejcD1JQGZmZmZmpklAhetRuB4lSkApXI\u002fC9ehKQHsUrkfh+klAZmZmZmYmSECamZmZmblFQK5H4XoUDkdAexSuR+HaR0ApXI\u002fC9QhIQBSuR+F6NEhAUrgeheuxSUAAAAAAACBJQD0K16NwPUlAUrgehetRSkDNzMzMzOxKQMP1KFyPQktAMzMzMzNTTEBmZmZmZoZNQJqZmZmZ2U1ArkfhehTuTUDNzMzMzKxNQGZmZmZmhk1A7FG4HoXrTUAzMzMzM7NNQLgehetROE5A7FG4HoXLTUAUrkfhepROQClcj8L1aE5AAAAAAABATkCamZmZmVlPQK5H4XoUbk9AmpmZmZm5T0A9CtejcN1OQD0K16NwnU9AzczMzMysT0DsUbgehYtPQFK4HoXrkVBAXI\u002fC9Sh8UEDNzMzMzExQQHsUrkfhOlBArkfhehReUECuR+F6FE5QQAAAAAAAYFBAw\u002fUoXI+SUEC4HoXrUehQQClcj8L1OFFArkfhehROUUDNzMzMzHxRQArXo3A9qlFAcT0K16OgUUDNzMzMzGxRQHE9CtejoFFA4XoUrkcBUkBxPQrXoyBSQHE9CtejQFJAexSuR+FaUkAAAAAAAHBSQMP1KFyPUlJAhetRuB5VUkBmZmZmZlZSQHE9CtejkFJAH4XrUbi+UkBxPQrXo\u002fBSQJqZmZmZCVNAKVyPwvW4UkBSuB6F64FSQLgehetRiFJAuB6F61H4UkCkcD0K1xNTQOxRuB6FO1NAUrgehetRU0BSuB6F61FTQM3MzMzMXFNAXI\u002fC9ShcU0B7FK5H4XpTQOxRuB6Fi1NAj8L1KFxPU0DXo3A9CkdTQK5H4XoUvlNArkfhehTuU0DXo3A9CtdTQNejcD0KB1RACtejcD0aVECuR+F6FE5UQK5H4XoUDlRAj8L1KFyvU0A="},"type":"scatter"},{"line":{"color":"#147968","width":2},"mode":"lines","name":"Ribilanciamento mensile","x":["2007-05-31T00:00:00.000000000","2007-06-29T00:00:00.000000000","2007-07-31T00:00:00.000000000","2007-08-31T00:00:00.000000000","2007-09-28T00:00:00.000000000","2007-10-31T00:00:00.000000000","2007-11-30T00:00:00.000000000","2007-12-31T00:00:00.000000000","2008-01-31T00:00:00.000000000","2008-02-29T00:00:00.000000000","2008-03-31T00:00:00.000000000","2008-04-30T00:00:00.000000000","2008-05-30T00:00:00.000000000","2008-06-30T00:00:00.000000000","2008-07-31T00:00:00.000000000","2008-08-29T00:00:00.000000000","2008-09-30T00:00:00.000000000","2008-10-31T00:00:00.000000000","2008-11-28T00:00:00.000000000","2008-12-31T00:00:00.000000000","2009-01-30T00:00:00.000000000","2009-02-27T00:00:00.000000000","2009-03-31T00:00:00.000000000","2009-04-30T00:00:00.000000000","2009-05-29T00:00:00.000000000","2009-06-30T00:00:00.000000000","2009-07-31T00:00:00.000000000","2009-08-31T00:00:00.000000000","2009-09-30T00:00:00.000000000","2009-10-30T00:00:00.000000000","2009-11-30T00:00:00.000000000","2009-12-31T00:00:00.000000000","2010-01-29T00:00:00.000000000","2010-02-26T00:00:00.000000000","2010-03-31T00:00:00.000000000","2010-04-30T00:00:00.000000000","2010-05-28T00:00:00.000000000","2010-06-30T00:00:00.000000000","2010-07-30T00:00:00.000000000","2010-08-31T00:00:00.000000000","2010-09-30T00:00:00.000000000","2010-10-29T00:00:00.000000000","2010-11-30T00:00:00.000000000","2010-12-31T00:00:00.000000000","2011-01-31T00:00:00.000000000","2011-02-28T00:00:00.000000000","2011-03-31T00:00:00.000000000","2011-04-29T00:00:00.000000000","2011-05-31T00:00:00.000000000","2011-06-30T00:00:00.000000000","2011-07-29T00:00:00.000000000","2011-08-31T00:00:00.000000000","2011-09-30T00:00:00.000000000","2011-10-31T00:00:00.000000000","2011-11-30T00:00:00.000000000","2011-12-30T00:00:00.000000000","2012-01-31T00:00:00.000000000","2012-02-29T00:00:00.000000000","2012-03-30T00:00:00.000000000","2012-04-30T00:00:00.000000000","2012-05-31T00:00:00.000000000","2012-06-29T00:00:00.000000000","2012-07-31T00:00:00.000000000","2012-08-31T00:00:00.000000000","2012-09-28T00:00:00.000000000","2012-10-31T00:00:00.000000000","2012-11-30T00:00:00.000000000","2012-12-31T00:00:00.000000000","2013-01-31T00:00:00.000000000","2013-02-28T00:00:00.000000000","2013-03-28T00:00:00.000000000","2013-04-30T00:00:00.000000000","2013-05-31T00:00:00.000000000","2013-06-28T00:00:00.000000000","2013-07-31T00:00:00.000000000","2013-08-30T00:00:00.000000000","2013-09-30T00:00:00.000000000","2013-10-31T00:00:00.000000000","2013-11-29T00:00:00.000000000","2013-12-31T00:00:00.000000000","2014-01-31T00:00:00.000000000","2014-02-28T00:00:00.000000000","2014-03-31T00:00:00.000000000","2014-04-30T00:00:00.000000000","2014-05-30T00:00:00.000000000","2014-06-30T00:00:00.000000000","2014-07-31T00:00:00.000000000","2014-08-29T00:00:00.000000000","2014-09-30T00:00:00.000000000","2014-10-31T00:00:00.000000000","2014-11-28T00:00:00.000000000","2014-12-31T00:00:00.000000000","2015-01-30T00:00:00.000000000","2015-02-27T00:00:00.000000000","2015-03-31T00:00:00.000000000","2015-04-30T00:00:00.000000000","2015-05-29T00:00:00.000000000","2015-06-30T00:00:00.000000000","2015-07-31T00:00:00.000000000","2015-08-31T00:00:00.000000000","2015-09-30T00:00:00.000000000","2015-10-30T00:00:00.000000000","2015-11-30T00:00:00.000000000","2015-12-31T00:00:00.000000000","2016-01-29T00:00:00.000000000","2016-02-29T00:00:00.000000000","2016-03-31T00:00:00.000000000","2016-04-29T00:00:00.000000000","2016-05-31T00:00:00.000000000","2016-06-30T00:00:00.000000000","2016-07-29T00:00:00.000000000","2016-08-31T00:00:00.000000000","2016-09-30T00:00:00.000000000","2016-10-31T00:00:00.000000000","2016-11-30T00:00:00.000000000","2016-12-30T00:00:00.000000000","2017-01-31T00:00:00.000000000","2017-02-28T00:00:00.000000000","2017-03-31T00:00:00.000000000","2017-04-28T00:00:00.000000000","2017-05-31T00:00:00.000000000","2017-06-30T00:00:00.000000000","2017-07-31T00:00:00.000000000","2017-08-31T00:00:00.000000000","2017-09-29T00:00:00.000000000","2017-10-31T00:00:00.000000000","2017-11-30T00:00:00.000000000","2017-12-29T00:00:00.000000000","2018-01-31T00:00:00.000000000","2018-02-28T00:00:00.000000000","2018-03-29T00:00:00.000000000","2018-04-30T00:00:00.000000000","2018-05-31T00:00:00.000000000","2018-06-29T00:00:00.000000000","2018-07-31T00:00:00.000000000","2018-08-31T00:00:00.000000000","2018-09-28T00:00:00.000000000","2018-10-31T00:00:00.000000000","2018-11-30T00:00:00.000000000","2018-12-31T00:00:00.000000000","2019-01-31T00:00:00.000000000","2019-02-28T00:00:00.000000000","2019-03-29T00:00:00.000000000","2019-04-30T00:00:00.000000000","2019-05-31T00:00:00.000000000","2019-06-28T00:00:00.000000000","2019-07-31T00:00:00.000000000","2019-08-30T00:00:00.000000000","2019-09-30T00:00:00.000000000","2019-10-31T00:00:00.000000000","2019-11-29T00:00:00.000000000","2019-12-31T00:00:00.000000000","2020-01-31T00:00:00.000000000","2020-02-28T00:00:00.000000000","2020-03-31T00:00:00.000000000","2020-04-30T00:00:00.000000000","2020-05-29T00:00:00.000000000","2020-06-30T00:00:00.000000000","2020-07-31T00:00:00.000000000","2020-08-31T00:00:00.000000000","2020-09-30T00:00:00.000000000","2020-10-30T00:00:00.000000000","2020-11-30T00:00:00.000000000","2020-12-31T00:00:00.000000000","2021-01-29T00:00:00.000000000","2021-02-26T00:00:00.000000000","2021-03-31T00:00:00.000000000","2021-04-30T00:00:00.000000000","2021-05-28T00:00:00.000000000","2021-06-30T00:00:00.000000000","2021-07-30T00:00:00.000000000","2021-08-31T00:00:00.000000000","2021-09-30T00:00:00.000000000","2021-10-29T00:00:00.000000000","2021-11-30T00:00:00.000000000","2021-12-31T00:00:00.000000000","2022-01-31T00:00:00.000000000","2022-02-28T00:00:00.000000000","2022-03-31T00:00:00.000000000","2022-04-29T00:00:00.000000000","2022-05-31T00:00:00.000000000","2022-06-30T00:00:00.000000000","2022-07-29T00:00:00.000000000","2022-08-31T00:00:00.000000000","2022-09-30T00:00:00.000000000","2022-10-31T00:00:00.000000000","2022-11-30T00:00:00.000000000","2022-12-30T00:00:00.000000000","2023-01-31T00:00:00.000000000","2023-02-28T00:00:00.000000000","2023-03-31T00:00:00.000000000","2023-04-28T00:00:00.000000000","2023-05-31T00:00:00.000000000","2023-06-30T00:00:00.000000000","2023-07-31T00:00:00.000000000","2023-08-31T00:00:00.000000000","2023-09-29T00:00:00.000000000","2023-10-31T00:00:00.000000000","2023-11-30T00:00:00.000000000","2023-12-29T00:00:00.000000000","2024-01-31T00:00:00.000000000","2024-02-29T00:00:00.000000000","2024-03-28T00:00:00.000000000","2024-04-30T00:00:00.000000000","2024-05-31T00:00:00.000000000","2024-06-28T00:00:00.000000000","2024-07-31T00:00:00.000000000","2024-08-30T00:00:00.000000000","2024-09-30T00:00:00.000000000","2024-10-31T00:00:00.000000000","2024-11-29T00:00:00.000000000","2024-12-31T00:00:00.000000000","2025-01-31T00:00:00.000000000","2025-02-28T00:00:00.000000000","2025-03-31T00:00:00.000000000","2025-04-30T00:00:00.000000000","2025-05-30T00:00:00.000000000","2025-06-30T00:00:00.000000000","2025-07-31T00:00:00.000000000","2025-08-29T00:00:00.000000000","2025-09-30T00:00:00.000000000","2025-10-31T00:00:00.000000000","2025-11-28T00:00:00.000000000","2025-12-31T00:00:00.000000000","2026-01-30T00:00:00.000000000","2026-02-27T00:00:00.000000000","2026-03-31T00:00:00.000000000","2026-04-30T00:00:00.000000000","2026-05-29T00:00:00.000000000","2026-06-30T00:00:00.000000000","2026-07-31T00:00:00.000000000","2026-08-31T00:00:00.000000000","2026-09-30T00:00:00.000000000","2026-10-30T00:00:00.000000000","2026-11-20T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"w\u002fUoXI8CSUBSuB6F6\u002fFIQFK4HoXrMUhAcT0K16PwSEBSuB6F63FJQFK4HoXr8UhAexSuR+HaR0CPwvUoXO9IQPYoXI\u002fC9UdAexSuR+G6SEAAAAAAAKBIQIXrUbge5UlASOF6FK6HSUD2KFyPwpVHQI\u002fC9Shc70hAexSuR+HaSEAUrkfhepRHQHsUrkfh+kZArkfhehRuRkBmZmZmZoZHQK5H4XoUrklAZmZmZmbGR0DhehSuR4FJQBSuR+F6FEtArkfhehQuSkBmZmZmZuZIQDMzMzMz00lArkfhehQuSUDhehSuRyFJQNejcD0KF0lAuB6F61GYSUCuR+F6FA5KQBSuR+F6NEhAzczMzMxsSUAAAAAAAABKQClcj8L1yEhAuB6F61FYR0DD9Shcj6JHQFK4HoXr8UlA7FG4HoVrR0CkcD0K12NKQArXo3A9CkpA16NwPQo3SUBI4XoUrkdKQK5H4XoUrklAuB6F61E4SUAAAAAAAABJQFK4HoXrEUlAcT0K16NwSEAUrkfhehRJQPYoXI\u002fCNUhAhetRuB4lR0CPwvUoXI9GQEjhehSux0pAFK5H4Xq0SEAUrkfherRIQFyPwvUonElAXI\u002fC9SjcSUCPwvUoXO9JQDMzMzMzU0hAZmZmZmYmR0D2KFyPwrVJQK5H4XoUrkhAmpmZmZl5SUDD9Shcj6JJQBSuR+F61EhAzczMzMzsSEDNzMzMzGxJQEjhehSuB0pA4XoUrkcBSUCF61G4HoVJQArXo3A9qkhACtejcD0qSkAAAAAAAEBJQArXo3A96klACtejcD3KSECPwvUoXE9JQKRwPQrXY0lAFK5H4Xq0SUCuR+F6FI5JQArXo3A9ykdAPQrXo3B9SUDD9ShcjwJJQDMzMzMz00hAzczMzMzsSEApXI\u002fC9UhJQAAAAAAAwEhASOF6FK7nSEC4HoXrURhJQFK4HoXr8UhAmpmZmZn5SEBSuB6F65FIQBSuR+F6dEdAmpmZmZl5SkAK16NwPapIQI\u002fC9Shcj0lA9ihcj8J1SUCkcD0K10NJQJqZmZmZuUhAzczMzMxMSECPwvUoXG9IQFK4HoXrEUpASOF6FK4nSUBSuB6F69FIQI\u002fC9Shcr0dAXI\u002fC9SicSEAzMzMzM9NJQKRwPQrXI0lAXI\u002fC9SgcSUAUrkfhejRIQHE9CtejMElApHA9CtcjSUBxPQrXozBJQNejcD0KV0lAhetRuB6FSkCPwvUoXE9JQB+F61G4HklAKVyPwvVISUCamZmZmRlJQK5H4XoU7khAcT0K16PwSEB7FK5H4fpIQPYoXI\u002fCVUlAPQrXo3CdSEDsUbgehYtJQOxRuB6FS0lAKVyPwvVISUDNzMzMzOxIQJqZmZmZGUpAzczMzMzsSEDNzMzMzExIQBSuR+F6VElAzczMzMwMSUA9CtejcP1IQMP1KFyPoklAexSuR+E6SUCPwvUoXG9JQJqZmZmZeUhAw\u002fUoXI8CSUCkcD0K1yNHQArXo3A96klAUrgeheuRSUDsUbgehYtIQAAAAAAAwElAmpmZmZlZR0C4HoXrUbhJQEjhehSuJ0lAexSuR+F6R0AUrkfhepRJQArXo3A9aklAH4XrUbh+SUCkcD0K18NJQFK4HoXrEUhA7FG4HoUrR0BSuB6F65FGQNejcD0KV0pArkfhehTOSUCuR+F6FC5JQM3MzMzMLElAPQrXo3B9SkDNzMzMzGxIQD0K16NwHUlA9ihcj8IVSkBcj8L1KJxJQPYoXI\u002fCVUlAFK5H4XoUSkCamZmZmTlKQPYoXI\u002fCVUlAFK5H4XoUSUBcj8L1KLxIQLgehetR2EhAKVyPwvVoSUCF61G4HsVIQOxRuB6Fi0lArkfhehSOSEBSuB6F69FJQFK4HoXr0UhAFK5H4XrUSEApXI\u002fC9ShKQNejcD0KF0lAcT0K16NQSUD2KFyPwhVIQM3MzMzMzElAj8L1KFwPSUBcj8L1KNxIQB+F61G4vkpAcT0K16PQSEDXo3A9CpdIQNejcD0K10hArkfhehROSUA9CtejcN1IQEjhehSuJ0lAcT0K16NwSUDhehSuR8FJQJqZmZmZuUlAUrgehesxSUCuR+F6FG5JQK5H4XoUbklAKVyPwvXoSECkcD0K14NIQHsUrkfheklA7FG4HoXrSUCuR+F6FE5JQFK4HoXrUUlAw\u002fUoXI9CSUD2KFyPwjVJQBSuR+F6tEhASOF6FK4HSUDD9ShcjwJJQNejcD0Kl0lAexSuR+F6SUCF61G4HoVJQIXrUbgeRUlAZmZmZmYmSECPwvUoXG9IQI\u002fC9ShcD0lA7FG4HoUrSkDNzMzMzExJQK5H4XoUbklAAAAAAABASUAfhetRuP5IQAAAAAAAIElAPQrXo3D9SEC4HoXrUVhJQI\u002fC9ShcL0lAMzMzMzNTSEBI4XoUrudIQHsUrkfhWkpAMzMzMzOTSUCamZmZmblIQDMzMzMzk0lAPQrXo3A9SUBmZmZmZqZJQDMzMzMzM0hAPQrXo3DdR0A="},"type":"scatter"},{"line":{"color":"#225e9b","width":2},"mode":"lines","name":"Ribilanciamento giornaliero","x":["2007-05-31T00:00:00.000000000","2007-06-29T00:00:00.000000000","2007-07-31T00:00:00.000000000","2007-08-31T00:00:00.000000000","2007-09-28T00:00:00.000000000","2007-10-31T00:00:00.000000000","2007-11-30T00:00:00.000000000","2007-12-31T00:00:00.000000000","2008-01-31T00:00:00.000000000","2008-02-29T00:00:00.000000000","2008-03-31T00:00:00.000000000","2008-04-30T00:00:00.000000000","2008-05-30T00:00:00.000000000","2008-06-30T00:00:00.000000000","2008-07-31T00:00:00.000000000","2008-08-29T00:00:00.000000000","2008-09-30T00:00:00.000000000","2008-10-31T00:00:00.000000000","2008-11-28T00:00:00.000000000","2008-12-31T00:00:00.000000000","2009-01-30T00:00:00.000000000","2009-02-27T00:00:00.000000000","2009-03-31T00:00:00.000000000","2009-04-30T00:00:00.000000000","2009-05-29T00:00:00.000000000","2009-06-30T00:00:00.000000000","2009-07-31T00:00:00.000000000","2009-08-31T00:00:00.000000000","2009-09-30T00:00:00.000000000","2009-10-30T00:00:00.000000000","2009-11-30T00:00:00.000000000","2009-12-31T00:00:00.000000000","2010-01-29T00:00:00.000000000","2010-02-26T00:00:00.000000000","2010-03-31T00:00:00.000000000","2010-04-30T00:00:00.000000000","2010-05-28T00:00:00.000000000","2010-06-30T00:00:00.000000000","2010-07-30T00:00:00.000000000","2010-08-31T00:00:00.000000000","2010-09-30T00:00:00.000000000","2010-10-29T00:00:00.000000000","2010-11-30T00:00:00.000000000","2010-12-31T00:00:00.000000000","2011-01-31T00:00:00.000000000","2011-02-28T00:00:00.000000000","2011-03-31T00:00:00.000000000","2011-04-29T00:00:00.000000000","2011-05-31T00:00:00.000000000","2011-06-30T00:00:00.000000000","2011-07-29T00:00:00.000000000","2011-08-31T00:00:00.000000000","2011-09-30T00:00:00.000000000","2011-10-31T00:00:00.000000000","2011-11-30T00:00:00.000000000","2011-12-30T00:00:00.000000000","2012-01-31T00:00:00.000000000","2012-02-29T00:00:00.000000000","2012-03-30T00:00:00.000000000","2012-04-30T00:00:00.000000000","2012-05-31T00:00:00.000000000","2012-06-29T00:00:00.000000000","2012-07-31T00:00:00.000000000","2012-08-31T00:00:00.000000000","2012-09-28T00:00:00.000000000","2012-10-31T00:00:00.000000000","2012-11-30T00:00:00.000000000","2012-12-31T00:00:00.000000000","2013-01-31T00:00:00.000000000","2013-02-28T00:00:00.000000000","2013-03-28T00:00:00.000000000","2013-04-30T00:00:00.000000000","2013-05-31T00:00:00.000000000","2013-06-28T00:00:00.000000000","2013-07-31T00:00:00.000000000","2013-08-30T00:00:00.000000000","2013-09-30T00:00:00.000000000","2013-10-31T00:00:00.000000000","2013-11-29T00:00:00.000000000","2013-12-31T00:00:00.000000000","2014-01-31T00:00:00.000000000","2014-02-28T00:00:00.000000000","2014-03-31T00:00:00.000000000","2014-04-30T00:00:00.000000000","2014-05-30T00:00:00.000000000","2014-06-30T00:00:00.000000000","2014-07-31T00:00:00.000000000","2014-08-29T00:00:00.000000000","2014-09-30T00:00:00.000000000","2014-10-31T00:00:00.000000000","2014-11-28T00:00:00.000000000","2014-12-31T00:00:00.000000000","2015-01-30T00:00:00.000000000","2015-02-27T00:00:00.000000000","2015-03-31T00:00:00.000000000","2015-04-30T00:00:00.000000000","2015-05-29T00:00:00.000000000","2015-06-30T00:00:00.000000000","2015-07-31T00:00:00.000000000","2015-08-31T00:00:00.000000000","2015-09-30T00:00:00.000000000","2015-10-30T00:00:00.000000000","2015-11-30T00:00:00.000000000","2015-12-31T00:00:00.000000000","2016-01-29T00:00:00.000000000","2016-02-29T00:00:00.000000000","2016-03-31T00:00:00.000000000","2016-04-29T00:00:00.000000000","2016-05-31T00:00:00.000000000","2016-06-30T00:00:00.000000000","2016-07-29T00:00:00.000000000","2016-08-31T00:00:00.000000000","2016-09-30T00:00:00.000000000","2016-10-31T00:00:00.000000000","2016-11-30T00:00:00.000000000","2016-12-30T00:00:00.000000000","2017-01-31T00:00:00.000000000","2017-02-28T00:00:00.000000000","2017-03-31T00:00:00.000000000","2017-04-28T00:00:00.000000000","2017-05-31T00:00:00.000000000","2017-06-30T00:00:00.000000000","2017-07-31T00:00:00.000000000","2017-08-31T00:00:00.000000000","2017-09-29T00:00:00.000000000","2017-10-31T00:00:00.000000000","2017-11-30T00:00:00.000000000","2017-12-29T00:00:00.000000000","2018-01-31T00:00:00.000000000","2018-02-28T00:00:00.000000000","2018-03-29T00:00:00.000000000","2018-04-30T00:00:00.000000000","2018-05-31T00:00:00.000000000","2018-06-29T00:00:00.000000000","2018-07-31T00:00:00.000000000","2018-08-31T00:00:00.000000000","2018-09-28T00:00:00.000000000","2018-10-31T00:00:00.000000000","2018-11-30T00:00:00.000000000","2018-12-31T00:00:00.000000000","2019-01-31T00:00:00.000000000","2019-02-28T00:00:00.000000000","2019-03-29T00:00:00.000000000","2019-04-30T00:00:00.000000000","2019-05-31T00:00:00.000000000","2019-06-28T00:00:00.000000000","2019-07-31T00:00:00.000000000","2019-08-30T00:00:00.000000000","2019-09-30T00:00:00.000000000","2019-10-31T00:00:00.000000000","2019-11-29T00:00:00.000000000","2019-12-31T00:00:00.000000000","2020-01-31T00:00:00.000000000","2020-02-28T00:00:00.000000000","2020-03-31T00:00:00.000000000","2020-04-30T00:00:00.000000000","2020-05-29T00:00:00.000000000","2020-06-30T00:00:00.000000000","2020-07-31T00:00:00.000000000","2020-08-31T00:00:00.000000000","2020-09-30T00:00:00.000000000","2020-10-30T00:00:00.000000000","2020-11-30T00:00:00.000000000","2020-12-31T00:00:00.000000000","2021-01-29T00:00:00.000000000","2021-02-26T00:00:00.000000000","2021-03-31T00:00:00.000000000","2021-04-30T00:00:00.000000000","2021-05-28T00:00:00.000000000","2021-06-30T00:00:00.000000000","2021-07-30T00:00:00.000000000","2021-08-31T00:00:00.000000000","2021-09-30T00:00:00.000000000","2021-10-29T00:00:00.000000000","2021-11-30T00:00:00.000000000","2021-12-31T00:00:00.000000000","2022-01-31T00:00:00.000000000","2022-02-28T00:00:00.000000000","2022-03-31T00:00:00.000000000","2022-04-29T00:00:00.000000000","2022-05-31T00:00:00.000000000","2022-06-30T00:00:00.000000000","2022-07-29T00:00:00.000000000","2022-08-31T00:00:00.000000000","2022-09-30T00:00:00.000000000","2022-10-31T00:00:00.000000000","2022-11-30T00:00:00.000000000","2022-12-30T00:00:00.000000000","2023-01-31T00:00:00.000000000","2023-02-28T00:00:00.000000000","2023-03-31T00:00:00.000000000","2023-04-28T00:00:00.000000000","2023-05-31T00:00:00.000000000","2023-06-30T00:00:00.000000000","2023-07-31T00:00:00.000000000","2023-08-31T00:00:00.000000000","2023-09-29T00:00:00.000000000","2023-10-31T00:00:00.000000000","2023-11-30T00:00:00.000000000","2023-12-29T00:00:00.000000000","2024-01-31T00:00:00.000000000","2024-02-29T00:00:00.000000000","2024-03-28T00:00:00.000000000","2024-04-30T00:00:00.000000000","2024-05-31T00:00:00.000000000","2024-06-28T00:00:00.000000000","2024-07-31T00:00:00.000000000","2024-08-30T00:00:00.000000000","2024-09-30T00:00:00.000000000","2024-10-31T00:00:00.000000000","2024-11-29T00:00:00.000000000","2024-12-31T00:00:00.000000000","2025-01-31T00:00:00.000000000","2025-02-28T00:00:00.000000000","2025-03-31T00:00:00.000000000","2025-04-30T00:00:00.000000000","2025-05-30T00:00:00.000000000","2025-06-30T00:00:00.000000000","2025-07-31T00:00:00.000000000","2025-08-29T00:00:00.000000000","2025-09-30T00:00:00.000000000","2025-10-31T00:00:00.000000000","2025-11-28T00:00:00.000000000","2025-12-31T00:00:00.000000000","2026-01-30T00:00:00.000000000","2026-02-27T00:00:00.000000000","2026-03-31T00:00:00.000000000","2026-04-30T00:00:00.000000000","2026-05-29T00:00:00.000000000","2026-06-30T00:00:00.000000000","2026-07-31T00:00:00.000000000","2026-08-31T00:00:00.000000000","2026-09-30T00:00:00.000000000","2026-10-30T00:00:00.000000000","2026-11-20T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"w\u002fUoXI8CSUAAAAAAAOBIQIXrUbgexUhAPQrXo3AdSUCuR+F6FO5IQB+F61G4PklAj8L1KFwvSUAUrkfhetRIQMP1KFyPIklASOF6FK6HSEAAAAAAAABJQPYoXI\u002fC1UhAMzMzMzPzSEAK16NwPQpJQPYoXI\u002fCtUhA7FG4HoXrSEBxPQrXo9BJQHsUrkfhOklA4XoUrkcBSUBxPQrXo3BJQClcj8L1yEhACtejcD3KSEBmZmZmZgZJQK5H4XoUDklAZmZmZmbmSEDsUbgehetIQGZmZmZmxkhAAAAAAADgSEDXo3A9CvdIQDMzMzMzc0hAw\u002fUoXI8CSUBxPQrXo\u002fBIQOF6FK5HwUhAUrgehevxSEAfhetRuN5IQIXrUbgepUhAKVyPwvXISEDsUbgehctIQK5H4XoUzkhAXI\u002fC9SjcSEC4HoXrUfhIQIXrUbge5UhAPQrXo3DdSEA9CtejcN1IQHE9CtejMElAj8L1KFwPSUDD9ShcjwJJQD0K16Nw\u002fUhAmpmZmZkZSUCkcD0K1yNJQOxRuB6Fq0hAAAAAAABASUAAAAAAAGBIQPYoXI\u002fCNUhAMzMzMzOzSUBmZmZmZuZIQJqZmZmZ2UhAZmZmZmYGSUCkcD0K10NJQDMzMzMz80hAFK5H4XrUSEC4HoXrUXhJQMP1KFyP4khAw\u002fUoXI\u002fiSECPwvUoXO9IQM3MzMzM7EhAKVyPwvUISUCuR+F6FG5JQClcj8L16EhAMzMzMzPzSECamZmZmRlJQGZmZmZmBklAXI\u002fC9SjcSEA9CtejcN1IQNejcD0K90hAmpmZmZn5SEAzMzMzM\u002fNIQHE9Ctej8EhAPQrXo3D9SECkcD0K1yNJQLgehetR2EhAZmZmZmYGSUDD9ShcjyJJQFyPwvUo\u002fEhAZmZmZmYGSUDXo3A9CvdIQArXo3A9ykhAZmZmZmYGSUAK16NwPQpJQM3MzMzMLElAAAAAAADgSECamZmZmdlIQB+F61G4nkhAexSuR+HaSEA9CtejcN1IQJqZmZmZ2UhAhetRuB7lSEA9CtejcB1JQKRwPQrX40hAH4XrUbj+SEBmZmZmZkZJQJqZmZmZ2UhAZmZmZmbmSEBSuB6F69FIQFK4HoXrMUlAuB6F61HYSEDhehSuR+FIQGZmZmZm5khAUrgehevxSEAAAAAAACBJQArXo3A96khAUrgehevxSEAUrkfhejRJQM3MzMzM7EhAzczMzMwsSUCPwvUoXO9IQClcj8L16EhA7FG4HoXrSECPwvUoXO9IQFK4HoXr8UhA16NwPQr3SEDNzMzMzAxJQHsUrkfh+khACtejcD0KSUCkcD0K1wNJQKRwPQrXA0lAZmZmZmYmSUCPwvUoXO9IQI\u002fC9Shc70hA7FG4HoXLSECamZmZmRlJQOF6FK5H4UhAUrgehevxSECPwvUoXA9JQB+F61G4\u002fkhASOF6FK4HSUApXI\u002fC9QhJQFK4HoXrMUlASOF6FK4HSUCPwvUoXA9JQAAAAAAAAElAhetRuB4FSUDXo3A9ChdJQFK4HoXr8UhAzczMzMysSEAzMzMzMxNJQMP1KFyPwkhAPQrXo3D9SEBmZmZmZgZJQM3MzMzMzEhAexSuR+H6SEBI4XoUridJQEjhehSup0hA7FG4HoWrSEAK16NwPepIQEjhehSuB0lA16NwPQr3SEC4HoXrUThJQHsUrkfhGklAH4XrUbjeSEDXo3A9CjdJQB+F61G4\u002fkhA9ihcj8L1SEDsUbgehQtJQDMzMzMz00hASOF6FK6HSEAfhetRuB5JQKRwPQrX40hACtejcD0KSUAUrkfhevRIQOF6FK5H4UhAcT0K16MQSUCamZmZmdlIQFyPwvUo\u002fEhAcT0K16OQSEBSuB6F6\u002fFIQArXo3A9SklAUrgeheuxSEBmZmZmZsZIQFK4HoXrsUhAUrgehesxSUAK16NwPcpIQNejcD0KN0lAZmZmZmYGSUC4HoXrUfhIQAAAAAAAAElA7FG4HoVLSUB7FK5H4RpJQPYoXI\u002fCFUlAhetRuB7lSEA9CtejcP1IQEjhehSu50hAUrgehevRSEAAAAAAAABJQB+F61G4\u002fkhAzczMzMzsSEC4HoXrUfhIQKRwPQrXI0lAUrgehesxSUAzMzMzMxNJQOxRuB6Fq0hAFK5H4Xr0SEDD9ShcjwJJQClcj8L16EhASOF6FK4HSUCPwvUoXC9JQDMzMzMzE0lA4XoUrkdBSUBcj8L1KBxJQHsUrkfhukhAMzMzMzPzSECF61G4HgVJQKRwPQrXA0lACtejcD0KSUD2KFyPwvVIQHsUrkfhGklA16NwPQr3SECPwvUoXO9IQFK4HoXr8UhApHA9CtcDSUD2KFyPwhVJQBSuR+F6FElAAAAAAAAgSUDhehSuRwFJQClcj8L1CElAPQrXo3DdSEAfhetRuF5JQMP1KFyPIklASOF6FK4HSUAfhetRuD5JQM3MzMzMLElApHA9CtcDSUDsUbgehQtJQJqZmZmZuUhAPQrXo3BdSEA="},"type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"shapes":[{"line":{"color":"#68798b","dash":"dot"},"type":"line","x0":0,"x1":1,"xref":"x domain","y0":50,"y1":50,"yref":"y"}],"yaxis":{"range":[0,100],"title":{"text":"Peso (%)"},"type":"linear"},"margin":{"l":58,"r":16,"t":55,"b":100},"legend":{"orientation":"h","x":0,"y":-0.29,"yanchor":"top"},"title":{"text":"SPY \u00b7 peso effettivo a fine mese"},"height":370,"xaxis":{"title":{}},"hovermode":"x unified"},                        {"editable": false, "displayModeBar": false, "responsive": true}                    )                };            </script>        </div>
+</div>
+</div>
+<p>I grafici mostrano soltanto l’ultima seduta disponibile di ogni mese. Il peso a fine seduta può differire dal 50% anche nella strategia giornaliera, perché il ripristino avviene <strong>prima</strong> della variazione. Per confrontare le regole nella pratica, servono anche turnover e costi; il maggior CAGR nel grafico non identifica la regola migliore per il futuro.</p>
+</section>
+<section id="sec-portafoglio-rischio" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="sec-portafoglio-rischio"><span class="header-section-number">3.4</span> 4. Il rischio: entra la covarianza</h2>
+<section id="volatilità-unesposizione-ai-movimenti-comuni" class="level3" data-number="3.4.1">
+<h3 data-number="3.4.1" class="anchored" data-anchor-id="volatilità-unesposizione-ai-movimenti-comuni"><span class="header-section-number">3.4.1</span> Volatilità: un’esposizione ai movimenti comuni</h3>
+<p>Per pesi fissati prima del periodo e matrice di covarianza <span class="math inline">\(\Sigma\)</span>, il rischio nel modello media–varianza di <a href="https://doi.org/10.1111/j.1540-6261.1952.tb01525.x">Markowitz</a> è:</p>
+<p><span class="math display">\[
+\sigma_p = \sqrt{w^\top \Sigma w}.
+\]</span></p>
+<p>Con due asset si vedono distintamente i due rischi individuali e il <strong>termine incrociato</strong> della covarianza:</p>
+<p><span class="math display">\[
+\sigma_p^2=w_A^2\sigma_A^2+w_B^2\sigma_B^2+
+             2w_Aw_B\sigma_A\sigma_B\rho_{AB}.
+\]</span></p>
+<ul>
+<li>Con <span class="math inline">\(\rho=+1\)</span> e pesi non negativi, la volatilità <strong>coincide</strong> con la media ponderata delle volatilità. È un caso limite, non la regola.</li>
+<li>Con <span class="math inline">\(\rho=0\)</span>, il termine incrociato sparisce ma i pesi e le volatilità compaiono <strong>al quadrato</strong>: non si prende la media delle deviazioni standard.</li>
+<li>Con <span class="math inline">\(\rho&lt;0\)</span>, il termine incrociato riduce ulteriormente la varianza. In teoria, con correlazione −1 e contributi <span class="math inline">\(w_A\sigma_A=w_B\sigma_B\)</span>, la volatilità si annulla. Non è un portafoglio privo di rischio nella pratica: la relazione può cambiare.</li>
+</ul>
+<p>Usiamo <span class="math inline">\(\Sigma_a=252\Sigma_d\)</span> come annualizzazione convenzionale, non come varianza esatta del rendimento composto di un anno. La regola della radice del tempo per una somma richiede varianze stabili e autocovarianze nulle. Con pesi che variano, per descrivere lo storico calcoliamo la deviazione standard <strong>della serie effettiva di portafoglio</strong>. La covarianza con i soli pesi di oggi serve invece a valutare quelle esposizioni, date le ipotesi sul futuro.</p>
+</section>
+<section id="python-stessi-pesi-finestre-diverse" class="level3" data-number="3.4.2">
+<h3 data-number="3.4.2" class="anchored" data-anchor-id="python-stessi-pesi-finestre-diverse"><span class="header-section-number">3.4.2</span> Python: stessi pesi, finestre diverse</h3>
+<p>Misuriamo un 50/50 <strong>a pesi fissi</strong> sulle sedute comuni: equivale alla regola con ripristino giornaliero, prima dei costi. Confrontiamo l’intero campione e la finestra di 756 sedute del paper. Le finestre sono annidate: il confronto è descrittivo, non un test causale. Nel confronto cambiano sia la correlazione sia le volatilità individuali.</p>
+<div id="59763e18" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>windows <span class="op">=</span> {<span class="st">"Intero storico"</span>: r, <span class="st">"Ultime 756 sedute"</span>: r.loc[<span class="st">"2023-11-16"</span>:<span class="st">"2026-11-20"</span>]}</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">len</span>(windows[<span class="st">"Ultime 756 sedute"</span>]) <span class="op">==</span> <span class="dv">756</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>summary, attribution <span class="op">=</span> {}, {}</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> go.Figure()</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">101</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>W <span class="op">=</span> np.column_stack([grid,<span class="dv">1</span><span class="op">-</span>grid])</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (label, sample),color <span class="kw">in</span> <span class="bu">zip</span>(windows.items(),[<span class="st">"#225e9b"</span>,<span class="st">"#a83638"</span>]):</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    vol, cov, diagonal, cross, rc <span class="op">=</span> variance_attribution(sample,w)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    portfolio_var <span class="op">=</span> <span class="bu">float</span>(w<span class="op">@</span>cov<span class="op">@</span>w)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    marginal_vol <span class="op">=</span> np.sqrt(np.diag(cov))</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    summary[label] <span class="op">=</span> {<span class="st">"Sedute"</span>:<span class="bu">len</span>(sample), <span class="st">"Pearson SPY/TLT"</span>:sample.corr().iloc[<span class="dv">0</span>,<span class="dv">1</span>],</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Media vol. individuali (%)"</span>:<span class="dv">100</span><span class="op">*</span>(w<span class="op">@</span>marginal_vol),</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Volatilità portafoglio (%)"</span>:<span class="dv">100</span><span class="op">*</span>vol,</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Termine incrociato (pp²)"</span>:<span class="dv">10000</span><span class="op">*</span>cross}</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    attribution[label] <span class="op">=</span> pd.Series({<span class="st">"Rischio SPY (pp)"</span>:<span class="dv">100</span><span class="op">*</span>rc[<span class="st">"SPY"</span>],</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>                                    <span class="st">"Rischio TLT (pp)"</span>:<span class="dv">100</span><span class="op">*</span>rc[<span class="st">"TLT"</span>],</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>                                    <span class="st">"Rischio totale (pp)"</span>:<span class="dv">100</span><span class="op">*</span>vol})</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    np.testing.assert_allclose(diagonal.<span class="bu">sum</span>()<span class="op">+</span>cross,portfolio_var,atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    mix <span class="op">=</span> np.sqrt(np.maximum(np.einsum(<span class="st">"ij,jk,ik-&gt;i"</span>,W,cov.to_numpy(),W),<span class="dv">0</span>))</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    fig.add_scatter(x<span class="op">=</span><span class="dv">100</span><span class="op">*</span>grid,y<span class="op">=</span><span class="dv">100</span><span class="op">*</span>mix,name<span class="op">=</span>label,mode<span class="op">=</span><span class="st">"lines"</span>,line<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span>color,width<span class="op">=</span><span class="dv">2</span>))</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    fig.add_scatter(x<span class="op">=</span>[<span class="dv">50</span>],y<span class="op">=</span>[<span class="dv">100</span><span class="op">*</span>vol],name<span class="op">=</span>label<span class="op">+</span><span class="st">" · 50/50"</span>,mode<span class="op">=</span><span class="st">"markers"</span>,</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>                    showlegend<span class="op">=</span><span class="va">False</span>,marker<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span>color,size<span class="op">=</span><span class="dv">9</span>))</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>comparison <span class="op">=</span> pd.DataFrame(summary).T</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>table(comparison,<span class="st">"Confronto fra media delle volatilità e volatilità di portafoglio"</span>)</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="bu">long</span> <span class="op">=</span> comparison.loc[<span class="st">"Intero storico"</span>]</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>recent <span class="op">=</span> comparison.loc[<span class="st">"Ultime 756 sedute"</span>]</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>display(Markdown(</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"**Il 50/50 nello storico:** volatilità annualizzata **</span><span class="sc">{</span><span class="bu">long</span>[<span class="st">'Volatilità portafoglio (%)'</span>]<span class="sc">:.2f}</span><span class="ss">%**, "</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"contro **</span><span class="sc">{</span><span class="bu">long</span>[<span class="st">'Media vol. individuali (%)'</span>]<span class="sc">:.2f}</span><span class="ss">%** se facessimo la media delle volatilità. "</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"Nelle 756 sedute la correlazione passa da </span><span class="sc">{</span><span class="bu">long</span>[<span class="st">'Pearson SPY/TLT'</span>]<span class="sc">:+.3f}</span><span class="ss"> a "</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"</span><span class="sc">{</span>recent[<span class="st">'Pearson SPY/TLT'</span>]<span class="sc">:+.3f}</span><span class="ss"> e il termine incrociato cambia segno, "</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">"ma le volatilità individuali sono più basse: la volatilità totale rimane vicina."</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>show(fig, <span class="st">"Volatilità dei mix SPY–TLT"</span>, <span class="st">"Volatilità ann. (%)"</span>, x_title<span class="op">=</span><span class="st">"Peso di SPY (%)"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Confronto fra media delle volatilità e volatilità di portafoglio">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Sedute</th>
+<th data-quarto-table-cell-role="th">Pearson SPY/TLT</th>
+<th data-quarto-table-cell-role="th">Media vol. individuali (%)</th>
+<th data-quarto-table-cell-role="th">Volatilità portafoglio (%)</th>
+<th data-quarto-table-cell-role="th">Termine incrociato (pp²)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Intero storico</th>
+<td>4902.0000</td>
+<td>-0.3053</td>
+<td>17.4075</td>
+<td>10.4249</td>
+<td>-45.4520</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Ultime 756 sedute</th>
+<td>756.0000</td>
+<td>0.1050</td>
+<td>14.0869</td>
+<td>10.5227</td>
+<td>10.2929</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell-output cell-output-display cell-output-markdown">
+<p><strong>Il 50/50 nello storico:</strong> volatilità annualizzata <strong>10.42%</strong>, contro <strong>17.41%</strong> se facessimo la media delle volatilità. Nelle 756 sedute la correlazione passa da -0.305 a +0.105 e il termine incrociato cambia segno, ma le volatilità individuali sono più basse: la volatilità totale rimane vicina.</p>
+</div>
+<div class="cell-output cell-output-display">
+<div style="height:370px; width:100%;">                            <div id="732e3cae-2d40-47be-81fc-f7a9f144184b" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("732e3cae-2d40-47be-81fc-f7a9f144184b")) {                    Plotly.newPlot(                        "732e3cae-2d40-47be-81fc-f7a9f144184b",                        [{"line":{"color":"#225e9b","width":2},"mode":"lines","name":"Intero storico","x":{"dtype":"f8","bdata":"AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRAAAAAAAAAGEABAAAAAAAcQAAAAAAAACBAAAAAAAAAIkAAAAAAAAAkQAAAAAAAACZAAAAAAAAAKEAAAAAAAAAqQAEAAAAAACxAAAAAAAAALkAAAAAAAAAwQAAAAAAAADFAAAAAAAAAMkAAAAAAAAAzQAAAAAAAADRAAAAAAAAANUAAAAAAAAA2QAAAAAAAADdAAAAAAAAAOEAAAAAAAAA5QAAAAAAAADpAAAAAAAAAO0ABAAAAAAA8QP\u002f\u002f\u002f\u002f\u002f\u002f\u002fzxAAAAAAAAAPkAAAAAAAAA\u002fQAAAAAAAAEBAAAAAAACAQEAAAAAAAABBQAAAAAAAgEFAAAAAAAAAQkAAAAAAAIBCQAAAAAAAAENAAAAAAACAQ0AAAAAAAABEQAAAAAAAgERAAAAAAAAARUAAAAAAAIBFQAAAAAAAAEZAAAAAAACARkAAAAAAAABHQAAAAAAAgEdAAAAAAAAASEAAAAAAAIBIQAAAAAAAAElAAAAAAACASUAAAAAAAABKQAAAAAAAgEpAAAAAAAAAS0ABAAAAAIBLQAEAAAAAAExAAQAAAACATED\u002f\u002f\u002f\u002f\u002f\u002f\u002f9MQAAAAAAAgE1AAAAAAAAATkAAAAAAAIBOQAAAAAAAAE9AAAAAAACAT0AAAAAAAABQQAAAAAAAQFBAAAAAAACAUEAAAAAAAMBQQAAAAAAAAFFAAAAAAABAUUAAAAAAAIBRQAAAAAAAwFFAAAAAAAAAUkAAAAAAAEBSQAAAAAAAgFJAAAAAAADAUkAAAAAAAABTQAAAAAAAQFNAAAAAAACAU0AAAAAAAMBTQAAAAAAAAFRAAAAAAABAVEAAAAAAAIBUQAAAAAAAwFRAAAAAAAAAVUAAAAAAAEBVQAAAAAAAgFVAAAAAAADAVUAAAAAAAABWQAAAAAAAQFZAAAAAAACAVkAAAAAAAMBWQAAAAAAAAFdAAAAAAABAV0AAAAAAAIBXQAAAAAAAwFdAAAAAAAAAWEAAAAAAAEBYQAAAAAAAgFhAAAAAAADAWEAAAAAAAABZQA=="},"y":{"dtype":"f8","bdata":"RkZ+bY88LkAwOosV+dAtQG\u002fmfOCgZi1A2BRZe5T9LEA8OEEw4pUsQBEiKuuYLyxABP86PsjKK0BulrllgGcrQKNJZkvSBStAhp8mic+lKkBHU9lqikcqQMz1Ku8V6ylA7lE+x4WQKUBcDPhU7jcpQAySuadk4ShADIZUd\u002f6MKECwu\u002f0c0jooQC2qBYr26idAxXYcPIOdJ0CKh+kukFInQJ1hwso1CidAmrtS0IzEJkCJehBBroEmQMQLYkSzQSZA9mxsCbUEJkAPSZClzMolQNvNsu8SlCVAx\u002f6GWKBgJUB31CbAjDAlQMizZ0nvAyVAdLhyK97aJEAov0WCbrUkQLid3B60kyRAzf7YV8F1JECiRZHbplskQNcseoRzRSRAECjiMDQzJEDT6O+e8yQkQJwyxk26GiRA+WWWZI4UJEB9bEmgcxIkQDQrPUhrFCRAVxZlKnQaJEAbI+meiiQkQHqfKZOoMiRAjgPbm8VEJEDXGr0N11okQCYjRxzQdCRAiHiA\u002faGSJEAcUCQSPLQkQIx8HxGM2SRAXT5xNX4CJUCbLXtt\u002fS4lQONY14rzXiVATnLdcUmSJUBCxBZI58glQFET+6C0AiZA7\u002fdsqJg\u002fJkDqLIlKen8mQIWVeFhAwiZA0FoPqtEHJ0AtuBs8FVAnQKJlXEvymidAmcAobFDoJ0BazeOeFzgoQHkCX2EwiihAC7VavYPeKEDeN1hU+zQpQKmj9WiBjSlAdCIN5gDoKUCk1dFjZUQqQMdXIyuboipAhL9ON48CK0DbK3E2L2QrQMd\u002frIhpxytARj5bPi0sLECbmGwVapIsQKPZDXYQ+ixASYLCbhFjLUA1uQiwXs0tQAkvpIfqOC5A1lKm26elLkD6rEclihMvQFtzo2uFgi9AuOljPo7yL0DM8DXYzDEwQDTWQ6nOajBAXwYXl0ekMEDlESzgMt4wQMj9OvqLGDFAdg\u002fCj05TMUB61aJ9do4xQDey0tD\u002fyTFAWM4fxOYFMkCRBwu+J0IyQAgst06\u002ffjJA95ntLaq7MkAULDg55fgyQMA0EHJtNjNAMisi\u002fD90M0C9lKUbWrIzQA=="},"type":"scatter"},{"marker":{"color":"#225e9b","size":9},"mode":"markers","name":"Intero storico \u00b7 50\u002f50","showlegend":false,"x":[50],"y":[10.424896750539368],"type":"scatter"},{"line":{"color":"#a83638","width":2},"mode":"lines","name":"Ultime 756 sedute","x":{"dtype":"f8","bdata":"AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRAAAAAAAAAGEABAAAAAAAcQAAAAAAAACBAAAAAAAAAIkAAAAAAAAAkQAAAAAAAACZAAAAAAAAAKEAAAAAAAAAqQAEAAAAAACxAAAAAAAAALkAAAAAAAAAwQAAAAAAAADFAAAAAAAAAMkAAAAAAAAAzQAAAAAAAADRAAAAAAAAANUAAAAAAAAA2QAAAAAAAADdAAAAAAAAAOEAAAAAAAAA5QAAAAAAAADpAAAAAAAAAO0ABAAAAAAA8QP\u002f\u002f\u002f\u002f\u002f\u002f\u002fzxAAAAAAAAAPkAAAAAAAAA\u002fQAAAAAAAAEBAAAAAAACAQEAAAAAAAABBQAAAAAAAgEFAAAAAAAAAQkAAAAAAAIBCQAAAAAAAAENAAAAAAACAQ0AAAAAAAABEQAAAAAAAgERAAAAAAAAARUAAAAAAAIBFQAAAAAAAAEZAAAAAAACARkAAAAAAAABHQAAAAAAAgEdAAAAAAAAASEAAAAAAAIBIQAAAAAAAAElAAAAAAACASUAAAAAAAABKQAAAAAAAgEpAAAAAAAAAS0ABAAAAAIBLQAEAAAAAAExAAQAAAACATED\u002f\u002f\u002f\u002f\u002f\u002f\u002f9MQAAAAAAAgE1AAAAAAAAATkAAAAAAAIBOQAAAAAAAAE9AAAAAAACAT0AAAAAAAABQQAAAAAAAQFBAAAAAAACAUEAAAAAAAMBQQAAAAAAAAFFAAAAAAABAUUAAAAAAAIBRQAAAAAAAwFFAAAAAAAAAUkAAAAAAAEBSQAAAAAAAgFJAAAAAAADAUkAAAAAAAABTQAAAAAAAQFNAAAAAAACAU0AAAAAAAMBTQAAAAAAAAFRAAAAAAABAVEAAAAAAAIBUQAAAAAAAwFRAAAAAAAAAVUAAAAAAAEBVQAAAAAAAgFVAAAAAAADAVUAAAAAAAABWQAAAAAAAQFZAAAAAAACAVkAAAAAAAMBWQAAAAAAAAFdAAAAAAABAV0AAAAAAAIBXQAAAAAAAwFdAAAAAAAAAWEAAAAAAAEBYQAAAAAAAgFhAAAAAAADAWEAAAAAAAABZQA=="},"y":{"dtype":"f8","bdata":"Feygc4MOKUAhOAO6R9coQBnzqO4PoShAS+rJ1OJrKECSgytJxzcoQFOwN0DEBChAkZ\u002fWw+DSJ0C5pwjxI6InQA0rPvWUcidA85RrCztEJ0D0+9d4HRcnQEZ0pYlD6yZAX7ISjbTAJkDvQ3bRd5cmQLJf9J+UbyZAABnxNxJJJkCGoUHK9yMmQC4wIHRMACZAlx3nORfeJUAMyZgBX70lQEbhOo0qniVAQbUMdYCAJUDXNqEhZ2QlQABU5sXkSSVAXTckWf8wJUAx1v+QvBklQC7rjNshBCVAcBN8WTTwJED1MHLY+N0kQIF0ls1zzSRAu31kUKm+JEBY1c8VnbEkQPOhxWtSpiRAUdoYNcycJEAMYOTlDJUkQFpebYAWjyRAzASPkuqKJEBkQ7cziogkQCGSegP2hyRADRPDKC6JJEDfip1RMowkQPTLpLMBkSRA6ksKDZuXJEBYvzim\u002fJ8kQI\u002fLC1QkqiRAvS2Weg+2JEAEKW4Qu8MkQKKqdqIj0yRAr2EaWEXkJED9C+33G\u002fckQHF2puyiCyVAWCZqStUhJUDkUU7UrTklQMW3FAInUyVAaAQIBjtuJUDSw\u002fDS44olQLBbFSIbqSVAkiw5edrIJUBPvY8wG+olQKqxmXjWDCZAVT\u002fiXwUxJkD305TYoFYmQBmm472hfSZAKfQ42QCmJkCvuy3nts8mQE6yQZy8+iZAfj9RqQonJ0BJHce\u002fmVQnQAEeiJVigydA+VqY6F2zJ0B6w3mChOQnQGKjRDvPFihAQEV7\u002fDZKKEBcTZrDtH4oQOrRZ6RBtChA5IkDy9bqKECNsLp9bSIpQM9woh7\u002fWilAxtL7LIWUKUDkP2RG+c4pQFPB1SdVCipA\u002fCB6rpJGKkDkEVTYq4MqQH95wcSawSpAGuLZtFkAK0AJCKwL4z8rQHZYXU4xgCtA8houJD\u002fBK0Bx3mRWBwMsQGWgI9CERSxAjwEpnrKILEB4uH\u002fui8wsQABOHhAMES1Augx5ci5WLUCv6Qel7pstQK4KwlZI4i1ARm6QVTcpLkDKGbmNt3AuQOITRAnFuC5AzlVb71sBL0BzwqaDeEovQA=="},"type":"scatter"},{"marker":{"color":"#a83638","size":9},"mode":"markers","name":"Ultime 756 sedute \u00b7 50\u002f50","showlegend":false,"x":[50],"y":[10.52272738964095],"type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"margin":{"l":58,"r":16,"t":55,"b":100},"yaxis":{"title":{"text":"Volatilit\u00e0 ann. (%)"},"type":"linear"},"legend":{"orientation":"h","x":0,"y":-0.29,"yanchor":"top"},"title":{"text":"Volatilit\u00e0 dei mix SPY\u2013TLT"},"height":370,"xaxis":{"title":{"text":"Peso di SPY (%)"}},"hovermode":"x unified"},                        {"editable": false, "displayModeBar": false, "responsive": true}                    )                };            </script>        </div>
+</div>
+</div>
+<p>Il punto 50/50 sul grafico rispecchia la tabella. Agli estremi si ritrova la volatilità di un singolo ETF. Il fatto che le curve differiscano indica <strong>sensibilità alla finestra</strong>, non che una delle due predica le perdite future. Il loro minimo storico non è una strategia testata fuori campione.</p>
+</section>
+<section id="perché-50-del-capitale-non-significa-50-del-rischio" class="level3" data-number="3.4.3">
+<h3 data-number="3.4.3" class="anchored" data-anchor-id="perché-50-del-capitale-non-significa-50-del-rischio"><span class="header-section-number">3.4.3</span> Perché 50% del capitale non significa 50% del rischio</h3>
+<p>Una volta calcolata la volatilità con tutte le covarianze, possiamo ripartirla con i contributi di Euler:</p>
+<p><span class="math display">\[
+RC_i=w_i\frac{(\Sigma_a w)_i}{\sigma_p},
+\qquad
+\sum_i RC_i=\sigma_p .
+\]</span></p>
+<p><span class="math inline">\((\Sigma_a w)_i\)</span> è la covarianza tra l’asset e il portafoglio, nella convenzione annualizzata. La somma dei contributi dà la volatilità perché ogni contributo include questa dipendenza: non è la somma di <span class="math inline">\(w_i\sigma_i\)</span>. Un contributo negativo indica che la posizione riduce localmente la volatilità stimata, non che sia esente da perdite. Con volatilità complessiva nulla i contributi di questa formula non sono definiti.</p>
+<div id="02aa3da2" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>table(pd.DataFrame(attribution).T, <span class="st">"Contributi alla volatilità annualizzata in punti percentuali"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>ew <span class="op">=</span> pd.Series(<span class="dv">1</span><span class="op">/</span><span class="bu">len</span>(all_r.columns), index<span class="op">=</span>all_r.columns)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>vol_ew, _, _, _, rc_ew <span class="op">=</span> variance_attribution(all_r, ew)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>rank <span class="op">=</span> pd.DataFrame({<span class="st">"Peso capitale (%)"</span>:<span class="dv">100</span><span class="op">*</span>ew,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"Contributo vol. (pp)"</span>:<span class="dv">100</span><span class="op">*</span>rc_ew,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"Quota rischio (%)"</span>:<span class="dv">100</span><span class="op">*</span>rc_ew<span class="op">/</span>vol_ew})</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>table(rank.sort_values(<span class="st">"Quota rischio (%)"</span>,ascending<span class="op">=</span><span class="va">False</span>),</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Portafoglio equiponderato sui 15 ETF: capitale e rischio"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Contributi alla volatilità annualizzata in punti percentuali">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Rischio SPY (pp)</th>
+<th data-quarto-table-cell-role="th">Rischio TLT (pp)</th>
+<th data-quarto-table-cell-role="th">Rischio totale (pp)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Intero storico</th>
+<td>7.1237</td>
+<td>3.3012</td>
+<td>10.4249</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Ultime 756 sedute</th>
+<td>6.3046</td>
+<td>4.2181</td>
+<td>10.5227</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Portafoglio equiponderato sui 15 ETF: capitale e rischio">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Peso capitale (%)</th>
+<th data-quarto-table-cell-role="th">Contributo vol. (pp)</th>
+<th data-quarto-table-cell-role="th">Quota rischio (%)</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Ticker</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">XLF</th>
+<td>6.6667</td>
+<td>1.6893</td>
+<td>12.9828</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">EEM</th>
+<td>6.6667</td>
+<td>1.6425</td>
+<td>12.6231</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">XLE</th>
+<td>6.6667</td>
+<td>1.6011</td>
+<td>12.3050</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">VNQ</th>
+<td>6.6667</td>
+<td>1.5969</td>
+<td>12.2722</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">IWM</th>
+<td>6.6667</td>
+<td>1.4828</td>
+<td>11.3953</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">EFA</th>
+<td>6.6667</td>
+<td>1.3168</td>
+<td>10.1201</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">QQQ</th>
+<td>6.6667</td>
+<td>1.2461</td>
+<td>9.5766</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SPY</th>
+<td>6.6667</td>
+<td>1.2283</td>
+<td>9.4394</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">DBC</th>
+<td>6.6667</td>
+<td>0.6965</td>
+<td>5.3526</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">HYG</th>
+<td>6.6667</td>
+<td>0.5077</td>
+<td>3.9021</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">GLD</th>
+<td>6.6667</td>
+<td>0.2936</td>
+<td>2.2563</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">BIL</th>
+<td>6.6667</td>
+<td>-0.0035</td>
+<td>-0.0271</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">SHY</th>
+<td>6.6667</td>
+<td>-0.0137</td>
+<td>-0.1052</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">IEF</th>
+<td>6.6667</td>
+<td>-0.0799</td>
+<td>-0.6143</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">TLT</th>
+<td>6.6667</td>
+<td>-0.1924</td>
+<td>-1.4787</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>Con 15 ETF, avere lo stesso peso per ticker è <strong>equiponderazione del capitale</strong>, non parità dei contributi. Per costruire il portafoglio servono anche diversificazione delle esposizioni economiche, vincoli e controlli di stabilità delle stime. Aggiungere titoli molto simili può lasciare quasi invariato il rischio comune.</p>
+</section>
+</section>
+<section id="sec-rischi-portafoglio" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="sec-rischi-portafoglio"><span class="header-section-number">3.5</span> 5. Rischi diversi rispondono a domande diverse</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Misura</th>
+<th>Domanda</th>
+<th>Limite</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Volatilità</td>
+<td>Quanto disperdono in media i rendimenti?</td>
+<td>Tratta rialzi e ribassi in modo simmetrico.</td>
+</tr>
+<tr class="even">
+<td>VaR storico 95%, 1 giorno</td>
+<td>Quale soglia di perdita lascia circa il 5% delle sedute nella coda peggiore?</td>
+<td>Non dice quanto sono gravi i superamenti; dipende dal campione.</td>
+</tr>
+<tr class="odd">
+<td>Expected Shortfall storico 95%, 1 giorno</td>
+<td>Quanto si perde in media nel peggior 5% della distribuzione empirica?</td>
+<td>Pochi eventi estremi possono spostare molto la stima.</td>
+</tr>
+<tr class="even">
+<td>Max drawdown</td>
+<td>Qual è stata la peggiore discesa da un massimo del capitale a un minimo successivo?</td>
+<td>Dipende dall’ordine delle perdite; non è il peggiore ribasso possibile.</td>
+</tr>
+</tbody>
+</table>
+<p>Per VaR ed ES costruiamo <strong>prima</strong> la perdita del portafoglio sulle stesse sedute, <span class="math inline">\(L_t=-R_{p,t}\)</span>, poi leggiamo soglia e coda. Non sommiamo VaR o ES dei singoli ETF come se le peggiori giornate coincidessero. L’ES usa massa frazionaria sul confine del 5%. Calcoliamo il drawdown sul capitale composto rispetto al suo massimo fino a quel giorno, includendo il capitale iniziale. La volatilità qui è annualizzata; VaR ed ES qui <strong>restano giornalieri</strong>. Il CAGR e il drawdown coprono lo storico intero del percorso.</p>
+<div id="0eb864de" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Mostra il codice Python</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>actual <span class="op">=</span> pd.DataFrame({label:observed_metrics(panel[label],BASE) <span class="cf">for</span> label <span class="kw">in</span> panel}).T</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>table(actual, <span class="st">"Rendimento e misure di rischio dei tre portafogli storici"</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="table-responsive" tabindex="0" role="region" aria-label="Rendimento e misure di rischio dei tre portafogli storici">
+<table class="dataframe table table-sm table-striped caption-top small">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Cumulato (%)</th>
+<th data-quarto-table-cell-role="th">CAGR (%)</th>
+<th data-quarto-table-cell-role="th">Volatilità ann. (%)</th>
+<th data-quarto-table-cell-role="th">VaR 95% 1g (%)</th>
+<th data-quarto-table-cell-role="th">ES 95% 1g (%)</th>
+<th data-quarto-table-cell-role="th">Max drawdown (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Buy and hold</th>
+<td>307.4659</td>
+<td>7.4788</td>
+<td>10.4407</td>
+<td>1.0215</td>
+<td>1.5391</td>
+<td>27.5091</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Ribilanciamento mensile</th>
+<td>274.1619</td>
+<td>7.0093</td>
+<td>10.2233</td>
+<td>0.9805</td>
+<td>1.5068</td>
+<td>28.9249</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Ribilanciamento giornaliero</th>
+<td>304.8768</td>
+<td>7.4437</td>
+<td>10.4249</td>
+<td>1.0056</td>
+<td>1.5246</td>
+<td>28.4988</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>Nel confronto storico il ribilanciamento mensile ha la minore volatilità e il minore ES giornaliero, ma il drawdown più ampio. Sono risposte a domande diverse: perdere meno nelle singole sedute di coda non impedisce una sequenza di perdite che eroda più capitale dal massimo precedente.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Nota
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Da ricordare.</strong> Fra asset si sommano i <strong>contributi al rendimento</strong>; nel tempo si moltiplicano i <strong>fattori di crescita</strong>; per il rischio si usa la <strong>distribuzione congiunta</strong>, non una media delle misure dei singoli. La regola dei pesi determina quale serie di portafoglio stai misurando.</p>
+</div>
+</div>
+<p><strong>Verifica con il Parquet.</strong> Nel grafico, prova a leggere i due estremi della curva e il punto 50/50. Perché la differenza tra volatilità ponderata e volatilità effettiva non è attribuibile ai soli pesi? Nella tabella a 15 ETF, quali posizioni contribuiscono di più o di meno al rischio pur avendo la stessa quota di capitale? Per approfondire la dipendenza non lineare, torna alle <a href="../capitoli/02-laboratorio-15-etf.html#sec-lab-copule">copule del Capitolo 2</a>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiato!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiato!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Codice scorrevole","output":"Uscita scorrevole"};
+  </script>
+<nav class="page-navigation" aria-label="Pagina">
+  <div class="nav-page nav-page-previous">
+      <a href="../capitoli/02-laboratorio-15-etf.html" class="pagination-link" aria-label="Laboratorio: 15 ETF, un solo campione">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Laboratorio: 15 ETF, un solo campione</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
