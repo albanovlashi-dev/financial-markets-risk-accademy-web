@@ -1,0 +1,112 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Financial Markets & Risk Accademy",
+    "section": "",
+    "text": "Prefazione\nFinancial Markets & Risk Accademy è un libro-laboratorio di finanza quantitativa. Ogni capitolo introduce un problema, mostra come tradurlo in Python e mette in evidenza i limiti del risultato.\nLeggi il capitolo 1: Serie storiche finanziarie e rendimenti.\nEdizione pubblica in sola lettura. Puoi esplorare i grafici e leggere il codice. Il sito non esegue Python e non modifica i dati. Le figure pubbliche di questo capitolo sono dimostrazioni su dati sintetici dichiarati; il codice descrive come replicare in locale il caso SPY con Yahoo Finance.",
+    "crumbs": [
+      "Prefazione"
+    ]
+  },
+  {
+    "objectID": "capitoli/01-serie-storiche-rendimenti.html",
+    "href": "capitoli/01-serie-storiche-rendimenti.html",
+    "title": "1  Serie storiche finanziarie e rendimenti",
+    "section": "",
+    "text": "1.1 Una serie storica non è una lista di numeri\nUna serie storica associa a ogni osservazione un istante e un ordine. Indichiamo con (P_t) il prezzo rettificato alla chiusura della seduta (t). Per costruire il rendimento servono due osservazioni valide; sul primo prezzo non esiste ancora un rendimento. L’indice contiene sedute effettivamente osservate, non tutti i giorni di calendario. Un fine settimana non è una sequenza di rendimenti nulli. Se manca eccezionalmente una seduta, il rapporto tra due prezzi osservati copre l’intero intervallo: non va descritto come se fosse necessariamente di una seduta.\nIl laboratorio reale usa SPY in USD, con la colonna Adj Close di Yahoo Finance. I risultati e i grafici visualizzati in questa edizione web, salvo il riepilogo SPY dichiarato sotto, usano un percorso sintetico su giorni feriali, non il calendario effettivo della borsa. Le rettifiche del provider incorporano split e distribuzioni secondo le sue convenzioni: sono una proxy di total return, non una serie di NAV ufficiali e non il rendimento netto di un investitore. Non aggiungiamo di nuovo dividendi ai prezzi già rettificati. Le rettifiche storiche possono cambiare con nuovi scarichi.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Serie storiche finanziarie e rendimenti</span>"
+    ]
+  },
+  {
+    "objectID": "capitoli/01-serie-storiche-rendimenti.html#una-serie-storica-non-è-una-lista-di-numeri",
+    "href": "capitoli/01-serie-storiche-rendimenti.html#una-serie-storica-non-è-una-lista-di-numeri",
+    "title": "1  Serie storiche finanziarie e rendimenti",
+    "section": "",
+    "text": "1.1.1 Python: unico scarico e istantanea\nIl comando seguente, eseguito dalla radice del progetto, scarica una sola volta l’intera serie disponibile e salva prezzi e metadati. Il codice in scarica_spy.py usa yfinance.download(\"SPY\", period=\"max\", interval=\"1d\", auto_adjust=False, ...) e seleziona espressamente Adj Close. Il cutoff è l’ultima seduta che decidiamo di includere, non una data ottenuta per interpolazione. Per replicare l’analisi di SPY si legge il file locale. Questa edizione pubblica non incorpora né riscarica il feed Yahoo.\npython scarica_spy.py --as-of 2026-12-10\n\n\nMostra il codice Python\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport pandas as pd\nfrom IPython.display import display, Markdown, HTML\nimport plotly.graph_objects as go\nfrom market_returns import read_price, calendar_returns, whole_span\n\n# Caso reale, da usare in locale dopo l'unico scarico (non sul sito):\n# p = read_price(\"data/spy_adj_close.csv\")\n\n# Nel libro pubblico: percorso di esempio generato in Python, non SPY.\nrng = np.random.default_rng(20261210)\ndate = pd.bdate_range(\"2018-01-02\", \"2026-12-10\")\nz = rng.standard_t(5, len(date) - 1) * 0.008 + 0.00028\np = pd.Series(100 * np.exp(np.r_[0, z].cumsum()), index=date,\n              name=\"Prezzo sintetico\")\ndisplay(Markdown(\n    f\"**Esempio sintetico:** {len(p):,} prezzi; nessun dato Yahoo incorporato.\"\n))\ndisplay(p.to_frame().head(3).round(6))\n\n\nEsempio sintetico: 2,333 prezzi; nessun dato Yahoo incorporato.\n\n\n\n\n\n\n\n\n\nPrezzo sintetico\n\n\n\n\n2018-01-02\n100.000000\n\n\n2018-01-03\n99.881339\n\n\n2018-01-04\n101.173999",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Serie storiche finanziarie e rendimenti</span>"
+    ]
+  },
+  {
+    "objectID": "capitoli/01-serie-storiche-rendimenti.html#rendimento-semplice-un-confronto-moltiplicativo-fra-due-prezzi",
+    "href": "capitoli/01-serie-storiche-rendimenti.html#rendimento-semplice-un-confronto-moltiplicativo-fra-due-prezzi",
+    "title": "1  Serie storiche finanziarie e rendimenti",
+    "section": "1.2 Rendimento semplice: un confronto moltiplicativo fra due prezzi",
+    "text": "1.2 Rendimento semplice: un confronto moltiplicativo fra due prezzi\nIl rendimento semplice (R_t) è la variazione del valore divisa per il valore iniziale. Il fattore di crescita (1+R_t) è il rapporto dei prezzi. Usiamo decimali nei calcoli e percentuali per leggere i risultati.\n\\[\nR_t=\\frac{P_t-P_{t-1}}{P_{t-1}}=\\frac{P_t}{P_{t-1}}-1.\n\\]\nAd esempio, un prezzo che passa da 100 a 110 fa (+10%). Il passaggio inverso da 110 a 100 vale invece (-9{,}09%), perché è cambiata la base del calcolo.\n\n\nMostra il codice Python\nr = p.pct_change(fill_method=None)\nmanuale = p / p.shift(1) - 1\nnp.testing.assert_allclose(r.iloc[1:], manuale.iloc[1:], atol=1e-14)\ndisplay(pd.DataFrame({\"Prezzo sintetico\": p, \"Rendimento semplice (%)\": 100*r}).head(5).round(4))\n\n\n\n\n\n\n\n\n\nPrezzo sintetico\nRendimento semplice (%)\n\n\n\n\n2018-01-02\n100.0000\nNaN\n\n\n2018-01-03\n99.8813\n-0.1187\n\n\n2018-01-04\n101.1740\n1.2942\n\n\n2018-01-05\n100.5326\n-0.6340\n\n\n2018-01-08\n101.5374\n0.9995",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Serie storiche finanziarie e rendimenti</span>"
+    ]
+  },
+  {
+    "objectID": "capitoli/01-serie-storiche-rendimenti.html#rendimento-composto-da-una-seduta-a-più-sedute",
+    "href": "capitoli/01-serie-storiche-rendimenti.html#rendimento-composto-da-una-seduta-a-più-sedute",
+    "title": "1  Serie storiche finanziarie e rendimenti",
+    "section": "1.3 Rendimento composto: da una seduta a più sedute",
+    "text": "1.3 Rendimento composto: da una seduta a più sedute\nIl rendimento semplice cumulato fra (t-k) e (t) è un rendimento semplice su (k) intervalli. I fattori si moltiplicano; sommare le percentuali non conserva il capitale. Per una sequenza (+10%) e (-10%), il capitale finale è (1001090=99).\n\\[\nR_{t,k}=\\prod_{j=0}^{k-1}(1+R_{t-j})-1=\\frac{P_t}{P_{t-k}}-1.\n\\]\n\n\nMostra il codice Python\nk = 5\nr5 = (1+r).rolling(k).apply(np.prod, raw=True) - 1\ndiretto5 = p/p.shift(k)-1\nnp.testing.assert_allclose(r5, diretto5, atol=1e-12, equal_nan=True)\ndisplay((100*pd.DataFrame({\"Prodotto delle 5 variazioni\": r5,\n                           \"Rapporto degli estremi\": diretto5})).dropna().head().round(4))\n\n\n\n\n\n\n\n\n\nProdotto delle 5 variazioni\nRapporto degli estremi\n\n\n\n\n2018-01-09\n0.7566\n0.7566\n\n\n2018-01-10\n1.7169\n1.7169\n\n\n2018-01-11\n-0.4371\n-0.4371\n\n\n2018-01-12\n1.1040\n1.1040\n\n\n2018-01-15\n0.5293\n0.5293\n\n\n\n\n\n\n\nCinque sedute mobili non sono una settimana di calendario. Inoltre, due finestre mobili adiacenti condividono quattro variazioni: non vanno contate come osservazioni indipendenti.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Serie storiche finanziarie e rendimenti</span>"
+    ]
+  },
+  {
+    "objectID": "capitoli/01-serie-storiche-rendimenti.html#rendimento-logaritmico-e-capitalizzazione-continua",
+    "href": "capitoli/01-serie-storiche-rendimenti.html#rendimento-logaritmico-e-capitalizzazione-continua",
+    "title": "1  Serie storiche finanziarie e rendimenti",
+    "section": "1.4 Rendimento logaritmico e capitalizzazione continua",
+    "text": "1.4 Rendimento logaritmico e capitalizzazione continua\nIl log-rendimento (_t) è il logaritmo naturale del fattore di crescita, non il logaritmo del rendimento semplice, che può essere negativo. Per lo stesso intervallo, “rendimento logaritmico” e “rendimento a capitalizzazione continua” indicano la stessa rappresentazione. La differenza fra un log-rendimento di periodo e un tasso continuo annuo è l’unità di tempo.\n\\[\n\\ell_t=\\log(P_t/P_{t-1})=\\log(1+R_t),\n\\qquad R_t=\\exp(\\ell_t)-1 .\n\\]\nTra due date distanti (T) anni, il tasso continuo annuo equivalente è (c=_{0,T}/T), dato che (P_T/P_0=(cT)). Se vogliamo il tasso effettivo annuo composto, usiamo ((c)-1), non (c). Qui (T) è la distanza effettiva in giorni divisa per 365,2425: è una convenzione per questo esercizio, dichiarata per rendere il calcolo riproducibile.\n\n\nMostra il codice Python\nell = np.log(p).diff()\nnp.testing.assert_allclose(ell.iloc[1:], np.log1p(r.iloc[1:]), atol=1e-12)\nell5 = ell.rolling(k).sum()\nnp.testing.assert_allclose(np.expm1(ell5), r5, atol=1e-12, equal_nan=True)\ndisplay((100*pd.DataFrame({\"Semplice (%)\": r, \"Log (%)\": ell,\n                           \"Log 5 sedute (%)\": ell5})).dropna().head().round(4))\n\n\n\n\n\n\n\n\n\nSemplice (%)\nLog (%)\nLog 5 sedute (%)\n\n\n\n\n2018-01-09\n-0.7690\n-0.7719\n0.7537\n\n\n2018-01-10\n0.8333\n0.8299\n1.7023\n\n\n2018-01-11\n-0.8508\n-0.8545\n-0.4380\n\n\n2018-01-12\n0.9040\n0.9000\n1.0979\n\n\n2018-01-15\n0.4254\n0.4245\n0.5279",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Serie storiche finanziarie e rendimenti</span>"
+    ]
+  },
+  {
+    "objectID": "capitoli/01-serie-storiche-rendimenti.html#riaggregare-a-settimana-mese-e-anno",
+    "href": "capitoli/01-serie-storiche-rendimenti.html#riaggregare-a-settimana-mese-e-anno",
+    "title": "1  Serie storiche finanziarie e rendimenti",
+    "section": "1.5 Riaggregare a settimana, mese e anno",
+    "text": "1.5 Riaggregare a settimana, mese e anno\nAttribuiamo ogni variazione al periodo in cui cade la sua data finale. Il primo rendimento di un mese collega dunque l’ultimo prezzo osservato del mese precedente al primo del nuovo mese. Il prodotto dei fattori giornalieri e l’esponenziale della somma dei log restituiscono lo stesso rendimento, a condizione di usare le stesse osservazioni e gli stessi estremi.\n\\[\n1+R_{\\mathcal P}=\\prod_{t\\in\\mathcal P}(1+R_t),\n\\qquad \\ell_{\\mathcal P}=\\sum_{t\\in\\mathcal P}\\ell_t,\n\\qquad R_{\\mathcal P}=\\exp(\\ell_{\\mathcal P})-1 .\n\\]\nLe settimane terminano il venerdì di calendario (W-FRI), ma il prezzo finale è quello dell’ultima seduta effettivamente disponibile; non creiamo prezzi per i festivi. Mostriamo le date effettive degli estremi. I periodi ai bordi possono essere parziali: dicembre 2026 qui si ferma al 10, e il dato dell’anno 2026 è YTD al cutoff. Se il primo periodo contiene un solo prezzo iniziale senza una variazione, non compare come rendimento zero.\n\n\nMostra il codice Python\nweek = calendar_returns(p, \"W-FRI\")\nmonth = calendar_returns(p, \"M\")\nyear = calendar_returns(p, \"Y\")\nfor nome, tab in [(\"Settimana\", week),(\"Mese\", month),(\"Anno\", year)]:\n    display(Markdown(f\"**{nome}: ultime tre osservazioni**\"))\n    display(tab.tail(3).to_string(formatters={\n        \"Semplice\": \"{:.3%}\".format, \"Log\": \"{:.3%}\".format,\n        \"Da estremi\": \"{:.3%}\".format}))\n\n\nSettimana: ultime tre osservazioni\n\n\n                      Dal prezzo del Al prezzo del  N Semplice     Log Da estremi\n2026-11-21/2026-11-27     2026-11-20    2026-11-27  5  -0.252% -0.252%    -0.252%\n2026-11-28/2026-12-04     2026-11-27    2026-12-04  5  -0.732% -0.735%    -0.732%\n2026-12-05/2026-12-11     2026-12-04    2026-12-10  4   3.733%  3.665%     3.733%\n\n\nMese: ultime tre osservazioni\n\n\n        Dal prezzo del Al prezzo del   N Semplice     Log Da estremi\n2026-10     2026-09-30    2026-10-30  22  -3.455% -3.516%    -3.455%\n2026-11     2026-10-30    2026-11-30  21   0.736%  0.733%     0.736%\n2026-12     2026-11-30    2026-12-10   8   3.119%  3.072%     3.119%\n\n\nAnno: ultime tre osservazioni\n\n\n     Dal prezzo del Al prezzo del    N Semplice     Log Da estremi\n2024     2023-12-29    2024-12-31  262  17.331% 15.983%    17.331%\n2025     2024-12-31    2025-12-31  261   3.761%  3.692%     3.761%\n2026     2025-12-31    2026-12-10  246  18.210% 16.730%    18.210%",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Serie storiche finanziarie e rendimenti</span>"
+    ]
+  },
+  {
+    "objectID": "capitoli/01-serie-storiche-rendimenti.html#intero-orizzonte-tre-calcoli-uno-stesso-valore-finale",
+    "href": "capitoli/01-serie-storiche-rendimenti.html#intero-orizzonte-tre-calcoli-uno-stesso-valore-finale",
+    "title": "1  Serie storiche finanziarie e rendimenti",
+    "section": "1.6 Intero orizzonte: tre calcoli, uno stesso valore finale",
+    "text": "1.6 Intero orizzonte: tre calcoli, uno stesso valore finale\nSullo stesso campione il rapporto (P_T/P_0), il prodotto ((1+R_t)) e l’esponenziale ((_t)) ricostruiscono lo stesso multiplo. Sottraendo uno otteniamo il cumulato semplice. La somma dei log-rendimenti è un’altra unità: non equivale alla percentuale di crescita del capitale. Il CAGR è la crescita annuale costante equivalente, non la media aritmetica dei rendimenti giornalieri.\n\n\nMostra il codice Python\nm = whole_span(p)\nfull = pd.Series({\n    \"Prezzo sintetico iniziale\": f\"{p.iloc[0]:.6f}\",\n    \"Prezzo sintetico finale\": f\"{p.iloc[-1]:.6f}\",\n    \"Multiplo finale\": f'{m[\"multiple\"]:.4f}×',\n    \"Rendimento cumulato semplice\": f'{m[\"simple\"]:.4%}',\n    \"Somma dei log-rendimenti\": f'{m[\"log\"]:.6f}',\n    \"Tasso continuo annuo equivalente\": f'{m[\"continuous_annual\"]:.4%}',\n    \"CAGR effettivo\": f'{m[\"cagr\"]:.4%}',\n    \"Scarto massimo delle identità (decimale)\": f'{max(abs(m[\"simple\"]-m[\"product\"]), abs(m[\"simple\"]-np.expm1(m[\"log\"]))):.3g}'\n}, name=\"Esempio sintetico\")\ndisplay(full.to_frame())\n\n\n\n\n\n\n\n\n\nEsempio sintetico\n\n\n\n\nPrezzo sintetico iniziale\n100.000000\n\n\nPrezzo sintetico finale\n264.191565\n\n\nMultiplo finale\n2.6419×\n\n\nRendimento cumulato semplice\n164.1916%\n\n\nSomma dei log-rendimenti\n0.971504\n\n\nTasso continuo annuo equivalente\n10.8712%\n\n\nCAGR effettivo\n11.4841%\n\n\nScarto massimo delle identità (decimale)\n3.55e-15\n\n\n\n\n\n\n\n\n\nMostra il codice Python\nwealth = (100*p/p.iloc[0]).resample(\"ME\").last()\n# In figura usiamo la data realmente osservata, non la fine mese fittizia.\nobs_dates = pd.Series(p.index,index=p.index).resample(\"ME\").last()\nq = go.Figure(go.Scatter(x=obs_dates, y=wealth, mode=\"lines\",\n                          line=dict(color=\"#155B83\",width=2),\n                          hovertemplate=\"%{x|%d/%m/%Y}&lt;br&gt;Base 100: %{y:,.2f}&lt;extra&gt;&lt;/extra&gt;\"))\nq.update_layout(template=\"plotly_white\", height=410, xaxis_title=\"Data osservata\",\n                yaxis_title=\"Base 100 · scala log\", yaxis_type=\"log\",\n                margin=dict(l=55,r=20,t=25,b=55))\nHTML(q.to_html(full_html=False,include_plotlyjs=\"cdn\",\n               config=dict(editable=False,displayModeBar=False,responsive=True)))\n\n\n\n\n                        \n                                            \n\n\nFigura 1.1: Percorso sintetico: valori mensili, base 100 e asse verticale logaritmico.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Serie storiche finanziarie e rendimenti</span>"
+    ]
+  },
+  {
+    "objectID": "capitoli/01-serie-storiche-rendimenti.html#prime-caratteristiche-empiriche-scala-asimmetria-e-code",
+    "href": "capitoli/01-serie-storiche-rendimenti.html#prime-caratteristiche-empiriche-scala-asimmetria-e-code",
+    "title": "1  Serie storiche finanziarie e rendimenti",
+    "section": "1.7 Prime caratteristiche empiriche: scala, asimmetria e code",
+    "text": "1.7 Prime caratteristiche empiriche: scala, asimmetria e code\nIl prezzo in livello e la distribuzione dei rendimenti rispondono a domande diverse. Per leggere le variazioni dell’esempio sintetico usiamo un istogramma e statistiche descrittive. L’asimmetria misura il bilanciamento delle code; la curtosi in eccesso confronta la forma delle code con quella normale (riferimento zero). Le stime sono descrittive, sensibili agli estremi, e non implicano indipendenza o normalità. I periodi mensili incompleti ai bordi sono esclusi dal confronto distributivo.\n\n\nMostra il codice Python\ns = ell.dropna()*100\nfig, ax = plt.subplots(figsize=(8, 4), layout=\"constrained\")\nax.hist(s, bins=100, density=True, color=\"#6BA8CA\", alpha=.85, label=\"Simulazione\")\ngrid = np.linspace(s.min(),s.max(),600)\nmu, sd = s.mean(), s.std(ddof=1)\nax.plot(grid,np.exp(-.5*((grid-mu)/sd)**2)/(np.sqrt(2*np.pi)*sd),\n        color=\"#9B3D17\", linewidth=1.6, label=\"Normale, stessa media e varianza\")\nax.set(xlabel=\"Log-rendimento per intervallo osservato (%)\",ylabel=\"Densità\")\nax.legend(frameon=False)\nplt.show()\nplt.close(fig)\n\nm_complete = month.iloc[1:-1][\"Log\"]*100  # criterio conservativo: si escludono entrambi i bordi\nt = pd.DataFrame({\"Giornaliero\": s,})  # frequenze distinte: nessuna annualizzazione implicita\nud = lambda x: pd.Series({\"N\":x.count(),\"Media (%)\":x.mean(),\"Vol. periodo (%)\":x.std(),\n                          \"Asimmetria\":x.skew(),\"Curtosi in eccesso\":x.kurt(),\n                          \"Min (%)\":x.min(),\"Max (%)\":x.max()})\ndisplay(pd.DataFrame({\"Giornaliero\": ud(s),\"Mensile, interni\": ud(m_complete)}).round(4))\n\n\n\n\n\n\n\n\n\n\n\n(a) Distribuzione dei log-rendimenti dell’esempio sintetico.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nGiornaliero\nMensile, interni\n\n\n\n\nN\n2332.0000\n106.0000\n\n\nMedia (%)\n0.0417\n0.8738\n\n\nVol. periodo (%)\n1.0518\n4.6604\n\n\nAsimmetria\n-0.1566\n0.1953\n\n\nCurtosi in eccesso\n4.2073\n-0.4198\n\n\nMin (%)\n-8.7944\n-9.5179\n\n\nMax (%)\n5.5282\n12.7229\n\n\n\n\n\n\n\n(b)\n\n\n\n\n\nFigura 1.2",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Serie storiche finanziarie e rendimenti</span>"
+    ]
+  },
+  {
+    "objectID": "capitoli/01-serie-storiche-rendimenti.html#riscontro-sul-caso-reale-spy",
+    "href": "capitoli/01-serie-storiche-rendimenti.html#riscontro-sul-caso-reale-spy",
+    "title": "1  Serie storiche finanziarie e rendimenti",
+    "section": "1.8 Riscontro sul caso reale: SPY",
+    "text": "1.8 Riscontro sul caso reale: SPY\nNel calcolo su SPY in USD dal 29 gennaio 1993 al 10 dicembre 2026, il rapporto tra prezzo rettificato finale e iniziale è 29,2473×. Equivale a un rendimento composto annuo effettivo di 10,48% o a un tasso continuo annuo di 9,97%. I tre metodi concordano sullo stesso intervallo. Sono stime storiche calcolate sui prezzi rettificati di Yahoo Finance, non risultati della simulazione mostrata nei grafici. La serie giornaliera originale non è inclusa.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Serie storiche finanziarie e rendimenti</span>"
+    ]
+  },
+  {
+    "objectID": "capitoli/01-serie-storiche-rendimenti.html#controlli-ed-esercizi",
+    "href": "capitoli/01-serie-storiche-rendimenti.html#controlli-ed-esercizi",
+    "title": "1  Serie storiche finanziarie e rendimenti",
+    "section": "1.9 Controlli ed esercizi",
+    "text": "1.9 Controlli ed esercizi\n\nVerifica che il prodotto dei mesi disponibili riproduca il rendimento intero. Se escludi il mese parziale finale, quale prezzo diventa il nuovo estremo?\nConfronta una finestra di 21 sedute con il rendimento di novembre 2026. Perché la differenza non identifica un errore di calcolo?\nIndividua il periodo con il rendimento semplice peggiore e isola il suo contributo additivo nella somma dei log. Non rimuoverlo dall’analisi solo perché estremo.\n\nRiferimento principale: Ruey S. Tsay, Analysis of Financial Time Series, seconda edizione (2005), cap. 1, §§1.1–1.2. PDF di riferimento. Formulazione didattica, codice e caso SPY originali. Provenienza dei dati: Yahoo Finance, SPY tramite yfinance.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Serie storiche finanziarie e rendimenti</span>"
+    ]
+  }
+]
