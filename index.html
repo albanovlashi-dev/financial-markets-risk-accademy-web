@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Albano Vlashi">
+<meta name="author" content="Albano Vlashi - Indipendent Quantitative Researcher">
 
 <title>Financial Markets &amp; Risk Accademy</title>
 <style>
@@ -76,6 +76,7 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Ricerca"
   }
 }</script>
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 
 
 <link rel="stylesheet" href="book-reader.css">
@@ -149,7 +150,10 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Indice</h2>
    
   <ul>
-  <li><a href="#prefazione" id="toc-prefazione" class="nav-link active" data-scroll-target="#prefazione">Prefazione</a></li>
+  <li><a href="#prefazione" id="toc-prefazione" class="nav-link active" data-scroll-target="#prefazione">Prefazione</a>
+  <ul class="collapse">
+  <li><a href="#dati-e-convenzioni" id="toc-dati-e-convenzioni" class="nav-link" data-scroll-target="#dati-e-convenzioni">Dati e convenzioni</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -159,7 +163,7 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Financial Markets &amp; Risk Accademy</h1>
-<p class="subtitle lead">Serie storiche, portafogli e misura del rischio in Python</p>
+<p class="subtitle lead">Manuale accademico di mercati finanziari quantitativi, portfolio construction e misurazione del rischio</p>
 </div>
 
 
@@ -169,7 +173,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Autore/Autrice</div>
     <div class="quarto-title-meta-contents">
-             <p>Albano Vlashi </p>
+             <p>Albano Vlashi - Indipendent Quantitative Researcher </p>
           </div>
   </div>
     
@@ -184,30 +188,21 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="prefazione" class="level1 unnumbered">
 <h1 class="unnumbered">Prefazione</h1>
-<p><strong>Financial Markets &amp; Risk Accademy</strong> è un libro-laboratorio di finanza quantitativa. Ogni capitolo introduce un problema, mostra come tradurlo in Python e mette in evidenza i limiti del risultato.</p>
-<div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Nota</span>Edizione su dati storici · 11 dicembre 2026
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Una sola fonte: <code>etf_clean_returns.parquet</code>, fornito dall’autore.</strong> I tre capitoli e la matrice usano le stesse <strong>4.902 sedute, dal 31 maggio 2007 al 20 novembre 2026</strong>, con 15 ETF e rendimenti semplici giornalieri in USD. Lo snapshot non è ancora l’edizione definitiva di fine anno.</p>
-<p>I prezzi rettificati non sono nel file: il primo capitolo ricostruisce un indice base 100 dai rendimenti, non prezzi in dollari. I grafici delle distribuzioni distinguono le frequenze osservate dalle curve stimate.</p>
-</div>
-</div>
+<p><strong>Financial Markets &amp; Risk Accademy</strong> è un manuale accademico di mercati finanziari quantitativi, costruzione di portafoglio e misurazione del rischio. È rivolto a studenti magistrali, dottorandi e ricercatori che conoscono probabilità, inferenza di base e algebra lineare. Ogni capitolo esplicita ipotesi e convenzioni, presenta un’applicazione riproducibile in Python e discute i limiti dell’interpretazione.</p>
+<p><strong>Albano Vlashi - Indipendent Quantitative Researcher</strong></p>
+<section id="dati-e-convenzioni" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="dati-e-convenzioni">Dati e convenzioni</h2>
+<p>Gli esempi empirici partono dai <strong>prezzi di chiusura rettificati (Adj Close), in USD, di <a href="https://finance.yahoo.com/">Yahoo Finance</a></strong>. Il Capitolo 1 usa la storia disponibile di SPY dal 29 gennaio 1993 al 10 dicembre 2026; il laboratorio e il capitolo sul portafoglio adottano un calendario comune ai 15 ETF, con rendimenti dal 31 maggio 2007 al 20 novembre 2026. Non si colmano osservazioni mancanti. I numeri dipendono dalla data finale, dalla convenzione di rendimento e dalle eventuali revisioni della fonte.</p>
 <ul>
 <li><a href="./capitoli/01-serie-storiche-rendimenti.html">Capitolo 1 · Serie storiche e rendimenti di SPY</a></li>
 <li><a href="./capitoli/02-laboratorio-15-etf.html">Capitolo 2 · Laboratorio sui 15 ETF</a></li>
 <li><a href="./capitoli/03-portafoglio-rendimento-rischio.html">Capitolo 3 · Il portafoglio: rendimenti, pesi e rischio</a></li>
-<li><a href="capitoli/matrice-correlazioni-etf.html?edizione=20261211-6">Matrice interattiva · clicca una cella per ingrandirla</a></li>
+<li><a href="capitoli/matrice-correlazioni-etf.html?edizione=20261211-11">Matrice · coefficienti selezionabili e grafici espandibili</a></li>
 </ul>
-<p><strong>Edizione pubblica in sola lettura.</strong> Il sito mostra statistiche e rappresentazioni aggregate, non contiene il Parquet né espone la serie giornaliera. Python viene eseguito solo durante la preparazione del sito.</p>
+<p>Il sito è in sola lettura. I grafici consentono di esplorare statistiche e rappresentazioni aggregate; Python viene eseguito durante la preparazione del manuale, non nel browser del lettore.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
