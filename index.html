@@ -158,6 +158,12 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Black–Litterman: equilibrio, view e aggiornamento bayesiano</span></span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./capitoli/07-entropy-pooling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Entropy Pooling: dalle view bayesiane alle distribuzioni di scenario</span></span></a>
+  </div>
+</li>
     </ul>
     </div>
 </nav>
@@ -381,19 +387,29 @@ ul.task-list li input[type="checkbox"] {
 <td>Tendenza di periodi molto volatili a susseguirsi e di periodi tranquilli a raggrupparsi; può emergere anche quando l’ACF dei rendimenti con segno è bassa.</td>
 </tr>
 <tr class="odd">
+<td>CMEP</td>
+<td>Copula–Marginal Entropy Pooling</td>
+<td>Proiezione entropica parametrica che può aggiornare separatamente i parametri delle marginali e quelli della copula.</td>
+</tr>
+<tr class="even">
 <td>CML</td>
 <td>Capital Market Line</td>
 <td>Retta di equilibrio tra attività priva di rischio e portafoglio di mercato, in coordinate volatilità totale e rendimento atteso.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Copula</td>
 <td>Funzione di dipendenza</td>
 <td>Combina distribuzioni marginali in una distribuzione congiunta e consente di descrivere la dipendenza anche nelle code. Con marginali continue è unica.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Cross-autocovarianza</td>
 <td>Covarianza incrociata a ritardo non nullo</td>
 <td>Covarianza fra rendimenti di due strumenti su sedute distinte; entra con i ritardi propri nella covarianza di orizzonte.</td>
+</tr>
+<tr class="odd">
+<td>Cross-term</td>
+<td>Termine di interazione del KL</td>
+<td>Effetto della stessa copula prior valutata sotto due diversi sistemi di coordinate marginali.</td>
 </tr>
 <tr class="even">
 <td>CRPS</td>
@@ -421,64 +437,74 @@ ul.task-list li input[type="checkbox"] {
 <td>Nome spesso usato per l’Expected Shortfall nella formulazione coerente basata sulla coda delle perdite; con dati discreti va trattata correttamente la massa al quantile.</td>
 </tr>
 <tr class="odd">
+<td>D3</td>
+<td>View Equity/Duration</td>
+<td>Target della correlazione fra il paniere azionario e il paniere di duration IEF/TLT.</td>
+</tr>
+<tr class="even">
 <td>DBC</td>
 <td>Ticker · materie prime</td>
 <td>Esposizione a un paniere di futures su materie prime; roll e collateral possono differenziare il risultato dai prezzi spot.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>DCC</td>
 <td>Dynamic Conditional Correlation</td>
 <td>Modello con correlazioni condizionali variabili nel tempo. Non equivale alla correlazione campionaria Raw su una finestra fissa.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>DCC-GARCH</td>
 <td>Dynamic Conditional Correlation con varianze condizionali</td>
 <td>Costruisce la covarianza condizionale combinando volatilità dinamiche e correlazioni stimate sui residui standardizzati.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>DD</td>
 <td>Drawdown</td>
 <td>Distanza del capitale dal massimo precedente; in grafico di norma ha segno negativo, mentre la profondità di perdita si esprime con segno positivo.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>De-toning</td>
 <td>Rimozione del modo dominante</td>
 <td>Sottrae una o più componenti comuni dalla matrice di correlazione. Senza copertura effettiva non rimuove il rischio dagli ETF detenuti.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Diag50 / D50</td>
 <td>Diagonal Shrinkage 50%</td>
 <td>Combina al 50% covarianza campionaria e sua sola diagonale: preserva le varianze e dimezza le covarianze fuori diagonale.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>DR</td>
 <td>Diversification Ratio</td>
 <td>Rapporto fra media ponderata delle volatilità individuali e volatilità del portafoglio, valutate sulla stessa matrice.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Drawdown / MDD</td>
 <td>Drawdown / Maximum Drawdown</td>
 <td>Il drawdown è lo scostamento dal massimo precedente della ricchezza; il MDD è il drawdown più profondo nel periodo osservato.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>DSR</td>
 <td>Deflated Sharpe Ratio</td>
 <td>Indicatore che aggiusta lo Sharpe per selezione tra prove e non normalità. Nel walk-forward è esplorativo: le configurazioni sono correlate e il numero efficace di prove non è stimato.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>DT</td>
 <td>De-toning</td>
 <td>Abbreviazione usata nei nomi delle varianti RMT. Si veda RMT-DT per la distinzione tra rischio residuo, regolarizzato e fattore ripristinato.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Duality gap</td>
 <td>Divario di dualità</td>
 <td>Differenza fra il valore primale ammissibile e il limite inferiore certificato dal duale.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>DV01</td>
 <td>Dollar Value of One Basis Point</td>
 <td>Variazione monetaria del valore per uno spostamento di un punto base del rendimento o tasso; dichiarare convenzione, verso dello shock e valuta.</td>
+</tr>
+<tr class="even">
+<td>E5</td>
+<td>View estrema EW</td>
+<td>Target sull’Expected Shortfall al 99% giornaliero del portafoglio equiponderato.</td>
 </tr>
 <tr class="odd">
 <td>EAFE</td>
@@ -536,6 +562,16 @@ ul.task-list li input[type="checkbox"] {
 <td>Perdita media calcolata integrando l’1% peggiore della distribuzione delle perdite, con massa frazionaria se necessario.</td>
 </tr>
 <tr class="even">
+<td>ESS</td>
+<td>Effective Sample Size</td>
+<td>Numero equivalente di scenari: inverso della somma dei quadrati delle probabilità, per una distribuzione discreta.</td>
+</tr>
+<tr class="odd">
+<td>ESS di coda</td>
+<td>Effective Sample Size della coda</td>
+<td>Numero di scenari equivalenti calcolato dalle quote della massa di coda, compresa la frazione al quantile.</td>
+</tr>
+<tr class="even">
 <td>ETF / ETP</td>
 <td>Exchange-Traded Fund / Exchange-Traded Product</td>
 <td>ETF è un fondo negoziato in borsa; ETP è una categoria più ampia che include anche prodotti quotati con strutture giuridiche diverse.</td>
@@ -566,159 +602,169 @@ ul.task-list li input[type="checkbox"] {
 <td>Data dalla quale un nuovo acquirente non ha più diritto alla distribuzione annunciata. È distinta dalla data di pagamento.</td>
 </tr>
 <tr class="even">
+<td>F1</td>
+<td>View assoluta Equity</td>
+<td>Target annuo della media del paniere azionario nella selezione del Capitolo 7.</td>
+</tr>
+<tr class="odd">
 <td>FF</td>
 <td>Blocco libero della matrice</td>
 <td>Indici di righe e colonne riferiti ai soli costituenti non bloccati nella sensibilità locale.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>FX</td>
 <td>Foreign Exchange</td>
 <td>Conversione fra valute. Rendimenti in USD non coincidono con quelli di un investitore in EUR senza copertura.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>FZ0</td>
 <td>Fissler–Ziegel score a omogeneità zero</td>
 <td>Scoring congiunto di VaR ed ES a un livello di coda fissato; qui applicato con i segni e il dominio esplicitati. Valori più bassi sono preferibili.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>G</td>
 <td>Covarianza prior proiettata</td>
 <td>Matrice dei prodotti della matrice P con la covarianza prior della media e la trasposta di P.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>G1 / G2</td>
 <td>Asimmetria ed eccesso di curtosi corretti</td>
 <td>Stimatori con correzione per campione finito, distinti dai rapporti di momenti grezzi g1 e g2 usati nella statistica JB.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>GLD</td>
 <td>Ticker · oro</td>
 <td>Trust quotato con esposizione all’oro fisico; non distribuisce cedole del metallo.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>GMV / MinVar</td>
 <td>Global Minimum Variance / Minimum Variance</td>
 <td>Portafoglio che minimizza la varianza fra i pesi ammissibili. Se non c’è un obiettivo di rendimento, la media attesa non serve per trovare i pesi.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>GoF</td>
 <td>Goodness of Fit</td>
 <td>Diagnostica dell’adeguatezza di una distribuzione; una classifica di score fuori campione non è un test assoluto di adeguatezza.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>HAC</td>
 <td>Heteroskedasticity and Autocorrelation Consistent</td>
 <td>Stima dell’errore standard che tiene conto di eteroschedasticità e autocorrelazione. Nel capitolo di stima usa pesi di Bartlett sui ritardi.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>HERC</td>
 <td>Hierarchical Equal Risk Contribution</td>
 <td>Risk budgeting gerarchico. Nel manuale «HERC–Foglie» è la variante didattica che propone contributi Euler uguali fra i due figli di ciascun nodo, non fra tutte le foglie.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Hessiana</td>
 <td>Matrice delle derivate seconde</td>
 <td>Descrive la curvatura locale del rischio. Per uno shock ai pesi, contribuisce al termine di secondo ordine della variazione di volatilità.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>HHI</td>
 <td>Herfindahl–Hirschman Index</td>
 <td>Somma dei quadrati dei pesi di capitale; il suo inverso è il numero effettivo di pesi.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>HL</td>
 <td>He–Litterman</td>
 <td>Calibrazione con varianza degli errori delle view uguale alla diagonale della covarianza prior proiettata.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>HL / Meucci</td>
 <td>Controllo di coincidenza</td>
 <td>Nella calibrazione base con fiducia al 50% le regole relative dei due metodi producono la stessa matrice d’errore.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Holm</td>
 <td>Correzione sequenziale di Holm</td>
 <td>Controlla la probabilità di almeno un falso positivo nella famiglia di test; qui applicata ai 15 test su alpha.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>HRP</td>
 <td>Hierarchical Risk Parity</td>
 <td>Clustering gerarchico seguito da ripartizione del capitale in funzione del rischio dei gruppi. Le varianti con proiezione e vincoli nell’albero sono distinte dall’HRP nativo.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>HYG</td>
 <td>Ticker · credito high yield</td>
 <td>ETF su obbligazioni societarie high yield in USD, esposto a spread di credito, tassi e insolvenze.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>IBM</td>
 <td>International Business Machines</td>
 <td>Società e ticker dell’esempio richiamato nel manuale per spiegare le convenzioni di rendimento; non è uno dei 15 ETF.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>IC</td>
 <td>Intervallo di confidenza</td>
 <td>Insieme di valori compatibili con stima e protocollo inferenziale a un livello nominale. Non è automaticamente un intervallo di previsione.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>IEF</td>
 <td>Ticker · Treasury USA 7–10 anni</td>
 <td>ETF su titoli governativi statunitensi a scadenza intermedia.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>IFM</td>
 <td>Inference Functions for Margins</td>
 <td>Stima in due passaggi: prima le marginali, poi la copula a partire dalle trasformazioni marginali. Non equivale alla stima congiunta di tutti i parametri.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>IID</td>
 <td>Independent and Identically Distributed</td>
 <td>Osservazioni indipendenti e identicamente distribuite. È un’ipotesi di riferimento per alcuni errori standard, non un fatto accertato sulle serie finanziarie.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>IQR</td>
 <td>Interquartile Range</td>
 <td>Differenza fra il 75° e il 25° percentile; misura la dispersione della metà centrale del campione.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>IR</td>
 <td>Information Ratio</td>
 <td>Rendimento attivo medio diviso per la tracking error. Non è definito quando si replica esattamente il benchmark e le due quantità sono nulle.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>IRR / XIRR</td>
 <td>Internal Rate of Return / IRR su date effettive</td>
 <td>Tasso che annulla il valore attuale netto dei flussi. XIRR usa date non equidistanti; misura l’esperienza dell’investitore, non la sola gestione.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>IWM</td>
 <td>Ticker · azioni USA small cap</td>
 <td>ETF sulle società statunitensi a bassa capitalizzazione dell’indice Russell 2000.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>JB</td>
 <td>Jarque–Bera</td>
 <td>Test di normalità che confronta asimmetria e curtosi campionarie con i valori della normale.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Joseph</td>
 <td>Forma di Joseph</td>
 <td>Formula per la covarianza aggiornata come somma di termini semidefiniti positivi.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>K BL</td>
 <td>Gain Black–Litterman</td>
 <td>Mappa l’innovazione della view nello spostamento della media latente e non è un peso di capitale.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>KDE</td>
 <td>Kernel Density Estimation</td>
 <td>Stima non parametrica di una densità tramite kernel e bandwidth; non identifica automaticamente la coda oltre i dati osservati.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>KKT</td>
 <td>Karush–Kuhn–Tucker</td>
 <td>Condizioni di ottimalità vincolata: ammissibilità, stazionarietà e, per le disuguaglianze, complementarità. Un buon residuo numerico non valida il modello economico.</td>
+</tr>
+<tr class="even">
+<td>KL</td>
+<td>Kullback–Leibler</td>
+<td>Divergenza informativa asimmetrica; in EP si misura il posterior rispetto al prior, in nat.</td>
 </tr>
 <tr class="odd">
 <td>KPSS</td>
@@ -786,349 +832,379 @@ ul.task-list li input[type="checkbox"] {
 <td>Dispersione del parametro aggiornato, non rischio condizionale dei rendimenti.</td>
 </tr>
 <tr class="even">
+<td>M1</td>
+<td>Entropy Pooling non parametrico</td>
+<td>Ripondera le probabilità su un supporto fissato; in E5 usa la soglia VaR del prior.</td>
+</tr>
+<tr class="odd">
+<td>M2</td>
+<td>Entropy Pooling gaussiano</td>
+<td>Minimizza la divergenza fra gaussiane; il supporto è parametrico.</td>
+</tr>
+<tr class="even">
+<td>M3</td>
+<td>Extreme Views Entropy Pooling</td>
+<td>Nel laboratorio ricalcola la soglia VaR e ripete il tilt dal prior per una view sull’ES effettivo.</td>
+</tr>
+<tr class="odd">
+<td>M4</td>
+<td>Copula–Marginal Entropy Pooling</td>
+<td>Aggiorna le marginali, la copula o entrambe, nello spazio dei parametri ammessi.</td>
+</tr>
+<tr class="even">
+<td>M4Q</td>
+<td>M4 con rifit della divergenza</td>
+<td>Specifica del paper Extreme Views che rifitta l’obiettivo integrale al posto della sola approssimazione.</td>
+</tr>
+<tr class="odd">
 <td>MAD</td>
 <td>Median Absolute Deviation</td>
 <td>Mediana degli scarti assoluti dalla mediana. Se scalata per confrontarla con la deviazione standard normale, il fattore di scala va dichiarato.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MAE</td>
 <td>Mean Absolute Error</td>
 <td>Media degli errori assoluti; nel walk-forward riassume lo scarto fra stima in TRAIN e osservazione in TEST.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>MAR</td>
 <td>Minimum Acceptable Return</td>
 <td>Rendimento minimo accettabile, qui usato come soglia esplicita per misurare gli scarti al ribasso. Deve avere la stessa frequenza del rendimento.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Max Excess Return</td>
 <td>Massimo rendimento attivo</td>
 <td>Obiettivo che massimizza il rendimento stimato rispetto al benchmark, senza incorporare un limite di rischio se il mandato non lo prevede.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Max IR / Max TE budget</td>
 <td>Massimo Information Ratio / massimo rendimento attivo con budget TE</td>
 <td>Il primo massimizza un rapporto rischio–rendimento attivo; il secondo massimizza i punti percentuali attivi rispettando un tetto alla tracking error.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MaxDD</td>
 <td>Maximum Drawdown</td>
 <td>Massimo ribasso dal precedente massimo di ricchezza.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>MBB</td>
 <td>Moving Block Bootstrap</td>
 <td>Ricampionamento di blocchi temporali contigui per conservare la dipendenza all’interno di ciascun blocco. La lunghezza del blocco influenza gli intervalli.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MC</td>
 <td>Monte Carlo</td>
 <td>Scenari ricavati da un modello e un seme dichiarati. Aumentare il numero di simulazioni riduce il rumore numerico, non l’incertezza del modello.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>MES / CES</td>
 <td>Marginal / Component Expected Shortfall</td>
 <td>MES è la perdita media di uno strumento sotto la misura di coda del portafoglio. CES è il suo peso per MES; i CES riconciliano l’ES. In presenza di atomi si dichiara come ripartire la massa al bordo.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MIC</td>
 <td>Market Identifier Code</td>
 <td>Codice identificativo del mercato o della sede di negoziazione; il calendario comune XNYS non identifica il MIC di quotazione di ogni ETF.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>MLE</td>
 <td>Maximum Likelihood Estimation</td>
 <td>Stima dei parametri che massimizza la verosimiglianza dei dati nel modello prescelto.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MP</td>
 <td>Marčenko–Pastur</td>
 <td>Riferimento della Random Matrix Theory per interpretare lo spettro campionario delle matrici di correlazione sotto ipotesi ideali.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>MRC</td>
 <td>Marginal Risk Contribution</td>
 <td>Sensibilità della misura totale al peso del singolo strumento, prima di moltiplicarla per il peso. Per la volatilità è la relativa componente del gradiente.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MTD / WTD</td>
 <td>Month to Date / Week to Date</td>
 <td>Rendimento dall’ultima chiusura del periodo precedente alla data disponibile nel mese o nella settimana ancora in corso.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>MV</td>
 <td>Mean–Variance / media–varianza</td>
 <td>Criterio di portafoglio che premia il rendimento atteso e penalizza la varianza. Non è identico all’utilità quadratica esatta, che penalizza il secondo momento.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MVO</td>
 <td>Mean–Variance Optimization</td>
 <td>Problema decisionale che bilancia media e varianza a dati e mandato fissati.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>MWR</td>
 <td>Money-Weighted Return</td>
 <td>Rendimento ponderato per importi e date dei flussi. Un IRR coerente con le date è una sua misura; in presenza di più cambi di segno può non essere unico.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>NAV</td>
 <td>Net Asset Value</td>
 <td>Valore patrimoniale netto; nei grafici dei portafogli indica il valore della ricchezza simulata normalizzato a una base comune.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>NYSE / XNYS</td>
 <td>New York Stock Exchange / codice MIC XNYS</td>
 <td>NYSE è la borsa; XNYS identifica il suo calendario di sedute negli esempi.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>OAS</td>
 <td>Oracle Approximating Shrinkage</td>
 <td>Stimatore di covarianza a shrinkage verso una matrice sferica, con intensità ottenuta da un’approssimazione analitica.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Odds ratio</td>
 <td>Rapporto fra le odds</td>
 <td>Rapporto fra p/(1−p) in due gruppi; non coincide con il rapporto fra probabilità né con la loro differenza in punti percentuali.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>OLS</td>
 <td>Ordinary Least Squares</td>
 <td>Minimi quadrati ordinari; HAC modifica l’inferenza, non i coefficienti OLS.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>OOS</td>
 <td>Out of Sample</td>
 <td>Fuori campione rispetto alla finestra che stima il portafoglio. Nel walk-forward la valutazione usa rendimenti successivi; l’universo è comunque fisso ex post.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>OSQP</td>
 <td>Operator Splitting Quadratic Program</td>
 <td>Solver convesso a separazione di operatori per obiettivi quadratici e vincoli lineari.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>P</td>
 <td>Carichi delle view</td>
 <td>Matrice di proiezione delle medie nelle viste assolute o relative.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>P&amp;L</td>
 <td>Profit and Loss</td>
 <td>Guadagno o perdita in unità monetarie. Non è automaticamente un rendimento percentuale né un tasso implicito.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>P05</td>
 <td>5° percentile</td>
 <td>Quantile inferiore al 5% della distribuzione discussa.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>P10 / P90 / Q5 / Q25 / Q75 / Q95</td>
 <td>Percentili e quantili</td>
 <td>P10 e P90 sono il 10° e il 90° percentile; Q5, Q25, Q75 e Q95 sono i quantili al 5%, 25%, 75% e 95%.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>P2 / P97 (in P2,5 e P97,5)</td>
 <td>Percentili 2,5 e 97,5</td>
 <td>Estremi dell’intervallo centrale al 95% della distribuzione empirica delle repliche, per il protocollo specificato.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>PC / PC1</td>
 <td>Principal Component / prima componente principale</td>
 <td>Direzione ortogonale di massima varianza rimasta; la prima spiega la quota più grande nel sistema stimato. Non è automaticamente un fattore economico.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>PCA</td>
 <td>Principal Component Analysis</td>
 <td>Analisi delle componenti principali: decompone la variabilità in direzioni ortogonali. Non attribuisce da sola un significato economico ai fattori.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>PDF</td>
 <td>Probability Density Function / Portable Document Format</td>
 <td>Nelle distribuzioni è la funzione di densità, da integrare su un intervallo; nei riferimenti editoriali indica il formato di un documento.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Pinball loss</td>
 <td>Perdita quantilica asimmetrica</td>
 <td>Punteggio per una previsione di quantile; pesa diversamente le osservazioni sotto e sopra la soglia per valutare il quantile richiesto.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>PIT</td>
 <td>Probability Integral Transform</td>
 <td>Trasforma un’osservazione mediante la propria CDF. Con distribuzione continua correttamente specificata il risultato è uniforme su 0–1; serve anche a costruire le copule.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>PLL</td>
 <td>Pseudo-Log-Likelihood</td>
 <td>Somma dei logaritmi delle densità di copula sulle pseudo-osservazioni marginali; non è il log-score congiunto dei rendimenti.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Posterior</td>
 <td>Distribuzione a posteriori</td>
 <td>Distribuzione del parametro condizionata alle view osservate.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>pp</td>
 <td>Punti percentuali</td>
 <td>Differenza assoluta tra due percentuali: dal 10% al 12% sono +2 pp, cioè +20% in termini relativi.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>pp²</td>
 <td>Punti percentuali quadrati</td>
 <td>Unità di varianza: un punto percentuale quadrato equivale a 0,0001 in decimali quadrati.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Predittiva</td>
 <td>Distribuzione predittiva</td>
 <td>Distribuzione del rendimento futuro, integrata rispetto alla distribuzione del parametro.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Prezzo ombra</td>
 <td>Shadow price</td>
 <td>Derivata del valore ottimo rispetto alla soglia locale, con segno e scala determinati dalla formulazione.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Primale / duale</td>
 <td>Ottimizzazione originale e limite lagrangiano</td>
 <td>Il primale sceglie i pesi; il duale massimizza un limite inferiore usando i moltiplicatori dei vincoli.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Prior</td>
 <td>Distribuzione a priori</td>
 <td>Distribuzione del parametro prima dell’incorporazione delle view.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>PSD</td>
 <td>Positive Semidefinite</td>
 <td>Una matrice semidefinita positiva non assegna varianza negativa a nessun vettore di esposizioni; può avere autovalori nulli.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>P–P / PP</td>
 <td>Probability–Probability Plot</td>
 <td>Confronta probabilità cumulate di un modello e frequenze cumulate empiriche; la diagonale è il riferimento di calibrazione marginale.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Q</td>
 <td>Target delle view</td>
 <td>Segnale espresso in unità coerenti con le medie in eccesso al risk-free.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Q01 / Q05 / Q10 / Q50 / Q90 / Q95 / Q99 / P95</td>
 <td>Quantile o percentile alla probabilità indicata</td>
 <td>Q01 è il quantile all’1%, Q50 la mediana, P95 il 95º percentile. Il campione e il metodo sono quelli dichiarati nella singola tabella.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Q1 / Q3</td>
 <td>Primo e terzo quartile</td>
 <td>Delimitano la metà centrale dei dati e sono, rispettivamente, il 25° e il 75° percentile. La loro differenza è l’IQR.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>QA</td>
 <td>Quality Assurance</td>
 <td>Controlli di coerenza numerica, temporale, editoriale e di pubblicazione.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>QCQP</td>
 <td>Quadratically Constrained Quadratic Program</td>
 <td>Problema con vincoli quadratici; il limite di volatilità è un vincolo convesso quando la covarianza è semidefinita positiva.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>QLIKE</td>
 <td>Quasi-Likelihood Loss</td>
 <td>Per una previsione di varianza v e una proxy RV, punteggio log(v) + RV/v. A parità di target e unità, valori più bassi sono preferibili.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>QMC</td>
 <td>Quasi-Monte Carlo</td>
 <td>Integrazione numerica con sequenze a bassa discrepanza, qui di Sobol; serve a ridurre errori di integrazione, non a generare nuove osservazioni di mercato.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>QP</td>
 <td>Quadratic Programming</td>
 <td>Programma quadratico: l’obiettivo è quadratico, mentre i vincoli sono lineari nella formulazione MinVar del libro.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>QQ / Q–Q</td>
 <td>Quantile–Quantile Plot</td>
 <td>Grafico che confronta quantili campionari e quantili di una distribuzione di riferimento o di un secondo campione.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>QQQ</td>
 <td>Ticker · Nasdaq-100</td>
 <td>ETF sulle grandi società non finanziarie dell’indice Nasdaq-100; non è limitato al settore tecnologico.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Quote di pareggio</td>
 <td>Ties / ranghi medi</td>
 <td>Osservazioni dello stesso valore condividono il rango medio; la trasformazione logaritmica monotona è confrontabile se conserva tali pareggi.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Q–Q</td>
 <td>Quantile–Quantile</td>
 <td>Confronta quantili empirici con quantili di un modello. Sistematiche deviazioni dalla diagonale indicano differenze distributive.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>R2 / R²</td>
 <td>Coefficiente di determinazione</td>
 <td>Quota della varianza campionaria spiegata dalla regressione con intercetta; con un solo fattore è il quadrato della correlazione.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Raw</td>
 <td>Covarianza campionaria non filtrata</td>
 <td>Riferimento comune di rischio totale. La matrice è stimata dai rendimenti allineati; valutarvi i pesi sullo stesso campione non è un test OOS.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>RC</td>
 <td>Risk Contribution</td>
 <td>Contributo Euler al rischio: peso per sensibilità marginale. La somma restituisce il rischio totale per misure di grado uno, dove applicabile.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>REF</td>
 <td>Resampled Efficient Frontier</td>
 <td>Famiglia di portafogli ottenuti mediando i pesi di ottimi associati per rango fra frontiere ricampionate; non è necessariamente efficiente sugli input stimati originali.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>REIT</td>
 <td>Real Estate Investment Trust</td>
 <td>Veicolo quotato che investe secondo una struttura immobiliare dedicata. Non equivale a detenere direttamente gli immobili.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>RF / Rf</td>
 <td>Risk-free rate</td>
 <td>Tasso privo di rischio di riferimento. Il 4% fisso del capitolo è una convenzione didattica; non coincide né con il rendimento di BIL né con il SOFR osservato.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>RMS</td>
 <td>Root Mean Square</td>
 <td>Radice della media dei quadrati. Nel downside misura la severità degli scarti quando è calcolata sui soli casi sotto soglia.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>RMSE</td>
 <td>Root Mean Squared Error</td>
 <td>Radice della media dei quadrati degli errori. Diversamente dalla tracking error centrata, include anche il quadrato dello scostamento medio.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>RMT</td>
 <td>Random Matrix Theory</td>
 <td>Nel manuale filtra parte dello spettro della correlazione campionaria per attenuare il rumore. Il filtro RMT da solo non rimuove il fattore dominante.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>RMT-DT</td>
 <td>RMT con de-toning</td>
 <td>La versione residua elimina il modo dominante della correlazione filtrata; una regolarizzazione numerica da sola non lo recupera. La variante con fattore ripristinato riaggiunge esplicitamente quella componente.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Rosenblatt</td>
 <td>Trasformazione condizionale di Rosenblatt</td>
 <td>Porta la distribuzione congiunta continua correttamente specificata in coordinate uniformi indipendenti; la seconda usa la cumulata condizionata alla prima.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>RV</td>
 <td>Realized Variance / proxy di varianza osservata</td>
 <td>Nel confronto giornaliero del Capitolo 2 è il quadrato del rendimento inatteso del portafoglio. È una proxy rumorosa, non la varianza condizionale vera.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>S&amp;P 500</td>
 <td>Standard &amp; Poor’s 500</td>
 <td>Indice azionario USA a larga capitalizzazione cui si riferisce l’esempio SPY.</td>
+</tr>
+<tr class="even">
+<td>S1</td>
+<td>View assoluta QQQ</td>
+<td>Target annuo della media di un singolo ETF nella selezione del Capitolo 7.</td>
 </tr>
 <tr class="odd">
 <td>SCL</td>
@@ -1241,54 +1317,64 @@ ul.task-list li input[type="checkbox"] {
 <td>Peso di portafoglio dopo una variazione informativa meno peso del portafoglio di riferimento.</td>
 </tr>
 <tr class="odd">
+<td>Tilt entropico</td>
+<td>Proiezione esponenziale</td>
+<td>Pesi proporzionali al prior per l’esponenziale di una combinazione delle feature vincolate.</td>
+</tr>
+<tr class="even">
 <td>TLT</td>
 <td>Ticker · Treasury USA oltre 20 anni</td>
 <td>ETF governativo USA a lunga scadenza, con alta sensibilità ai tassi.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>TRAIN / TEST</td>
 <td>Stima / verifica</td>
 <td>TRAIN è il campione usato per stimare; TEST è il blocco cronologico successivo per valutare. Non si scelgono parametri usando il TEST se lo si vuole mantenere indipendente dalla stima.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Turnover / rotazione</td>
 <td>Capitale negoziato / variazione dei target</td>
 <td>Nel walk-forward il turnover one-way è metà della distanza tra nuovo target e pesi effettivi dopo la deriva; la distanza fra due target ignora la deriva.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>TWR</td>
 <td>Time-Weighted Return</td>
 <td>Rendimento composto concatenando sottoperiodi delimitati dai flussi esterni: separa la performance della gestione da tempi e importi dei flussi.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Ulcer Index</td>
 <td>Scarto quadratico medio dei drawdown</td>
 <td>Radice della media delle profondità di drawdown al quadrato, includendo i giorni senza drawdown. Tiene conto di intensità e tempo sotto il picco.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Underwater</td>
 <td>Periodo sotto il massimo</td>
 <td>Intervallo in cui il valore del portafoglio rimane sotto il massimo precedente. La durata include discesa e recupero; un episodio aperto non ha ancora un tempo di recupero osservato.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>USA / USD</td>
 <td>United States of America / dollaro statunitense</td>
 <td>USA identifica il paese, USD la valuta di misurazione dei rendimenti del libro.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>UTC</td>
 <td>Coordinated Universal Time</td>
 <td>Riferimento temporale usato per documentare la data di acquisizione; è distinto dal fuso della borsa usato per individuare la seduta.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>UTF-8</td>
 <td>Unicode Transformation Format a 8 bit</td>
 <td>Codifica testuale usata per normalizzare il pannello nel calcolo dell’impronta digitale.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>VaR</td>
 <td>Value at Risk</td>
 <td>Quantile della distribuzione delle perdite a orizzonte e confidenza fissati. È una soglia, non la perdita media oltre soglia.</td>
+</tr>
+<tr class="even">
+<td>VaR99</td>
+<td>Value-at-Risk al 99%</td>
+<td>Quantile al 99% della distribuzione delle perdite; non è la perdita media oltre soglia.</td>
 </tr>
 <tr class="odd">
 <td>VC</td>
@@ -1389,6 +1475,7 @@ ul.task-list li input[type="checkbox"] {
 <li><a href="./capitoli/04-media-varianza-allocatori.html">Capitolo 4 · Media–varianza: utilità, Sharpe e minima varianza</a></li>
 <li><a href="./capitoli/05-markowitz-dualita-capm.html">Capitolo 5 · Dal modello di Markowitz al CAPM</a></li>
 <li><a href="./capitoli/06-black-litterman.html">Capitolo 6 · Black–Litterman: equilibrio, view e aggiornamento bayesiano</a></li>
+<li><a href="./capitoli/07-entropy-pooling.html">Capitolo 7 · Entropy Pooling: dalle view bayesiane alle distribuzioni di scenario</a></li>
 <li><a href="capitoli/matrice-correlazioni-etf.html?edizione=20261211-12">Matrice · coefficienti selezionabili e grafici espandibili</a></li>
 </ul>
 <p>Il sito è in sola lettura. I grafici consentono di esplorare statistiche e rappresentazioni aggregate; Python viene eseguito durante la preparazione del manuale, non nel browser del lettore.</p>
