@@ -346,6 +346,8 @@ window.Quarto = {
 
 
 </header>
+<aside id="ricette-python" class="book-python-index callout callout-style-simple callout-note"><div class="callout-body-container callout-body"><p><strong>Riproduci le analisi in Python.</strong> Apri «Mostra il codice Python», copia il blocco nel tuo ambiente e passa i tuoi dati alle funzioni. I commenti indicano forma, unità e ordine degli input. Non servono i moduli interni che generano i grafici del libro. Il sito rimane in sola lettura; con input diversi cambiano i risultati.</p><details><summary>Indice delle ricette Python</summary><ul><li><a href="#ricetta-python-04-allocazione">Frontiere, mandati e allocatori assoluti</a></li><li><a href="#ricetta-python-04-benchmark">Allocazione e frontiera contro benchmark</a></li><li><a href="#ricetta-python-04-model-risk">De-toning e rivalutazione su una matrice comune</a></li><li><a href="#ricetta-python-04-monetario">ETF monetario, liquidità, tasso e SOFR</a></li><li><a href="#ricetta-python-04-stima">Shrinkage, incertezza della media e rischio fattoriale</a></li><li><a href="#ricetta-python-04-preferenze">CRRA, equivalente certo e preferenze</a></li><li><a href="#ricetta-python-04-budget-rischio">Budget di rischio, HRP e gerarchie HERC</a></li><li><a href="#ricetta-python-04-mandati-attivi">Mandati attivi e budget di tracking error</a></li><li><a href="#ricetta-python-04-robustezza">Robustezza degli allocatori e perturbazioni</a></li><li><a href="#ricetta-python-04-walk-forward">Walk-forward, costi e rischio fuori campione</a></li></ul><p>Pacchetti pubblici usati nel capitolo (ciascun blocco importa solo quelli necessari): numpy, pandas, scikit-learn, scipy.</p><p>Edizione 20261212-23.</p></details></div></aside>
+
 
 
 <p>Nei primi tre capitoli i pesi erano un dato. Qui i pesi diventano la <strong>variabile di decisione</strong>. Lo stesso universo può produrre portafogli diversi perché cambiano tre elementi: l’obiettivo, l’insieme dei pesi consentiti e gli input stimati. Separarli permette di capire <em>perché</em> cambia una posizione, invece di leggere soltanto il risultato del solver.</p>
@@ -442,6 +444,406 @@ window.Quarto = {
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        efficient[key] <span class="op">=</span> efficient_curve(annual_mean, raw, dom, minimum_variance(raw, dom))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
+
+<aside id="ricetta-python-04-allocazione" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-04-allocazione-titolo"><p id="ricetta-python-04-allocazione-titolo" class="mb-1"><strong>Ricetta Python · Frontiere, mandati e allocatori assoluti</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: frame = DataFrame (T sedute × N ticker), rendimenti semplici giornalieri,
+# decimali, indice cronologico, nessun NaN o rendimento ≤ -1.
+# Per i vincoli di famiglia, aggiorna UNIVERSE o passa le famiglie a imposta_famiglie.
+# RF, GAMMA e YEAR sono tasso annuo, avversione e sedute di riferimento.
+# ETF_CAP, FAMILY_CAP e RETURN_MIN sono le soglie in decimali; i nomi dei
+# mandati sotto indicano la configurazione di default. Sharpe N/D se non esiste
+# una tangente con eccesso positivo; ripartizioni non fattibili restano N/D.
+# ESECUZIONE: nomi, mu, S, mandati, frontiere, pesi = study(frame).
+# mu e S sono annui; i pesi e la volatilità sono in decimali. split_stability(frame)
+# confronta MinVar su due metà cronologiche.
+
+from dataclasses import dataclass
+from scipy.cluster.hierarchy import leaves_list
+from scipy.cluster.hierarchy import linkage
+from scipy.optimize import linprog
+from scipy.optimize import minimize
+from scipy.spatial.distance import squareform
+from sklearn.covariance import LedoitWolf
+from sklearn.covariance import OAS
+import numpy as np
+import pandas as pd
+
+MODELS = {"log":"Utilità logaritmica","quad":"Utilità quadratica","sharpe":"Massimo Sharpe",
+          "erc":"Risk Parity · ERC","hrp":"Hierarchical Risk Parity · HRP",
+          **{f"min:{m}":f"Minima varianza · {m}" for m in ("Raw","LW","OAS","Diag50","RMT","RMT-DT")}}
+
+
+MODES = {"base":"Base long-only","etf":"1 · Cap ETF 10%",
+         "family":"2 · Cap famiglia 50%","floor":"3 · Rendimento atteso ≥ 10%",
+         "all":"1 + 2 + 3 · Vincoli congiunti"}
+
+
+YEAR, RF, GAMMA = 252, .04, 4.
+ETF_CAP, FAMILY_CAP, RETURN_MIN = .10, .50, .10
+
+
+def _solve(fun,jac,x,A,b,e,rhs):
+    cons=[{"type":"eq","fun":lambda v: e@v-rhs,"jac":lambda v:e}]
+    if len(A):
+        cons.append({"type":"ineq","fun":lambda v:b-A@v,"jac":lambda v:-A})
+    def feasible(v):
+        return (np.isfinite(v).all() and v.min()&gt;=-2e-7 and abs(e@v-rhs)&lt;=2e-7
+                and (not len(A) or np.max(A@v-b)&lt;=2e-7))
+    fit=minimize(fun,x,jac=jac,method="SLSQP",
+                 bounds=[(0,None)]*len(x),constraints=cons,
+                 options={"maxiter":700,"ftol":2e-12})
+    candidates=[fit.x,x]
+    if fit.success and feasible(fit.x) and fun(fit.x)&lt;=fun(x)+1e-8:
+        return fit.x
+    # Active faces can make the line search report failure even at the optimum.
+    # Convexity yields a certificate from the linearization over the same mandate.
+    retry=minimize(fun,fit.x if feasible(fit.x) else x,jac=jac,method="SLSQP",
+                   bounds=[(0,None)]*len(x),constraints=cons,
+                   options={"maxiter":800,"ftol":1e-10})
+    candidates.append(retry.x)
+    for v in sorted((v for v in candidates if feasible(v)),key=fun):
+        g=jac(v)
+        lb=linprog(g,A_ub=A if len(A) else None,b_ub=b if len(A) else None,
+                   A_eq=np.atleast_2d(e),b_eq=[rhs],bounds=(0,None),method="highs")
+        if lb.success and g@v-lb.fun&lt;=2e-8*max(1.,abs(fun(v))) and fun(v)&lt;=fun(x)+1e-8:
+            return v
+    raise RuntimeError(f"Optimization not certified feasible: {fit.message}")
+
+
+def risk(c,w):
+    sw=c@w
+    sigma=float(np.sqrt(w@sw))
+    rc=w*sw/sigma
+    np.testing.assert_allclose(rc.sum(),sigma,atol=1e-11)
+    return sigma,rc
+
+
+def efficient_curve(mu,cov,dom,w_min,points=23):
+    if dom.status!="ok": return []
+    lo,hi=float(mu@w_min),dom.max_return
+    c=cov/(np.trace(cov)/len(mu)); e=np.ones(len(mu))
+    if hi-lo&lt;1e-9: return [[risk(cov,w_min)[0],lo]]
+    vals=[[risk(cov,w_min)[0],lo]]
+    for target in np.linspace(lo,hi,points)[1:]:
+        # A convex combination of two feasible endpoints supplies a feasible seed.
+        frac=(target-lo)/(hi-lo)
+        x=(1-frac)*w_min+frac*dom.max_weights
+        A=np.vstack([dom.A,-mu/.1]); b=np.r_[dom.b,-target/.1]
+        w=_solve(lambda w:.5*w@c@w,lambda w:c@w,x,A,b,e,1.)
+        vals.append([risk(cov,w)[0],float(mu@w)])
+    return vals
+
+
+def as_corr(c):
+    arr=np.asarray(c,dtype=float)
+    if arr.ndim!=2 or arr.shape[0]!=arr.shape[1] or not np.isfinite(arr).all():
+        raise ValueError("Matrice di covarianza non valida.")
+    if not np.allclose(arr,arr.T,atol=1e-12):
+        raise ValueError("La matrice non è simmetrica.")
+    d=np.sqrt(np.diag(arr))
+    if not np.isfinite(d).all() or (d&lt;=0).any():
+        raise ValueError("Varianza non positiva.")
+    out=arr/np.outer(d,d)
+    return pd.DataFrame(out,index=c.index,columns=c.columns) if isinstance(c,pd.DataFrame) else out
+
+
+def estimators(x):
+    """Daily simple returns in decimals; raw ddof=1, shrinkages sklearn convention."""
+    z=x.to_numpy(dtype=float)
+    n,k=z.shape
+    if n&lt;=k or not np.isfinite(z).all():raise ValueError("Panel incompleto o insufficiente.")
+    raw=np.cov(z,rowvar=False,ddof=1)
+    r=as_corr(raw)
+    level,vec=np.linalg.eigh(r)
+    cap=(1+np.sqrt(k/n))**2
+    low=level&lt;=cap
+    if low.any(): level[low]=level[low].mean()
+    rd=as_corr((vec*level)@vec.T)
+    new,v=np.linalg.eigh(rd)
+    rt=as_corr(rd-new[-1]*np.outer(v[:,-1],v[:,-1])+1e-6*np.eye(k))
+    scales=np.sqrt(np.diag(raw))
+    sd=np.outer(scales,scales)
+    lw=LedoitWolf().fit(z)
+    oas=OAS().fit(z)
+    mats={"Raw":raw,"LW":lw.covariance_,"OAS":oas.covariance_,
+          "Diag50":.5*(raw+np.diag(np.diag(raw))),"RMT":rd*sd,"RMT-DT":rt*sd}
+    for name,c in mats.items():
+        eig=np.linalg.eigvalsh(c)
+        if eig[0]&lt;-1e-12: raise ValueError(f"{name}: matrice non PSD.")
+    return {k:pd.DataFrame(c,index=x.columns,columns=x.columns) for k,c in mats.items()}, {"LW":lw.shrinkage_,"OAS":oas.shrinkage_}
+
+
+@dataclass
+class Domain:
+    A: np.ndarray
+    b: np.ndarray
+    names: list
+    capacity: float
+    max_return: float | None
+    seed: np.ndarray | None
+    max_weights: np.ndarray | None
+    status: str
+
+
+UNIVERSE = {'BIL': ('Monetario USD',),
+ 'DBC': ('Materie prime',),
+ 'EEM': ('Azionario',),
+ 'EFA': ('Azionario',),
+ 'GLD': ('Oro',),
+ 'HYG': ('Credito',),
+ 'IEF': ('Governativi USA',),
+ 'IWM': ('Azionario',),
+ 'QQQ': ('Azionario',),
+ 'SHY': ('Governativi USA',),
+ 'SPY': ('Azionario',),
+ 'TLT': ('Governativi USA',),
+ 'VNQ': ('Immobiliare quotato',),
+ 'XLE': ('Azionario',),
+ 'XLF': ('Azionario',)}
+
+
+def make_domain(mu, names, regime):
+    mu=np.asarray(mu)
+    d=len(names)
+    a,b,labels=[],[],[]
+    if regime in {"etf","all"}:
+        a.extend(np.eye(d)); b.extend([ETF_CAP]*d); labels.extend(names)
+    if regime in {"family","all"}:
+        fs=[UNIVERSE[k][0] for k in names]
+        for f in dict.fromkeys(fs):
+            a.append([int(g==f) for g in fs]); b.append(FAMILY_CAP);labels.append(f)
+    A=np.asarray(a,dtype=float).reshape(-1,d); B=np.asarray(b,dtype=float)
+    ub=A if len(A) else None
+    rhs=B if len(B) else None
+    eq=np.ones((1,d))
+    # With no caps, budget alone gives a nominal capacity of 100%.
+    cap=linprog(-eq[0],A_ub=ub,b_ub=rhs,bounds=(0,None),method="highs") if len(A) else None
+    capacity=-float(cap.fun) if cap is not None and cap.success else 1.
+    lp=linprog(-mu,A_ub=ub,b_ub=rhs,A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+    target=regime in {"floor","all"}
+    def out(maxret, seed, maxw, status):
+        z=np.vstack([A,-mu/.10]) if target else A
+        q=np.r_[B,-RETURN_MIN/.10] if target else B
+        return Domain(z,q,labels+(["Rendimento atteso minimo"] if target else []),
+                      capacity,maxret,seed,maxw,status)
+    if not lp.success:
+        if lp.status!=2:
+            raise RuntimeError(f"Feasibility LP: {lp.message}")
+        return out(None,None,None,"budget")
+    maxret=float(mu@lp.x)
+    if target and maxret&lt;RETURN_MIN-1e-10:
+        return out(maxret,None,lp.x,"target")
+    preferred=np.full(d,1/d)
+    E=np.vstack([A,-mu/.10]) if target else A
+    F=np.r_[B,-RETURN_MIN/.10] if target else B
+    if len(E) and np.any(E@preferred&gt;F+1e-10):
+        feasible=linprog(np.zeros(d),A_ub=E,b_ub=F,A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+        if not feasible.success:
+            raise RuntimeError(f"Feasible point LP: {feasible.message}")
+        preferred=feasible.x
+    return out(maxret,preferred,lp.x,"ok")
+
+
+def erc_weights(cov, domain):
+    """Convex variance/log-budget formulation on homogeneous mandate."""
+    n=len(cov)
+    if domain.status!="ok":
+        return None
+    c=np.asarray(cov,dtype=float)/(np.trace(cov)/n)
+    budget=np.full(n,1/n)
+    # True cap constraints on normalized weights become rows B y &lt;= 0.
+    B=domain.A-domain.b[:,None]
+    # LP obtains a strictly positive set of weights even near an active floor.
+    A=np.vstack([np.column_stack([domain.A,np.zeros(len(domain.b))]),
+                 np.column_stack([-np.eye(n),np.ones(n)])])
+    center=linprog(np.r_[np.zeros(n),-1.],A_ub=A,b_ub=np.r_[domain.b,np.zeros(n)],
+               A_eq=np.atleast_2d(np.r_[np.ones(n),0.]),b_eq=[1.],bounds=(0,None),method="highs")
+    if not center.success or center.x[-1]&lt;=1e-10:
+        raise ValueError("ERC richiede un portafoglio ammissibile a pesi strettamente positivi.")
+    w=center.x[:-1]
+    y0=w/np.sqrt(w@c@w)
+    def f(y): return .5*y@c@y-budget@np.log(y)
+    def grad(y): return c@y-budget/y
+    constraints=[] if not len(B) else [
+        {"type":"ineq","fun":lambda y:-B@y,"jac":lambda y:-B}]
+    opt=minimize(f,y0,jac=grad,method="SLSQP",bounds=[(1e-9,None)]*n,
+                 constraints=constraints,options={"ftol":2e-13,"maxiter":1000})
+    y=opt.x
+    w=y/y.sum()
+    # Multipliers on the binding rows certify the convex first-order conditions.
+    active=B[np.abs(B@y)&lt;=5e-7]
+    g=grad(y)
+    if len(active):
+        from scipy.optimize import nnls
+        mult,_=nnls(active.T,-g)
+        stationarity=np.linalg.norm(g+active.T@mult,ord=np.inf)
+    else:
+        stationarity=np.linalg.norm(g,ord=np.inf)
+    if (stationarity&gt;2e-5 or (len(B) and (domain.A@w-domain.b).max()&gt;2e-8)
+            or not np.isfinite(w).all() or w.min()&lt;=0):
+        raise RuntimeError(f"ERC certificate failed: {opt.message}; residual={stationarity:.3g}")
+    return w
+
+
+def max_log_utility(daily, domain):
+    """Use the exact empirical log utility, not its quadratic approximation."""
+    return _solve(lambda w:-YEAR*np.log1p(daily@w).mean(),
+                  lambda w:-YEAR/daily.shape[0]*(daily.T@(1/(1+daily@w))),
+                  domain.seed,domain.A,domain.b,np.ones(daily.shape[1]),1.)
+
+
+def max_quadratic_utility(daily, domain):
+    """Use the exact empirical second moment of the one-period return."""
+    return _solve(lambda w:-YEAR*np.mean((v:=daily@w)-GAMMA/2*v*v),
+                  lambda w:-YEAR/daily.shape[0]*(daily.T@(1-GAMMA*(daily@w))),
+                  domain.seed,domain.A,domain.b,np.ones(daily.shape[1]),1.)
+
+
+def max_sharpe(mu, cov, domain):
+    """Positive-excess Sharpe solved by an equivalent convex program."""
+    c=cov/(np.trace(cov)/len(mu))
+    excess=(mu-RF)/.10
+    x=domain.max_weights
+    if excess@x&lt;=1e-10:
+        raise ValueError("No positive excess return in this domain.")
+    # Charnes–Cooper normalization: z has excess 1 in the rescaled units.
+    z=_solve(lambda z: .5*z@c@z, lambda z:c@z,x/(excess@x),
+             domain.A-domain.b[:,None],np.zeros(len(domain.b)),excess,1.)
+    return z/z.sum()
+
+
+def minimum_variance(cov, domain):
+    """Only cov enters the objective; any floor is already in domain.A."""
+    c=cov/(np.trace(cov)/len(cov))
+    return _solve(lambda w:.5*w@c@w,lambda w:c@w,domain.seed,
+                  domain.A,domain.b,np.ones(len(cov)),1.)
+
+
+def hierarchy(cov):
+    c=np.asarray(cov,dtype=float)
+    vol=np.sqrt(np.diag(c))
+    corr=np.clip(c/np.outer(vol,vol),-1,1)
+    distance=np.sqrt(np.maximum(0,(1-corr)/2))
+    distance=(distance+distance.T)/2
+    np.fill_diagonal(distance,0)
+    tree=linkage(squareform(distance,checks=True),method="single",optimal_ordering=False)
+    return tree, leaves_list(tree)
+
+
+def hrp_weights(cov):
+    """Single linkage, deterministic input order, recursive half-bisection."""
+    c=np.asarray(cov,dtype=float)
+    _,order=hierarchy(c)
+    w=np.ones(len(c))
+    def variance(ids):
+        sub=c[np.ix_(ids,ids)]
+        z=1/np.diag(sub)
+        z/=z.sum()
+        return float(z@sub@z)
+    def split(ids):
+        if len(ids)&lt;2:
+            return
+        left,right=np.split(ids,[len(ids)//2])
+        vl,vr=variance(left),variance(right)
+        w[left]*=vr/(vl+vr)
+        w[right]*=vl/(vl+vr)
+        split(left)
+        split(right)
+    split(order)
+    np.testing.assert_allclose(w.sum(),1,atol=1e-13)
+    return w
+
+
+def project_hrp(cov, domain, solve):
+    if domain.status!="ok": return None
+    ref=hrp_weights(cov)
+    if not len(domain.A) or np.max(domain.A@ref-domain.b)&lt;=1e-10:
+        return ref
+    return solve(lambda w:.5*np.dot(w-ref,w-ref), lambda w:w-ref,
+                 domain.seed,domain.A,domain.b,np.ones(len(ref)),1.)
+
+
+def optimize(model, daily, mu, cov, dom):
+    if dom.status!="ok": return None
+    if model=="erc":
+        w=erc_weights(cov,dom)
+    elif model=="hrp":
+        w=project_hrp(cov,dom,_solve)
+    elif model=="sharpe":
+        w=max_sharpe(mu,cov,dom)
+    elif model=="log":
+        w=max_log_utility(daily,dom)
+    elif model=="quad":
+        w=max_quadratic_utility(daily,dom)
+    else:
+        w=minimum_variance(cov,dom)
+    A,b=dom.A,dom.b
+    if abs(w.sum()-1)&gt;2e-7 or (len(A) and np.max(A@w-b)&gt;2e-7):
+        raise RuntimeError("Recovered weights violate the stated mandate.")
+    return w
+
+
+def study(frame):
+    names=frame.columns.tolist()
+    daily=frame.to_numpy()
+    mu=YEAR*daily.mean(axis=0)
+    mats={k:YEAR*v.to_numpy() for k,v in estimators(frame)[0].items()}
+    domains={m:make_domain(mu,names,m) for m in MODES}
+    frontier={}
+    cases={}
+    for model in MODELS:
+        est=model.split(":")[1] if ":" in model else "Raw"
+        cov=mats[est]
+        cases[model]={}
+        for regime,dom in domains.items():
+            try:
+                w=optimize(model,daily,mu,cov,dom)
+            except ValueError as exc:
+                if model != "sharpe" or "No positive excess return" not in str(exc):
+                    raise
+                # Non-positive excess: no positive-excess tangent.
+                w=None
+            if w is None:
+                cases[model][regime]=None
+                continue
+            key=f"{est}|{regime}"
+            if key not in frontier:
+                gm=w if model.startswith("min:") else optimize("min",daily,mu,cov,dom)
+                frontier[key]=efficient_curve(mu,cov,dom,gm)
+            s,rc=risk(cov,w)
+            er=float(mu@w)
+            vol_raw=float(np.sqrt(w@mats["Raw"]@w))
+            cases[model][regime]={"w":w.tolist(),"rc":rc.tolist(),"vol":s,"ret":er,
+                "volRaw":vol_raw,"sharpe":(er-RF)/vol_raw,"frontier":key,"engine":est,
+                "binding":[k for k,res in zip(dom.names,dom.b-dom.A@w) if res&lt;2e-6]}
+    return names,mu,mats,domains,frontier,cases
+
+
+def split_stability(frame):
+    first,second=np.array_split(np.arange(len(frame)),2)
+    a,b=frame.iloc[first],frame.iloc[second]
+    va={m: YEAR*c.to_numpy() for m,c in estimators(a)[0].items()}
+    vb={m: YEAR*c.to_numpy() for m,c in estimators(b)[0].items()}
+    ans=[]
+    for m in va:
+        for mode in ("base","etf","family"):
+            wa=optimize("min",a.to_numpy(),YEAR*a.mean().to_numpy(),va[m],
+                        make_domain(YEAR*a.mean().to_numpy(),a.columns.tolist(),mode))
+            wb=optimize("min",b.to_numpy(),YEAR*b.mean().to_numpy(),vb[m],
+                        make_domain(YEAR*b.mean().to_numpy(),b.columns.tolist(),mode))
+            if wa is None or wb is None:
+                ans.append((m, MODES[mode], None, None, None,
+                            np.linalg.cond(va[m]), np.linalg.cond(vb[m])))
+                continue
+            ans.append((m,MODES[mode],50*abs(wa-wb).sum(),
+                        100*risk(va[m],wa)[0],100*np.sqrt(YEAR)*np.std(b.to_numpy()@wa,ddof=1),
+                        np.linalg.cond(va[m]),np.linalg.cond(vb[m])))
+    return ans
+
+
+def imposta_famiglie(famiglie):
+    """Aggiorna la mappa ticker → famiglia con la classificazione dell'utente."""
+    UNIVERSE.update({ticker:(famiglia,) for ticker,famiglia in famiglie.items()})
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 </section>
 <section id="sec-utilita-log-quadratica" class="level2" data-number="4.3">
@@ -3707,6 +4109,261 @@ r_{A,t}=r_{p,t}-r_{b,t}=(w-b)^\top r_t,\qquad
 </div>
 </div>
 <p><strong>Dalla stima alla gestione.</strong> Le medie e la covarianza sono stimate sullo stesso campione su cui ottimizziamo; l’IR è dunque descrittivo e beneficia della selezione in-sample. Una verifica operativa congela pesi e benchmark prima del periodo di test, misura rendimenti netti e turnover realizzato, confronta più finestre e controlla la sensibilità a benchmark, covarianza e stima delle medie. Per Max Excess Return il rischio principale di modello sono le medie relative; per Max IR anche piccole differenze tra strumenti molto correlati possono dominare la direzione attiva; per Min TE conta verificare che il benchmark sia coerente con il mandato e replicabile con costi realistici.</p>
+
+<aside id="ricetta-python-04-benchmark" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-04-benchmark-titolo"><p id="ricetta-python-04-benchmark-titolo" class="mb-1"><strong>Ricetta Python · Allocazione e frontiera contro benchmark</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: frame = DataFrame (T sedute × N ticker), rendimenti semplici giornalieri
+# in decimali; famiglie in UNIVERSE o tramite imposta_famiglie.
+# bmk = array (N,), pesi del benchmark non negativi, con somma 1.
+# ESECUZIONE: calcola_benchmark(frame, bmk=bmk) o study(frame) per il benchmark EW.
+# La funzione calcola prerogative relative su media/covarianza annualizzate.
+# Attese non positive: Max IR è N/D; Min TE con benchmark replicabile dà TE zero.
+
+from dataclasses import dataclass
+from scipy.optimize import linprog
+from scipy.optimize import minimize
+import numpy as np
+
+EPS = 1e-10
+
+
+MODELS = {"ir":"Massimo Information Ratio","te":"Minima tracking error volatility",
+          "excess":"Massimo rendimento attivo"}
+
+
+MODES = {"base":"Base long-only","etf":"1 · Cap ETF 10%",
+         "family":"2 · Cap famiglia 50%","floor":"3 · Rendimento atteso ≥ 10%",
+         "all":"1 + 2 + 3 · Vincoli congiunti"}
+
+
+YEAR, RF, GAMMA = 252, .04, 4.
+
+
+def te(cov, active):
+    return float(np.sqrt(max(0., active @ cov @ active)))
+
+
+def attribution(mu,cov,w,bmk):
+    a=w-bmk
+    sig=te(cov,w)
+    trk=te(cov,a)
+    alpha=float(a@mu)
+    absolute=w*(cov@w)/sig
+    active=a*(cov@a)/trk if trk&gt;EPS else None
+    np.testing.assert_allclose(absolute.sum(),sig,atol=1e-10)
+    if active is not None:
+        np.testing.assert_allclose(active.sum(),trk,atol=1e-10)
+    return dict(w=w.tolist(),delta=a.tolist(),alpha=alpha,ret=float(w@mu),
+                vol=sig,te=trk,ir=alpha/trk if trk&gt;EPS else None,
+                rc=absolute.tolist(),activeRC=active.tolist() if active is not None else None,
+                rotation=float(.5*abs(a).sum()))
+
+
+def _solve(fun,jac,x,A,b,e,rhs):
+    cons=[{"type":"eq","fun":lambda v: e@v-rhs,"jac":lambda v:e}]
+    if len(A):
+        cons.append({"type":"ineq","fun":lambda v:b-A@v,"jac":lambda v:-A})
+    def feasible(v):
+        return (np.isfinite(v).all() and v.min()&gt;=-2e-7 and abs(e@v-rhs)&lt;=2e-7
+                and (not len(A) or np.max(A@v-b)&lt;=2e-7))
+    fit=minimize(fun,x,jac=jac,method="SLSQP",
+                 bounds=[(0,None)]*len(x),constraints=cons,
+                 options={"maxiter":700,"ftol":2e-12})
+    candidates=[fit.x,x]
+    if fit.success and feasible(fit.x) and fun(fit.x)&lt;=fun(x)+1e-8:
+        return fit.x
+    # Active faces can make the line search report failure even at the optimum.
+    # Convexity yields a certificate from the linearization over the same mandate.
+    retry=minimize(fun,fit.x if feasible(fit.x) else x,jac=jac,method="SLSQP",
+                   bounds=[(0,None)]*len(x),constraints=cons,
+                   options={"maxiter":800,"ftol":1e-10})
+    candidates.append(retry.x)
+    for v in sorted((v for v in candidates if feasible(v)),key=fun):
+        g=jac(v)
+        lb=linprog(g,A_ub=A if len(A) else None,b_ub=b if len(A) else None,
+                   A_eq=np.atleast_2d(e),b_eq=[rhs],bounds=(0,None),method="highs")
+        if lb.success and g@v-lb.fun&lt;=2e-8*max(1.,abs(fun(v))) and fun(v)&lt;=fun(x)+1e-8:
+            return v
+    raise RuntimeError(f"Optimization not certified feasible: {fit.message}")
+
+
+def frontier(mu,cov,bmk,domain,w0,points=35,include=()):
+    c=cov/(np.trace(cov)/len(bmk))
+    ex=mu-mu@bmk
+    lo,hi=float(ex@w0),float(ex@domain.max_weights)
+    vals=[[te(cov,w0-bmk),lo]]
+    if hi-lo&lt;1e-9:
+        return vals
+    for goal in sorted(set(np.linspace(lo,hi,points)[1:].tolist()+[x for x in include if lo+1e-9&lt;x&lt;hi-1e-9])):
+        f=(goal-lo)/(hi-lo)
+        seed=(1-f)*w0+f*domain.max_weights
+        w=_solve(lambda w:.5*(w-bmk)@c@(w-bmk),lambda w:c@(w-bmk),seed,
+                 np.vstack([domain.A,-ex/.10]),np.r_[domain.b,-goal/.10],np.ones(len(bmk)),1.)
+        vals.append([te(cov,w-bmk),float(ex@w)])
+    return vals
+
+
+@dataclass
+class Domain:
+    A: np.ndarray
+    b: np.ndarray
+    names: list
+    capacity: float
+    max_return: float | None
+    seed: np.ndarray | None
+    max_weights: np.ndarray | None
+    status: str
+
+
+UNIVERSE = {'BIL': ('Monetario USD',),
+ 'DBC': ('Materie prime',),
+ 'EEM': ('Azionario',),
+ 'EFA': ('Azionario',),
+ 'GLD': ('Oro',),
+ 'HYG': ('Credito',),
+ 'IEF': ('Governativi USA',),
+ 'IWM': ('Azionario',),
+ 'QQQ': ('Azionario',),
+ 'SHY': ('Governativi USA',),
+ 'SPY': ('Azionario',),
+ 'TLT': ('Governativi USA',),
+ 'VNQ': ('Immobiliare quotato',),
+ 'XLE': ('Azionario',),
+ 'XLF': ('Azionario',)}
+
+
+def make_domain(mu, names, regime):
+    mu=np.asarray(mu)
+    d=len(names)
+    a,b,labels=[],[],[]
+    if regime in {"etf","all"}:
+        a.extend(np.eye(d)); b.extend([.10]*d); labels.extend(names)
+    if regime in {"family","all"}:
+        fs=[UNIVERSE[k][0] for k in names]
+        for f in dict.fromkeys(fs):
+            a.append([int(g==f) for g in fs]); b.append(.50);labels.append(f)
+    A=np.asarray(a,dtype=float).reshape(-1,d); B=np.asarray(b,dtype=float)
+    ub=A if len(A) else None
+    rhs=B if len(B) else None
+    eq=np.ones((1,d))
+    # With no caps, budget alone gives a nominal capacity of 100%.
+    cap=linprog(-eq[0],A_ub=ub,b_ub=rhs,bounds=(0,None),method="highs") if len(A) else None
+    capacity=-float(cap.fun) if cap is not None and cap.success else 1.
+    lp=linprog(-mu,A_ub=ub,b_ub=rhs,A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+    target=regime in {"floor","all"}
+    def out(maxret, seed, maxw, status):
+        z=np.vstack([A,-mu/.10]) if target else A
+        q=np.r_[B,-1.] if target else B
+        return Domain(z,q,labels+(["Rendimento atteso minimo"] if target else []),
+                      capacity,maxret,seed,maxw,status)
+    if not lp.success:
+        if lp.status!=2:
+            raise RuntimeError(f"Feasibility LP: {lp.message}")
+        return out(None,None,None,"budget")
+    maxret=float(mu@lp.x)
+    if target and maxret&lt;.10-1e-10:
+        return out(maxret,None,lp.x,"target")
+    preferred=np.full(d,1/d)
+    E=np.vstack([A,-mu/.10]) if target else A
+    F=np.r_[B,-1.] if target else B
+    if len(E) and np.any(E@preferred&gt;F+1e-10):
+        feasible=linprog(np.zeros(d),A_ub=E,b_ub=F,A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+        if not feasible.success:
+            raise RuntimeError(f"Feasible point LP: {feasible.message}")
+        preferred=feasible.x
+    return out(maxret,preferred,lp.x,"ok")
+
+
+def max_excess_return(mu, cov, bmk, domain):
+    """LP optimum already in domain; minimize tracking error on its optimal face."""
+    ex=mu-mu@bmk
+    hi=float(ex@domain.max_weights)
+    c=cov/(np.trace(cov)/len(bmk))
+    return _solve(lambda w:.5*(w-bmk)@c@(w-bmk),lambda w:c@(w-bmk),domain.max_weights,
+                  np.vstack([domain.A,-ex/.10]),np.r_[domain.b,-hi/.10],np.ones(len(bmk)),1.)
+
+
+def max_information(mu, cov, bmk, domain):
+    """Global convex reformulation if a positive active mean is attainable."""
+    n=len(mu)
+    e=(mu-mu@bmk)/.10
+    q=domain.max_weights
+    if e@q&lt;=EPS:
+        return None
+    h=np.eye(n)-bmk[:,None]
+    c=h.T@cov@h/(np.trace(cov)/n)
+    z=_solve(lambda z:.5*z@c@z,lambda z:c@z,q/(e@q),
+             domain.A-domain.b[:,None],np.zeros(len(domain.b)),e,1.)
+    # For equivalent IR along a ray, pick its last feasible point (largest alpha).
+    w=z/z.sum()
+    a=w-bmk
+    A=np.vstack([domain.A,-np.eye(n)])
+    cap=np.r_[domain.b,np.zeros(n)]
+    slope=A@a
+    upper=min((cap-A@bmk)[slope&gt;EPS]/slope[slope&gt;EPS])
+    return bmk+upper*a
+
+
+def tracking_min(cov, bmk, domain):
+    if np.all(domain.A@bmk &lt;= domain.b + EPS):
+        return bmk.copy()
+    c=cov/(np.trace(cov)/len(bmk))
+    return _solve(lambda w:.5*(w-bmk)@c@(w-bmk),lambda w:c@(w-bmk),
+                  domain.seed,domain.A,domain.b,np.ones(len(bmk)),1.)
+
+
+def study(frame):
+    names=frame.columns.tolist()
+    mu=YEAR*frame.mean().to_numpy()
+    cov=YEAR*frame.cov().to_numpy()
+    bmk=np.full(len(names),1/len(names))
+    bret=float(mu@bmk)
+    instruments=[(te(cov,a),float(a@mu)) for a in np.eye(len(names))-bmk]
+    payload=dict(names=names,modes=MODES,models=MODELS,bret=bret,bvol=te(cov,bmk),
+                 bench=bmk.tolist(),instruments=instruments,cases={},frontiers={},states={})
+    for key in MODES:
+        dom=make_domain(mu,names,key)
+        ok=dom.status=="ok"
+        payload["states"][key]=dict(status=dom.status,benchFeasible=bool(ok and (dom.A@bmk&lt;=dom.b+EPS).all()))
+        if not ok:
+            continue
+        w0=tracking_min(cov,bmk,dom)
+        wis=max_information(mu,cov,bmk,dom)
+        wm=max_excess_return(mu,cov,bmk,dom)
+        ex=mu-mu@bmk
+        candidates={"ir":wis,"te":w0,"excess":wm}
+        for w in candidates.values():
+            if w is not None:
+                assert w.min()&gt;=-2e-7 and abs(w.sum()-1.)&lt;=2e-7 and np.all(dom.A@w&lt;=dom.b+2e-7)
+        payload["cases"][key]={m:attribution(mu,cov,w,bmk) if w is not None else None
+                               for m,w in candidates.items()}
+        payload["frontiers"][key]=frontier(mu,cov,bmk,dom,w0,include=(() if wis is None else (float(ex@wis),)))
+    return payload
+
+
+def imposta_famiglie(famiglie):
+    """Aggiorna la mappa ticker → famiglia con la classificazione dell'utente."""
+    UNIVERSE.update({ticker:(famiglia,) for ticker,famiglia in famiglie.items()})
+
+def calcola_benchmark(frame, bmk=None, regime="base", points=35):
+    n = frame.shape[1]
+    bmk = np.full(n, 1/n) if bmk is None else np.asarray(bmk, float)
+    if (bmk.shape != (n,) or not np.isfinite(bmk).all()
+        or bmk.min() &lt; 0 or not np.isclose(bmk.sum(), 1)):
+        raise ValueError("Il benchmark deve avere N pesi long-only con somma 1.")
+    mu = YEAR * frame.mean().to_numpy(dtype=float)
+    cov = YEAR * frame.cov().to_numpy(dtype=float)
+    if not np.isfinite(cov).all() or np.linalg.eigvalsh(cov).min() &lt;= 0:
+        raise ValueError("La covarianza deve essere definita positiva.")
+    dom = make_domain(mu, list(frame), regime)
+    if dom.status != "ok":
+        return {"stato": dom.status, "risultati": {}, "frontiera": []}
+    w0 = tracking_min(cov, bmk, dom)
+    w_ir = max_information(mu, cov, bmk, dom)
+    out = {"MinTE": w0, "MaxIR": w_ir, "MaxExcess": max_excess_return(mu, cov, bmk, dom)}
+    goal = () if w_ir is None else ((w_ir - bmk) @ mu,)
+    return {"stato": dom.status,
+            "risultati": {k: None if w is None else attribution(mu,cov,w,bmk) for k,w in out.items()},
+            "frontiera": frontier(mu,cov,bmk,dom,w0,points,goal)}
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 </section>
 <section id="sec-audit-capitolo-4" class="level2" data-number="4.10">
@@ -3913,6 +4570,329 @@ r_{A,t}=r_{p,t}-r_{b,t}=(w-b)^\top r_t,\qquad
 </div>
 <p>Nel mandato libero, <strong>Regularized</strong> riduce il numero di condizione da circa <span class="math inline">\(1{,}13\times10^7\)</span> a <span class="math inline">\(1{,}61\times10^4\)</span>, ma la volatilità Raw rimane circa tre volte quella di modello. <strong>Factor Restored</strong> riporta le due misure vicine (0,225% contro 0,226%), in parte perché l’ottimo libero torna a circa il 99% in BIL. Con tutti i vincoli la riduzione del divario resta visibile senza quella concentrazione: 6,403% di modello, 6,479% su Raw. Non è evidenza di superiorità fuori campione.</p>
 </section>
+
+<aside id="ricetta-python-04-model-risk" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-04-model-risk-titolo"><p id="ricetta-python-04-model-risk-titolo" class="mb-1"><strong>Ricetta Python · De-toning e rivalutazione su una matrice comune</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: frame = DataFrame (T × N) dei rendimenti semplici giornalieri in decimali,
+# ordinati e completi; eventuali famiglie per ticker tramite imposta_famiglie.
+# ESECUZIONE: calcola_rischio_modello(frame, split=..., punti=23).
+# split separa TRAIN e TEST in ordine cronologico; ogni tratto ha almeno 2 sedute,
+# e TRAIN ne contiene più del numero di asset.
+# Residuo de-toned e Raw non misurano lo stesso rischio.
+
+from dataclasses import dataclass
+from scipy.optimize import linprog
+from scipy.optimize import minimize
+from sklearn.covariance import LedoitWolf
+from sklearn.covariance import OAS
+import numpy as np
+import pandas as pd
+
+METHODS = ("Raw", "LW", "OAS", "Diag50", "RMT", "RMT-DT")
+
+
+def vol_on(cov, w):
+    var=float(w@cov@w)
+    if var &lt; -1e-12:
+        raise ValueError("Negative portfolio variance")
+    return np.sqrt(max(0.,var))
+
+
+def cross_evaluate(cases, mats, mandate):
+    """Rows are optimized once; columns evaluate the same weights."""
+    rows={}
+    for i in METHODS:
+        candidate=cases["min:"+i][mandate]
+        if candidate is not None:
+            w=np.asarray(candidate["w"])
+            rows[i]=[100*vol_on(mats[j],w) for j in METHODS]
+    return pd.DataFrame.from_dict(rows,orient="index",columns=METHODS)
+
+
+def as_corr(c):
+    arr=np.asarray(c,dtype=float)
+    if arr.ndim!=2 or arr.shape[0]!=arr.shape[1] or not np.isfinite(arr).all():
+        raise ValueError("Matrice di covarianza non valida.")
+    if not np.allclose(arr,arr.T,atol=1e-12):
+        raise ValueError("La matrice non è simmetrica.")
+    d=np.sqrt(np.diag(arr))
+    if not np.isfinite(d).all() or (d&lt;=0).any():
+        raise ValueError("Varianza non positiva.")
+    out=arr/np.outer(d,d)
+    return pd.DataFrame(out,index=c.index,columns=c.columns) if isinstance(c,pd.DataFrame) else out
+
+
+def detoning_variants(mats, ridge=.05, shrink=.10):
+    """Increase eigenvalue floor, or restore the dominant component explicitly."""
+    d=np.sqrt(np.diag(mats["Raw"]))
+    q=as_corr(mats["RMT"])
+    eig,vec=np.linalg.eigh(q)
+    systematic=eig[-1]*np.outer(vec[:,-1],vec[:,-1])
+    residual=q-systematic
+    cov_dt=as_corr(mats["RMT-DT"])
+    ev,v=np.linalg.eigh(cov_dt)
+    repaired=as_corr((v*np.maximum(ev,ridge))@v.T)
+    damped=(1-shrink)*residual+shrink*np.diag(np.diag(residual))
+    dd=np.outer(d,d)
+    return {"RMT-DT Residual":mats["RMT-DT"],"RMT-DT Regularized":repaired*dd,
+            "RMT-DT Factor Restored":(systematic+damped)*dd}, systematic*dd
+
+
+@dataclass
+class Domain:
+    A: np.ndarray
+    b: np.ndarray
+    names: list
+    capacity: float
+    max_return: float | None
+    seed: np.ndarray | None
+    max_weights: np.ndarray | None
+    status: str
+
+
+UNIVERSE = {'BIL': ('Monetario USD',),
+ 'DBC': ('Materie prime',),
+ 'EEM': ('Azionario',),
+ 'EFA': ('Azionario',),
+ 'GLD': ('Oro',),
+ 'HYG': ('Credito',),
+ 'IEF': ('Governativi USA',),
+ 'IWM': ('Azionario',),
+ 'QQQ': ('Azionario',),
+ 'SHY': ('Governativi USA',),
+ 'SPY': ('Azionario',),
+ 'TLT': ('Governativi USA',),
+ 'VNQ': ('Immobiliare quotato',),
+ 'XLE': ('Azionario',),
+ 'XLF': ('Azionario',)}
+
+
+def make_domain(mu, names, regime):
+    mu=np.asarray(mu)
+    d=len(names)
+    a,b,labels=[],[],[]
+    if regime in {"etf","all"}:
+        a.extend(np.eye(d)); b.extend([.10]*d); labels.extend(names)
+    if regime in {"family","all"}:
+        fs=[UNIVERSE[k][0] for k in names]
+        for f in dict.fromkeys(fs):
+            a.append([int(g==f) for g in fs]); b.append(.50);labels.append(f)
+    A=np.asarray(a,dtype=float).reshape(-1,d); B=np.asarray(b,dtype=float)
+    ub=A if len(A) else None
+    rhs=B if len(B) else None
+    eq=np.ones((1,d))
+    # With no caps, budget alone gives a nominal capacity of 100%.
+    cap=linprog(-eq[0],A_ub=ub,b_ub=rhs,bounds=(0,None),method="highs") if len(A) else None
+    capacity=-float(cap.fun) if cap is not None and cap.success else 1.
+    lp=linprog(-mu,A_ub=ub,b_ub=rhs,A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+    target=regime in {"floor","all"}
+    def out(maxret, seed, maxw, status):
+        z=np.vstack([A,-mu/.10]) if target else A
+        q=np.r_[B,-1.] if target else B
+        return Domain(z,q,labels+(["Rendimento atteso minimo"] if target else []),
+                      capacity,maxret,seed,maxw,status)
+    if not lp.success:
+        if lp.status!=2:
+            raise RuntimeError(f"Feasibility LP: {lp.message}")
+        return out(None,None,None,"budget")
+    maxret=float(mu@lp.x)
+    if target and maxret&lt;.10-1e-10:
+        return out(maxret,None,lp.x,"target")
+    preferred=np.full(d,1/d)
+    E=np.vstack([A,-mu/.10]) if target else A
+    F=np.r_[B,-1.] if target else B
+    if len(E) and np.any(E@preferred&gt;F+1e-10):
+        feasible=linprog(np.zeros(d),A_ub=E,b_ub=F,A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+        if not feasible.success:
+            raise RuntimeError(f"Feasible point LP: {feasible.message}")
+        preferred=feasible.x
+    return out(maxret,preferred,lp.x,"ok")
+
+
+def _solve(fun,jac,x,A,b,e,rhs):
+    cons=[{"type":"eq","fun":lambda v: e@v-rhs,"jac":lambda v:e}]
+    if len(A):
+        cons.append({"type":"ineq","fun":lambda v:b-A@v,"jac":lambda v:-A})
+    def feasible(v):
+        return (np.isfinite(v).all() and v.min()&gt;=-2e-7 and abs(e@v-rhs)&lt;=2e-7
+                and (not len(A) or np.max(A@v-b)&lt;=2e-7))
+    fit=minimize(fun,x,jac=jac,method="SLSQP",
+                 bounds=[(0,None)]*len(x),constraints=cons,
+                 options={"maxiter":700,"ftol":2e-12})
+    candidates=[fit.x,x]
+    if fit.success and feasible(fit.x) and fun(fit.x)&lt;=fun(x)+1e-8:
+        return fit.x
+    # Active faces can make the line search report failure even at the optimum.
+    # Convexity yields a certificate from the linearization over the same mandate.
+    retry=minimize(fun,fit.x if feasible(fit.x) else x,jac=jac,method="SLSQP",
+                   bounds=[(0,None)]*len(x),constraints=cons,
+                   options={"maxiter":800,"ftol":1e-10})
+    candidates.append(retry.x)
+    for v in sorted((v for v in candidates if feasible(v)),key=fun):
+        g=jac(v)
+        lb=linprog(g,A_ub=A if len(A) else None,b_ub=b if len(A) else None,
+                   A_eq=np.atleast_2d(e),b_eq=[rhs],bounds=(0,None),method="highs")
+        if lb.success and g@v-lb.fun&lt;=2e-8*max(1.,abs(fun(v))) and fun(v)&lt;=fun(x)+1e-8:
+            return v
+    raise RuntimeError(f"Optimization not certified feasible: {fit.message}")
+
+
+def minimum_variance(cov, domain):
+    """Only cov enters the objective; any floor is already in domain.A."""
+    c=cov/(np.trace(cov)/len(cov))
+    return _solve(lambda w:.5*w@c@w,lambda w:c@w,domain.seed,
+                  domain.A,domain.b,np.ones(len(cov)),1.)
+
+
+def diagnostics(mats, mu, names, regime):
+    domain=make_domain(mu,names,regime)
+    if domain.status!="ok": return pd.DataFrame()
+    variants,factor=detoning_variants(mats)
+    rows=[]
+    for label,cov in variants.items():
+        w=minimum_variance(cov,domain)
+        vol_raw=vol_on(mats["Raw"],w)
+        rows.append([label,100*vol_on(cov,w),100*vol_raw,100*vol_on(factor,w),
+                     100*w[names.index("BIL")],float(np.linalg.cond(cov))])
+    return pd.DataFrame(rows,columns=["Variante","Vol. modello (%)","Vol. Raw (%)",
+        "Vol. fattore RMT preso isolatamente (%)","Peso BIL (%)","Numero di condizione"]).set_index("Variante")
+
+
+MODES = {"base":"Base long-only","etf":"1 · Cap ETF 10%",
+         "family":"2 · Cap famiglia 50%","floor":"3 · Rendimento atteso ≥ 10%",
+         "all":"1 + 2 + 3 · Vincoli congiunti"}
+
+
+YEAR, RF, GAMMA = 252, .04, 4.
+
+
+def estimators(x):
+    """Daily simple returns in decimals; raw ddof=1, shrinkages sklearn convention."""
+    z=x.to_numpy(dtype=float)
+    n,k=z.shape
+    if n&lt;=k or not np.isfinite(z).all():raise ValueError("Panel incompleto o insufficiente.")
+    raw=np.cov(z,rowvar=False,ddof=1)
+    r=as_corr(raw)
+    level,vec=np.linalg.eigh(r)
+    cap=(1+np.sqrt(k/n))**2
+    low=level&lt;=cap
+    if low.any(): level[low]=level[low].mean()
+    rd=as_corr((vec*level)@vec.T)
+    new,v=np.linalg.eigh(rd)
+    rt=as_corr(rd-new[-1]*np.outer(v[:,-1],v[:,-1])+1e-6*np.eye(k))
+    scales=np.sqrt(np.diag(raw))
+    sd=np.outer(scales,scales)
+    lw=LedoitWolf().fit(z)
+    oas=OAS().fit(z)
+    mats={"Raw":raw,"LW":lw.covariance_,"OAS":oas.covariance_,
+          "Diag50":.5*(raw+np.diag(np.diag(raw))),"RMT":rd*sd,"RMT-DT":rt*sd}
+    for name,c in mats.items():
+        eig=np.linalg.eigvalsh(c)
+        if eig[0]&lt;-1e-12: raise ValueError(f"{name}: matrice non PSD.")
+    return {k:pd.DataFrame(c,index=x.columns,columns=x.columns) for k,c in mats.items()}, {"LW":lw.shrinkage_,"OAS":oas.shrinkage_}
+
+
+def holdout_cross(frame, split=378):
+    """One chronological holdout: fit TRAIN; do not score full-sample weights."""
+    train,test=frame.iloc[:split],frame.iloc[split:]
+    mats={n:YEAR*m.to_numpy() for n,m in estimators(train)[0].items()}
+    mu=YEAR*train.mean().to_numpy()
+    names=train.columns.tolist()
+    rows=[]
+    for regime in MODES:
+        dom=make_domain(mu,names,regime)
+        if dom.status!="ok": continue
+        for label in METHODS:
+            w=minimum_variance(mats[label],dom)
+            test_vol=np.sqrt(YEAR)*np.std(test.to_numpy()@w,ddof=1)
+            rows.append([MODES[regime],label,100*vol_on(mats[label],w),
+                         100*vol_on(mats["Raw"],w),100*test_vol])
+    return pd.DataFrame(rows,columns=["Mandato","MinVar TRAIN","Vol. modello TRAIN (%)",
+        "Vol. Raw TRAIN (%)","Vol. osservata TEST (%)"]).set_index(["Mandato","MinVar TRAIN"])
+
+
+def solve_at_target(mu, cov, dom, target, w_min):
+    """Minimum variance with expected return at least target in one mandate."""
+    lo, hi=float(mu@w_min), dom.max_return
+    if target&lt;=lo+1e-10:
+        return w_min.copy()
+    if target&gt;hi+1e-8:
+        raise ValueError("Soglia di rendimento non ammissibile.")
+    f=(target-lo)/(hi-lo)
+    x=(1-f)*w_min+f*dom.max_weights
+    c=cov/(np.trace(cov)/len(mu))
+    return _solve(lambda w:.5*w@c@w,lambda w:c@w,x,
+                  np.vstack([dom.A,-mu/.1]),np.r_[dom.b,-target/.1],np.ones(len(mu)),1.)
+
+
+def compare_frontiers(mu, mats, domains, cases, n=23):
+    curves, gaps = {}, {}
+    raw=mats["Raw"]
+    for k in MODES:
+        dom=domains[k]
+        if dom.status!="ok": continue
+        w0={name:np.asarray(cases["min:"+name][k]["w"]) for name in METHODS}
+        raw_floor=float(mu@w0["Raw"])
+        hi=dom.max_return
+        raw_cache={}
+        def raw_ref(target):
+            if target not in raw_cache:
+                raw_cache[target]=solve_at_target(mu,raw,dom,target,w0["Raw"])
+            return raw_cache[target]
+        for name in METHODS:
+            c=mats[name]
+            lo=float(mu@w0[name])
+            native=[]
+            for g in np.linspace(lo,hi,n):
+                w=solve_at_target(mu,c,dom,g,w0[name])
+                native.append([100*float(mu@w),100*vol_on(c,w),100*vol_on(raw,w)])
+            curves[k,name]=pd.DataFrame(native,columns=["Rendimento (%)","Nativa (%)","Valutazione Raw (%)"])
+            # From the larger minimum variance return onwards, both return constraints bind.
+            joint=max(lo,raw_floor)
+            compare=[]
+            for g in np.linspace(joint,hi,n):
+                w=solve_at_target(mu,c,dom,g,w0[name])
+                wr=raw_ref(g)
+                err=max(abs(mu@w-g),abs(mu@wr-g))
+                if err&gt;2e-6:
+                    raise RuntimeError(f"Soglia non riconciliata: {k}/{name}, errore={err:.3g}")
+                s,s0=vol_on(raw,w),vol_on(raw,wr)
+                if s0&lt;=1e-10:
+                    compare.append([100*g,100*s,100*s0,np.nan])
+                    continue
+                gap=s/s0-1
+                if gap &lt; -5e-5:
+                    raise RuntimeError(f"Violazione minimo Raw: {k}/{name}, gap={gap:.3g}")
+                compare.append([100*g,100*s,100*s0,100*max(gap,0.)])
+            gaps[k,name]=pd.DataFrame(compare,columns=["Target (%)","Vol. proiettata (%)","Vol. ottima Raw (%)","Gap relativo (%)"])
+    return curves,gaps
+
+
+def imposta_famiglie(famiglie):
+    """Aggiorna la mappa ticker → famiglia con la classificazione dell'utente."""
+    UNIVERSE.update({ticker:(famiglia,) for ticker,famiglia in famiglie.items()})
+
+def calcola_rischio_modello(frame, split=None, punti=23):
+    split = len(frame)//2 if split is None else split
+    if not frame.index.is_monotonic_increasing or not frame.index.is_unique:
+        raise ValueError("Le sedute devono essere distinte e ordinate.")
+    if not frame.shape[1] &lt; split &lt;= len(frame)-2 or not np.isfinite(frame.to_numpy()).all():
+        raise ValueError("Pannello non completo o taglio cronologico non valido.")
+    mu = YEAR * frame.mean().to_numpy()
+    mats = {k:YEAR*c.to_numpy() for k,c in estimators(frame)[0].items()}
+    domains = {n:make_domain(mu,list(frame),n) for n in MODES}
+    cases = {"min:"+m: {n:{"w": minimum_variance(c,dom)} if dom.status=="ok" else None
+                       for n,dom in domains.items()} for m,c in mats.items()}
+    for n, cs in domains.items():
+        for m in mats:
+            z = cases["min:"+m][n]
+            if z is not None:
+                z["ret"] = float(mu@z["w"])
+                z["vol"] = float(vol_on(mats[m],z["w"]))
+    variants,factor = detoning_variants(mats)
+    return {"matrici_annue": mats, "varianti": variants, "fattore":factor,
+            "pesi":cases, "cross": {n:cross_evaluate(cases,mats,n) for n in domains},
+            "frontiere":compare_frontiers(mu,mats,domains,cases,n=punti),
+            "holdout":holdout_cross(frame,split)}
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-audit-fase-ii" class="level2" data-number="4.12">
 <h2 data-number="4.12" class="anchored" data-anchor-id="sec-audit-fase-ii"><span class="header-section-number">4.12</span> Fase II · Cross-evaluation delle covarianze</h2>
@@ -5331,6 +6311,425 @@ r_{A,t}=r_{p,t}-r_{b,t}=(w-b)^\top r_t,\qquad
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-04-monetario" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-04-monetario-titolo"><p id="ricetta-python-04-monetario-titolo" class="mb-1"><strong>Ricetta Python · ETF monetario, liquidità, tasso e SOFR</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: frame = DataFrame T × N di rendimenti semplici giornalieri decimali,
+# con indice di sedute ordinato e colonna BIL; nessun dato mancante.
+# sofr_pct = Series datata, tassi SOFR annui in percentuale (4 significa 4%).
+# first_previous = data della chiusura precedente alla prima seduta del pannello.
+# ESECUZIONE: cash=observed_cash(frame.index, first_previous, sofr_pct);
+#             esiti=monetary_study(frame, observed=cash, lambda_risky=.75).
+# Senza una serie SOFR, lascia observed=None: nessuna sostituzione con dati fittizi.
+# sensitivity(esiti[2], rates) con rates in decimali annui.
+
+from dataclasses import dataclass
+from scipy.cluster.hierarchy import leaves_list
+from scipy.cluster.hierarchy import linkage
+from scipy.optimize import linprog
+from scipy.optimize import minimize
+from scipy.spatial.distance import squareform
+import numpy as np
+import pandas as pd
+
+CASES = {
+    "A": "15 ETF · BIL libero",
+    "B": "15 ETF · BIL ≤ 5%",
+    "C": "14 ETF · senza BIL",
+    "D": "75% sleeve C + 25% cash",
+}
+
+
+MODELS = {"log":"Utilità logaritmica","quad":"Utilità quadratica","sharpe":"Massimo Sharpe",
+          "erc":"Risk Parity · ERC","hrp":"Hierarchical Risk Parity · HRP",
+          **{f"min:{m}":f"Minima varianza · {m}" for m in ("Raw","LW","OAS","Diag50","RMT","RMT-DT")}}
+
+
+METHODS = {"ew": "Equal Weight", **{k: MODELS[k] for k in (
+    "min:Raw", "sharpe", "erc", "hrp", "log", "quad",
+)}}
+
+
+YEAR, RF, GAMMA = 252, .04, 4.
+
+
+@dataclass
+class Domain:
+    A: np.ndarray
+    b: np.ndarray
+    names: list
+    capacity: float
+    max_return: float | None
+    seed: np.ndarray | None
+    max_weights: np.ndarray | None
+    status: str
+
+
+UNIVERSE = {'BIL': ('Monetario USD',),
+ 'DBC': ('Materie prime',),
+ 'EEM': ('Azionario',),
+ 'EFA': ('Azionario',),
+ 'GLD': ('Oro',),
+ 'HYG': ('Credito',),
+ 'IEF': ('Governativi USA',),
+ 'IWM': ('Azionario',),
+ 'QQQ': ('Azionario',),
+ 'SHY': ('Governativi USA',),
+ 'SPY': ('Azionario',),
+ 'TLT': ('Governativi USA',),
+ 'VNQ': ('Immobiliare quotato',),
+ 'XLE': ('Azionario',),
+ 'XLF': ('Azionario',)}
+
+
+def make_domain(mu, names, regime):
+    mu=np.asarray(mu)
+    d=len(names)
+    a,b,labels=[],[],[]
+    if regime in {"etf","all"}:
+        a.extend(np.eye(d)); b.extend([.10]*d); labels.extend(names)
+    if regime in {"family","all"}:
+        fs=[UNIVERSE[k][0] for k in names]
+        for f in dict.fromkeys(fs):
+            a.append([int(g==f) for g in fs]); b.append(.50);labels.append(f)
+    A=np.asarray(a,dtype=float).reshape(-1,d); B=np.asarray(b,dtype=float)
+    ub=A if len(A) else None
+    rhs=B if len(B) else None
+    eq=np.ones((1,d))
+    # With no caps, budget alone gives a nominal capacity of 100%.
+    cap=linprog(-eq[0],A_ub=ub,b_ub=rhs,bounds=(0,None),method="highs") if len(A) else None
+    capacity=-float(cap.fun) if cap is not None and cap.success else 1.
+    lp=linprog(-mu,A_ub=ub,b_ub=rhs,A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+    target=regime in {"floor","all"}
+    def out(maxret, seed, maxw, status):
+        z=np.vstack([A,-mu/.10]) if target else A
+        q=np.r_[B,-1.] if target else B
+        return Domain(z,q,labels+(["Rendimento atteso minimo"] if target else []),
+                      capacity,maxret,seed,maxw,status)
+    if not lp.success:
+        if lp.status!=2:
+            raise RuntimeError(f"Feasibility LP: {lp.message}")
+        return out(None,None,None,"budget")
+    maxret=float(mu@lp.x)
+    if target and maxret&lt;.10-1e-10:
+        return out(maxret,None,lp.x,"target")
+    preferred=np.full(d,1/d)
+    E=np.vstack([A,-mu/.10]) if target else A
+    F=np.r_[B,-1.] if target else B
+    if len(E) and np.any(E@preferred&gt;F+1e-10):
+        feasible=linprog(np.zeros(d),A_ub=E,b_ub=F,A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+        if not feasible.success:
+            raise RuntimeError(f"Feasible point LP: {feasible.message}")
+        preferred=feasible.x
+    return out(maxret,preferred,lp.x,"ok")
+
+
+def _solve(fun,jac,x,A,b,e,rhs):
+    cons=[{"type":"eq","fun":lambda v: e@v-rhs,"jac":lambda v:e}]
+    if len(A):
+        cons.append({"type":"ineq","fun":lambda v:b-A@v,"jac":lambda v:-A})
+    def feasible(v):
+        return (np.isfinite(v).all() and v.min()&gt;=-2e-7 and abs(e@v-rhs)&lt;=2e-7
+                and (not len(A) or np.max(A@v-b)&lt;=2e-7))
+    fit=minimize(fun,x,jac=jac,method="SLSQP",
+                 bounds=[(0,None)]*len(x),constraints=cons,
+                 options={"maxiter":700,"ftol":2e-12})
+    candidates=[fit.x,x]
+    if fit.success and feasible(fit.x) and fun(fit.x)&lt;=fun(x)+1e-8:
+        return fit.x
+    # Active faces can make the line search report failure even at the optimum.
+    # Convexity yields a certificate from the linearization over the same mandate.
+    retry=minimize(fun,fit.x if feasible(fit.x) else x,jac=jac,method="SLSQP",
+                   bounds=[(0,None)]*len(x),constraints=cons,
+                   options={"maxiter":800,"ftol":1e-10})
+    candidates.append(retry.x)
+    for v in sorted((v for v in candidates if feasible(v)),key=fun):
+        g=jac(v)
+        lb=linprog(g,A_ub=A if len(A) else None,b_ub=b if len(A) else None,
+                   A_eq=np.atleast_2d(e),b_eq=[rhs],bounds=(0,None),method="highs")
+        if lb.success and g@v-lb.fun&lt;=2e-8*max(1.,abs(fun(v))) and fun(v)&lt;=fun(x)+1e-8:
+            return v
+    raise RuntimeError(f"Optimization not certified feasible: {fit.message}")
+
+
+def erc_weights(cov, domain):
+    """Convex variance/log-budget formulation on homogeneous mandate."""
+    n=len(cov)
+    if domain.status!="ok":
+        return None
+    c=np.asarray(cov,dtype=float)/(np.trace(cov)/n)
+    budget=np.full(n,1/n)
+    # True cap constraints on normalized weights become rows B y &lt;= 0.
+    B=domain.A-domain.b[:,None]
+    # LP obtains a strictly positive set of weights even near an active floor.
+    A=np.vstack([np.column_stack([domain.A,np.zeros(len(domain.b))]),
+                 np.column_stack([-np.eye(n),np.ones(n)])])
+    center=linprog(np.r_[np.zeros(n),-1.],A_ub=A,b_ub=np.r_[domain.b,np.zeros(n)],
+               A_eq=np.atleast_2d(np.r_[np.ones(n),0.]),b_eq=[1.],bounds=(0,None),method="highs")
+    if not center.success or center.x[-1]&lt;=1e-10:
+        raise ValueError("ERC richiede un portafoglio ammissibile a pesi strettamente positivi.")
+    w=center.x[:-1]
+    y0=w/np.sqrt(w@c@w)
+    def f(y): return .5*y@c@y-budget@np.log(y)
+    def grad(y): return c@y-budget/y
+    constraints=[] if not len(B) else [
+        {"type":"ineq","fun":lambda y:-B@y,"jac":lambda y:-B}]
+    opt=minimize(f,y0,jac=grad,method="SLSQP",bounds=[(1e-9,None)]*n,
+                 constraints=constraints,options={"ftol":2e-13,"maxiter":1000})
+    y=opt.x
+    w=y/y.sum()
+    # Multipliers on the binding rows certify the convex first-order conditions.
+    active=B[np.abs(B@y)&lt;=5e-7]
+    g=grad(y)
+    if len(active):
+        from scipy.optimize import nnls
+        mult,_=nnls(active.T,-g)
+        stationarity=np.linalg.norm(g+active.T@mult,ord=np.inf)
+    else:
+        stationarity=np.linalg.norm(g,ord=np.inf)
+    if (stationarity&gt;2e-5 or (len(B) and (domain.A@w-domain.b).max()&gt;2e-8)
+            or not np.isfinite(w).all() or w.min()&lt;=0):
+        raise RuntimeError(f"ERC certificate failed: {opt.message}; residual={stationarity:.3g}")
+    return w
+
+
+def max_log_utility(daily, domain):
+    """Use the exact empirical log utility, not its quadratic approximation."""
+    return _solve(lambda w:-YEAR*np.log1p(daily@w).mean(),
+                  lambda w:-YEAR/daily.shape[0]*(daily.T@(1/(1+daily@w))),
+                  domain.seed,domain.A,domain.b,np.ones(daily.shape[1]),1.)
+
+
+def max_quadratic_utility(daily, domain):
+    """Use the exact empirical second moment of the one-period return."""
+    return _solve(lambda w:-YEAR*np.mean((v:=daily@w)-GAMMA/2*v*v),
+                  lambda w:-YEAR/daily.shape[0]*(daily.T@(1-GAMMA*(daily@w))),
+                  domain.seed,domain.A,domain.b,np.ones(daily.shape[1]),1.)
+
+
+def max_sharpe(mu, cov, domain):
+    """Positive-excess Sharpe solved by an equivalent convex program."""
+    c=cov/(np.trace(cov)/len(mu))
+    excess=(mu-RF)/.10
+    x=domain.max_weights
+    if excess@x&lt;=1e-10:
+        raise ValueError("No positive excess return in this domain.")
+    # Charnes–Cooper normalization: z has excess 1 in the rescaled units.
+    z=_solve(lambda z: .5*z@c@z, lambda z:c@z,x/(excess@x),
+             domain.A-domain.b[:,None],np.zeros(len(domain.b)),excess,1.)
+    return z/z.sum()
+
+
+def minimum_variance(cov, domain):
+    """Only cov enters the objective; any floor is already in domain.A."""
+    c=cov/(np.trace(cov)/len(cov))
+    return _solve(lambda w:.5*w@c@w,lambda w:c@w,domain.seed,
+                  domain.A,domain.b,np.ones(len(cov)),1.)
+
+
+def hierarchy(cov):
+    c=np.asarray(cov,dtype=float)
+    vol=np.sqrt(np.diag(c))
+    corr=np.clip(c/np.outer(vol,vol),-1,1)
+    distance=np.sqrt(np.maximum(0,(1-corr)/2))
+    distance=(distance+distance.T)/2
+    np.fill_diagonal(distance,0)
+    tree=linkage(squareform(distance,checks=True),method="single",optimal_ordering=False)
+    return tree, leaves_list(tree)
+
+
+def hrp_weights(cov):
+    """Single linkage, deterministic input order, recursive half-bisection."""
+    c=np.asarray(cov,dtype=float)
+    _,order=hierarchy(c)
+    w=np.ones(len(c))
+    def variance(ids):
+        sub=c[np.ix_(ids,ids)]
+        z=1/np.diag(sub)
+        z/=z.sum()
+        return float(z@sub@z)
+    def split(ids):
+        if len(ids)&lt;2:
+            return
+        left,right=np.split(ids,[len(ids)//2])
+        vl,vr=variance(left),variance(right)
+        w[left]*=vr/(vl+vr)
+        w[right]*=vl/(vl+vr)
+        split(left)
+        split(right)
+    split(order)
+    np.testing.assert_allclose(w.sum(),1,atol=1e-13)
+    return w
+
+
+def project_hrp(cov, domain, solve):
+    if domain.status!="ok": return None
+    ref=hrp_weights(cov)
+    if not len(domain.A) or np.max(domain.A@ref-domain.b)&lt;=1e-10:
+        return ref
+    return solve(lambda w:.5*np.dot(w-ref,w-ref), lambda w:w-ref,
+                 domain.seed,domain.A,domain.b,np.ones(len(ref)),1.)
+
+
+def optimize(model, daily, mu, cov, dom):
+    if dom.status!="ok": return None
+    if model=="erc":
+        w=erc_weights(cov,dom)
+    elif model=="hrp":
+        w=project_hrp(cov,dom,_solve)
+    elif model=="sharpe":
+        w=max_sharpe(mu,cov,dom)
+    elif model=="log":
+        w=max_log_utility(daily,dom)
+    elif model=="quad":
+        w=max_quadratic_utility(daily,dom)
+    else:
+        w=minimum_variance(cov,dom)
+    A,b=dom.A,dom.b
+    if abs(w.sum()-1)&gt;2e-7 or (len(A) and np.max(A@w-b)&gt;2e-7):
+        raise RuntimeError("Recovered weights violate the stated mandate.")
+    return w
+
+
+def fit_universe(frame, regime):
+    """Fit seven objectives with the sample covariance and the BIL mandate."""
+    if regime not in {"A", "B", "C"}:
+        raise ValueError(f"Unknown ETF mandate: {regime}")
+    source = frame.drop(columns="BIL") if regime == "C" else frame
+    names, daily = list(source), source.to_numpy()
+    mu, sigma = YEAR * daily.mean(axis=0), YEAR * source.cov().to_numpy()
+    domain = make_domain(mu, names, "base")
+    ew = np.full(len(names), 1. / len(names))
+    if regime == "B":
+        ix = names.index("BIL")
+        domain.A = np.eye(len(names))[ix:ix + 1]
+        domain.b = np.array([.05])
+        domain.names = ["Cap BIL"]
+        ew[:] = .95 / (len(names) - 1)
+        ew[ix] = .05
+        domain.seed = ew.copy()
+        # Correct the seed and the max-return endpoint used by Max Sharpe.
+        best = int(np.argmax(np.where(np.arange(len(names)) == ix, -np.inf, mu)))
+        domain.max_weights = np.zeros(len(names))
+        domain.max_weights[best] = 1.
+        if mu[ix] &gt; mu[best]:
+            domain.max_weights[best] = .95
+            domain.max_weights[ix] = .05
+        domain.max_return = float(mu @ domain.max_weights)
+    weights, failures = {}, {}
+    for model in METHODS:
+        try:
+            w = ew if model == "ew" else optimize(model, daily, mu, sigma, domain)
+            if w is None or not np.isfinite(w).all() or w.min() &lt; -2e-7:
+                raise RuntimeError("Pesi long-only non certificati.")
+            weights[model] = pd.Series(w, index=names).reindex(frame.columns, fill_value=0.)
+        except (ValueError, RuntimeError, np.linalg.LinAlgError) as exc:
+            failures[model] = str(exc)
+    return weights, failures
+
+
+def statistics(portfolio, benchmark=RF):
+    """Absolute arithmetic metrics and Sharpe on the DIFFERENTIAL returns."""
+    if np.isscalar(benchmark):
+        diff = portfolio - benchmark / YEAR
+    else:
+        if not benchmark.index.equals(portfolio.index) or not np.isfinite(benchmark).all():
+            raise ValueError("Il benchmark deve coprire lo stesso calendario.")
+        diff = portfolio - benchmark
+    vol_excess = diff.std(ddof=1) * np.sqrt(YEAR)
+    mean_excess = diff.mean() * YEAR
+    return {
+        "Rendimento (%)": 100 * portfolio.mean() * YEAR,
+        "Volatilità (%)": 100 * portfolio.std(ddof=1) * np.sqrt(YEAR),
+        "Eccesso (%)": 100 * mean_excess,
+        "Vol. eccesso (%)": 100 * vol_excess,
+        "Sharpe": mean_excess / vol_excess if vol_excess &gt; 1e-12 else np.nan,
+    }
+
+
+def monetary_study(frame, observed=None, lambda_risky=.75):
+    """Fit A, B and C; make D a separate risk dial on the fixed C solution."""
+    if (frame.columns.has_duplicates or "BIL" not in frame or len(frame.columns) &lt; 3
+        or not frame.index.is_monotonic_increasing or not frame.index.is_unique
+        or not np.isfinite(frame.to_numpy()).all()):
+        raise ValueError("È richiesto un pannello comune ordinato, quindi senza imputazione.")
+    if not 0 &lt;= lambda_risky &lt;= 1:
+        raise ValueError("Sleeve rischiosa tra 0 e 100%.")
+    fits = {regime: fit_universe(frame, regime) for regime in ("A", "B", "C")}
+    rows, weights, ports, failures = [], {}, {}, []
+    for regime in CASES:
+        fitted, errors = fits["C" if regime == "D" else regime]
+        for model in METHODS:
+            title = {"Mandato": regime, "Allocatore": METHODS[model]}
+            if model in errors:
+                failures.append({**title, "Motivo": errors[model]})
+                rows.append(title)
+                continue
+            frac = lambda_risky if regime == "D" else 1.
+            w = fitted[model] * frac
+            partial = frame @ w
+            theoretical = partial + (1 - frac) * RF / YEAR
+            weights[regime, model], ports[regime, model] = w, theoretical
+            row = {**title, "BIL (%)": 100 * w["BIL"],
+                   "Cash teorico (%)": 100 * (1 - frac), **statistics(theoretical)}
+            if observed is not None:
+                # Swap ONLY the theoretical deposit sleeve for the realized
+                # reference series. ETF weights were not estimated against SOFR.
+                usd = partial + (1 - frac) * observed
+                actual = statistics(usd, observed)
+                row["Sharpe vs SOFR"] = actual["Sharpe"]
+                row["Eccesso vs SOFR (%)"] = actual["Eccesso (%)"]
+                row["Vol. eccesso vs SOFR (%)"] = actual["Vol. eccesso (%)"]
+            rows.append(row)
+    result = pd.DataFrame(rows).set_index(["Mandato", "Allocatore"])
+    return result, weights, ports, pd.DataFrame(failures)
+
+
+def observed_cash(dates, first_previous, sofr_pct):
+    """Close-to-close ex-post USD cash via the official SOFR value dates.
+
+    Compound at each repo reset. For equity closes inside a multi-day repo
+    interval, apportion the full-period factor geometrically by calendar
+    days so adjacent NAV factors multiply back to the official full period.
+    """
+    dates = pd.DatetimeIndex(dates)
+    prev = pd.Timestamp(first_previous)
+    if dates.empty or not dates.is_unique or not dates.is_monotonic_increasing or not prev &lt; dates[0]:
+        raise ValueError("Calendario ETF non valido per il cash.")
+    rates = pd.Series(sofr_pct, dtype=float)
+    rates.index = pd.DatetimeIndex(rates.index).normalize()
+    rates = rates.sort_index()
+    if not rates.index.is_unique or len(rates) &lt; 2 or not np.isfinite(rates).all():
+        raise ValueError("Serie SOFR non valida.")
+    if rates.index[0] &gt; prev or rates.index[-1] &lt; dates[-1]:
+        raise ValueError("SOFR non copre gli estremi del confronto.")
+    intervals = np.diff(rates.index.to_numpy(dtype="datetime64[D]")).astype(int)
+    if np.any((intervals &lt; 1) | (intervals &gt; 5)):
+        raise ValueError("Calendario SOFR con intervallo non verificabile (oltre cinque giorni).")
+    factors = 1 + rates.to_numpy()[:-1] / 100 * intervals / 360
+    if np.any(factors &lt;= 0):
+        raise ValueError("Fattore di capitalizzazione SOFR non valido.")
+    log_factors = np.log(factors)
+    logs = np.r_[0., np.cumsum(log_factors)]
+    req = dates.insert(0, prev)
+    j = rates.index.get_indexer(req, method="pad")
+    inside = j &lt; len(rates) - 1
+    interpolated = logs[j].copy()
+    elapsed = (req[inside] - rates.index[j[inside]]).days
+    interpolated[inside] += elapsed / intervals[j[inside]] * log_factors[j[inside]]
+    return pd.Series(np.expm1(np.diff(interpolated)), index=dates, name="SOFR cash teorico")
+
+
+def sensitivity(portfolios, rates):
+    """Annual risk-free scenarios in decimals. ETF weights remain fixed."""
+    return pd.DataFrame({
+        label: [statistics(portfolio, float(rf))["Sharpe"] for rf in rates]
+        for label, portfolio in portfolios.items()
+    }, index=pd.Index(np.asarray(rates) * 100, name="Risk-free annuo (%)"))
+
+
+def imposta_famiglie(famiglie):
+    """Aggiorna la mappa ticker → famiglia con la classificazione dell'utente."""
+    UNIVERSE.update({ticker:(famiglia,) for ticker,famiglia in famiglie.items()})
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-fase-iv-stima" class="level2" data-number="4.14">
 <h2 data-number="4.14" class="anchored" data-anchor-id="sec-fase-iv-stima"><span class="header-section-number">4.14</span> Fase IV · Mean &amp; Risk Estimation</h2>
@@ -6194,6 +7593,181 @@ r_{A,t}=r_{p,t}-r_{b,t}=(w-b)^\top r_t,\qquad
 </div>
 <p><strong>Cosa resta da testare.</strong> Questi confronti non dimostrano che le medie ristrette o le nuove covarianze funzionino meglio fuori campione. Per deciderlo servono campioni cronologici, scelta dei parametri senza accesso al futuro, controllo dei costi, e un confronto su una stessa base di valutazione: sono oggetto delle Fasi IX–X.</p>
 </section>
+
+<aside id="ricetta-python-04-stima" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-04-stima-titolo"><p id="ricetta-python-04-stima-titolo" class="mb-1"><strong>Ricetta Python · Shrinkage, incertezza della media e rischio fattoriale</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: frame = DataFrame (T sedute × N ticker), rendimenti semplici giornalieri
+# decimali, nessun NaN, T&gt;N; k = numero componenti (1≤k&lt;N); lag = lag HAC (0≤lag&lt;T).
+# ESECUZIONE: shrink_mean(frame, alpha=.5, lag=5), mean_weight_grid(frame),
+#             covariance_estimators(frame, k=k) e risk_scales(frame, k=k).
+# Le matrici restituite da covariance_estimators sono annualizzate a YEAR.
+
+from scipy.optimize import linprog
+from scipy.optimize import minimize
+from sklearn.covariance import LedoitWolf
+from sklearn.covariance import OAS
+import numpy as np
+import pandas as pd
+
+YEAR, RF, GAMMA = 252, .04, 4.
+
+
+def annual_mean_se(x, lag=5):
+    """Annualized mean standard errors: IID plug-in and Bartlett HAC."""
+    x = np.asarray(x, dtype=float)
+    n = len(x)
+    if not isinstance(lag, int) or lag &lt; 0 or lag &gt;= n or n &lt; 2:
+        raise ValueError("Lag HAC incompatibile con il campione.")
+    z = x - x.mean(axis=0)
+    long_run = np.sum(z * z, axis=0) / n
+    for j in range(1, lag + 1):
+        cov_j = np.sum(z[j:] * z[:-j], axis=0) / n
+        long_run += 2 * (1 - j / (lag + 1)) * cov_j
+    return (YEAR * x.std(axis=0, ddof=1) / np.sqrt(n),
+            YEAR * np.sqrt(np.maximum(long_run, 0) / n))
+
+
+def _panel(frame):
+    x = frame.to_numpy(dtype=float)
+    if (x.ndim != 2 or x.shape[0] &lt;= x.shape[1] or x.shape[1] &lt; 2
+            or not frame.index.is_unique or not frame.index.is_monotonic_increasing
+            or not frame.columns.is_unique or not np.isfinite(x).all()
+            or np.any(x &lt;= -1) or np.any(x.std(axis=0, ddof=1) &lt;= 0)):
+        raise ValueError("Servono rendimenti semplici completi, ordinati, con dispersione positiva.")
+    return x
+
+
+def shrink_mean(frame, alpha, lag=5):
+    """Shrink each mean to the equal-weight universe mean, fitted on the same panel."""
+    if not 0 &lt;= alpha &lt;= 1:
+        raise ValueError("L'intensità dello shrinkage deve appartenere a [0, 1].")
+    x = _panel(frame)
+    y = (1 - alpha) * x + alpha * x.mean(axis=1, keepdims=True)
+    hist = YEAR * x.mean(axis=0)
+    shrunk = YEAR * y.mean(axis=0)
+    iid, hac = annual_mean_se(x, lag)
+    _, hac_shrunk = annual_mean_se(y, lag)
+    return pd.DataFrame({
+        "Storica (%)": 100 * hist,
+        "SE IID (pp)": 100 * iid,
+        "SE HAC (pp)": 100 * hac,
+        "IC HAC 95% inf. (%)": 100 * (hist - 1.96 * hac),
+        "IC HAC 95% sup. (%)": 100 * (hist + 1.96 * hac),
+        "Ristretta (%)": 100 * shrunk,
+        "SE HAC ristretta (pp)": 100 * hac_shrunk,
+    }, index=frame.columns)
+
+
+def _solve(fun,jac,x,A,b,e,rhs):
+    cons=[{"type":"eq","fun":lambda v: e@v-rhs,"jac":lambda v:e}]
+    if len(A):
+        cons.append({"type":"ineq","fun":lambda v:b-A@v,"jac":lambda v:-A})
+    def feasible(v):
+        return (np.isfinite(v).all() and v.min()&gt;=-2e-7 and abs(e@v-rhs)&lt;=2e-7
+                and (not len(A) or np.max(A@v-b)&lt;=2e-7))
+    fit=minimize(fun,x,jac=jac,method="SLSQP",
+                 bounds=[(0,None)]*len(x),constraints=cons,
+                 options={"maxiter":700,"ftol":2e-12})
+    candidates=[fit.x,x]
+    if fit.success and feasible(fit.x) and fun(fit.x)&lt;=fun(x)+1e-8:
+        return fit.x
+    # Active faces can make the line search report failure even at the optimum.
+    # Convexity yields a certificate from the linearization over the same mandate.
+    retry=minimize(fun,fit.x if feasible(fit.x) else x,jac=jac,method="SLSQP",
+                   bounds=[(0,None)]*len(x),constraints=cons,
+                   options={"maxiter":800,"ftol":1e-10})
+    candidates.append(retry.x)
+    for v in sorted((v for v in candidates if feasible(v)),key=fun):
+        g=jac(v)
+        lb=linprog(g,A_ub=A if len(A) else None,b_ub=b if len(A) else None,
+                   A_eq=np.atleast_2d(e),b_eq=[rhs],bounds=(0,None),method="highs")
+        if lb.success and g@v-lb.fun&lt;=2e-8*max(1.,abs(fun(v))) and fun(v)&lt;=fun(x)+1e-8:
+            return v
+    raise RuntimeError(f"Optimization not certified feasible: {fit.message}")
+
+
+def mean_weight_grid(frame, alphas=(0., .25, .50, .75, 1.), gamma=4.):
+    """Solve mean–variance holding annual Raw covariance and simplex fixed."""
+    if not np.isfinite(gamma) or gamma &lt;= 0:
+        raise ValueError("Gamma deve essere positivo.")
+    x = _panel(frame)
+    k = x.shape[1]
+    hist = YEAR * x.mean(axis=0)
+    c = YEAR * np.cov(x, rowvar=False, ddof=1)
+    ew = np.full(k, 1. / k)
+    target = float(hist @ ew)
+    rows, weights = [], {}
+    for alpha in alphas:
+        if not 0 &lt;= alpha &lt;= 1:
+            raise ValueError("L'intensità dello shrinkage deve appartenere a [0, 1].")
+        mu = (1 - alpha) * hist + alpha * target
+        # The constant target cancels under full investment. Subtracting it
+        # improves numerical scaling, especially at alpha=1 (exact MinVar).
+        mu_rel = mu - target
+        w = _solve(lambda w: 10 * (.5 * gamma * (w @ c @ w) - mu_rel @ w),
+                   lambda w: 10 * (gamma * (c @ w) - mu_rel),
+                   ew, np.empty((0, k)), np.empty(0), np.ones(k), 1.)
+        weights[alpha] = w
+        rows.append((alpha, 100 * (mu @ w), 100 * (hist @ w),
+                     100 * np.sqrt(w @ c @ w), 100 * w.max(), 1 / (w @ w)))
+    if 0. not in weights:
+        raise ValueError("La griglia deve includere il baseline alfa=0.")
+    result = pd.DataFrame(rows, columns=["α", "Media usata (%)", "Media comune (%)",
+                                        "Vol. Raw comune (%)", "Peso max (%)", "N eff."]).set_index("α")
+    result["Distanza da α=0 (%)"] = [50 * np.abs(w - weights[0.]).sum() for w in weights.values()]
+    return result, 100 * pd.DataFrame(weights, index=frame.columns)
+
+
+def covariance_estimators(frame, k=3):
+    """Annual covariance comparison; three-PC plus diagonal residual by default."""
+    x = _panel(frame)
+    n, p = x.shape
+    if not isinstance(k, int) or not 1 &lt;= k &lt; p:
+        raise ValueError("Il numero di componenti deve essere tra 1 e N−1.")
+    z = (x - x.mean(axis=0)) / x.std(axis=0, ddof=0)
+    corr = z.T @ z / n
+    scale = x.std(axis=0, ddof=1)
+    dd = np.outer(scale, scale)
+    mats = {"Raw": corr * dd}
+    intensity = {}
+    for name, cls in (("LW", LedoitWolf), ("OAS", OAS)):
+        full, std = cls().fit(x), cls().fit(z)
+        mats[name + " cov."] = full.covariance_
+        mats[name + " corr."] = std.covariance_ * dd
+        intensity[name + " cov."] = full.shrinkage_
+        intensity[name + " corr."] = std.shrinkage_
+    eig, vec = np.linalg.eigh(corr)
+    common = (vec[:, -k:] * eig[-k:]) @ vec[:, -k:].T
+    residual_diag = np.diag(np.maximum(np.diag(corr - common), 0.))
+    systematic = YEAR * (common * dd)
+    specific = YEAR * (residual_diag * dd)
+    model = f"PCA {k} + diag."
+    mats[model] = (systematic + specific) / YEAR
+    mats = {name: YEAR * c for name, c in mats.items()}
+    for name, c in mats.items():
+        if not np.allclose(c, c.T, atol=1e-12) or np.linalg.eigvalsh(c).min() &lt; -1e-12:
+            raise ValueError(f"{name}: covarianza non simmetrica o non positiva semidefinita.")
+    return mats, intensity, systematic, specific, float(eig[-k:].sum() / eig.sum())
+
+
+def risk_scales(frame, k=3):
+    """Report individual volatility lines plus comparable total-risk diagnostics."""
+    mats, intensity, systematic, specific, explained = covariance_estimators(frame, k)
+    p = frame.shape[1]
+    ew = np.full(p, 1. / p)
+    sigma = pd.DataFrame({name: 100 * np.sqrt(np.diag(c)) for name, c in mats.items()},
+                         index=frame.columns)
+    change = 100 * (sigma.drop(columns="Raw").div(sigma["Raw"], axis=0) - 1)
+    summary = pd.DataFrame([
+        (name, intensity.get(name, np.nan),
+         100 * np.sqrt(ew @ c @ ew), np.linalg.cond(c),
+         np.linalg.cond(c / np.outer(np.sqrt(np.diag(c)), np.sqrt(np.diag(c)))))
+        for name, c in mats.items()
+    ], columns=["Modello", "Intensità δ", "Vol. EW (%)", "Cond. cov.", "Cond. corr."]).set_index("Modello")
+    sys_ew, spec_ew = float(ew @ systematic @ ew), float(ew @ specific @ ew)
+    factor = pd.Series({"Var. standardizzata spiegata (%)": 100 * explained,
+                        "Quota sistematica var. EW (%)": 100 * sys_ew / (sys_ew + spec_ew),
+                        "Quota specifica var. EW (%)": 100 * spec_ew / (sys_ew + spec_ew)})
+    return sigma, change, summary, factor
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-utility-preference-observatory" class="level2" data-number="4.15">
 <h2 data-number="4.15" class="anchored" data-anchor-id="sec-utility-preference-observatory"><span class="header-section-number">4.15</span> Fase V · Utility Preference Observatory</h2>
@@ -7130,6 +8704,274 @@ U_\gamma(W)=
 </div>
 <p><strong>Come interpretare i salti.</strong> Vincoli di concentrazione o un floor di rendimento possono stabilizzare i pesi anche se cambia l’obiettivo: i portafogli possono essere già su una faccia del mandato. Viceversa un salto ampio può segnalare sensibilità alle preferenze, non abilità di gestione. Il confronto non modifica l’universo né ristima le covarianze per giustificare la scelta e non elimina il rischio di stima: l’esperimento resta una fotografia delle stesse 756 sedute.</p>
 </section>
+
+<aside id="ricetta-python-04-preferenze" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-04-preferenze-titolo"><p id="ricetta-python-04-preferenze-titolo" class="mb-1"><strong>Ricetta Python · CRRA, equivalente certo e preferenze</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: frame = DataFrame T×N, rendimenti semplici giornalieri decimali &gt;−1;
+# gammas = valori positivi ordinati e distinti; facoltativo imposta_famiglie(...).
+# ESECUZIONE: ris=utility_study(frame, gammas=gammas);
+# sup=crra_slice(frame,ris).
+# La CE è giornaliera; nella mappa è in punti base. Media e volatilità sono annue.
+
+from dataclasses import dataclass
+from scipy.optimize import linprog
+from scipy.optimize import minimize
+import numpy as np
+import pandas as pd
+
+GAMMA_GRID = (0.5, 1.0, 2.0, 4.0, 8.0, 11.0, 15.0, 25.0, 40.0)
+
+
+OBJECTIVES = {"crra": "CRRA (log a γ=1)", "quad": "Utilità quadratica", "mv": "Media–varianza"}
+
+
+UTILITY_MODES = ("base", "etf", "family", "floor", "all")
+
+
+@dataclass(frozen=True)
+class UtilityPoint:
+    weights: np.ndarray
+    ret: float
+    vol: float
+    score_year_scale: float
+    crra_ce_daily: float
+    hhi: float
+    declining_share: float | None
+
+
+YEAR, RF, GAMMA = 252, .04, 4.
+
+
+def crra_utility(r, gamma):
+    """Normalized utility of gross wealth 1+r, with a stable logarithmic limit."""
+    if not np.isfinite(gamma) or gamma &lt;= 0:
+        raise ValueError("γ must be positive and finite")
+    rr = np.asarray(r, dtype=float)
+    if np.any(~np.isfinite(rr)) or np.any(rr &lt;= -1.0):
+        raise ValueError("CRRA requires strictly positive wealth")
+    log_gross = np.log1p(rr)
+    if gamma == 1.0:
+        return log_gross
+    return np.expm1((1.0 - gamma) * log_gross) / (1.0 - gamma)
+
+
+def _objectives(daily, mu, cov, second, objective, gamma):
+    """All scores multiplied by 252 for numerical comparability of scaling only."""
+    if objective == "crra":
+        def fun(w):
+            return -YEAR * crra_utility(daily @ w, gamma).mean()
+
+        def jac(w):
+            marginal = np.exp(-gamma * np.log1p(daily @ w))
+            return -YEAR * (daily.T @ marginal) / len(daily)
+
+        return fun, jac
+    # YEAR*E[rr'] for expected quadratic utility; YEAR*Cov(r) for Markowitz.
+    penalty = second if objective == "quad" else cov
+    return (lambda w: -w @ mu + 0.5 * gamma * (w @ penalty @ w),
+            lambda w: -mu + gamma * (penalty @ w))
+
+
+def _solve(fun,jac,x,A,b,e,rhs):
+    cons=[{"type":"eq","fun":lambda v: e@v-rhs,"jac":lambda v:e}]
+    if len(A):
+        cons.append({"type":"ineq","fun":lambda v:b-A@v,"jac":lambda v:-A})
+    def feasible(v):
+        return (np.isfinite(v).all() and v.min()&gt;=-2e-7 and abs(e@v-rhs)&lt;=2e-7
+                and (not len(A) or np.max(A@v-b)&lt;=2e-7))
+    fit=minimize(fun,x,jac=jac,method="SLSQP",
+                 bounds=[(0,None)]*len(x),constraints=cons,
+                 options={"maxiter":700,"ftol":2e-12})
+    candidates=[fit.x,x]
+    if fit.success and feasible(fit.x) and fun(fit.x)&lt;=fun(x)+1e-8:
+        return fit.x
+    # Active faces can make the line search report failure even at the optimum.
+    # Convexity yields a certificate from the linearization over the same mandate.
+    retry=minimize(fun,fit.x if feasible(fit.x) else x,jac=jac,method="SLSQP",
+                   bounds=[(0,None)]*len(x),constraints=cons,
+                   options={"maxiter":800,"ftol":1e-10})
+    candidates.append(retry.x)
+    for v in sorted((v for v in candidates if feasible(v)),key=fun):
+        g=jac(v)
+        lb=linprog(g,A_ub=A if len(A) else None,b_ub=b if len(A) else None,
+                   A_eq=np.atleast_2d(e),b_eq=[rhs],bounds=(0,None),method="highs")
+        if lb.success and g@v-lb.fun&lt;=2e-8*max(1.,abs(fun(v))) and fun(v)&lt;=fun(x)+1e-8:
+            return v
+    raise RuntimeError(f"Optimization not certified feasible: {fit.message}")
+
+
+def certainty_equivalent_crra(returns, gamma, axis=0):
+    """One-session CE return; axis identifies empirical scenarios."""
+    eu = crra_utility(returns, gamma).mean(axis=axis)
+    if gamma == 1.0:
+        return np.expm1(eu)
+    return np.expm1(np.log1p((1.0 - gamma) * eu) / (1.0 - gamma))
+
+
+@dataclass
+class Domain:
+    A: np.ndarray
+    b: np.ndarray
+    names: list
+    capacity: float
+    max_return: float | None
+    seed: np.ndarray | None
+    max_weights: np.ndarray | None
+    status: str
+
+
+UNIVERSE = {'BIL': ('Monetario USD',),
+ 'DBC': ('Materie prime',),
+ 'EEM': ('Azionario',),
+ 'EFA': ('Azionario',),
+ 'GLD': ('Oro',),
+ 'HYG': ('Credito',),
+ 'IEF': ('Governativi USA',),
+ 'IWM': ('Azionario',),
+ 'QQQ': ('Azionario',),
+ 'SHY': ('Governativi USA',),
+ 'SPY': ('Azionario',),
+ 'TLT': ('Governativi USA',),
+ 'VNQ': ('Immobiliare quotato',),
+ 'XLE': ('Azionario',),
+ 'XLF': ('Azionario',)}
+
+
+def make_domain(mu, names, regime):
+    mu=np.asarray(mu)
+    d=len(names)
+    a,b,labels=[],[],[]
+    if regime in {"etf","all"}:
+        a.extend(np.eye(d)); b.extend([.10]*d); labels.extend(names)
+    if regime in {"family","all"}:
+        fs=[UNIVERSE[k][0] for k in names]
+        for f in dict.fromkeys(fs):
+            a.append([int(g==f) for g in fs]); b.append(.50);labels.append(f)
+    A=np.asarray(a,dtype=float).reshape(-1,d); B=np.asarray(b,dtype=float)
+    ub=A if len(A) else None
+    rhs=B if len(B) else None
+    eq=np.ones((1,d))
+    # With no caps, budget alone gives a nominal capacity of 100%.
+    cap=linprog(-eq[0],A_ub=ub,b_ub=rhs,bounds=(0,None),method="highs") if len(A) else None
+    capacity=-float(cap.fun) if cap is not None and cap.success else 1.
+    lp=linprog(-mu,A_ub=ub,b_ub=rhs,A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+    target=regime in {"floor","all"}
+    def out(maxret, seed, maxw, status):
+        z=np.vstack([A,-mu/.10]) if target else A
+        q=np.r_[B,-1.] if target else B
+        return Domain(z,q,labels+(["Rendimento atteso minimo"] if target else []),
+                      capacity,maxret,seed,maxw,status)
+    if not lp.success:
+        if lp.status!=2:
+            raise RuntimeError(f"Feasibility LP: {lp.message}")
+        return out(None,None,None,"budget")
+    maxret=float(mu@lp.x)
+    if target and maxret&lt;.10-1e-10:
+        return out(maxret,None,lp.x,"target")
+    preferred=np.full(d,1/d)
+    E=np.vstack([A,-mu/.10]) if target else A
+    F=np.r_[B,-1.] if target else B
+    if len(E) and np.any(E@preferred&gt;F+1e-10):
+        feasible=linprog(np.zeros(d),A_ub=E,b_ub=F,A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+        if not feasible.success:
+            raise RuntimeError(f"Feasible point LP: {feasible.message}")
+        preferred=feasible.x
+    return out(maxret,preferred,lp.x,"ok")
+
+
+def utility_study(frame, gammas=GAMMA_GRID, modes=UTILITY_MODES):
+    """Precompute weights, common ex-post metrics and explicit infeasible statuses."""
+    daily = frame.to_numpy(dtype=float)
+    if len(frame) &lt; 2 or daily.shape[1] &lt; 2:
+        raise ValueError("At least two assets and two observations are required")
+    if np.any(~np.isfinite(daily)) or np.any(daily &lt;= -1):
+        raise ValueError("Complete aligned asset returns above -100% are required")
+    gammas = tuple(float(g) for g in gammas)
+    if len(gammas) &lt; 2 or tuple(sorted(set(gammas))) != gammas or not np.isfinite(gammas).all() or gammas[0] &lt;= 0:
+        raise ValueError("Expected at least two unique, sorted positive gamma values")
+    mu = YEAR * daily.mean(axis=0)
+    cov = YEAR * np.cov(daily, rowvar=False, ddof=1)
+    second = YEAR * daily.T @ daily / len(daily)
+    np.testing.assert_allclose(second, cov * (len(daily) - 1) / len(daily)
+                               + np.outer(mu, mu) / YEAR, atol=1e-12)
+    names = frame.columns.tolist()
+    domains = {mode: make_domain(mu, names, mode) for mode in modes}
+    cases = {}
+    for mode, domain in domains.items():
+        if domain.status != "ok":
+            cases[mode] = None
+            continue
+        model_paths = {}
+        for objective in OBJECTIVES:
+            path = {}
+            x = domain.seed.copy()
+            for gamma in gammas:
+                f, jac = _objectives(daily, mu, cov, second, objective, gamma)
+                w = _solve(f, jac, x, domain.A, domain.b, np.ones(len(names)), 1.0)
+                if abs(w.sum() - 1.0) &gt; 2e-7 or w.min() &lt; -2e-7:
+                    raise RuntimeError("Utility solve violated long-only budget")
+                if len(domain.A) and np.max(domain.A @ w - domain.b) &gt; 2e-7:
+                    raise RuntimeError("Utility solve violated mandate limits")
+                v = daily @ w
+                path[gamma] = UtilityPoint(
+                    w, float(mu @ w), float(np.sqrt(max(w @ cov @ w, 0.0))),
+                    float(-f(w)), float(certainty_equivalent_crra(v, gamma)),
+                    float(w @ w), float(np.mean(v &gt; 1.0 / gamma)) if objective == "quad" else None,
+                )
+                x = w  # warm start on the same feasible domain.
+            model_paths[objective] = path
+        cases[mode] = model_paths
+    return {"gammas": gammas, "modes": tuple(modes), "domains": domains,
+            "cases": cases, "names": names, "mu": mu, "cov": cov}
+
+
+MODES = {"base":"Base long-only","etf":"1 · Cap ETF 10%",
+         "family":"2 · Cap famiglia 50%","floor":"3 · Rendimento atteso ≥ 10%",
+         "all":"1 + 2 + 3 · Vincoli congiunti"}
+
+
+def utility_summary(result, gammas=(1.0, 4.0, 15.0, 40.0)):
+    rows = []
+    for mode in result["modes"]:
+        models = result["cases"][mode]
+        if models is None:
+            reason = {"budget": "Budget non fattibile", "target": "Floor non raggiungibile"}
+            status = result["domains"][mode].status
+            rows.append((MODES[mode], "—", "—", reason.get(status, status),
+                         np.nan, np.nan, np.nan, np.nan, np.nan))
+            continue
+        for model, path in models.items():
+            first = path[result["gammas"][0]]
+            for g in gammas:
+                if g not in path:
+                    continue
+                p = path[g]
+                rows.append((MODES[mode], OBJECTIVES[model], str(g).replace(".", ","), "Ammissibile",
+                             100*p.ret, 100*p.vol, 1/p.hhi, 50*np.abs(p.weights-first.weights).sum(),
+                             None if p.declining_share is None else 100*p.declining_share))
+    return pd.DataFrame(rows, columns=["Mandato", "Obiettivo", "γ", "Stato", "Media ann. %",
+                        "Vol. ann. %", "N. effettivo", "Rotazione vs γ minimo %", "Quadratica decrescente %"])
+
+
+def crra_slice(frame, result, mode="base", mixes=41, levels=43):
+    """Empirical CE slice on a segment between two feasible endpoint solutions."""
+    gammas = result["gammas"]
+    path = result["cases"][mode]["crra"]
+    first = path[gammas[0]].weights
+    last = path[gammas[-1]].weights
+    mix = np.linspace(0.0, 1.0, mixes)
+    weights = (1-mix[:, None])*first + mix[:, None]*last
+    portfolios = frame.to_numpy(dtype=float) @ weights.T
+    gamma_dense = np.sort(np.unique(np.r_[np.geomspace(gammas[0], gammas[-1], levels), gammas]))
+    ce_bp = np.vstack([1e4 * certainty_equivalent_crra(portfolios, g) for g in gamma_dense]).T
+    mean_pct = 100 * weights @ result["mu"]
+    vol_pct = 100 * np.sqrt(np.einsum("ni,ij,nj-&gt;n", weights, result["cov"], weights))
+    return {"gamma": gamma_dense, "mix_pct": 100*mix, "ce_bp": ce_bp,
+            "mean_pct": mean_pct, "vol_pct": vol_pct}
+
+
+def imposta_famiglie(famiglie):
+    """Aggiorna la mappa ticker → famiglia con la classificazione dell'utente."""
+    UNIVERSE.update({ticker:(famiglia,) for ticker,famiglia in famiglie.items()})
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-fase-vi-risk-budgeting" class="level2" data-number="4.16">
 <h2 data-number="4.16" class="anchored" data-anchor-id="sec-fase-vi-risk-budgeting"><span class="header-section-number">4.16</span> Fase VI · Risk budgeting avanzato</h2>
@@ -8023,6 +9865,473 @@ U_\gamma(W)=
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-04-budget-rischio" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-04-budget-rischio-titolo"><p id="ricetta-python-04-budget-rischio-titolo" class="mb-1"><strong>Ricetta Python · Budget di rischio, HRP e gerarchie HERC</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: frame = DataFrame T×N di rendimenti semplici giornalieri in decimali;
+# famiglie = dizionario ticker→famiglia (usa imposta_famiglie se cambi universo).
+# INPUT alternativo: cov = matrice N×N di covarianza annua; budget = N quote Euler
+# strettamente positive, somma 1, non quote di capitale.
+# ESECUZIONE: metriche, per_famiglia, pesi, hrp, sensibilita, errori =
+#             risk_budget_study(frame, monetary="BIL").
+# monetary identifica l'ETF monetario da riportare (facoltativo); pesi e vincoli
+# vengono calcolati comunque. Pesi indicizzati (mandato, metodo).
+
+from dataclasses import dataclass
+from scipy.cluster.hierarchy import leaves_list
+from scipy.cluster.hierarchy import linkage
+from scipy.cluster.hierarchy import to_tree
+from scipy.optimize import linprog
+from scipy.optimize import minimize
+from scipy.optimize import nnls
+from scipy.spatial.distance import squareform
+import numpy as np
+import pandas as pd
+
+LABELS = {
+    "erc": "Budget uguale per ETF",
+    "group": "Budget uguale per famiglia",
+    "l2": "HRP–L2",
+    "l1": "HRP–L1",
+    "risk": "HRP–Proiezione di rischio",
+    "tree": "HRP–Albero effettivo",
+    "herc": "HERC–Foglie",
+}
+
+
+LINKAGES = ("single", "complete", "average", "ward")
+
+
+MODES = {"base":"Base long-only","etf":"1 · Cap ETF 10%",
+         "family":"2 · Cap famiglia 50%","floor":"3 · Rendimento atteso ≥ 10%",
+         "all":"1 + 2 + 3 · Vincoli congiunti"}
+
+
+YEAR, RF, GAMMA = 252, .04, 4.
+
+
+def _solve(fun,jac,x,A,b,e,rhs):
+    cons=[{"type":"eq","fun":lambda v: e@v-rhs,"jac":lambda v:e}]
+    if len(A):
+        cons.append({"type":"ineq","fun":lambda v:b-A@v,"jac":lambda v:-A})
+    def feasible(v):
+        return (np.isfinite(v).all() and v.min()&gt;=-2e-7 and abs(e@v-rhs)&lt;=2e-7
+                and (not len(A) or np.max(A@v-b)&lt;=2e-7))
+    fit=minimize(fun,x,jac=jac,method="SLSQP",
+                 bounds=[(0,None)]*len(x),constraints=cons,
+                 options={"maxiter":700,"ftol":2e-12})
+    candidates=[fit.x,x]
+    if fit.success and feasible(fit.x) and fun(fit.x)&lt;=fun(x)+1e-8:
+        return fit.x
+    # Active faces can make the line search report failure even at the optimum.
+    # Convexity yields a certificate from the linearization over the same mandate.
+    retry=minimize(fun,fit.x if feasible(fit.x) else x,jac=jac,method="SLSQP",
+                   bounds=[(0,None)]*len(x),constraints=cons,
+                   options={"maxiter":800,"ftol":1e-10})
+    candidates.append(retry.x)
+    for v in sorted((v for v in candidates if feasible(v)),key=fun):
+        g=jac(v)
+        lb=linprog(g,A_ub=A if len(A) else None,b_ub=b if len(A) else None,
+                   A_eq=np.atleast_2d(e),b_eq=[rhs],bounds=(0,None),method="highs")
+        if lb.success and g@v-lb.fun&lt;=2e-8*max(1.,abs(fun(v))) and fun(v)&lt;=fun(x)+1e-8:
+            return v
+    raise RuntimeError(f"Optimization not certified feasible: {fit.message}")
+
+
+def budget_weights(cov, domain, budget):
+    """Solve the normalized homogeneous convex log-budget problem."""
+    n = len(cov)
+    b = np.asarray(budget, float)
+    if b.shape != (n,) or not np.isfinite(b).all() or b.min() &lt;= 0 or not np.isclose(b.sum(), 1):
+        raise ValueError("Il budget Euler deve essere positivo e sommare a 1.")
+    if domain.status != "ok":
+        raise ValueError("Mandato non ammissibile.")
+    c = cov / (np.trace(cov) / n)
+    H = domain.A - domain.b[:, None]
+    inequalities = np.vstack([
+        np.column_stack((domain.A, np.zeros(len(domain.b)))),
+        np.column_stack((-np.eye(n), np.ones(n))),
+    ])
+    center = linprog(np.r_[np.zeros(n), -1.], A_ub=inequalities,
+                     b_ub=np.r_[domain.b, np.zeros(n)],
+                     A_eq=[np.r_[np.ones(n), 0.]], b_eq=[1.], method="highs")
+    if not center.success or center.x[-1] &lt;= 1e-10:
+        raise ValueError("Il log budget richiede un punto ammissibile strettamente positivo.")
+    start = center.x[:-1]
+    result = minimize(lambda y: .5 * y @ c @ y - b @ np.log(y),
+                      start / np.sqrt(start @ c @ start),
+                      jac=lambda y: c @ y - b / y,
+                      method="SLSQP", bounds=[(1e-10, None)] * n,
+                      constraints=[] if not len(H) else [
+                          {"type": "ineq", "fun": lambda y: -H @ y, "jac": lambda y: -H}],
+                      options={"ftol": 1e-13, "maxiter": 1200})
+    y = result.x
+    active = H[np.abs(H @ y) &lt;= 8e-7]
+    grad = c @ y - b / y
+    if len(active):
+        grad = grad + active.T @ nnls(active.T, -grad)[0]
+    w = y / y.sum()
+    if (not np.isfinite(w).all() or w.min() &lt;= 0 or (len(H) and np.max(H @ w) &gt; 2e-8)
+            or np.linalg.norm(grad, ord=np.inf) &gt; 3e-5):
+        raise RuntimeError(f"Budget non certificato: residuo {np.linalg.norm(grad, ord=np.inf):.2e}.")
+    return w
+
+
+def cluster_tree(frame, method):
+    """Use correlation distances, with explicit Euclidean vectors for Ward."""
+    # For columns centered and normalized to unit norm, their Euclidean
+    # chord distance divided by two is sqrt((1-rho)/2).
+    x = frame.to_numpy(dtype=float, copy=True).T
+    if method not in LINKAGES or len(x) &lt; 2:
+        raise ValueError("Metodo o universo gerarchico non valido.")
+    x -= x.mean(axis=1, keepdims=True)
+    lengths = np.linalg.norm(x, axis=1)
+    if not np.isfinite(x).all() or (lengths &lt;= 1e-14).any():
+        raise ValueError("La gerarchia richiede varianze finite e positive.")
+    coords = x / (2 * lengths[:, None])
+    if method == "ward":
+        return to_tree(linkage(coords, method=method))
+    dist = np.linalg.norm(coords[:, None, :] - coords[None, :, :], axis=2)
+    return to_tree(linkage(squareform(dist, checks=False), method=method))
+
+
+def erc_weights(cov, domain):
+    """Convex variance/log-budget formulation on homogeneous mandate."""
+    n=len(cov)
+    if domain.status!="ok":
+        return None
+    c=np.asarray(cov,dtype=float)/(np.trace(cov)/n)
+    budget=np.full(n,1/n)
+    # True cap constraints on normalized weights become rows B y &lt;= 0.
+    B=domain.A-domain.b[:,None]
+    # LP obtains a strictly positive set of weights even near an active floor.
+    A=np.vstack([np.column_stack([domain.A,np.zeros(len(domain.b))]),
+                 np.column_stack([-np.eye(n),np.ones(n)])])
+    center=linprog(np.r_[np.zeros(n),-1.],A_ub=A,b_ub=np.r_[domain.b,np.zeros(n)],
+               A_eq=np.atleast_2d(np.r_[np.ones(n),0.]),b_eq=[1.],bounds=(0,None),method="highs")
+    if not center.success or center.x[-1]&lt;=1e-10:
+        raise ValueError("ERC richiede un portafoglio ammissibile a pesi strettamente positivi.")
+    w=center.x[:-1]
+    y0=w/np.sqrt(w@c@w)
+    def f(y): return .5*y@c@y-budget@np.log(y)
+    def grad(y): return c@y-budget/y
+    constraints=[] if not len(B) else [
+        {"type":"ineq","fun":lambda y:-B@y,"jac":lambda y:-B}]
+    opt=minimize(f,y0,jac=grad,method="SLSQP",bounds=[(1e-9,None)]*n,
+                 constraints=constraints,options={"ftol":2e-13,"maxiter":1000})
+    y=opt.x
+    w=y/y.sum()
+    # Multipliers on the binding rows certify the convex first-order conditions.
+    active=B[np.abs(B@y)&lt;=5e-7]
+    g=grad(y)
+    if len(active):
+        from scipy.optimize import nnls
+        mult,_=nnls(active.T,-g)
+        stationarity=np.linalg.norm(g+active.T@mult,ord=np.inf)
+    else:
+        stationarity=np.linalg.norm(g,ord=np.inf)
+    if (stationarity&gt;2e-5 or (len(B) and (domain.A@w-domain.b).max()&gt;2e-8)
+            or not np.isfinite(w).all() or w.min()&lt;=0):
+        raise RuntimeError(f"ERC certificate failed: {opt.message}; residual={stationarity:.3g}")
+    return w
+
+
+UNIVERSE = {'BIL': ('Monetario USD',),
+ 'DBC': ('Materie prime',),
+ 'EEM': ('Azionario',),
+ 'EFA': ('Azionario',),
+ 'GLD': ('Oro',),
+ 'HYG': ('Credito',),
+ 'IEF': ('Governativi USA',),
+ 'IWM': ('Azionario',),
+ 'QQQ': ('Azionario',),
+ 'SHY': ('Governativi USA',),
+ 'SPY': ('Azionario',),
+ 'TLT': ('Governativi USA',),
+ 'VNQ': ('Immobiliare quotato',),
+ 'XLE': ('Azionario',),
+ 'XLF': ('Azionario',)}
+
+
+def group_budget(names):
+    """Equal family budgets, split equally into per-ETF Euler targets."""
+    families = pd.Index([UNIVERSE[t][0] for t in names], name="Famiglia")
+    counts = families.value_counts()
+    return np.array([1. / (len(counts) * counts[f]) for f in families]), families
+
+
+def hierarchy(cov):
+    c=np.asarray(cov,dtype=float)
+    vol=np.sqrt(np.diag(c))
+    corr=np.clip(c/np.outer(vol,vol),-1,1)
+    distance=np.sqrt(np.maximum(0,(1-corr)/2))
+    distance=(distance+distance.T)/2
+    np.fill_diagonal(distance,0)
+    tree=linkage(squareform(distance,checks=True),method="single",optimal_ordering=False)
+    return tree, leaves_list(tree)
+
+
+def hrp_weights(cov):
+    """Single linkage, deterministic input order, recursive half-bisection."""
+    c=np.asarray(cov,dtype=float)
+    _,order=hierarchy(c)
+    w=np.ones(len(c))
+    def variance(ids):
+        sub=c[np.ix_(ids,ids)]
+        z=1/np.diag(sub)
+        z/=z.sum()
+        return float(z@sub@z)
+    def split(ids):
+        if len(ids)&lt;2:
+            return
+        left,right=np.split(ids,[len(ids)//2])
+        vl,vr=variance(left),variance(right)
+        w[left]*=vr/(vl+vr)
+        w[right]*=vl/(vl+vr)
+        split(left)
+        split(right)
+    split(order)
+    np.testing.assert_allclose(w.sum(),1,atol=1e-13)
+    return w
+
+
+def l1_projection(ref, domain):
+    """Primary L1 projection; break ties by L2 on the optimal face."""
+    d = len(ref)
+    if not len(domain.b) or np.max(domain.A @ ref - domain.b) &lt;= 1e-10:
+        return ref.copy()
+    # With a common unit budget, nonnegative auxiliary additions measure
+    # precisely the capital moved: sum(max(w-ref,0)) = ||w-ref||1 / 2.
+    a = np.vstack([np.column_stack([domain.A, np.zeros_like(domain.A)]),
+                   np.column_stack([np.eye(d), -np.eye(d)])])
+    b = np.r_[domain.b, ref]
+    e = np.r_[np.ones(d), np.zeros(d)]
+    auxiliary_cost = np.r_[np.zeros(d), np.ones(d)]
+    linear = linprog(auxiliary_cost, A_ub=a, b_ub=b, A_eq=[e], b_eq=[1.], method="highs")
+    if not linear.success:
+        raise RuntimeError("Proiezione L1 non risolta.")
+    x = _solve(lambda z: .5 * np.sum((z[:d] - ref)**2),
+               lambda z: np.r_[z[:d]-ref, np.zeros(d)], linear.x,
+               np.vstack([a, auxiliary_cost]), np.r_[b, linear.fun+1e-9], e, 1.)
+    return x[:d]
+
+
+@dataclass
+class Domain:
+    A: np.ndarray
+    b: np.ndarray
+    names: list
+    capacity: float
+    max_return: float | None
+    seed: np.ndarray | None
+    max_weights: np.ndarray | None
+    status: str
+
+
+def make_domain(mu, names, regime):
+    mu=np.asarray(mu)
+    d=len(names)
+    a,b,labels=[],[],[]
+    if regime in {"etf","all"}:
+        a.extend(np.eye(d)); b.extend([.10]*d); labels.extend(names)
+    if regime in {"family","all"}:
+        fs=[UNIVERSE[k][0] for k in names]
+        for f in dict.fromkeys(fs):
+            a.append([int(g==f) for g in fs]); b.append(.50);labels.append(f)
+    A=np.asarray(a,dtype=float).reshape(-1,d); B=np.asarray(b,dtype=float)
+    ub=A if len(A) else None
+    rhs=B if len(B) else None
+    eq=np.ones((1,d))
+    # With no caps, budget alone gives a nominal capacity of 100%.
+    cap=linprog(-eq[0],A_ub=ub,b_ub=rhs,bounds=(0,None),method="highs") if len(A) else None
+    capacity=-float(cap.fun) if cap is not None and cap.success else 1.
+    lp=linprog(-mu,A_ub=ub,b_ub=rhs,A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+    target=regime in {"floor","all"}
+    def out(maxret, seed, maxw, status):
+        z=np.vstack([A,-mu/.10]) if target else A
+        q=np.r_[B,-1.] if target else B
+        return Domain(z,q,labels+(["Rendimento atteso minimo"] if target else []),
+                      capacity,maxret,seed,maxw,status)
+    if not lp.success:
+        if lp.status!=2:
+            raise RuntimeError(f"Feasibility LP: {lp.message}")
+        return out(None,None,None,"budget")
+    maxret=float(mu@lp.x)
+    if target and maxret&lt;.10-1e-10:
+        return out(maxret,None,lp.x,"target")
+    preferred=np.full(d,1/d)
+    E=np.vstack([A,-mu/.10]) if target else A
+    F=np.r_[B,-1.] if target else B
+    if len(E) and np.any(E@preferred&gt;F+1e-10):
+        feasible=linprog(np.zeros(d),A_ub=E,b_ub=F,A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+        if not feasible.success:
+            raise RuntimeError(f"Feasible point LP: {feasible.message}")
+        preferred=feasible.x
+    return out(maxret,preferred,lp.x,"ok")
+
+
+def project_hrp(cov, domain, solve):
+    if domain.status!="ok": return None
+    ref=hrp_weights(cov)
+    if not len(domain.A) or np.max(domain.A@ref-domain.b)&lt;=1e-10:
+        return ref
+    return solve(lambda w:.5*np.dot(w-ref,w-ref), lambda w:w-ref,
+                 domain.seed,domain.A,domain.b,np.ones(len(ref)),1.)
+
+
+def risk(c,w):
+    sw=c@w
+    sigma=float(np.sqrt(w@sw))
+    rc=w*sw/sigma
+    np.testing.assert_allclose(rc.sum(),sigma,atol=1e-11)
+    return sigma,rc
+
+
+def risk_projection(cov, ref, domain):
+    """Keep the original return stream close in Raw tracking error."""
+    if not len(domain.b) or np.max(domain.A @ ref - domain.b) &lt;= 1e-10:
+        return ref.copy()
+    c = cov / (np.trace(cov) / len(ref))
+    return _solve(lambda w: .5 * (w-ref) @ c @ (w-ref),
+                  lambda w: c @ (w-ref), domain.seed, domain.A,
+                  domain.b, np.ones(len(ref)), 1.)
+
+
+def tree_alloc(cov, root, domain, *, equal_risk=False):
+    """Allocate mass at actual linkage nodes, preserving global feasibility.
+
+    Each child-mass interval comes from two LPs conditional on all earlier
+    splits. Clipping a preferred split to this interval preserves an
+    extension to the leaves, even for overlapping family/return constraints.
+    """
+    if domain.status != "ok":
+        raise ValueError("Mandato non ammissibile.")
+    n = len(cov)
+    ids = {node: [] for node in range(2*n - 1)}
+    ideal = {}
+    weights = np.zeros(n)
+
+    def variance(child):
+        ii = ids[child.id]
+        local = cov[np.ix_(ii, ii)]
+        w = 1 / np.diag(local)
+        w /= w.sum()
+        return w @ local @ w
+
+    def preferred(node):
+        if node.is_leaf():
+            ids[node.id] = [node.id]
+            return np.eye(n)[node.id]
+        left, right = preferred(node.left), preferred(node.right)
+        ids[node.id] = ids[node.left.id] + ids[node.right.id]
+        if equal_risk:
+            # HERC–Foglie: inverse standalone volatility of recursively
+            # defined child sleeves; a local 50/50 Euler budget at each merge.
+            v_left, v_right = np.sqrt([left @ cov @ left, right @ cov @ right])
+        else:
+            v_left, v_right = variance(node.left), variance(node.right)
+        ratio = float(v_right / (v_left + v_right))
+        ideal[node.id] = ratio
+        return ratio * left + (1 - ratio) * right
+
+    preferred(root)
+    rows, masses, audit = [np.ones(n)], [1.], []
+
+    def step(node, mass):
+        if node.is_leaf():
+            weights[node.id] = mass
+            return
+        left = np.zeros(n)
+        left[ids[node.left.id]] = 1
+        want = ideal[node.id] * mass
+        if not len(domain.b):
+            lo, hi = 0., mass
+        else:
+            common = dict(A_ub=domain.A, b_ub=domain.b, A_eq=rows,
+                          b_eq=masses, method="highs",
+                          options={"primal_feasibility_tolerance": 1e-9})
+            minimum, maximum = linprog(left, **common), linprog(-left, **common)
+            if not minimum.success or not maximum.success:
+                raise RuntimeError(f"Intervallo nodale non certificato per il nodo {node.id}.")
+            lo, hi = np.clip([minimum.fun, -maximum.fun], 0, mass)
+            if lo &gt; hi + 1e-8:
+                raise RuntimeError("Intervallo nodale incoerente.")
+        actual = np.clip(want, lo, max(lo, hi))
+        audit.append((node.id, want, lo, hi, actual))
+        rows.append(left)
+        masses.append(actual)
+        step(node.left, actual)
+        step(node.right, mass-actual)
+
+    step(root, 1.)
+    if (abs(weights.sum()-1) &gt; 2e-8 or weights.min() &lt; -2e-8
+        or (len(domain.b) and np.max(domain.A @ weights-domain.b) &gt; 2e-8)):
+        raise RuntimeError("I pesi foglia non rispettano il mandato.")
+    return weights, audit
+
+
+def risk_budget_study(frame, monetary="BIL"):
+    """All Chapter 4 mandates on one Raw annual covariance and return vector."""
+    names = list(frame)
+    if frame.columns.has_duplicates or not np.isfinite(frame.to_numpy()).all():
+        raise ValueError("Pannello non completo o con ticker duplicati.")
+    cov, mu = YEAR * frame.cov().to_numpy(), YEAR * frame.mean().to_numpy()
+    budget, families = group_budget(names)
+    ref = hrp_weights(cov)
+    trees = {m: cluster_tree(frame, m) for m in LINKAGES}
+    solutions, audit, errors = {}, {}, {}
+    sensitivity = []
+    for case in MODES:
+        domain = make_domain(mu, names, case)
+        if domain.status != "ok":
+            errors[case, "mandate"] = "Mandato non ammissibile."
+            continue
+        def tree_call(key, equal_risk):
+            w, details = tree_alloc(cov, trees["single"], domain, equal_risk=equal_risk)
+            audit[case, key] = details
+            return w
+        solvers = {
+            "erc": lambda: erc_weights(cov, domain),
+            "group": lambda: budget_weights(cov, domain, budget),
+            "l2": lambda: project_hrp(cov, domain, _solve),
+            "l1": lambda: l1_projection(ref, domain),
+            "risk": lambda: risk_projection(cov, ref, domain),
+            "tree": lambda: tree_call("tree", False),
+            "herc": lambda: tree_call("herc", True),
+        }
+        for key, solve in solvers.items():
+            try:
+                w = solve()
+                if (w is None or not np.isfinite(w).all() or w.min() &lt; -2e-8
+                    or abs(w.sum()-1)&gt;2e-8
+                    or (len(domain.b) and np.max(domain.A @ w-domain.b)&gt;2e-7)):
+                    raise RuntimeError("Pesi non ammissibili.")
+                solutions[case, key] = w
+            except (ValueError, RuntimeError, np.linalg.LinAlgError) as exc:
+                errors[case, key] = str(exc)
+        if case in {"base", "all"}:
+            for link, tree in trees.items():
+                for kind in ("tree", "herc"):
+                    try:
+                        w, details = tree_alloc(cov, tree, domain, equal_risk=kind == "herc")
+                    except (ValueError, RuntimeError, np.linalg.LinAlgError) as exc:
+                        errors[case, f"{kind} · {link}"] = str(exc)
+                        continue
+                    sensitivity.append((case, LABELS[kind], link, 100*np.sqrt(w@cov@w),
+                                        100*mu@w, (100*w[names.index(monetary)] if monetary in names else np.nan)))
+    rows, by_family = {}, {}
+    for (case, model), w in solutions.items():
+        vol, rc = risk(cov, w)
+        diff = w - ref
+        rows[case, model] = (100*mu@w, 100*vol, (100*w[names.index(monetary)] if monetary in names else np.nan),
+                             50*np.abs(diff).sum(), 100*np.sqrt(diff@cov@diff),
+                             sum(abs(x[1]-x[4]) &gt; 1e-7 for x in audit.get((case, model), [])))
+        by_family[case, model] = pd.Series(100*rc/vol, index=families).groupby(level=0).sum()
+    return rows, by_family, solutions, ref, sensitivity, errors
+
+
+def imposta_famiglie(famiglie):
+    """Aggiorna la mappa ticker → famiglia con la classificazione dell'utente."""
+    UNIVERSE.update({ticker:(famiglia,) for ticker,famiglia in famiglie.items()})
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-fase-vii-gestione-attiva" class="level2" data-number="4.17">
 <h2 data-number="4.17" class="anchored" data-anchor-id="sec-fase-vii-gestione-attiva"><span class="header-section-number">4.17</span> Fase VII · Active Portfolio Construction</h2>
@@ -8976,6 +11285,252 @@ U_\gamma(W)=
 </div>
 <p>Sono esperimenti <strong>in-sample</strong> su portafogli statici: la media attiva dipende dalla finestra e la TE stimata può sottovalutare quella successiva. Non includiamo rotazione effettiva, costi, selezione di parametri su dati futuri o validazione walk-forward.</p>
 </section>
+
+<aside id="ricetta-python-04-mandati-attivi" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-04-mandati-attivi-titolo"><p id="ricetta-python-04-mandati-attivi-titolo" class="mb-1"><strong>Ricetta Python · Mandati attivi e budget di tracking error</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: mu = N rendimenti attesi totali annui, cov = matrice N×N annuale,
+# bmk = N pesi benchmark long-only (somma 1); ordine identico.
+# band, share_cap, alpha_floor e tetto TE sono in decimali, non in percentuale.
+# extra: sequenza di coppie (riga N, limite) con riga@w ≤ limite.
+# ESECUZIONE: calcola_attivo(mu,cov,bmk,alpha_floor=...,share_cap=...,band=...).
+
+from dataclasses import dataclass
+from scipy.optimize import linprog
+from scipy.optimize import minimize
+import numpy as np
+
+@dataclass(frozen=True)
+class ActiveMandate:
+    """Linear constraints on w and, if needed, auxiliary absolute deviations."""
+    A: np.ndarray
+    rhs: np.ndarray
+    budget: np.ndarray
+
+
+def linear_mandate(mu, bmk, *, alpha_floor=None, share_cap=None, band=None, extra=()):
+    """Build A x &lt;= rhs, sum(w)=1 and x &gt;= 0. First N entries of x are weights."""
+    n = len(mu)
+    width = n if share_cap is None else 2 * n
+    A, rhs = [], []
+
+    def add(row, value):
+        A.append(np.pad(row, (0, width - n)))
+        rhs.append(value)
+
+    for row, value in extra:
+        add(np.asarray(row, dtype=float), value)
+    if alpha_floor is not None:
+        add(-mu / .10, -(mu @ bmk + alpha_floor) / .10)
+    if band is not None:
+        if not np.isfinite(band) or band &lt; 0:
+            raise ValueError("Il limite sul peso attivo deve essere non negativo.")
+        for row, bench in zip(np.eye(n), bmk):
+            add(row, bench + band)
+            add(-row, -bench + band)
+    if share_cap is not None:
+        if not np.isfinite(share_cap) or not 0 &lt;= share_cap &lt;= 1:
+            raise ValueError("Active Share deve essere in [0,1].")
+        eye = np.eye(n)
+        A.extend(np.block([[eye, -eye], [-eye, -eye]]))
+        rhs.extend(np.r_[bmk, -bmk])
+        A.append(np.r_[np.zeros(n), np.ones(n)])
+        rhs.append(2 * share_cap)
+    A = np.asarray(A, dtype=float).reshape(-1, width)
+    rhs = np.asarray(rhs, dtype=float)
+    if not np.isfinite(A).all() or not np.isfinite(rhs).all():
+        raise ValueError("Vincoli lineari non finiti.")
+    return ActiveMandate(A, rhs, np.r_[np.ones(n), np.zeros(width - n)])
+
+
+@dataclass(frozen=True)
+class ActiveResult:
+    status: str
+    w: np.ndarray | None = None
+    te_min: float | None = None
+
+
+def _lp(c, mandate):
+    fit = linprog(c, A_ub=mandate.A if len(mandate.A) else None,
+                  b_ub=mandate.rhs if len(mandate.A) else None,
+                  A_eq=mandate.budget[None, :], b_eq=[1.],
+                  bounds=(0, None), method="highs")
+    if fit.success:
+        return fit.x
+    if fit.status == 2:
+        return None
+    raise RuntimeError(f"Programma lineare non certificato: {fit.message}")
+
+
+def _check(x, mandate):
+    if (not np.isfinite(x).all() or x.min() &lt; -2e-7
+            or abs(mandate.budget @ x - 1.) &gt; 2e-7
+            or np.any(mandate.A @ x &gt; mandate.rhs + 2e-7)):
+        raise RuntimeError("Il solver ha restituito una soluzione fuori mandato.")
+
+
+def _pad(v, mandate):
+    return np.pad(v, (0, len(mandate.budget) - len(v)))
+
+
+def _solve(fun,jac,x,A,b,e,rhs):
+    cons=[{"type":"eq","fun":lambda v: e@v-rhs,"jac":lambda v:e}]
+    if len(A):
+        cons.append({"type":"ineq","fun":lambda v:b-A@v,"jac":lambda v:-A})
+    def feasible(v):
+        return (np.isfinite(v).all() and v.min()&gt;=-2e-7 and abs(e@v-rhs)&lt;=2e-7
+                and (not len(A) or np.max(A@v-b)&lt;=2e-7))
+    fit=minimize(fun,x,jac=jac,method="SLSQP",
+                 bounds=[(0,None)]*len(x),constraints=cons,
+                 options={"maxiter":700,"ftol":2e-12})
+    candidates=[fit.x,x]
+    if fit.success and feasible(fit.x) and fun(fit.x)&lt;=fun(x)+1e-8:
+        return fit.x
+    # Active faces can make the line search report failure even at the optimum.
+    # Convexity yields a certificate from the linearization over the same mandate.
+    retry=minimize(fun,fit.x if feasible(fit.x) else x,jac=jac,method="SLSQP",
+                   bounds=[(0,None)]*len(x),constraints=cons,
+                   options={"maxiter":800,"ftol":1e-10})
+    candidates.append(retry.x)
+    for v in sorted((v for v in candidates if feasible(v)),key=fun):
+        g=jac(v)
+        lb=linprog(g,A_ub=A if len(A) else None,b_ub=b if len(A) else None,
+                   A_eq=np.atleast_2d(e),b_eq=[rhs],bounds=(0,None),method="highs")
+        if lb.success and g@v-lb.fun&lt;=2e-8*max(1.,abs(fun(v))) and fun(v)&lt;=fun(x)+1e-8:
+            return v
+    raise RuntimeError(f"Optimization not certified feasible: {fit.message}")
+
+
+def _min_te_point(cov, bmk, mandate, seed):
+    n = len(bmk)
+    reference = _pad(bmk, mandate)
+    if np.all(mandate.A @ reference &lt;= mandate.rhs + 1e-11):
+        return reference
+    scaled = cov / (np.trace(cov) / n)
+
+    def variance(x):
+        a = x[:n] - bmk
+        return .5 * (a @ scaled @ a)
+
+    def gradient(x):
+        return _pad(scaled @ (x[:n] - bmk), mandate)
+
+    fit = _solve(variance, gradient, seed, mandate.A, mandate.rhs, mandate.budget, 1.)
+    _check(fit, mandate)
+    return fit
+
+
+def tracking_error(cov, active):
+    variance = float(active @ cov @ active)
+    if variance &lt; -1e-12:
+        raise ValueError("Varianza attiva negativa: controllare la covarianza.")
+    return float(np.sqrt(max(0., variance)))
+
+
+def min_te(cov, bmk, mandate):
+    """Minimum tracking error on the stated domain; no benchmark renormalization."""
+    n = len(bmk)
+    seed = _lp(np.zeros(len(mandate.budget)), mandate)
+    if seed is None:
+        return ActiveResult("lineare_incompatibile")
+    x = _min_te_point(cov, bmk, mandate, seed)
+    return ActiveResult("ok", x[:n], tracking_error(cov, x[:n] - bmk))
+
+
+RETURN_TOL = 1e-7
+
+
+RISK_TOL = 1e-8
+
+
+def max_active_return(mu, cov, bmk, mandate, cap):
+    """Max alpha under a TE cap via monotone target search and convex QPs."""
+    if not np.isfinite(cap) or cap &lt; 0:
+        raise ValueError("Budget TE non valido.")
+    n = len(bmk)
+    # With one fully invested budget, (mu - mu@b) @ w = active return.
+    excess = mu - mu @ bmk
+    top = _lp(-_pad(excess, mandate) / .10, mandate)
+    if top is None:
+        return ActiveResult("lineare_incompatibile")
+    low = _min_te_point(cov, bmk, mandate, top)
+    required_te = tracking_error(cov, low[:n] - bmk)
+    if required_te &gt; cap + RISK_TOL:
+        return ActiveResult("te_incompatibile", te_min=required_te)
+    upper = float(excess @ top[:n])
+    lower = float(excess @ low[:n])
+    if upper - lower &lt;= RETURN_TOL or cap - required_te &lt;= 1e-12:
+        return ActiveResult("ok", low[:n], required_te)
+
+    def min_for_target(goal):
+        constraint = np.vstack([mandate.A, -_pad(excess, mandate) / .10])
+        rhs = np.r_[mandate.rhs, -goal / .10]
+        target = ActiveMandate(constraint, rhs, mandate.budget)
+        return _min_te_point(cov, bmk, target, top)
+
+    endpoint = min_for_target(upper)
+    if tracking_error(cov, endpoint[:n] - bmk) &lt;= cap + RISK_TOL:
+        return ActiveResult("ok", endpoint[:n], required_te)
+    for _ in range(44):
+        if upper - lower &lt;= RETURN_TOL:
+            break
+        midpoint = (lower + upper) / 2
+        trial = min_for_target(midpoint)
+        if tracking_error(cov, trial[:n] - bmk) &lt;= cap + RISK_TOL:
+            lower, low = midpoint, trial
+        else:
+            upper = midpoint
+    return ActiveResult("ok", low[:n], required_te)
+
+
+def active_mean_variance(mu, cov, bmk, mandate, gamma):
+    """Maximize active mean minus gamma/2 times active variance."""
+    if not np.isfinite(gamma) or gamma &lt;= 0:
+        raise ValueError("Gamma attiva deve essere positiva.")
+    n = len(bmk)
+    seed = _lp(np.zeros(len(mandate.budget)), mandate)
+    if seed is None:
+        return ActiveResult("lineare_incompatibile")
+    base = _min_te_point(cov, bmk, mandate, seed)
+    excess = mu - mu @ bmk
+
+    def objective(x):
+        a = x[:n] - bmk
+        return 10 * (.5 * gamma * (a @ cov @ a) - excess @ x[:n])
+
+    def gradient(x):
+        return _pad(10 * (gamma * (cov @ (x[:n] - bmk)) - excess), mandate)
+
+    w = _solve(objective, gradient, base, mandate.A, mandate.rhs, mandate.budget, 1.)
+    _check(w, mandate)
+    return ActiveResult("ok", w[:n], tracking_error(cov, base[:n] - bmk))
+
+
+def active_diagnostics(mu, cov, bmk, w):
+    active = w - bmk
+    err = tracking_error(cov, active)
+    alpha = float(mu @ active)
+    rc = active * (cov @ active) / err if err &gt; 1e-10 else np.full(len(w), np.nan)
+    if err &gt; 1e-10:
+        np.testing.assert_allclose(rc.sum(), err, atol=1e-12)
+    return dict(alpha=alpha, te=err, total=float(mu @ w),
+                vol=tracking_error(cov, w), active_share=.5 * np.abs(active).sum(),
+                max_tilt=np.abs(active).max(), delta=active, rc=rc)
+
+def calcola_attivo(mu, cov, bmk, *, alpha_floor=None, share_cap=None,
+                  band=None, extra=(), caps=(.005,.01,.02,.04), gammas=(2.,10.,40.)):
+    mu,cov,bmk = map(lambda z: np.asarray(z, float),(mu,cov,bmk))
+    n = len(mu)
+    if (mu.shape!=(n,) or cov.shape!=(n,n) or bmk.shape!=(n,) or bmk.min()&lt;0
+        or not np.isclose(bmk.sum(),1.) or not np.allclose(cov,cov.T)
+        or not all(np.isfinite(a).all() for a in (mu,cov,bmk))
+        or np.linalg.eigvalsh(cov).min()&lt;=0):
+        raise ValueError("Controlla dimensioni, budget e covarianza.")
+    dom = linear_mandate(mu,bmk,alpha_floor=alpha_floor,share_cap=share_cap,band=band,extra=extra)
+    pts = {"MinTE":min_te(cov,bmk,dom)}
+    pts.update({f"MaxAlpha {cap:g}":max_active_return(mu,cov,bmk,dom,cap) for cap in caps})
+    pts.update({f"MeanVar {g:g}":active_mean_variance(mu,cov,bmk,dom,g) for g in gammas})
+    return {k:{"stato":v.status,"te_min":v.te_min,"pesi":v.w,
+              "metriche":None if v.w is None else active_diagnostics(mu,cov,bmk,v.w)}
+            for k,v in pts.items()}
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-fase-viii-frontiere" class="level2" data-number="4.18">
 <h2 data-number="4.18" class="anchored" data-anchor-id="sec-fase-viii-frontiere"><span class="header-section-number">4.18</span> Fase VIII · Frontiere native, proiezioni e costo sul metro Raw</h2>
@@ -10106,6 +12661,373 @@ EG_i(m)=\frac{\sigma_{\rm Raw}(w_i^*(m))}{\sigma_{\rm Raw}(w_{\rm Raw}^*(m))}-1.
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-04-robustezza" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-04-robustezza-titolo"><p id="ricetta-python-04-robustezza-titolo" class="mb-1"><strong>Ricetta Python · Robustezza degli allocatori e perturbazioni</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: frame = DataFrame T×N di rendimenti giornalieri semplici, decimali,
+# ordinati, con i ticker e famiglie del mandato. Modifica UNIVERSE se necessario.
+# ESECUZIONE: ris=bootstrap_study(frame, draws=120, blocks=(5,20),seed=92615);
+# bootstrap_summary(ris), perturbation_study(ris), bootstrap_controls(ris).
+# I blocchi preservano la struttura locale. La rivalutazione usa Raw comune.
+
+from dataclasses import dataclass
+from scipy.optimize import linprog
+from scipy.optimize import minimize
+from sklearn.covariance import LedoitWolf
+from sklearn.covariance import OAS
+import numpy as np
+import pandas as pd
+
+def moving_block_indices(n, length, draws, rng):
+    """Moving blocks, no wrap. Keep a single ordered index per draw for every ETF."""
+    if not (1 &lt;= length &lt;= n and draws &gt;= 1):
+        raise ValueError("Invalid moving-block bootstrap settings")
+    start = rng.integers(0, n-length+1, size=(draws, (n+length-1)//length))
+    return (start[..., None]+np.arange(length)).reshape(draws,-1)[:, :n]
+
+
+MODELS = ("MinVar Raw", "MinVar LW", "MinVar RMT-DT Residual",
+          "MinVar Factor Restored", "Media–varianza Raw")
+
+
+YEAR, RF, GAMMA = 252, .04, 4.
+
+
+def as_corr(c):
+    arr=np.asarray(c,dtype=float)
+    if arr.ndim!=2 or arr.shape[0]!=arr.shape[1] or not np.isfinite(arr).all():
+        raise ValueError("Matrice di covarianza non valida.")
+    if not np.allclose(arr,arr.T,atol=1e-12):
+        raise ValueError("La matrice non è simmetrica.")
+    d=np.sqrt(np.diag(arr))
+    if not np.isfinite(d).all() or (d&lt;=0).any():
+        raise ValueError("Varianza non positiva.")
+    out=arr/np.outer(d,d)
+    return pd.DataFrame(out,index=c.index,columns=c.columns) if isinstance(c,pd.DataFrame) else out
+
+
+def detoning_variants(mats, ridge=.05, shrink=.10):
+    """Increase eigenvalue floor, or restore the dominant component explicitly."""
+    d=np.sqrt(np.diag(mats["Raw"]))
+    q=as_corr(mats["RMT"])
+    eig,vec=np.linalg.eigh(q)
+    systematic=eig[-1]*np.outer(vec[:,-1],vec[:,-1])
+    residual=q-systematic
+    cov_dt=as_corr(mats["RMT-DT"])
+    ev,v=np.linalg.eigh(cov_dt)
+    repaired=as_corr((v*np.maximum(ev,ridge))@v.T)
+    damped=(1-shrink)*residual+shrink*np.diag(np.diag(residual))
+    dd=np.outer(d,d)
+    return {"RMT-DT Residual":mats["RMT-DT"],"RMT-DT Regularized":repaired*dd,
+            "RMT-DT Factor Restored":(systematic+damped)*dd}, systematic*dd
+
+
+def estimators(x):
+    """Daily simple returns in decimals; raw ddof=1, shrinkages sklearn convention."""
+    z=x.to_numpy(dtype=float)
+    n,k=z.shape
+    if n&lt;=k or not np.isfinite(z).all():raise ValueError("Panel incompleto o insufficiente.")
+    raw=np.cov(z,rowvar=False,ddof=1)
+    r=as_corr(raw)
+    level,vec=np.linalg.eigh(r)
+    cap=(1+np.sqrt(k/n))**2
+    low=level&lt;=cap
+    if low.any(): level[low]=level[low].mean()
+    rd=as_corr((vec*level)@vec.T)
+    new,v=np.linalg.eigh(rd)
+    rt=as_corr(rd-new[-1]*np.outer(v[:,-1],v[:,-1])+1e-6*np.eye(k))
+    scales=np.sqrt(np.diag(raw))
+    sd=np.outer(scales,scales)
+    lw=LedoitWolf().fit(z)
+    oas=OAS().fit(z)
+    mats={"Raw":raw,"LW":lw.covariance_,"OAS":oas.covariance_,
+          "Diag50":.5*(raw+np.diag(np.diag(raw))),"RMT":rd*sd,"RMT-DT":rt*sd}
+    for name,c in mats.items():
+        eig=np.linalg.eigvalsh(c)
+        if eig[0]&lt;-1e-12: raise ValueError(f"{name}: matrice non PSD.")
+    return {k:pd.DataFrame(c,index=x.columns,columns=x.columns) for k,c in mats.items()}, {"LW":lw.shrinkage_,"OAS":oas.shrinkage_}
+
+
+def _fit_inputs(frame, ridge=.05, shrink=.10):
+    cov = {k:YEAR*v.to_numpy() for k,v in estimators(frame)[0].items()}
+    variants, _ = detoning_variants(cov,ridge=ridge,shrink=shrink)
+    return ({MODELS[0]:cov["Raw"], MODELS[1]:cov["LW"],
+             MODELS[2]:variants["RMT-DT Residual"],
+             MODELS[3]:variants["RMT-DT Factor Restored"], MODELS[4]:cov["Raw"]},
+            YEAR*frame.mean().to_numpy(),cov)
+
+
+def _solve(fun,jac,x,A,b,e,rhs):
+    cons=[{"type":"eq","fun":lambda v: e@v-rhs,"jac":lambda v:e}]
+    if len(A):
+        cons.append({"type":"ineq","fun":lambda v:b-A@v,"jac":lambda v:-A})
+    def feasible(v):
+        return (np.isfinite(v).all() and v.min()&gt;=-2e-7 and abs(e@v-rhs)&lt;=2e-7
+                and (not len(A) or np.max(A@v-b)&lt;=2e-7))
+    fit=minimize(fun,x,jac=jac,method="SLSQP",
+                 bounds=[(0,None)]*len(x),constraints=cons,
+                 options={"maxiter":700,"ftol":2e-12})
+    candidates=[fit.x,x]
+    if fit.success and feasible(fit.x) and fun(fit.x)&lt;=fun(x)+1e-8:
+        return fit.x
+    # Active faces can make the line search report failure even at the optimum.
+    # Convexity yields a certificate from the linearization over the same mandate.
+    retry=minimize(fun,fit.x if feasible(fit.x) else x,jac=jac,method="SLSQP",
+                   bounds=[(0,None)]*len(x),constraints=cons,
+                   options={"maxiter":800,"ftol":1e-10})
+    candidates.append(retry.x)
+    for v in sorted((v for v in candidates if feasible(v)),key=fun):
+        g=jac(v)
+        lb=linprog(g,A_ub=A if len(A) else None,b_ub=b if len(A) else None,
+                   A_eq=np.atleast_2d(e),b_eq=[rhs],bounds=(0,None),method="highs")
+        if lb.success and g@v-lb.fun&lt;=2e-8*max(1.,abs(fun(v))) and fun(v)&lt;=fun(x)+1e-8:
+            return v
+    raise RuntimeError(f"Optimization not certified feasible: {fit.message}")
+
+
+def convex_gap(g, w, cap):
+    """First-order/KKT gap: solve the simplex-with-box tangent LP by greedy sorting."""
+    if len(w)*cap &lt; 1.-1e-12:
+        raise ValueError("Capacity is insufficient")
+    z = np.zeros_like(w)
+    left = 1.0
+    for j in np.argsort(g, kind="stable"):
+        z[j] = min(cap, left)
+        left = max(0.,left-z[j])
+    return max(0., float(g @ (w-z)))
+
+
+def certified_quadratic(c, mu, domain, cap, gamma=None):
+    """Solve MinVar or mean–variance; independently check a convex gap for every fit."""
+    eig = np.linalg.eigvalsh((c+c.T)/2)
+    sym = float(np.max(np.abs(c-c.T)))
+    if sym &gt; 1e-12 or eig[0] &lt; -1e-12 or np.trace(c) &lt;= 0:
+        raise ValueError("Not a symmetric PSD covariance with positive trace")
+    # This greedy certificate only applies to budget and box constraints.
+    expected = len(mu) if cap &lt; 1 else 0
+    if len(domain.A) != expected or (expected and
+            (not np.allclose(domain.A,np.eye(len(mu))) or not np.allclose(domain.b,cap))):
+        raise ValueError("Convex gap currently supports the base and ETF-cap mandates")
+    scale = np.trace(c)/len(mu)
+    h = c/scale if gamma is None else gamma*c/scale
+    a = np.zeros(len(mu)) if gamma is None else mu/scale
+    f = lambda w: .5*float(w @ h @ w)-float(a @ w)
+    jac = lambda w: h @ w-a
+    w = _solve(f,jac,domain.seed,domain.A,domain.b,np.ones(len(mu)),1.)
+    budget = abs(w.sum()-1)
+    long_only = max(0.,-float(w.min()))
+    excess = max(0.,float(w.max())-cap)
+    if max(budget,long_only,excess) &gt; 2e-7:
+        raise RuntimeError("Robustness solution violates its mandate")
+    gap = convex_gap(jac(w),w,cap)
+    if gap &gt; 1e-4:
+        raise RuntimeError(f"Uncertified robustness solution (normalized gap {gap:.4g})")
+    return w, {"gap":gap,"budget":budget,"long_only":long_only,"excess":excess,
+               "eigmin":float(eig[0]),"sym":sym,"condition":float(np.linalg.cond(c))}
+
+
+def risk_projection(c, w):
+    """Return annual volatility and Euler error, reporting zero-risk RC as undefined."""
+    cw = c @ w
+    var = float(w @ cw)
+    if var &lt; -1e-12:
+        raise ValueError("Negative portfolio variance")
+    sigma = float(np.sqrt(max(var, 0.0)))
+    if sigma &lt;= 1e-12:
+        return sigma, np.nan
+    return sigma, abs(float(np.sum(w*cw/sigma))-sigma)
+
+
+def _score(c, mu, raw, mu_raw, domain, cap, model, base, raw_min):
+    w, checks = certified_quadratic(c,mu,domain,cap,GAMMA if model==MODELS[-1] else None)
+    native, _ = risk_projection(c,w)
+    total, eu = risk_projection(raw,w)
+    active, ea = risk_projection(raw,w-np.full(len(w),1/len(w)))
+    turnover = .5*np.abs(w-base).sum() if base is not None else 0.
+    if raw_min is not None and total &lt; raw_min-2e-7:
+        raise RuntimeError("Fixed Raw risk falls below same-mandate Raw minimum")
+    return {**checks,"w":w,"native":native,"total":total,"active":active,
+            "euler":eu,"active_euler":ea,"turnover":turnover,"mean":float(mu_raw @ w),
+            "cost":total-raw_min if raw_min is not None else 0.}
+
+
+@dataclass
+class Domain:
+    A: np.ndarray
+    b: np.ndarray
+    names: list
+    capacity: float
+    max_return: float | None
+    seed: np.ndarray | None
+    max_weights: np.ndarray | None
+    status: str
+
+
+UNIVERSE = {'BIL': ('Monetario USD',),
+ 'DBC': ('Materie prime',),
+ 'EEM': ('Azionario',),
+ 'EFA': ('Azionario',),
+ 'GLD': ('Oro',),
+ 'HYG': ('Credito',),
+ 'IEF': ('Governativi USA',),
+ 'IWM': ('Azionario',),
+ 'QQQ': ('Azionario',),
+ 'SHY': ('Governativi USA',),
+ 'SPY': ('Azionario',),
+ 'TLT': ('Governativi USA',),
+ 'VNQ': ('Immobiliare quotato',),
+ 'XLE': ('Azionario',),
+ 'XLF': ('Azionario',)}
+
+
+def make_domain(mu, names, regime):
+    mu=np.asarray(mu)
+    d=len(names)
+    a,b,labels=[],[],[]
+    if regime in {"etf","all"}:
+        a.extend(np.eye(d)); b.extend([.10]*d); labels.extend(names)
+    if regime in {"family","all"}:
+        fs=[UNIVERSE[k][0] for k in names]
+        for f in dict.fromkeys(fs):
+            a.append([int(g==f) for g in fs]); b.append(.50);labels.append(f)
+    A=np.asarray(a,dtype=float).reshape(-1,d); B=np.asarray(b,dtype=float)
+    ub=A if len(A) else None
+    rhs=B if len(B) else None
+    eq=np.ones((1,d))
+    # With no caps, budget alone gives a nominal capacity of 100%.
+    cap=linprog(-eq[0],A_ub=ub,b_ub=rhs,bounds=(0,None),method="highs") if len(A) else None
+    capacity=-float(cap.fun) if cap is not None and cap.success else 1.
+    lp=linprog(-mu,A_ub=ub,b_ub=rhs,A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+    target=regime in {"floor","all"}
+    def out(maxret, seed, maxw, status):
+        z=np.vstack([A,-mu/.10]) if target else A
+        q=np.r_[B,-1.] if target else B
+        return Domain(z,q,labels+(["Rendimento atteso minimo"] if target else []),
+                      capacity,maxret,seed,maxw,status)
+    if not lp.success:
+        if lp.status!=2:
+            raise RuntimeError(f"Feasibility LP: {lp.message}")
+        return out(None,None,None,"budget")
+    maxret=float(mu@lp.x)
+    if target and maxret&lt;.10-1e-10:
+        return out(maxret,None,lp.x,"target")
+    preferred=np.full(d,1/d)
+    E=np.vstack([A,-mu/.10]) if target else A
+    F=np.r_[B,-1.] if target else B
+    if len(E) and np.any(E@preferred&gt;F+1e-10):
+        feasible=linprog(np.zeros(d),A_ub=E,b_ub=F,A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+        if not feasible.success:
+            raise RuntimeError(f"Feasible point LP: {feasible.message}")
+        preferred=feasible.x
+    return out(maxret,preferred,lp.x,"ok")
+
+
+def bootstrap_study(frame, draws=120, blocks=(5,20), seed=92615):
+    """Refit every model per common draw, score all weights once on frozen full Raw."""
+    reference, mu, cov = _fit_inputs(frame)
+    raw = cov["Raw"]
+    names = frame.columns.tolist()
+    modes = {k: make_domain(mu,names,k) for k in ("base","etf")}
+    modes = {m:d for m,d in modes.items() if d.status=="ok"}
+    cap = {"base":1.0,"etf":.10}
+    originals = {}
+    for mode, domain in modes.items():
+        anchor = _score(raw,mu,raw,mu,domain,cap[mode],MODELS[0],None,None)
+        for key in MODELS:
+            originals[mode,key] = _score(reference[key],mu,raw,mu,domain,cap[mode],
+                                          key,None,anchor["total"])
+    sample_rows = []
+    rng = np.random.default_rng(seed)
+    for length in blocks:
+        indexes = moving_block_indices(len(frame),length,draws,rng)
+        for draw,ix in enumerate(indexes):
+            fit, fit_mu, _ = _fit_inputs(frame.iloc[ix])
+            for mode, domain in modes.items():
+                for key in MODELS:
+                    orig = originals[mode,key]
+                    ans = _score(fit[key],fit_mu,raw,mu,domain,cap[mode],key,orig["w"],
+                                 originals[mode,MODELS[0]]["total"])
+                    sample_rows.append({**ans,"mode":mode,"block":length,"draw":draw,"model":key})
+    return {"draws":pd.DataFrame(sample_rows),"orig":originals,"modes":modes,"raw":raw,
+            "mu":mu,"names":names,"cov":cov,"reference":reference}
+
+
+MODES = {"base":"Base long-only","etf":"1 · Cap ETF 10%",
+         "family":"2 · Cap famiglia 50%","floor":"3 · Rendimento atteso ≥ 10%",
+         "all":"1 + 2 + 3 · Vincoli congiunti"}
+
+
+def bootstrap_summary(result):
+    rows = []
+    for (m,b,k), f in result["draws"].groupby(["mode","block","model"],sort=False):
+        anchor = result["orig"][m,k]
+        raw_q = f["total"].quantile([.10,.50,.90]).to_numpy()*100
+        rows.append((MODES[m],b,k,100*anchor["total"], *raw_q,
+                     100*f["cost"].median(),100*f["cost"].quantile(.90),
+                     100*f["turnover"].median(),100*f["turnover"].quantile(.90),
+                     10000*f["native"].median()))
+    return pd.DataFrame(rows,columns=["Mandato","Blocco","Modello","Raw riferimento %",
+        "Raw P10 %","Raw mediana %","Raw P90 %","Costo Raw mediana pp","Costo Raw P90 pp",
+        "Rotazione mediana %","Rotazione P90 %","Vol. nativa mediana pb"])
+
+
+def perturbation_study(result, mode="base"):
+    """Deliberate input/parameter stresses, not modifications to observed returns."""
+    mu, raw = result["mu"], result["raw"]
+    cov, models = result["cov"],result["reference"]
+    d = result["modes"][mode]
+    cap = .10 if mode=="etf" else 1.
+    equity = np.array([UNIVERSE[k][0]=="Azionario" for k in result["names"]])
+    sell_equity = mu-.05*equity
+    raw_diag = np.sqrt(np.diag(raw))
+    raw_common = .75*raw+.25*np.outer(raw_diag,raw_diag)
+    cases = [
+        ("Medie −5 pp azionario",MODELS[0],raw,sell_equity),
+        ("Medie −5 pp azionario",MODELS[-1],raw,sell_equity),
+        ("Correlazione +25% verso uno",MODELS[0],raw_common,mu),
+        ("Correlazione +25% verso uno",MODELS[-1],raw_common,mu),
+    ]
+    for ridge in (.01,.05,.10):
+        variant,_=detoning_variants(cov,ridge=ridge)
+        cases.append((f"DT: floor eig. {ridge:.2f}",MODELS[2],
+                      variant["RMT-DT Regularized"],mu))
+    for shrink in (0.,.10,.25):
+        variant,_=detoning_variants(cov,shrink=shrink)
+        cases.append((f"Fattore ripristinato: shrink {shrink:.0%}",MODELS[3],
+                      variant["RMT-DT Factor Restored"],mu))
+    rows = []
+    for label, model, native, scenario_mu in cases:
+        orig = result["orig"][mode,model]
+        s = _score(native,scenario_mu,raw,mu,d,cap,model,orig["w"],
+                   result["orig"][mode,MODELS[0]]["total"])
+        rows.append((label,model,100*s["turnover"],100*(s["total"]-orig["total"]),
+                     100*s["total"],100*s["mean"],10000*s["native"],s["condition"]))
+    return pd.DataFrame(rows,columns=["Perturbazione","Modello riferimento","Rotazione %",
+        "Δ Raw vs riferimento pp","Raw fisso %","Media fissa ann. %","Rischio nativo pb","Condizione"])
+
+
+GAP_TOL = 1e-5   # normalized by average diagonal of model covariance
+
+
+TINY_RISK = 1e-4  # one basis point of volatility, in decimal annual units
+
+
+def bootstrap_controls(result):
+    rows = []
+    for k,f in result["draws"].groupby("model",sort=False):
+        rows.append((k,len(f),float(f["eigmin"].min()),float(f["sym"].max()),
+                     float(f["condition"].max()),float(f["gap"].max()),int((f["gap"]&gt;GAP_TOL).sum()),
+                     float(f["budget"].max()),float(f["long_only"].max()),float(f["excess"].max()),
+                     float(f["euler"].max()),float(f["active_euler"].max()),
+                     int((f["native"]&lt;TINY_RISK).sum()),int(f["euler"].isna().sum()),
+                     int(f["active_euler"].isna().sum())))
+    return pd.DataFrame(rows,columns=["Modello","N","Eig. min.","Asimmetria max","Cond. max",
+        "Gap max","Gap attenzioni","Budget max","Short max","Cap max","Errore Euler max",
+        "Errore Euler TE max","Nativo &lt;1 pb","Euler nulli","Euler TE nulli"]).set_index("Modello")
+
+
+def imposta_famiglie(famiglie):
+    """Aggiorna la mappa ticker → famiglia con la classificazione dell'utente."""
+    UNIVERSE.update({ticker:(famiglia,) for ticker,famiglia in famiglie.items()})
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-fase-x-walk-forward" class="level2" data-number="4.20">
 <h2 data-number="4.20" class="anchored" data-anchor-id="sec-fase-x-walk-forward"><span class="header-section-number">4.20</span> Fase X · Walk-forward e rischio di modello</h2>
@@ -14981,6 +17903,529 @@ SR_0=s_{SR}\{(1-\gamma_E)\Phi^{-1}(1-1/N)+\gamma_E\Phi^{-1}(1-1/(eN))\},
 
 
 </section>
+
+<aside id="ricetta-python-04-walk-forward" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-04-walk-forward-titolo"><p id="ricetta-python-04-walk-forward-titolo" class="mb-1"><strong>Ricetta Python · Walk-forward, costi e rischio fuori campione</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: returns = DataFrame T×N dei rendimenti semplici giornalieri in decimali,
+# con sedute/colonne uniche, complete e ordinate; T maggiore della finestra TRAIN.
+# windows e horizons in sedute; costs in punti base one-way; rf in decimali annui.
+# ESECUZIONE: s=walk_forward(returns, windows=(252,378,504), horizons=(21,63),
+#             costs=(0,5,10,25), rf=.04); usa s.metrics, s.calendar e s.failures.
+# forecast_summary(s,504,21); dsr_sensitivity(s); paired_bootstrap(s); aggregate_nav(s).
+# Per finestre diverse, imposta reference=(train, passo, costo) nelle diagnostiche.
+
+from dataclasses import dataclass
+from math import ceil
+from scipy.cluster.hierarchy import leaves_list
+from scipy.cluster.hierarchy import linkage
+from scipy.optimize import minimize
+from scipy.spatial.distance import squareform
+from scipy.stats import kurtosis
+from scipy.stats import norm
+from scipy.stats import skew
+from sklearn.covariance import LedoitWolf
+from sklearn.covariance import OAS
+import numpy as np
+import pandas as pd
+
+COSTS = (0, 5, 10, 25)
+
+
+EXECUTION_LAG = 1  # sedute fra l'ultima osservazione TRAIN e il close di esecuzione
+
+
+HORIZONS = (21, 63)
+
+
+METHODS = (
+    "EW", "MinVar Raw", "MinVar LW", "MinVar OAS", "MinVar Diag50", "MinVar RMT",
+    "MinVar RMT-DT residua", "MinVar RMT-DT ripristinata", "ERC Raw", "HRP Raw", "MaxSharpe Raw",
+)
+
+
+RF = .04
+
+
+@dataclass
+class Study:
+    daily: dict
+    diagnostics: pd.DataFrame
+    failures: pd.DataFrame
+    metrics: pd.DataFrame
+    calendar: pd.DataFrame
+
+
+WINDOWS = (252, 378, 504)
+
+
+_CATCH = (ValueError, RuntimeError, FloatingPointError, np.linalg.LinAlgError)
+
+
+YEAR = 252
+
+
+def _fold_metrics(r, fold, target):
+    w, pmean, native, raw, span = target
+    oos = r.iloc[fold.test].to_numpy()@w
+    return {"N TEST":len(oos), "Media TRAIN (%)":100*pmean,
+            "Media TEST fisso (%)":100*YEAR*oos.mean(),
+            "Vol. nativa TRAIN (%)":100*native, "Vol. Raw TRAIN (%)":100*raw,
+            "Vol. TEST fisso (%)":100*np.sqrt(YEAR)*oos.std(ddof=1) if len(oos)&gt;1 else np.nan,
+            "Dispersione modelli totali (pp)":100*span, "ENA":1/(w@w),
+            "Peso max (%)":100*w.max()}
+
+
+@dataclass(frozen=True)
+class Fold:
+    train: slice
+    test: slice
+
+
+def build_folds(n, train_days, step, common_warmup):
+    """Same OOS dates across configurations; keep and disclose the final short block."""
+    if not (2 &lt;= train_days &lt;= common_warmup-EXECUTION_LAG &lt; n and common_warmup&lt;n and step &gt;= 1):
+        raise ValueError("TRAIN, OOS o warm-up comune non valido.")
+    return tuple(Fold(slice(i-EXECUTION_LAG-train_days, i-EXECUTION_LAG), slice(i, min(i+step, n)))
+                 for i in range(common_warmup, n, step))
+
+
+def execute_targets(returns, folds, targets, bps):
+    """Drift and trade at the close preceding first TEST return.
+
+    Target funding at the first origin is exempt. A failed fold leaves missing
+    values throughout the remainder of OOS (no fallback, no retrospective fill).
+    """
+    if not np.isfinite(bps) or not 0 &lt;= bps &lt; 10000:
+        raise ValueError("Tariffa di turnover fuori dominio.")
+    arr = returns.to_numpy(float)
+    cols = ("Net", "Gross", "Turnover", "Target rotation", "Fee bp")
+    path = pd.DataFrame(np.nan, index=returns.index[folds[0].test.start:], columns=cols)
+    result = np.full((len(path), len(cols)), np.nan)
+    w, prev = None,None
+    for fold,target in zip(folds,targets,strict=True):
+        if target is None:
+            break
+        w_star = target[0]
+        if w_star.shape!=(arr.shape[1],) or not np.isfinite(w_star).all() or min(w_star)&lt;0 or not np.isclose(w_star.sum(),1.,atol=1e-9,rtol=0):
+            raise ValueError("Target di replay non ammissibile.")
+        turn = .5*np.abs(w_star-w).sum() if w is not None else 0.
+        rotation = .5*np.abs(w_star-prev).sum() if prev is not None else 0.
+        fee = bps*turn
+        prev = w_star
+        w = w_star.copy()
+        for t in range(fold.test.start,fold.test.stop):
+            gross = float(w@arr[t])
+            if not np.isfinite(gross) or gross&lt;=-1:
+                raise ValueError("Ricchezza lorda non positiva.")
+            opening = t==fold.test.start
+            net = (1-fee/1e4)*(1+gross)-1 if opening else gross
+            result[t-folds[0].test.start] = net,gross,turn if opening else 0.,rotation if opening else 0.,fee if opening else 0.
+            w = w*(1+arr[t])/(1+gross)
+    path.loc[:,:] = result
+    return path
+
+
+TOTAL = ("Raw", "LW", "OAS", "Diag50", "RMT", "RMT-DT ripristinata")
+
+
+def _erc(cov):
+    """Equal Risk Contribution via convex coordinate descent on log budgets."""
+    n = len(cov)
+    c = cov/(np.trace(cov)/n)
+    if np.linalg.eigvalsh(c).min() &lt;= 0:
+        raise ValueError("ERC: matrice non definita positiva.")
+    b = 1/n
+    y = np.sqrt(b/np.diag(c))
+    for _ in range(1200):
+        for i in range(n):
+            off = float(c[i]@y-c[i,i]*y[i])
+            root = np.sqrt(off*off+4*c[i,i]*b)
+            y[i] = 2*b/(off+root) if off &gt;= 0 else (root-off)/(2*c[i,i])
+        error = np.max(np.abs(y*(c@y)-b))
+        if error &lt; 1e-9:
+            return y/y.sum()
+    raise RuntimeError(f"ERC non certificato (residuo {error:.3g}).")
+
+
+def _quadratic(cov, direction, start):
+    """Solve a convex long-only QP and audit its first-order conditions."""
+    c = cov / (np.trace(cov)/len(cov))
+    if not np.isfinite(c).all() or np.linalg.eigvalsh(c).min() &lt;= 0:
+        raise ValueError("Covarianza nativa non definita positiva.")
+    opt = minimize(lambda v: .5*v@c@v, start, jac=lambda v: c@v,
+                   method="SLSQP", bounds=[(0., None)]*len(c),
+                   constraints=[{"type": "eq", "fun": lambda v: direction@v-1,
+                                 "jac": lambda v: direction}],
+                   options={"ftol": 1e-13, "maxiter": 550})
+    v = opt.x
+    if not np.isfinite(v).all() or min(v) &lt; -1e-9 or abs(direction@v-1) &gt; 2e-8:
+        raise RuntimeError(f"QP non ammissibile: {opt.message}")
+    v = np.maximum(0., v)
+    v /= direction@v
+    multiplier = float(v@c@v)
+    dual = c@v - multiplier*direction
+    if np.min(dual) &lt; -1e-6 or np.max(np.abs(v*dual)) &gt; 1e-6:
+        raise RuntimeError(f"Condizioni KKT non certificate: {opt.message}")
+    return v / v.sum()
+
+
+def _max_sharpe(mu, raw, rf):
+    excess = mu-rf
+    j = int(np.argmax(excess))
+    if excess[j] &lt;= 0:
+        # Nonpositive excess: the triangle inequality shows a best vertex is
+        # globally optimal on the long-only simplex (no fallback strategy).
+        return np.eye(len(raw))[np.argmax(excess/np.sqrt(np.diag(raw)))]
+    e = excess/excess[j]
+    return _quadratic(raw, e, np.eye(len(raw))[j])
+
+
+def as_corr(c):
+    arr=np.asarray(c,dtype=float)
+    if arr.ndim!=2 or arr.shape[0]!=arr.shape[1] or not np.isfinite(arr).all():
+        raise ValueError("Matrice di covarianza non valida.")
+    if not np.allclose(arr,arr.T,atol=1e-12):
+        raise ValueError("La matrice non è simmetrica.")
+    d=np.sqrt(np.diag(arr))
+    if not np.isfinite(d).all() or (d&lt;=0).any():
+        raise ValueError("Varianza non positiva.")
+    out=arr/np.outer(d,d)
+    return pd.DataFrame(out,index=c.index,columns=c.columns) if isinstance(c,pd.DataFrame) else out
+
+
+def detoning_variants(mats, ridge=.05, shrink=.10):
+    """Increase eigenvalue floor, or restore the dominant component explicitly."""
+    d=np.sqrt(np.diag(mats["Raw"]))
+    q=as_corr(mats["RMT"])
+    eig,vec=np.linalg.eigh(q)
+    systematic=eig[-1]*np.outer(vec[:,-1],vec[:,-1])
+    residual=q-systematic
+    cov_dt=as_corr(mats["RMT-DT"])
+    ev,v=np.linalg.eigh(cov_dt)
+    repaired=as_corr((v*np.maximum(ev,ridge))@v.T)
+    damped=(1-shrink)*residual+shrink*np.diag(np.diag(residual))
+    dd=np.outer(d,d)
+    return {"RMT-DT Residual":mats["RMT-DT"],"RMT-DT Regularized":repaired*dd,
+            "RMT-DT Factor Restored":(systematic+damped)*dd}, systematic*dd
+
+
+def estimators(x):
+    """Daily simple returns in decimals; raw ddof=1, shrinkages sklearn convention."""
+    z=x.to_numpy(dtype=float)
+    n,k=z.shape
+    if n&lt;=k or not np.isfinite(z).all():raise ValueError("Panel incompleto o insufficiente.")
+    raw=np.cov(z,rowvar=False,ddof=1)
+    r=as_corr(raw)
+    level,vec=np.linalg.eigh(r)
+    cap=(1+np.sqrt(k/n))**2
+    low=level&lt;=cap
+    if low.any(): level[low]=level[low].mean()
+    rd=as_corr((vec*level)@vec.T)
+    new,v=np.linalg.eigh(rd)
+    rt=as_corr(rd-new[-1]*np.outer(v[:,-1],v[:,-1])+1e-6*np.eye(k))
+    scales=np.sqrt(np.diag(raw))
+    sd=np.outer(scales,scales)
+    lw=LedoitWolf().fit(z)
+    oas=OAS().fit(z)
+    mats={"Raw":raw,"LW":lw.covariance_,"OAS":oas.covariance_,
+          "Diag50":.5*(raw+np.diag(np.diag(raw))),"RMT":rd*sd,"RMT-DT":rt*sd}
+    for name,c in mats.items():
+        eig=np.linalg.eigvalsh(c)
+        if eig[0]&lt;-1e-12: raise ValueError(f"{name}: matrice non PSD.")
+    return {k:pd.DataFrame(c,index=x.columns,columns=x.columns) for k,c in mats.items()}, {"LW":lw.shrinkage_,"OAS":oas.shrinkage_}
+
+
+def hierarchy(cov):
+    c=np.asarray(cov,dtype=float)
+    vol=np.sqrt(np.diag(c))
+    corr=np.clip(c/np.outer(vol,vol),-1,1)
+    distance=np.sqrt(np.maximum(0,(1-corr)/2))
+    distance=(distance+distance.T)/2
+    np.fill_diagonal(distance,0)
+    tree=linkage(squareform(distance,checks=True),method="single",optimal_ordering=False)
+    return tree, leaves_list(tree)
+
+
+def hrp_weights(cov):
+    """Single linkage, deterministic input order, recursive half-bisection."""
+    c=np.asarray(cov,dtype=float)
+    _,order=hierarchy(c)
+    w=np.ones(len(c))
+    def variance(ids):
+        sub=c[np.ix_(ids,ids)]
+        z=1/np.diag(sub)
+        z/=z.sum()
+        return float(z@sub@z)
+    def split(ids):
+        if len(ids)&lt;2:
+            return
+        left,right=np.split(ids,[len(ids)//2])
+        vl,vr=variance(left),variance(right)
+        w[left]*=vr/(vl+vr)
+        w[right]*=vl/(vl+vr)
+        split(left)
+        split(right)
+    split(order)
+    np.testing.assert_allclose(w.sum(),1,atol=1e-13)
+    return w
+
+
+def fit_targets(train, models=METHODS, rf=RF):
+    """Fit on TRAIN only. Residual covariance is not a total-risk forecast."""
+    # A fixed layout makes numerical results depend on TRAIN values rather
+    # than on the layout of a parent DataFrame that includes future rows.
+    train = pd.DataFrame(np.array(train, dtype=float, order="C", copy=True),
+                         index=train.index, columns=train.columns)
+    mu = YEAR*train.mean().to_numpy()
+    mats = {k: YEAR*v.to_numpy() for k,v in estimators(train)[0].items()}
+    eig = np.linalg.eigvalsh(as_corr(mats["RMT"]))
+    dt_error = None
+    if eig[-1]-eig[-2] &lt;= 1e-8*max(1.,eig[-1]):
+        dt_error = "Fattore dominante RMT non identificato: autovalori di testa coincidenti."
+    else:
+        try:
+            mat_for_dt,_ = detoning_variants(mats)
+            mats["RMT-DT ripristinata"] = mat_for_dt["RMT-DT Factor Restored"]
+        except _CATCH as exc:
+            dt_error = str(exc)
+    start = np.ones(len(mu))/len(mu)
+    targets, failures = {}, {}
+    for model in models:
+        try:
+            if model == "EW":
+                w,est = start.copy(),"Raw"
+            elif model == "ERC Raw":
+                w,est = _erc(mats["Raw"]),"Raw"
+            elif model == "HRP Raw":
+                w,est = hrp_weights(mats["Raw"]),"Raw"
+            elif model == "MaxSharpe Raw":
+                w,est = _max_sharpe(mu, mats["Raw"], rf),"Raw"
+            elif model.startswith("MinVar "):
+                if model.startswith("MinVar RMT-DT") and dt_error is not None:
+                    raise ValueError(dt_error)
+                est = model.removeprefix("MinVar ")
+                if est == "RMT-DT residua":
+                    est = "RMT-DT"
+                w = _quadratic(mats[est], np.ones(len(mu)), start)
+            else:
+                raise ValueError("Modello non riconosciuto.")
+            if not np.isfinite(w).all() or w.min()&lt;0 or not np.isclose(w.sum(),1.,atol=1e-9,rtol=0):
+                raise ValueError("Target non ammissibile.")
+            spread = np.ptp([np.sqrt(w@mats[k]@w) for k in TOTAL]) if dt_error is None else np.nan
+            targets[model] = (w, float(mu@w), float(np.sqrt(w@mats[est]@w)),
+                              float(np.sqrt(w@mats["Raw"]@w)), float(spread))
+        except _CATCH as exc:
+            failures[model] = str(exc)
+    return targets,failures
+
+
+def expected_shortfall(x, alpha=.95):
+    """Empirical upper loss tail with exact fractional boundary mass."""
+    losses = np.sort(-np.asarray(x,float))[::-1]
+    mass = len(losses)*(1-alpha)
+    return float(losses@np.clip(mass-np.arange(len(losses)),0,1)/mass)
+
+
+def oos_metrics(path, rf=RF):
+    labels = ("Rendimento ann. (%)", "CAGR (%)", "Vol. ann. (%)", "Sharpe ann.", "Sharpe ann. a RF 0%",
+              "Sortino ann.",
+              "ES95 giorn. (%)", "MaxDD (%)", "Turnover OOS (%)", "Turnover ann. (%)",
+              "Rotazione target ann. (%)", "Costo OOS (bp)")
+    if not np.isfinite(path.Net.to_numpy()).all():
+        return dict.fromkeys(labels, np.nan)
+    r = path.Net.to_numpy()
+    ex = r-rf/YEAR
+    vol = r.std(ddof=1)
+    downside = np.sqrt(np.mean(np.minimum(ex,0)**2))
+    wealth = np.r_[1., np.cumprod(1+r)]
+    drawdown = np.min(wealth/np.maximum.accumulate(wealth)-1.)
+    turn = path.Turnover.sum()
+    return dict(zip(labels, (
+        100*YEAR*r.mean(), 100*(wealth[-1]**(YEAR/len(r))-1), 100*np.sqrt(YEAR)*vol,
+        np.sqrt(YEAR)*ex.mean()/vol if vol&gt;0 else np.nan,
+        np.sqrt(YEAR)*r.mean()/vol if vol&gt;0 else np.nan,
+        np.sqrt(YEAR)*ex.mean()/downside if downside&gt;0 else np.nan,
+        100*expected_shortfall(r), 100*drawdown, 100*turn, 100*turn*YEAR/len(r),
+        100*path["Target rotation"].sum()*YEAR/len(r), path["Fee bp"].sum(),
+    )))
+
+
+def walk_forward(returns, windows=WINDOWS, horizons=HORIZONS, costs=COSTS, models=METHODS, rf=RF):
+    """All (TRAIN, step, cost, model) paths share one OOS index and no hidden tuning."""
+    if (not isinstance(returns, pd.DataFrame) or not isinstance(returns.index, pd.DatetimeIndex)
+            or not returns.index.is_unique or not returns.index.is_monotonic_increasing
+            or not returns.columns.is_unique or returns.shape[1] &lt; 2):
+        raise ValueError("Pannello di rendimenti e calendario non validi.")
+    values=returns.to_numpy(float)
+    if not np.isfinite(values).all() or (values&lt;=-1).any():
+        raise ValueError("Pannello incompleto o rendimenti non ammissibili: nessuna imputazione.")
+    if not windows or not horizons or not costs or not models or set(models)-set(METHODS):
+        raise ValueError("Griglia o modello non valido.")
+    common_warmup=max(windows)+EXECUTION_LAG
+    if min(windows)&lt;=returns.shape[1] or len(values)-common_warmup&lt;2:
+        raise ValueError("Sedute TRAIN/OOS insufficienti.")
+    calendar,diagnostics,failures,metrics,daily,cache=[],[],[],[],{},{}
+    for L in windows:
+        for H in horizons:
+            folds=build_folds(len(values),L,H,common_warmup)
+            calendar.append({"TRAIN":L,"Passo":H,
+                             "Cutoff primo fit":str(returns.index[folds[0].train.stop-1].date()),
+                             "Prima esecuzione":str(returns.index[common_warmup-1].date()),
+                             "Prima TEST":str(returns.index[common_warmup].date()),
+                             "Ultima TEST":str(returns.index[-1].date()),"Sedute OOS":len(values)-common_warmup,
+                             "Blocchi":len(folds),"Ultimo blocco":folds[-1].test.stop-folds[-1].test.start})
+            sequences={m:[] for m in models}
+            for fold in folds:
+                j=fold.test.start
+                key=(L,j)
+                if key not in cache:
+                    try:
+                        cache[key]=fit_targets(returns.iloc[fold.train],models,rf)
+                    except _CATCH as exc:
+                        cache[key]=({},dict.fromkeys(models,str(exc)))
+                targets,errors=cache[key]
+                for model in models:
+                    t=targets.get(model)
+                    sequences[model].append(t)
+                    record={"TRAIN":L,"Passo":H,"Modello":model,
+                            "Ultima TRAIN":returns.index[fold.train.stop-1],"Esecuzione al close":returns.index[j-1],
+                            "Prima TEST":returns.index[j],
+                            "Ultima TEST":returns.index[fold.test.stop-1]}
+                    if t is None:
+                        failures.append({**record,"Motivo":errors.get(model,"Target non disponibile.")})
+                    else:
+                        diagnostics.append({**record,**_fold_metrics(returns,fold,t)})
+            for model in models:
+                for b in costs:
+                    path=execute_targets(returns,folds,sequences[model],b)
+                    daily[L,H,b,model]=path
+                    metrics.append({"TRAIN":L,"Passo":H,"Costo (bp)":b,"Modello":model,
+                                    "OOS valido":bool(path.Net.notna().all()),**oos_metrics(path,rf)})
+    return Study(daily,pd.DataFrame(diagnostics),pd.DataFrame(failures),pd.DataFrame(metrics),pd.DataFrame(calendar))
+
+
+def forecast_summary(study, L, H, cost=10):
+    """Match TRAIN estimates to fixed-target, gross TEST stats fold by fold."""
+    sample = study.diagnostics.query("TRAIN == @L and Passo == @H")
+    rows=[]
+    for model,d in sample.groupby("Modello",sort=False):
+        if not study.daily[L,H,cost,model].Net.notna().all():
+            continue
+        def avg(col):
+            ok = d[col].notna()
+            return np.average(d.loc[ok,col],weights=d.loc[ok,"N TEST"]) if ok.any() else np.nan
+        dr=d["Vol. Raw TRAIN (%)"]-d["Vol. TEST fisso (%)"]
+        dn=d["Vol. nativa TRAIN (%)"]-d["Vol. TEST fisso (%)"]
+        dm=d["Media TRAIN (%)"]-d["Media TEST fisso (%)"]
+        def loss(z,absolute=False):
+            keep=z.notna()
+            return np.average(z[keep].abs() if absolute else z[keep],weights=d.loc[keep,"N TEST"]) if keep.any() else np.nan
+        is_residual = model=="MinVar RMT-DT residua"
+        rows.append({"Modello":model,
+                     "Vol. nativa TRAIN (%)":avg("Vol. nativa TRAIN (%)"),
+                     "Vol. Raw TRAIN (%)":avg("Vol. Raw TRAIN (%)"),
+                     "Vol. TEST fisso (%)":avg("Vol. TEST fisso (%)"),
+                     "Bias vol. Raw (pp)":loss(dr),"MAE vol. Raw (pp)":loss(dr,True),
+                     "MAE vol. nativa totale (pp)":loss(dn,True) if not is_residual else np.nan,
+                     "Media TRAIN (%)":avg("Media TRAIN (%)"),
+                     "Media TEST fisso (%)":avg("Media TEST fisso (%)"),
+                     "Bias media (pp)":loss(dm),"MAE media (pp)":loss(dm,True),
+                     "Dispersione modelli totali (pp)":avg("Dispersione modelli totali (pp)"),
+                     "ENA":avg("ENA"),"Peso max (%)":avg("Peso max (%)")})
+    return pd.DataFrame(rows)
+
+
+REFERENCE = (504, 21, 10)
+
+
+def _dsr_score(daily_excess, hurdle):
+    """IID daily skew/kurtosis adjusted PSR vs a daily Sharpe hurdle."""
+    z=np.asarray(daily_excess,float)
+    if len(z)&lt;4 or not np.isfinite(z).all() or z.std(ddof=1)&lt;=0:
+        return np.nan
+    sr=z.mean()/z.std(ddof=1)
+    g3=skew(z,bias=False)
+    g4=kurtosis(z,fisher=False,bias=False)  # Pearson, not excess kurtosis
+    v=1-g3*sr+(g4-1)*sr**2/4
+    if not np.isfinite(v) or v&lt;=0:
+        return np.nan
+    return float(norm.cdf((sr-hurdle)*np.sqrt((len(z)-1)/v)))
+
+
+def dsr_sensitivity(study, reference=REFERENCE, rf=RF):
+    """Exploratory zero-centered hurdle; N is nominal, not effective trials."""
+    L,H,b=reference
+    records=[]
+    specs=(
+        ("Modelli · protocollo base", lambda a,d,c:a==L and d==H and c==b),
+        ("Modelli × TRAIN × passo · costo base", lambda a,d,c:c==b),
+        ("Griglia completa · inclusi costi", lambda a,d,c:True),
+    )
+    for family,include in specs:
+        group=study.metrics.loc[[include(a,d,c) for a,d,c in
+                                 study.metrics[["TRAIN","Passo","Costo (bp)"]].itertuples(index=False,name=None)]]
+        family_sr=group["Sharpe ann."].dropna().to_numpy()/np.sqrt(YEAR)
+        n=len(group)  # nominal count, including attempted but failed fits
+        if n&lt;2 or len(family_sr)&lt;2:
+            continue
+        dispersion=float(family_sr.std(ddof=1))
+        gamma=.5772156649015329
+        hurdle=dispersion*((1-gamma)*norm.ppf(1-1/n)+gamma*norm.ppf(1-1/(n*np.e)))
+        for (a,d,c,m),path in study.daily.items():
+            if (a,d,c)==reference:
+                val=_dsr_score(path.Net.to_numpy()-rf/YEAR,hurdle)
+                records.append({"Famiglia":family,"Modello":m,"N nominale":n,"N Sharpes validi":len(family_sr),
+                                "Disp. Sharpe ann.":dispersion*np.sqrt(YEAR),
+                                "Soglia Sharpe ann.":hurdle*np.sqrt(YEAR),"DSR (%)":100*val})
+    return pd.DataFrame(records)
+
+
+def paired_bootstrap(study, reference=REFERENCE, benchmark="EW", blocks=(21,63), draws=400, seed=53117, rf=RF):
+    """Paired circular block bootstrap on already-generated OOS net paths."""
+    L,H,b=reference
+    valid={model: df.Net.to_numpy(float) for (a,d,c,model),df in study.daily.items()
+           if (a,d,c)==reference and df.Net.notna().all()}
+    if benchmark not in valid or draws&lt;20:
+        raise ValueError("Benchmark OOS completo e almeno 20 repliche richiesti.")
+    n=len(valid[benchmark])
+    data=np.column_stack(list(valid.values()))
+    names=list(valid)
+    j=names.index(benchmark)
+    def scores(x):
+        vol=x.std(axis=0,ddof=1)
+        return (np.sqrt(YEAR)*np.divide(x.mean(axis=0)-rf/YEAR,vol,
+                out=np.full(x.shape[1],np.nan),where=vol&gt;0),
+                np.array([100*expected_shortfall(x[:,i]) for i in range(x.shape[1])]))
+    refS,refE=scores(data)
+    rng=np.random.default_rng(seed)
+    rows=[]
+    for block in blocks:
+        if not 1&lt;=block&lt;=n:
+            raise ValueError("Lunghezza dei blocchi non valida.")
+        offsets=np.arange(block)
+        simul=np.empty((draws,2,len(names)))
+        for k in range(draws):
+            starts=rng.integers(0,n,size=ceil(n/block))
+            indices=((starts[:,None]+offsets)%n).ravel()[:n]
+            s,e=scores(data[indices])
+            simul[k]=s-s[j],e-e[j]
+        lo,hi=np.nanquantile(simul,[.025,.975],axis=0)
+        for i,name in enumerate(names):
+            if name!=benchmark:
+                rows.append({"Blocco (sedute)":block,"Modello":name,
+                             "ΔSharpe ann.":refS[i]-refS[j],"IC inf. ΔSharpe":lo[0,i],"IC sup. ΔSharpe":hi[0,i],
+                             "ΔES95 (pp)":refE[i]-refE[j],"IC inf. ΔES95 (pp)":lo[1,i],"IC sup. ΔES95 (pp)":hi[1,i],
+                             "Repliche":draws})
+    return pd.DataFrame(rows)
+
+
+def aggregate_nav(study, reference=REFERENCE):
+    """Publish only the last OOS NAV in each calendar month, not daily observations."""
+    values={}
+    for (a,d,c,m),path in study.daily.items():
+        if (a,d,c)==reference and path.Net.notna().all():
+            wealth=100*(1+path.Net).cumprod()
+            values[m]=wealth.groupby(wealth.index.to_period("M")).tail(1)
+    return pd.DataFrame(values)
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 
 </main> <!-- /main -->

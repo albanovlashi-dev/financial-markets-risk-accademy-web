@@ -304,6 +304,8 @@ window.Quarto = {
 
 
 </header>
+<aside id="ricette-python" class="book-python-index callout callout-style-simple callout-note"><div class="callout-body-container callout-body"><p><strong>Riproduci le analisi in Python.</strong> Apri «Mostra il codice Python», copia il blocco nel tuo ambiente e passa i tuoi dati alle funzioni. I commenti indicano forma, unità e ordine degli input. Non servono i moduli interni che generano i grafici del libro. Il sito rimane in sola lettura; con input diversi cambiano i risultati.</p><details><summary>Indice delle ricette Python</summary><ul><li><a href="#ricetta-python-06-prior">Dati, rischio di stima, prior e view</a></li><li><a href="#ricetta-python-06-posterior">Incertezza delle view e posterior bayesiano</a></li><li><a href="#ricetta-python-06-decision">Frontiere, vincoli e attribuzione</a></li><li><a href="#ricetta-python-06-validation">Sensitività, bootstrap e replay cronologico</a></li></ul><p>Pacchetti pubblici usati nel capitolo (ciascun blocco importa solo quelli necessari): cvxpy, numpy, pandas, scikit-learn, scipy.</p><p>Edizione 20261212-23.</p></details></div></aside>
+
 
 
 <p><strong>Percorso:</strong> <a href="#sec-ch6-fase-i">I. Dati e continuità</a> · <a href="#sec-ch6-fase-ii">II. Rischio di stima e Bayes</a> · <a href="#sec-ch6-fase-iii">III. Prior di equilibrio</a> · <a href="#sec-ch6-fase-iv">IV. Formalizzazione delle view</a> · <a href="#sec-ch6-fase-v">V. Incertezza delle view</a> · <a href="#sec-ch6-fase-vi">VI. Posterior</a> · <a href="#sec-ch6-fase-vii">VII. Frontiere e pesi</a> · <a href="#sec-ch6-fase-viii">VIII. Attribuzione</a> · <a href="#sec-ch6-fase-ix">IX. Validazione</a> · <a href="#sec-ch6-fase-x">X. Controlli</a>.</p>
@@ -528,6 +530,155 @@ Media latente aggiornata e rischio predittivo
 </div>
 </div>
 <p>La volatilità campionaria della tabella distingue l’esposizione economica dei singoli strumenti. Nelle elaborazioni che seguono, invece, i dati di rischio si riferiscono a Ledoit–Wolf: la differenza è importante soprattutto per strumenti monetari con varianze molto piccole. Il campione è mantenuto alla data di riferimento, non aggiornato automaticamente.</p>
+
+<aside id="ricetta-python-06-prior" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-06-prior-titolo"><p id="ricetta-python-06-prior-titolo" class="mb-1"><strong>Ricetta Python · Dati, rischio di stima, prior e view</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: prezzi_etf è un DataFrame date × ETF con prezzi rettificati in USD.
+# prezzi_indice è una Series di livelli total return sulla stessa valuta.
+# sedute è il calendario ufficiale atteso; w_ref ha un peso per colonna.
+# P ha forma n_view × n_ETF; Q_tot ha un target annuale decimale per riga.
+# Dipendenze: numpy, pandas, scipy, scikit-learn.
+# Uso dopo gli input: d = prior_bl(prezzi_etf, sedute, w_ref, prezzi_indice)
+# Poi: view = formalizza_view(P, Q_tot, d["pi"], d["A"], d["Sigma"])
+
+import numpy as np
+import pandas as pd
+from scipy.optimize import minimize
+from sklearn.covariance import LedoitWolf
+
+
+def rendimenti_comuni(prezzi_etf, sedute, prezzi_indice=None):
+    cal = pd.DatetimeIndex(sedute)
+    if not cal.is_monotonic_increasing or not cal.is_unique:
+        raise ValueError("Sedute ordinate e uniche richieste.")
+    p = prezzi_etf.astype(float).copy()
+    if not p.columns.is_unique or not p.index.is_unique:
+        raise ValueError("Controllare date e nomi dei costituenti.")
+    if prezzi_indice is not None:
+        if "__indice__" in p or not prezzi_indice.index.is_unique:
+            raise ValueError("Nome interno riservato o date indice duplicate.")
+        p = p.join(prezzi_indice.astype(float).rename("__indice__"), how="outer")
+    p = p.reindex(cal)
+    if np.isinf(p.to_numpy()).any() or (p &lt;= 0).any().any():
+        raise ValueError("I livelli osservati devono essere positivi e finiti.")
+    # Calcolo prima di eliminare le righe incomplete: non attraversa un buco.
+    return p.pct_change(fill_method=None).dropna(how="any")
+
+
+def newey_west_mean(x, lag=10, k=252):
+    """Errore standard della media aritmetica annualizzata, kernel Bartlett."""
+    x = np.asarray(x, float)
+    n = len(x)
+    if not 0 &lt;= lag &lt; n:
+        raise ValueError("Il lag deve essere minore del numero di osservazioni.")
+    u = x - x.mean(0)
+    spectral = np.mean(u*u, axis=0)
+    for ell in range(1, lag+1):
+        spectral += 2*(1-ell/(lag+1))*np.sum(u[ell:]*u[:-ell], axis=0)/n
+    return k*np.sqrt(np.maximum(spectral, 0)/n)
+
+
+def prior_bl(prezzi_etf, sedute, w_ref, prezzi_indice=None, *,
+             finestra=756, cutoff=None, k=252, rf=.04, delta=3., tau=.05):
+    all_r = rendimenti_comuni(prezzi_etf, sedute, prezzi_indice)
+    all_r = all_r if cutoff is None else all_r.loc[:pd.Timestamp(cutoff)]
+    if not 2 &lt;= finestra &lt;= len(all_r):
+        raise ValueError("Finestra incompatibile con le sedute comuni disponibili.")
+    r = all_r.iloc[-finestra:]
+    x = r.loc[:, prezzi_etf.columns].to_numpy()
+    w = np.asarray(w_ref, float)
+    if w.shape != (x.shape[1],) or not np.isfinite(w).all() or not np.isclose(w.sum(), 1):
+        raise ValueError("w_ref deve seguire le colonne e sommare a uno.")
+    if delta &lt;= 0 or tau &lt;= 0 or k &lt;= 0:
+        raise ValueError("delta, tau e k devono essere positivi.")
+    est = LedoitWolf().fit(x)
+    s = k*est.covariance_
+    bvar = w@s@w
+    if bvar &lt;= 0:
+        raise ValueError("La policy deve avere varianza positiva.")
+    a = tau*s
+    pi = delta*s@w
+    out = dict(R=r.loc[:, prezzi_etf.columns], primo=r.index[0], ultimo=r.index[-1],
+               n_comune=len(all_r), media=k*x.mean(0), Sigma=s, A=a, pi=pi,
+               media_prior_totale=rf+pi, predittiva_prior=s+a, shrinkage=est.shrinkage_,
+               beta_policy=s@w/bvar, vol_policy=np.sqrt(bvar), rc_policy=w*(s@w)/np.sqrt(bvar))
+    if prezzi_indice is not None:
+        m = r["__indice__"].to_numpy()
+        mc = m-m.mean()
+        if mc@mc &lt;= 0:
+            raise ValueError("Varianza indice nulla.")
+        beta = (x-x.mean(0)).T@mc/(mc@mc)
+        out.update(beta_indice=beta, prior_indice_totale=rf+beta*(k*m.mean()-rf))
+    return out
+
+
+def formalizza_view(P, Q_tot, pi, A, Sigma, rf=.04):
+    P, q, pi, a, s = map(lambda z: np.asarray(z, float), (P,Q_tot,pi,A,Sigma))
+    if P.ndim != 2 or q.shape != (len(P),) or P.shape[1] != len(pi):
+        raise ValueError("P: una riga per view e una colonna per ETF; Q_tot: una voce per view.")
+    q_ex = q-rf*P.sum(axis=1)
+    g = P@a@P.T
+    sigma = np.sqrt(np.maximum(np.diag(g), 0))
+    sorpresa = q_ex-P@pi
+    return dict(P=P, Q_excess=q_ex, G=g, sorpresa=sorpresa, sd_latente=sigma,
+                sd_rendimento=np.sqrt(np.maximum(np.diag(P@s@P.T), 0)),
+                sorpresa_std=np.divide(sorpresa, sigma, out=np.full_like(sigma, np.nan),
+                                      where=sigma&gt;0))
+
+
+def campioni_medie(x, nrep=1000, block=21, seed=120726, k=252):
+    """Estrae blocchi circolari di sedute, tenendo insieme tutte le colonne."""
+    x=np.asarray(x,float)
+    if not 1 &lt;= block &lt;= len(x) or nrep &lt; 1:
+        raise ValueError("Controllare il numero di repliche e la lunghezza dei blocchi.")
+    draws=np.random.default_rng(seed).integers(len(x),size=(nrep,int(np.ceil(len(x)/block)),1))
+    idx=((draws+np.arange(block))%len(x)).reshape(nrep,-1)[:,:len(x)]
+    return np.array([k*x[i].mean(0) for i in idx])
+
+
+def ottimizza_utilita(mu, sigma, cap=.25, delta=3.):
+    # Mu e Sigma annuali; cap è uguale per ETF. Le medie possono essere totali o in eccesso.
+    mu, sigma = np.asarray(mu,float), np.asarray(sigma,float)
+    n=len(mu)
+    if n*cap &lt; 1-1e-12 or not 0 &lt; cap &lt;= 1 or delta &lt;= 0:
+        raise ValueError("Mandato non fattibile o avversione non positiva.")
+    grad=lambda w: delta*sigma@w-mu
+    out=minimize(lambda w: .5*delta*w@sigma@w-mu@w, np.full(n,1/n),
+                 jac=grad, method="SLSQP", bounds=[(0,cap)]*n,
+                 constraints=[dict(type="eq",fun=lambda w:w.sum()-1,jac=lambda w:np.ones(n))],
+                 options=dict(ftol=1e-14,maxiter=300))
+    w=out.x
+    if not out.success or abs(w.sum()-1)&gt;1e-8 or w.min()&lt;-1e-8 or w.max()&gt;cap+1e-8:
+        raise RuntimeError(out.message)
+    g=grad(w)
+    # La quantità non può diminuire scambiando capitale da un peso positivo a uno non saturo.
+    if n*cap&gt;1+1e-10 and np.max(g[w&gt;1e-7])-np.min(g[w&lt;cap-1e-7])&gt;3e-6:
+        raise RuntimeError("Controllo di stazionarietà non superato.")
+    return w
+
+
+def audit_stima(x, sigma, *, rf=.04, k=252, lag=10, shock=.01, cap=.25, delta=3.,
+                nrep=1000, block=21, seed=120726):
+    """Sensibilità della decisione alla sola media, a covarianza invariata."""
+    x=np.asarray(x,float)
+    mu=k*x.mean(0)-rf
+    w0=ottimizza_utilita(mu,sigma,cap,delta)
+    spostamenti=np.stack([ottimizza_utilita(mu+shock*h,sigma,cap,delta) for h in np.eye(len(mu))])
+    means=campioni_medie(x,nrep,block,seed,k)-rf
+    weights=np.stack([ottimizza_utilita(m,sigma,cap,delta) for m in means])
+    return dict(pesi_base=w0,pesi_perturbati=spostamenti,rotazione=.5*abs(spostamenti-w0).sum(1),
+                se_hac=newey_west_mean(x,lag,k),medie_bootstrap=means,pesi_bootstrap=weights,
+                frequenza_zero=np.mean(weights&lt;1e-7,axis=0))
+
+
+def bayes_scalare(pi, q, sd_prior, sd_view, sd_rendimento):
+    """Analogo univariato: centro e deviazioni latente/predittiva."""
+    a,o=sd_prior**2,sd_view**2
+    if min(sd_prior,sd_view,sd_rendimento)&lt;0 or a+o&lt;=0:
+        raise ValueError("Deviazioni non negative e almeno un livello non degenere.")
+    gain=a/(a+o)
+    v=a*o/(a+o)
+    return dict(posterior=pi+gain*(q-pi),sd_latente=np.sqrt(v),
+                sd_predittiva=np.sqrt(v+sd_rendimento**2),guadagno=gain)
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch6-fase-ii" class="level2" data-number="6.2">
 <h2 data-number="6.2" class="anchored" data-anchor-id="sec-ch6-fase-ii"><span class="header-section-number">6.2</span> Fase II · Rischio di stima: perché introdurre Bayes</h2>
@@ -1673,6 +1824,156 @@ q_{\rm excess}=q_{\rm totale}-r_f\,p\mathbf1.
 <span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.outer(d,d)<span class="op">*</span>((<span class="dv">1</span><span class="op">-</span>rho)<span class="op">*</span>np.eye(n)<span class="op">+</span>rho)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
+
+<aside id="ricetta-python-06-posterior" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-06-posterior-titolo"><p id="ricetta-python-06-posterior-titolo" class="mb-1"><strong>Ricetta Python · Incertezza delle view e posterior bayesiano</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: pi è il vettore dei premi annuali in eccesso (dimensione n).
+# Sigma e A=tau*Sigma sono matrici annuali n × n; P ha dimensione k × n.
+# Q è il vettore k dei target in eccesso; convertire da Q_tot con Q_tot-rf*P.sum(1).
+# confidence, half_width e coverage sono scalari oppure un valore per view (decimali).
+# Dipendenze: numpy, scipy.
+# Uso: Omega = omega_errors(P@A@P.T, confidence, half_width, coverage)
+# Esito: modelli = posterior_bl(pi, Sigma, A, P, Q, Omega)
+
+import numpy as np
+from scipy.linalg import cho_factor, cho_solve
+from scipy.optimize import minimize, minimize_scalar
+from scipy.stats import norm
+
+def gaussian_update(pi,a,p,q,omega):
+    """Gaussian conditioning with exact and redundant observations supported."""
+    pi,a,p,q,omega=map(lambda z:np.asarray(z,float),(pi,a,p,q,omega))
+    n,k=len(pi),len(q)
+    if a.shape!=(n,n) or p.shape!=(k,n) or omega.shape!=(k,k):
+        raise ValueError("Dimensioni incompatibili.")
+    for m in (a,omega):
+        if not np.allclose(m,m.T,atol=1e-12,rtol=0) or (len(m) and np.linalg.eigvalsh(m)[0]&lt;-1e-12):
+            raise ValueError("Covarianza non simmetrica o non positiva semidefinita.")
+    if not all(np.isfinite(z).all() for z in (pi,a,p,q,omega)):
+        raise ValueError("Input non finiti.")
+    if k==0:
+        return pi.copy(), a.copy(), np.empty((n,0))
+    cross=a@p.T
+    innovation=q-p@pi
+    b=p@cross+omega
+    b=(b+b.T)/2
+    eigen,v=np.linalg.eigh(b)
+    keep=eigen&gt;max(eigen[-1]*1e-12,1e-15)
+    if np.all(keep):
+        gain=cho_solve(cho_factor(b,lower=True),cross.T).T
+    else:
+        if np.max(abs(v[:,~keep].T@innovation),initial=0)&gt;1e-9:
+            raise ValueError("View esatte incompatibili nelle direzioni senza varianza.")
+        gain=((cross@v[:,keep])/eigen[keep])@v[:,keep].T
+    w0=np.eye(n)-gain@p
+    post=w0@a@w0.T+gain@omega@gain.T
+    return pi+gain@innovation,(post+post.T)/2,gain
+
+def precision_form(pi,a,p,q,o):
+    eye=np.eye(len(pi))
+    ap=np.linalg.solve(a,eye)
+    op=np.linalg.solve(o,p)
+    precision=ap+p.T@op
+    return np.linalg.solve(precision,ap@pi+op.T@q),np.linalg.solve(precision,eye)
+
+def correlated_errors(omega, rho):
+    d = np.sqrt(np.diag(omega))
+    n = len(d)
+    if n&lt;2 or not -1/(n-1)&lt;rho&lt;1:
+        raise ValueError("La correlazione equicorrelata deve essere definita positiva.")
+    return np.outer(d,d)*((1-rho)*np.eye(n)+rho)
+
+def utility(mu, sigma, cap=.25, delta=3.):
+    objective = lambda w: .5*delta*w@sigma@w-mu@w
+    opt = minimize(objective,np.ones(len(mu))/len(mu),
+          jac=lambda w: delta*sigma@w-mu, method="SLSQP",
+          constraints=[dict(type="eq",fun=lambda w:w.sum()-1,jac=lambda w:np.ones_like(w))],
+          bounds=[(0,cap)]*len(mu), options=dict(ftol=1e-14,maxiter=300))
+    if not opt.success or abs(opt.x.sum()-1)&gt;1e-8:
+        raise RuntimeError(opt.message)
+    w=opt.x
+    grad = delta*sigma@w-mu
+    ix=(w&gt;1e-7)&amp;(w&lt;cap-1e-7)
+    lower=(w&lt;=1e-7)
+    upper=(w&gt;=cap-1e-7)
+    if ix.any():
+        baseline=grad[ix].mean()
+        residual=max(np.max(abs(grad[ix]-baseline)),max(0.,np.max(baseline-grad[lower],initial=0)),
+                     max(0.,np.max(grad[upper]-baseline,initial=0)))
+    else:
+        baseline=.5*(max(grad[upper])+min(grad[lower]))
+        residual=max(0.,max(grad[upper])-min(grad[lower]))
+    if residual&gt;2e-6:
+        raise ValueError(f"Stazionarietà numerica non verificata: {residual}.")
+    return w,np.where(lower,np.maximum(grad-baseline,0),0),np.where(upper,np.maximum(baseline-grad,0),0)
+
+
+def omega_errors(g, confidence, half_width, coverage=.9):
+    d=np.diag(np.asarray(g,float))
+    c,h,u=np.broadcast_arrays(np.asarray(confidence,float),np.asarray(half_width,float),
+                               np.asarray(coverage,float),d)[:3]
+    if np.any((d&lt;=0)|(c&lt;=0)|(c&gt;=1)|(h&lt;=0)|(u&lt;=0)|(u&gt;=1)):
+        raise ValueError("Calibrare solo direzioni identificate; endpoint in posterior_relativo.")
+    cf=.5*np.median(d)
+    return {"He–Litterman":np.diag(d),"Drobetz":np.diag((h/norm.ppf((1+u)/2))**2),
+            "Idzorek-CF":np.diag(cf/c),"Meucci relativo":np.diag(d*(1-c)/c)}
+
+
+def posterior_bl(pi, sigma, a, p, q, omegas, rf=.04):
+    p,q=np.asarray(p,float),np.asarray(q,float)
+    pi,sigma,a=np.asarray(pi,float),np.asarray(sigma,float),np.asarray(a,float)
+    surprise=q-p@pi
+    g=p@a@p.T
+    out={}
+    for label,omega in omegas.items():
+        m,v,gain=gaussian_update(pi,a,p,q,omega)
+        assorbito=p@(m-pi)
+        joint=g+omega
+        out[label]=dict(media_excess=m,media_totale=rf+m,latente=v,predittiva=sigma+v,
+                         guadagno=gain,proiezione=p@m,sorpresa=surprise,
+                         assorbimento=np.divide(assorbito,surprise,out=np.full_like(surprise,np.nan),
+                                                where=np.abs(surprise)&gt;1e-12),
+                         distanza_congiunta=float(surprise@np.linalg.pinv(joint,hermitian=True)@surprise))
+    return out
+
+
+def posterior_relativo(pi,a,p,q,confidence):
+    # Confidence zero: rimuovere la view; uno: tolleranza esatta, nessun epsilon fittizio.
+    p,q=np.asarray(p,float),np.asarray(q,float)
+    c=np.broadcast_to(np.asarray(confidence,float),q.shape)
+    if np.any((c&lt;0)|(c&gt;1)) or not np.isfinite(c).all():
+        raise ValueError("Confidence nell'intervallo [0,1].")
+    keep=c&gt;0
+    pp=p[keep]
+    d=np.diag(pp@a@pp.T)
+    return gaussian_update(pi,a,pp,q[keep],np.diag(d*(1-c[keep])/c[keep]))
+
+
+def idzorek_tilt(pi,sigma,a,p,q,c,cap=.25,delta=3.):
+    # p è una sola view; q è il target in eccesso della stessa view.
+    if not 0&lt;=c&lt;=1:
+        raise ValueError("Confidence nell'intervallo [0,1].")
+    p=np.asarray(p,float)
+    g=float(p@a@p)
+    if g&lt;=0:
+        raise ValueError("Direzione della view senza incertezza latente.")
+    direction=(a@p)*(q-p@pi)/g
+    def decision(t):
+        return utility(np.asarray(pi,float)+t*direction,sigma,cap,delta)[0]
+    target=(1-c)*decision(0)+c*decision(1)
+    objective=lambda t: float(np.sum((decision(t)-target)**2))
+    opt=minimize_scalar(objective,bounds=(0,1),method="bounded")
+    if not opt.success:
+        raise RuntimeError(opt.message)
+    t=min((0.,float(opt.x),1.),key=objective)
+    return dict(omega=g*(1-t)/t if t&gt;0 else np.inf,assorbimento=t,
+                pesi=decision(t),tilt_target=target,errore=np.sqrt(objective(t)))
+
+
+def omega_fattore(B, var_idiosincratiche):
+    B=np.asarray(B,float); v=np.asarray(var_idiosincratiche,float)
+    if B.ndim!=2 or v.shape!=(len(B),) or (v&lt;0).any():
+        raise ValueError("Una riga e una varianza non negativa per ogni view.")
+    return B@B.T+np.diag(v)
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="riferimenti-e-prosecuzione" class="level2" data-number="6.6">
 <h2 data-number="6.6" class="anchored" data-anchor-id="riferimenti-e-prosecuzione"><span class="header-section-number">6.6</span> Riferimenti e prosecuzione</h2>
@@ -4583,6 +4884,288 @@ Cw+\nu\mathbf1-\lambda_m\mu-\lambda_0+\lambda_c+D_{\rm fam}^\top\lambda_{\rm fam
 <span id="cb22-75"><a href="#cb22-75" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> w</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
+
+<aside id="ricetta-python-06-decision" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-06-decision-titolo"><p id="ricetta-python-06-decision-titolo" class="mb-1"><strong>Ricetta Python · Frontiere, vincoli e attribuzione</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: mu è una media totale annua (vettore n); Sigma, C e C_eval
+# sono covarianze annuali n × n. w_ref è un vettore n ordinato come mu.
+# eta, se usato, è un obiettivo di rendimento totale annuo in decimali.
+# G @ w &lt;= h definisce il mandato; mandate costruisce cap per ETF e famiglia.
+# Dipendenze: numpy, scipy, cvxpy con solver Clarabel.
+# Uso: G, h = mandate(n, cap=.25); curva = frontiera(mu, C, G, h)
+# Per le attribuzioni: usare lo stesso G,h e la stessa C_eval in ogni confronto.
+
+import numpy as np
+from math import factorial
+from scipy.optimize import linprog
+from scipy.stats import norm
+from scipy.linalg import cho_factor, cho_solve
+import cvxpy as cp
+
+class QuadraticLab:
+    """QP parametrizzato; i certificati sono ricalcolati dopo il solver."""
+
+    def __init__(self, mu, S, G=None, h=None, names=None, target=False):
+        self.mu, self.S = np.asarray(mu), np.asarray(S)
+        n = len(mu)
+        if (S.shape != (n,n) or not np.isfinite(S).all() or not np.isfinite(mu).all()
+                or not np.allclose(S,S.T,atol=1e-12,rtol=0) or np.linalg.eigvalsh(S)[0] &lt;= 0):
+            raise ValueError("Il laboratorio richiede input finiti e covarianza SPD simmetrica.")
+        self.G = np.array(G).reshape(-1,n) if G is not None else np.empty((0,n))
+        self.h = np.asarray(h) if h is not None else np.empty(0)
+        self.names = list(names or [])
+        if target:
+            self.G = np.vstack((self.G,-self.mu))
+            self.h = np.append(self.h,0.)
+            self.names += ['Target di rendimento']
+        self.uses_target = target
+        self.w = cp.Variable(n)
+        self.gamma = cp.Parameter(nonneg=True, value=0.)
+        self.budget = cp.sum(self.w)==1.
+        self.rhs = cp.Parameter(len(self.h)) if len(self.h) else None
+        self.inequality = self.G@self.w &lt;= self.rhs if self.rhs is not None else None
+        self.problem = cp.Problem(cp.Minimize(.5*cp.quad_form(self.w, S)-self.gamma*(self.mu@self.w)),
+             [self.budget]+([self.inequality] if self.inequality is not None else []))
+
+    def solve(self, gamma=0., target=None, solver='CLARABEL'):
+        if (target is not None) != self.uses_target:
+            raise ValueError("Passare un target solo ai problemi costruiti con target.")
+        h = self.h.copy()
+        if target is not None:
+            h[-1] = -target
+        if self.rhs is not None:
+            self.rhs.value = h
+        self.gamma.value = gamma
+        args = (dict(tol_gap_abs=1e-11,tol_gap_rel=1e-11,tol_feas=1e-11) if solver=='CLARABEL'
+                 else dict(eps_abs=5e-10,eps_rel=5e-10,polishing=True,max_iter=150000))
+        self.problem.solve(solver=solver, warm_start=True, **args)
+        if self.problem.status in ('infeasible','infeasible_inaccurate'):
+            return None
+        if self.problem.status not in ('optimal','optimal_inaccurate'):
+            raise RuntimeError(f"QP non certificato: {self.problem.status}")
+        w = np.asarray(self.w.value).ravel()
+        lam = np.asarray(self.inequality.dual_value).ravel() if self.inequality is not None else np.empty(0)
+        nu = float(self.budget.dual_value)
+        q = -gamma*self.mu
+        z = q+nu+self.G.T@lam
+        slack = h-self.G@w
+        primal = .5*w@self.S@w+q@w
+        # Clipping only for the lower bound certificate; raw dual signs still tested.
+        bound_lam = np.maximum(0.,lam)
+        bound_z = q+nu+self.G.T@bound_lam
+        dual = -.5*bound_z@np.linalg.solve(self.S,bound_z)-nu-h@bound_lam
+        residuals = [abs(w.sum()-1.),max(0.,max(-slack,default=0.)),max(0.,max(-lam,default=0.)),
+                     np.linalg.norm(self.S@w+z,np.inf),max(abs(slack*lam),default=0.)]
+        if max(residuals)&gt;1e-7 or abs(primal-dual)&gt;1e-7:
+            raise RuntimeError(f"KKT non certificato: {residuals}, gap={primal-dual}")
+        return dict(w=w, ret=float(self.mu@w), vol=float(np.sqrt(w@self.S@w)),
+                    primal=primal, dual=dual, gap=primal-dual, residuals=residuals,
+                    multipliers=lam, slack=slack, nu=nu,
+                    iterations=self.problem.solver_stats.num_iters,
+                    active=np.flatnonzero(slack&lt;=2e-7))
+
+def risk_budget(mu, S, G, h, sigma, floor):
+    """Massimo rendimento con norma del fattore di Cholesky (SOCP)."""
+    if sigma &lt; floor-1e-9:
+        return None
+    x=cp.Variable(len(mu))
+    p=cp.Problem(cp.Maximize(mu@x),[cp.sum(x)==1,G@x&lt;=h,
+                 cp.norm(np.linalg.cholesky(S).T@x,2)&lt;=sigma])
+    p.solve(solver='CLARABEL',tol_gap_abs=1e-10,tol_gap_rel=1e-10,tol_feas=1e-10)
+    if p.status not in ('optimal','optimal_inaccurate'):
+        return None
+    w=np.asarray(x.value)
+    if max(abs(w.sum()-1),max(0.,*(G@w-h)),np.sqrt(w@S@w)-sigma)&gt;1e-7:
+        raise RuntimeError("Budget di rischio non verificato.")
+    return w
+
+def gaussian_update(pi,a,p,q,omega):
+    """Gaussian conditioning with exact and redundant observations supported."""
+    pi,a,p,q,omega=map(lambda z:np.asarray(z,float),(pi,a,p,q,omega))
+    n,k=len(pi),len(q)
+    if a.shape!=(n,n) or p.shape!=(k,n) or omega.shape!=(k,k):
+        raise ValueError("Dimensioni incompatibili.")
+    for m in (a,omega):
+        if not np.allclose(m,m.T,atol=1e-12,rtol=0) or (len(m) and np.linalg.eigvalsh(m)[0]&lt;-1e-12):
+            raise ValueError("Covarianza non simmetrica o non positiva semidefinita.")
+    if not all(np.isfinite(z).all() for z in (pi,a,p,q,omega)):
+        raise ValueError("Input non finiti.")
+    if k==0:
+        return pi.copy(), a.copy(), np.empty((n,0))
+    cross=a@p.T
+    innovation=q-p@pi
+    b=p@cross+omega
+    b=(b+b.T)/2
+    eigen,v=np.linalg.eigh(b)
+    keep=eigen&gt;max(eigen[-1]*1e-12,1e-15)
+    if np.all(keep):
+        gain=cho_solve(cho_factor(b,lower=True),cross.T).T
+    else:
+        if np.max(abs(v[:,~keep].T@innovation),initial=0)&gt;1e-9:
+            raise ValueError("View esatte incompatibili nelle direzioni senza varianza.")
+        gain=((cross@v[:,keep])/eigen[keep])@v[:,keep].T
+    w0=np.eye(n)-gain@p
+    post=w0@a@w0.T+gain@omega@gain.T
+    return pi+gain@innovation,(post+post.T)/2,gain
+
+def shapley_values(n, value):
+    values={bits:np.asarray(value(tuple(k for k in range(n) if bits&gt;&gt;k&amp;1)))
+            for bits in range(1&lt;&lt;n)}
+    effects=np.zeros((n,)+values[0].shape)
+    for i in range(n):
+        for bits in range(1&lt;&lt;n):
+            if bits&gt;&gt;i&amp;1: continue
+            size=bits.bit_count()
+            effects[i]+=factorial(size)*factorial(n-size-1)/factorial(n)*(values[bits|(1&lt;&lt;i)]-values[bits])
+    np.testing.assert_allclose(effects.sum(axis=0),values[(1&lt;&lt;n)-1]-values[0],rtol=0,atol=1e-10)
+    return effects
+
+def risk_contribution(w,s):
+    v=np.sqrt(max(0.,w@s@w))
+    return w*(s@w)/v if v&gt;1e-10 else np.full(len(w),np.nan)
+
+def tangency(mu,s,g,h,rf=.04):
+    """Positive-excess tangency via perspective, with a convex certificate."""
+    ex=mu-rf
+    y=cp.Variable(len(mu))
+    t=cp.Variable(nonneg=True)
+    opt=cp.Problem(cp.Minimize(cp.quad_form(y,s)),
+        [cp.sum(y)==t,ex@y==1,g@y&lt;=h*t])
+    opt.solve(solver="CLARABEL",tol_gap_abs=1e-10,tol_gap_rel=1e-10,tol_feas=1e-10)
+    if opt.status not in ("optimal","optimal_inaccurate") or t.value&lt;=0:
+        return None
+    w=np.asarray(y.value/t.value).ravel()
+    if abs(w.sum()-1)&gt;1e-7 or max(g@w-h)&gt;1e-7 or ex@w&lt;=0:
+        raise RuntimeError("Tangente non certificata.")
+    return w
+
+
+def mandate(n,cap=.25,families=None,family_cap=None):
+    rows=-np.eye(n)
+    upper=np.zeros(n)
+    if cap is not None:
+        cap=np.broadcast_to(np.asarray(cap,float),(n,))
+        if np.any((cap&lt;0)|(cap&gt;1)):
+            raise ValueError("Cap per ETF tra zero e uno.")
+        rows=np.vstack([rows,np.eye(n)])
+        upper=np.r_[upper,cap]
+    if family_cap is not None:
+        if families is None or len(families)!=n or not 0&lt;family_cap&lt;=1:
+            raise ValueError("Specificare una famiglia per ETF e un cap valido.")
+        for f in dict.fromkeys(families):
+            rows=np.vstack([rows,np.array([a==f for a in families],float)])
+            upper=np.r_[upper,family_cap]
+    return rows,upper
+
+
+def frontiera(mu,s,g,h,*,rf=.04,delta=3.,num=101,refine=2):
+    if num&lt;2 or refine&lt;0 or delta&lt;=0:
+        raise ValueError("Griglia o avversione non valida.")
+    mu,s,g,h=map(lambda x:np.asarray(x,float),(mu,s,g,h))
+    lp=linprog(-mu,A_ub=g,b_ub=h,A_eq=np.ones((1,len(mu))),b_eq=[1.],
+               bounds=(None,None),method="highs")
+    if not lp.success:
+        raise ValueError("Mandato non fattibile: "+lp.message)
+    gmv=QuadraticLab(mu,s,g,h).solve()
+    maximum=-lp.fun
+    qp=QuadraticLab(mu,s,g,h,target=True)
+    records={gmv["ret"]:gmv}
+    def add(t):
+        result=qp.solve(target=float(t))
+        if result is None:
+            raise RuntimeError(f"Target non ammissibile: {t}.")
+        records[float(t)]=result
+    for t in np.linspace(gmv["ret"],maximum,num)[1:]:
+        add(t)
+    for _ in range(refine):
+        order=sorted(records)
+        for left,right in zip(order,order[1:]):
+            if not np.array_equal(records[left]["active"],records[right]["active"]):
+                add((left+right)/2)
+    order=sorted(records)
+    sol=[records[t] for t in order]
+    w=np.stack([r["w"] for r in sol])
+    sig=np.array([r["vol"] for r in sol])
+    m=w@mu
+    if np.min(np.diff(sig),initial=0)&lt;-2e-6 or abs(m[-1]-maximum)&gt;5e-8:
+        raise RuntimeError("Frontiera o estremo LP non coerenti.")
+    util=QuadraticLab(mu,s,g,h).solve(gamma=1/delta)["w"]
+    return dict(pesi=w,media=m,vol=sig,gmv=gmv["w"],utilita=util,
+                tangenza=tangency(mu,s,g,h,rf),target=np.asarray(order),soluzioni=sol)
+
+
+def rischio_comune(pesi,mu_eval,c_eval,w_ref,rf=.04,p=None,beta=None,alpha=.95):
+    w=np.asarray(pesi,float)
+    a=w-w_ref
+    vol=np.sqrt(max(0.,w@c_eval@w))
+    te=np.sqrt(max(0.,a@c_eval@a))
+    mu=w@mu_eval
+    z=norm.ppf(alpha)
+    return dict(media=mu,vol=vol,TE=te,attivo=a@mu_eval,pesi=w,
+                sharpe=(mu-rf)/vol if vol&gt;0 else np.nan,
+                peso_attivo=.5*np.abs(a).sum(),numero_effettivo=1/(w@w),
+                euler=risk_contribution(w,c_eval),euler_attivo=risk_contribution(a,c_eval),
+                beta=None if beta is None else w@beta,esposizione=None if p is None else p@w,
+                prob_perdita=norm.cdf(-mu/vol) if vol&gt;0 else float(mu&lt;0),
+                VaR=-mu+z*vol,ES=-mu+vol*norm.pdf(z)/(1-alpha))
+
+
+def confronta_budget(modelli,mu_eval,c_eval,g,h,w_ref,budgets,rf=.04):
+    # modelli: un dizionario nome -&gt; (media nativa totale, covarianza nativa).
+    floor=QuadraticLab(mu_eval,c_eval,g,h).solve()["vol"]
+    out=[]
+    for budget in budgets:
+        for name,(mu,cov) in modelli.items():
+            w=risk_budget(mu,c_eval,g,h,budget,floor)
+            if w is None:
+                out.append(dict(nome=name,budget=budget,stato="non disponibile"))
+            else:
+                r=rischio_comune(w,mu_eval,c_eval,w_ref,rf)
+                out.append(dict(nome=name,budget=budget,stato="valido",media_nativa=w@mu,
+                                vol_nativa=np.sqrt(w@cov@w),**r))
+    return out
+
+
+def _sintesi(w,s_eval,w_ref):
+    a=w-w_ref
+    return np.r_[w,np.sqrt(w@s_eval@w),np.sqrt(a@s_eval@a),1/(w@w)]
+
+
+def attribuzione(pi,a,p,q,omega,s,c_eval,w_ref,g,h,rf=.04,delta=3.):
+    # q è in eccesso. C_eval misura tutti i pesi; Sigma è il rischio condizionale.
+    p,q,omega=np.asarray(p,float),np.asarray(q,float),np.asarray(omega,float)
+    def value(sub):
+        ix=np.asarray(sub,dtype=int)
+        m,_,_=gaussian_update(pi,a,p[ix],q[ix],omega[np.ix_(ix,ix)])
+        w=QuadraticLab(rf+m,s,g,h).solve(gamma=1/delta)["w"]
+        return np.r_[m,_sintesi(w,c_eval,w_ref)]
+    sh=shapley_values(len(q),value)
+    m,m_cov,_=gaussian_update(pi,a,p,q,omega)
+    z=[]
+    for mu,cc in ((pi,a),(m,a),(pi,m_cov),(m,m_cov)):
+        w=QuadraticLab(rf+mu,s+cc,g,h).solve(gamma=1/delta)["w"]
+        z.append(_sintesi(w,c_eval,w_ref))
+    u,v,r,t=z
+    effects=np.stack([.5*(v-u+t-r),.5*(r-u+t-v)])
+    np.testing.assert_allclose(effects.sum(0),t-u,atol=1e-10,rtol=0.)
+    return dict(shapley=sh,effetti_media_covarianza=effects,vertici=z)
+
+
+def confronta_target(modelli,mu_eval,c_eval,g,h,w_ref,targets,rf=.04):
+    # modelli: un dizionario nome -&gt; (media nativa totale, covarianza nativa).
+    out=[]
+    for name,(mu,cov) in modelli.items():
+        native=QuadraticLab(mu,cov,g,h)
+        qp=QuadraticLab(mu,cov,g,h,target=True)
+        gmv=native.solve()
+        for t in targets:
+            z=gmv if t&lt;=gmv["ret"] else qp.solve(target=t)
+            if z is None:
+                out.append(dict(nome=name,target=t,stato="non disponibile"))
+            else:
+                r=rischio_comune(z["w"],mu_eval,c_eval,w_ref,rf)
+                out.append(dict(nome=name,target=t,stato="valido",
+                                media_nativa=z["ret"],vol_nativa=z["vol"],**r))
+    return out
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch6-fase-viii" class="level2" data-number="6.9">
 <h2 data-number="6.9" class="anchored" data-anchor-id="sec-ch6-fase-viii"><span class="header-section-number">6.9</span> Fase VIII · Attribuire capitale, rischio e informazione</h2>
@@ -8559,6 +9142,294 @@ J_{F,Q}=\frac1\delta\left[\Sigma_{FF}^{-1}
 <span id="cb29-110"><a href="#cb29-110" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> frame,turn,idx,scoring</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
+
+<aside id="ricetta-python-06-validation" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-06-validation-titolo"><p id="ricetta-python-06-validation-titolo" class="mb-1"><strong>Ricetta Python · Sensitività, bootstrap e replay cronologico</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: R è un DataFrame date × ETF con rendimenti semplici giornalieri,
+# appaiati per data e ordinati, in decimali. w_ref è un vettore n.
+# P ha forma n_view × n_ETF. Q_tot contiene target totali annuali decimali.
+# confidence, half_width e coverage descrivono ogni view. fee è costo per lato,
+# per esempio 10 bp = 0.001. Il test richiede un calendario senza righe duplicate.
+# Dipendenze: numpy, pandas, scipy, scikit-learn.
+# Uso: pnl, turnover, date, punteggi = replay_bl(R, w_ref, P, Q_tot, half_width)
+
+import numpy as np
+import pandas as pd
+from scipy.linalg import cho_factor, cho_solve
+from scipy.optimize import minimize
+from scipy.stats import norm
+from sklearn.covariance import LedoitWolf
+
+EPS=1e-6
+
+def gaussian_update(pi,a,p,q,omega):
+    """Gaussian conditioning with exact and redundant observations supported."""
+    pi,a,p,q,omega=map(lambda z:np.asarray(z,float),(pi,a,p,q,omega))
+    n,k=len(pi),len(q)
+    if a.shape!=(n,n) or p.shape!=(k,n) or omega.shape!=(k,k):
+        raise ValueError("Dimensioni incompatibili.")
+    for m in (a,omega):
+        if not np.allclose(m,m.T,atol=1e-12,rtol=0) or (len(m) and np.linalg.eigvalsh(m)[0]&lt;-1e-12):
+            raise ValueError("Covarianza non simmetrica o non positiva semidefinita.")
+    if not all(np.isfinite(z).all() for z in (pi,a,p,q,omega)):
+        raise ValueError("Input non finiti.")
+    if k==0:
+        return pi.copy(), a.copy(), np.empty((n,0))
+    cross=a@p.T
+    innovation=q-p@pi
+    b=p@cross+omega
+    b=(b+b.T)/2
+    eigen,v=np.linalg.eigh(b)
+    keep=eigen&gt;max(eigen[-1]*1e-12,1e-15)
+    if np.all(keep):
+        gain=cho_solve(cho_factor(b,lower=True),cross.T).T
+    else:
+        if np.max(abs(v[:,~keep].T@innovation),initial=0)&gt;1e-9:
+            raise ValueError("View esatte incompatibili nelle direzioni senza varianza.")
+        gain=((cross@v[:,keep])/eigen[keep])@v[:,keep].T
+    w0=np.eye(n)-gain@p
+    post=w0@a@w0.T+gain@omega@gain.T
+    return pi+gain@innovation,(post+post.T)/2,gain
+
+def corner_state(w,cap):
+    return np.where(w&lt;=EPS,0,np.where((cap-w&lt;=EPS) if cap is not None else False,2,1))
+
+def active_jacobian(s,gain,w,cap,delta=3.):
+    free=np.flatnonzero(corner_state(w,cap)==1)
+    h=np.zeros_like(gain)
+    if len(free)==0:
+        return h
+    sub=s[np.ix_(free,free)]; i=np.ones(len(free))
+    jac=np.linalg.solve(sub,gain[free]); v=np.linalg.solve(sub,i)
+    h[free]=(jac-np.outer(v,jac.sum(0))/v.sum())/delta
+    return h
+
+def correlated_errors(omega, rho):
+    d = np.sqrt(np.diag(omega))
+    n = len(d)
+    if n&lt;2 or not -1/(n-1)&lt;rho&lt;1:
+        raise ValueError("La correlazione equicorrelata deve essere definita positiva.")
+    return np.outer(d,d)*((1-rho)*np.eye(n)+rho)
+
+def utility(mu, sigma, cap=.25, delta=3.):
+    objective = lambda w: .5*delta*w@sigma@w-mu@w
+    opt = minimize(objective,np.ones(len(mu))/len(mu),
+          jac=lambda w: delta*sigma@w-mu, method="SLSQP",
+          constraints=[dict(type="eq",fun=lambda w:w.sum()-1,jac=lambda w:np.ones_like(w))],
+          bounds=[(0,cap)]*len(mu), options=dict(ftol=1e-14,maxiter=300))
+    if not opt.success or abs(opt.x.sum()-1)&gt;1e-8:
+        raise RuntimeError(opt.message)
+    w=opt.x
+    grad = delta*sigma@w-mu
+    ix=(w&gt;1e-7)&amp;(w&lt;cap-1e-7)
+    lower=(w&lt;=1e-7)
+    upper=(w&gt;=cap-1e-7)
+    if ix.any():
+        baseline=grad[ix].mean()
+        residual=max(np.max(abs(grad[ix]-baseline)),max(0.,np.max(baseline-grad[lower],initial=0)),
+                     max(0.,np.max(grad[upper]-baseline,initial=0)))
+    else:
+        baseline=.5*(max(grad[upper])+min(grad[lower]))
+        residual=max(0.,max(grad[upper])-min(grad[lower]))
+    if residual&gt;2e-6:
+        raise ValueError(f"Stazionarietà numerica non verificata: {residual}.")
+    return w,np.where(lower,np.maximum(grad-baseline,0),0),np.where(upper,np.maximum(baseline-grad,0),0)
+
+
+def _input(R,w_ref,P,Q_tot,cap,rf):
+    if not R.index.is_unique or not R.index.is_monotonic_increasing:
+        raise ValueError("Date di seduta uniche e ordinate richieste.")
+    x=R.to_numpy(dtype=float)
+    w,P,q=map(lambda z:np.asarray(z,float),(w_ref,P,Q_tot))
+    if (x.ndim!=2 or len(w)!=x.shape[1] or P.shape!=(len(q),len(w))
+        or x.min()&lt;=-1 or not np.isfinite(x).all() or not np.isfinite(w).all()
+        or not np.isfinite(P).all() or not np.isfinite(q).all()):
+        raise ValueError("Controllare dimensioni, dati mancanti e unità.")
+    if not np.isclose(w.sum(),1) or w.min()&lt;0 or w.max()&gt;cap+1e-10:
+        raise ValueError("Policy non ammissibile nello stesso mandato.")
+    return x,w,P,q-rf*P.sum(1)
+
+
+def _omega(g,half_width,coverage,confidence):
+    d=np.diag(g)
+    h,c,u=np.broadcast_arrays(half_width,confidence,coverage,d)[:3]
+    if np.min(d)&lt;=0 or np.any(h&lt;=0) or np.any((c&lt;=0)|(c&gt;=1)|(u&lt;=0)|(u&gt;=1)):
+        raise ValueError("Errore di view non valido o direzione senza incertezza latente.")
+    return dict(HL=np.diag(d),Drobetz=np.diag((h/norm.ppf((1+u)/2))**2),
+                Idzorek_CF=np.diag(.5*np.median(d)/c),Meucci=np.diag(d*(1-c)/c))
+
+
+def _pit(x,w,p,q,k,rf,delta,tau,half_width,coverage,confidence):
+    s=k*LedoitWolf().fit(x).covariance_
+    pi=delta*s@w
+    a=tau*s
+    omega=_omega(p@a@p.T,half_width,coverage,confidence)
+    models={name:gaussian_update(pi,a,p,q,o)[:2] for name,o in omega.items()}
+    models.update(Prior=(pi,a),Storico=(k*x.mean(0)-rf,a))
+    return s,models
+
+
+def verifica_jacobian(pi,a,s,p,q,omega,cap=.25,delta=3.,steps=(1e-4,1e-5,1e-6)):
+    # Valido per budget + limiti long-only/per titolo, non con vincoli famiglia attivi.
+    mu,_,gain=gaussian_update(pi,a,p,q,omega)
+    w=utility(mu,s,cap,delta)[0]
+    analytic=active_jacobian(s,gain,w,cap,delta)
+    rows=[]
+    for h in steps:
+        if h&lt;=0: raise ValueError("Passo di perturbazione positivo richiesto.")
+        lo=np.stack([utility(mu-h*g,s,cap,delta)[0] for g in gain.T])
+        hi=np.stack([utility(mu+h*g,s,cap,delta)[0] for g in gain.T])
+        same=np.all(corner_state(lo,cap)==corner_state(hi,cap)) and np.all(corner_state(lo,cap)==corner_state(w,cap))
+        n=(hi-lo).T/(2*h)
+        rows.append(dict(passo=h,stesso_regime=bool(same),numerico=n,
+                         errore_maximo=float(np.max(abs(n-analytic))) if same else np.nan))
+    return analytic,rows
+
+
+def scala_sensibilita(pi,a,s,p,q,omega,rapporto_tau,rf=.04,cap=.25,delta=3.):
+    # rapporto_tau = tau alternativo / tau iniziale. q e pi sono in eccesso.
+    rows=[]
+    for f in rapporto_tau:
+        if f&lt;=0: raise ValueError("Il rapporto fra tau deve essere positivo.")
+        for mode,oo in (("Omega fissa",omega),("Omega proporzionale",f*omega)):
+            mu,m,gain=gaussian_update(pi,f*a,p,q,oo)
+            rows.append(dict(fattore=f,modo=mode,media_totale=rf+mu,
+                        cov_latente=m,cov_predittiva=s+m,guadagno=gain,
+                        pesi=utility(mu,s,cap,delta)[0]))
+    return rows
+
+
+def griglia_view(pi,a,s,p,q,omega,w_ref,iview,iasset,target_totali,confidenze,
+                  *,rf=.04,cap=.25,delta=3.):
+    # Le altre view mantengono Omega fissa. La riga in stress usa un errore
+    # indipendente calibrato con la regola relativa. A zero viene rimossa.
+    p,q=np.asarray(p,float),np.asarray(q,float)
+    g=float(p[iview]@a@p[iview])
+    target,conf=np.asarray(target_totali,float),np.asarray(confidenze,float)
+    W,D,TE=[np.zeros((len(conf),len(target))) for _ in range(3)]
+    for i,c in enumerate(conf):
+        if not 0&lt;=c&lt;=1: raise ValueError("Confidence tra zero e uno.")
+        keep=np.arange(len(p))!=iview if c==0 else np.ones(len(p),dtype=bool)
+        o=np.asarray(omega,float).copy()
+        o[iview,:]=o[:,iview]=0
+        if c: o[iview,iview]=g*(1-c)/c
+        for j,t in enumerate(target):
+            qq=q.copy()
+            qq[iview]=t-rf*p[iview].sum()
+            mu,_,_=gaussian_update(pi,a,p[keep],qq[keep],o[np.ix_(keep,keep)])
+            w,_,dual=utility(mu,s,cap,delta)
+            z=w-w_ref
+            W[i,j],D[i,j],TE[i,j]=w[iasset],dual[iasset],np.sqrt(z@s@z)
+    return dict(target=target,confidence=conf,peso=W,duale=D,tracking_error=TE)
+
+
+def bootstrap_bl(R,w_ref,P,Q_tot,half_width,*,coverage=.9,confidence=.5,
+                 blocchi=(5,10,21),repliche=1000,k=252,rf=.04,delta=3.,tau=.05,
+                 cap=.25,seed=120726):
+    x,w,p,q=_input(R,w_ref,P,Q_tot,cap,rf)
+    n=len(x)
+    blocchi=tuple(blocchi)
+    if not blocchi or not all(1&lt;=b&lt;=n for b in blocchi) or repliche&lt;1:
+        raise ValueError("Controllare blocchi e repliche.")
+    fixed=k*LedoitWolf().fit(x).covariance_
+    u=np.random.default_rng(seed).random((repliche,int(np.ceil(n/min(blocchi))),1))
+    out=[]
+    for b in blocchi:
+        ix=((np.floor(n*u[:,:int(np.ceil(n/b))]).astype(int)+np.arange(b))%n).reshape(repliche,-1)[:,:n]
+        for j,idx in enumerate(ix):
+            s,models=_pit(x[idx],w,p,q,k,rf,delta,tau,half_width,coverage,confidence)
+            for name,(mu,_) in models.items():
+                z=utility(mu,s,cap,delta)[0]
+                tilt=z-w
+                out.append((b,j,name,np.sqrt(tilt@fixed@tilt),.5*abs(tilt).sum(),
+                            int(np.sum(z&lt;1e-6)),1/(z@z),z))
+    return pd.DataFrame(out,columns=["Blocco","Replica","Modello","TE","Rotazione","Zeri","N_eff","Pesi"])
+
+
+def replay_bl(R,w_ref,P,Q_tot,half_width,*,coverage=.9,confidence=.5,
+              train=756,step=21,fee=.001,k=252,rf=.04,delta=3.,tau=.05,cap=.25,
+              modelli=("HL","Drobetz","Idzorek_CF")):
+    x,w,p,q=_input(R,w_ref,P,Q_tot,cap,rf)
+    if not 2&lt;=train&lt;len(x)-1 or step&lt;1 or not 0&lt;=fee&lt;.5:
+        raise ValueError("Finestra, ribilanciamento o costo non validi.")
+    labels=("Policy","Storico","Prior")+tuple(modelli)
+    if len(set(labels))!=len(labels):
+        raise ValueError("Modelli duplicati.")
+    pos={name:w.copy() for name in labels}
+    turn=dict.fromkeys(labels,0.)
+    net={name:[] for name in labels}
+    dates,ledger,scores=[],[],[]
+    for stop in range(train,len(x)-1,step):
+        # Stima fino al close stop-1, esegui al close stop, esponi da stop+1.
+        end=min(stop+step+1,len(x))
+        ids=R.index[stop+1:end]
+        dates.extend(ids)
+        ledger.append((R.index[stop-train],R.index[stop-1],R.index[stop],ids[0],ids[-1]))
+        s,mods=_pit(x[stop-train:stop],w,p,q,k,rf,delta,tau,half_width,coverage,confidence)
+        for label in labels:
+            target=w if label=="Policy" else utility(mods[label][0],s,cap,delta)[0]
+            dr=float(abs(target-pos[label]).sum())
+            turn[label]+=.5*dr
+            ww=target.copy()
+            for j,row in enumerate(x[stop+1:end]):
+                z=float(row@ww)
+                net[label].append((1-fee*dr)*(1+z)-1 if j==0 else z)
+                ww=ww*(1+row)/(1+z)
+            pos[label]=ww
+        # A passo 63 e k=252 riproduce le finestre annuali non sovrapposte.
+        spacing=int(np.ceil(k/step))
+        if (stop-train)//step%spacing==0 and stop+k&lt;len(x):
+            realized=float(w@(k*x[stop+1:stop+k+1].mean(0)))
+            for label in ("Prior",)+tuple(modelli):
+                m,m_cov=mods[label]
+                mean=float(rf+w@m)
+                v=float(np.sqrt(w@(s+m_cov)@w))
+                if v&lt;=0: raise ValueError("Varianza predittiva non positiva.")
+                scores.append((label,norm.logpdf(realized,mean,v),abs(realized-mean)&lt;=norm.ppf(.95)*v))
+    return (pd.DataFrame(net,index=dates),turn,
+            pd.DataFrame(ledger,columns=["Train inizio","Train fine","Esecuzione","Primo test","Ultimo test"]),
+            pd.DataFrame(scores,columns=["Modello","Log score","Coperto"]))
+
+
+def statistiche_replay(frame,turn,k=252,rf=.04):
+    result=[]
+    for name,y in frame.items():
+        v=y.std(ddof=1)*np.sqrt(k)
+        e=k*y.mean()-rf
+        downside=np.sqrt(k*np.mean(np.minimum(y-rf/k,0)**2))
+        wealth=np.r_[1.,np.cumprod(1+y)]
+        dd=wealth/np.maximum.accumulate(wealth)-1
+        result.append(dict(Modello=name,CAGR=wealth[-1]**(k/len(y))-1,
+                           Media=k*y.mean(),Vol=v,Sharpe=e/v if v&gt;0 else np.nan,
+                           Sortino=e/downside if downside&gt;0 else np.nan,MaxDD=dd.min(),
+                           Rotazione=turn[name]*k/len(y),
+                           TE=(y-frame.Policy).std(ddof=1)*np.sqrt(k)))
+    return pd.DataFrame(result)
+
+
+def sharpe_abbinato(frame,nomi=("HL","Storico"),repliche=1500,block=21,k=252,rf=.04,seed=120726):
+    x=frame.loc[:,list(nomi)].to_numpy()
+    n=len(x)
+    starts=np.random.default_rng(seed).integers(n,size=(repliche,int(np.ceil(n/block)),1))
+    ind=((starts+np.arange(block))%n).reshape(repliche,-1)[:,:n]
+    z=x[ind]
+    std=z.std(axis=1,ddof=1)
+    sr=np.divide(np.sqrt(k)*(z.mean(1)-rf/k),std,out=np.full_like(std,np.nan),where=std&gt;0)
+    return np.nanquantile(sr[:,0]-sr[:,1],[.025,.50,.975])
+
+
+def stress_input(pi,a,s,p,q,omega,w_ref,scenari,*,rf=.04,cap=.25,delta=3.):
+    # scenari: nome -&gt; correzioni di input fra pi, A, Sigma, Q, Omega, delta, cap.
+    # Per uno stimatore alternativo ricostruire pi, A e Omega dal nuovo Sigma.
+    # Per errori correlati usare correlated_errors(Omega, rho) prima di chiamare.
+    results=[]
+    for name,sc in scenari.items():
+        m,v,_=gaussian_update(sc.get("pi",pi),sc.get("A",a),p,
+                              sc.get("Q",q),sc.get("Omega",omega))
+        w=utility(m,sc.get("Sigma",s),sc.get("cap",cap),sc.get("delta",delta))[0]
+        tilt=w-w_ref
+        results.append(dict(scenario=name,media=rf+m,latente=v,pesi=w,
+            TE_comune=np.sqrt(tilt@s@tilt),vol_comune=np.sqrt(w@s@w),n_eff=1/(w@w)))
+    return results
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch6-fase-x" class="level2" data-number="6.11">
 <h2 data-number="6.11" class="anchored" data-anchor-id="sec-ch6-fase-x"><span class="header-section-number">6.11</span> Fase X · Controlli, riproducibilità e limiti</h2>

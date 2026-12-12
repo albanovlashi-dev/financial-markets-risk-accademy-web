@@ -298,6 +298,8 @@ window.Quarto = {
 
 
 </header>
+<aside id="ricette-python" class="book-python-index callout callout-style-simple callout-note"><div class="callout-body-container callout-body"><p><strong>Riproduci le analisi in Python.</strong> Apri «Mostra il codice Python», copia il blocco nel tuo ambiente e passa i tuoi dati alle funzioni. I commenti indicano forma, unità e ordine degli input. Non servono i moduli interni che generano i grafici del libro. Il sito rimane in sola lettura; con input diversi cambiano i risultati.</p><details><summary>Indice delle ricette Python</summary><ul><li><a href="#ricetta-python-05-dati">Allineamento del mercato e statistiche annualizzate</a></li><li><a href="#ricetta-python-05-geometria">Geometria dei pesi e soluzione chiusa</a></li><li><a href="#ricetta-python-05-ottimizzazione">Solver, certificato duale e frontiera vincolata</a></li><li><a href="#ricetta-python-05-resampling">Linea critica dei pesi e frontiere ricampionate</a></li><li><a href="#ricetta-python-05-tangenza">Tangenza con e senza cash</a></li><li><a href="#ricetta-python-05-capm">CAPM, beta dinamici e rischio fattoriale</a></li><li><a href="#ricetta-python-05-relativa">Gestione relativa e medie implicite</a></li><li><a href="#ricetta-python-05-walkforward">Confronto cronologico dei motori CAPM</a></li></ul><p>Pacchetti pubblici usati nel capitolo (ciascun blocco importa solo quelli necessari): cvxpy, numpy, pandas, scikit-learn, scipy, statsmodels.</p><p>Edizione 20261212-23.</p></details></div></aside>
+
 
 
 <p>Il <a href="../capitoli/04-media-varianza-allocatori.html">Capitolo 4</a> confrontava gli allocatori. Qui apriamo la scatola dell’ottimizzatore: partiamo dai pesi, ricaviamo la soluzione, identifichiamo il vincolo che costa davvero e controlliamo il risultato restituito dal solver. L’indice di mercato entra come <strong>termine di confronto</strong>, non come strumento da acquistare.</p>
@@ -832,6 +834,44 @@ window.academyCh5Plot = function(id, data, layout, config) {
 <span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Match returns computed independently on adjacent sessions."""</span></span>
 <span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> returns.join(daily_returns(index_levels).rename(COLUMN),how<span class="op">=</span><span class="st">'inner'</span>,validate<span class="op">=</span><span class="st">'one_to_one'</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+
+<aside id="ricetta-python-05-dati" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-05-dati-titolo"><p id="ricetta-python-05-dati-titolo" class="mb-1"><strong>Ricetta Python · Allineamento del mercato e statistiche annualizzate</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Input: prezzi_etf (DataFrame, sedute per righe e ticker per colonne),
+# indice (Series, prezzi di chiusura rettificati), sedute (DatetimeIndex completo).
+# Indici senza fuso, chiusure datate, prezzi positivi in USD; K = sedute/anno.
+# Uso: panel, statistiche = allinea_mercato(prezzi_etf, indice, sedute)
+
+import numpy as np
+import pandas as pd
+
+def allinea_mercato(prezzi_etf, indice, sedute, K=252):
+    """I rendimenti si calcolano prima dell'intersezione; nessun riempimento."""
+    sedute = pd.DatetimeIndex(sedute)
+    if not sedute.is_unique or not sedute.is_monotonic_increasing:
+        raise ValueError("Il calendario deve essere completo, univoco e ordinato.")
+    if not prezzi_etf.columns.is_unique or "SP500TR" in prezzi_etf.columns:
+        raise ValueError("Ticker duplicati o nome SP500TR riservato.")
+    for df in (prezzi_etf, indice):
+        x = df.to_numpy(float)
+        if not df.index.is_unique or not df.index.isin(sedute).all() or np.isinf(x).any() or np.any(x[np.isfinite(x)] &lt;= 0):
+            raise ValueError("Date o prezzi non validi.")
+    r = prezzi_etf.reindex(sedute).pct_change(fill_method=None)
+    m = indice.reindex(sedute).pct_change(fill_method=None).rename("SP500TR")
+    r = r.join(m).dropna(how="any")
+    if len(r) &lt; 2:
+        raise ValueError("Servono almeno due rendimenti comuni.")
+    return r, pd.DataFrame({"Media ann.": K*r.mean(), "Vol. ann.": np.sqrt(K)*r.std(),
+                            "Correlazione con mercato": r.corr()["SP500TR"], "Cov. con mercato": K*r.apply(r["SP500TR"].cov), "N":len(r)})
+
+def confronto_benchmark(r, titolo, K=252):
+    """Usa il pannello allineato e il nome della colonna del titolo."""
+    s = r[[titolo, "SP500TR"]]
+    nav = (1+s).cumprod()
+    comp = nav[titolo]/nav["SP500TR"]-1
+    spread = s[titolo]-s["SP500TR"]
+    return {"base_100":100*nav, "differenza_composta":comp,
+            "tracking_error":np.sqrt(K)*spread.std(), "correlazione":s.corr().iloc[0,1],
+            "data_scarto_massimo":spread.abs().idxmax()}
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch5-fase-ii" class="level2" data-number="5.2">
 <h2 data-number="5.2" class="anchored" data-anchor-id="sec-ch5-fase-ii"><span class="header-section-number">5.2</span> Fase II · La geometria prima del solver</h2>
@@ -1109,6 +1149,45 @@ V(m)=\frac1A+\frac A\Delta(m-B/A)^2.\]</span> La formula vale per <span class="m
 <span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">/</span>A <span class="op">+</span> gamma<span class="op">*</span>d</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
+
+<aside id="ricetta-python-05-geometria" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-05-geometria-titolo"><p id="ricetta-python-05-geometria-titolo" class="mb-1"><strong>Ricetta Python · Geometria dei pesi e soluzione chiusa</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Input: mu (N,), S (N,N), medie totali e covarianza annue in decimali.
+# Per la geometria a due o tre asset usa N=2 o 3. x contiene i pesi del primo titolo.
+# Uso: w = closed_form(mu, S, target=obiettivo); per il dominio usa geometria_tre.
+
+import numpy as np
+
+def closed_form(mu, S, target=None, gamma=0.):
+    """Solo budget unitario; il target è un'uguaglianza."""
+    if np.linalg.eigvalsh(S)[0] &lt;= 0:
+        raise ValueError("Occorre una covarianza definita positiva.")
+    a, b = np.linalg.solve(S, np.column_stack((np.ones(len(mu)), mu))).T
+    A, B, C = a.sum(), b.sum(), mu @ b
+    d = b - B/A*a
+    if target is not None:
+        if A*C-B*B &lt;= 1e-12*max(abs(A*C), abs(B*B), 1e-30):
+            raise ValueError("Medie degeneri in direzione autofinanziata.")
+        gamma = (target-B/A)/(mu@d)
+    return a/A + gamma*d
+
+def geometria_due(mu, S, x, gamma=0., long_only=True):
+    """Rischio e media lungo il piano del budget; GMV e penalizzato."""
+    mu, S, x = np.asarray(mu), np.asarray(S), np.asarray(x)
+    w = np.stack((x, 1-x), axis=-1)
+    d = S[0,0]+S[1,1]-2*S[0,1]
+    if d&lt;=0:
+        raise ValueError("La varianza della differenza non identifica il minimo.")
+    optimum = (S[1,1]-S[0,1]+gamma*(mu[0]-mu[1]))/d
+    optimum = np.clip(optimum,0,1) if long_only else optimum
+    return w@mu, np.einsum("...i,ij,...j-&gt;...",w,S,w), np.array([optimum,1-optimum])
+
+def geometria_tre(mu,S,w_a,w_b,gamma=0.,cap_c=1.):
+    """Restituisce griglia, mezza varianza penalizzata e maschera ammissibile."""
+    a,b=np.meshgrid(np.asarray(w_a),np.asarray(w_b))
+    c=1-a-b; w=np.stack([a,b,c],axis=-1)
+    ok=(a&gt;=0)&amp;(b&gt;=0)&amp;(c&gt;=0)&amp;(c&lt;=cap_c)
+    f=.5*np.einsum("...i,ij,...j-&gt;...",w,S,w)-gamma*(w@mu)
+    return w,f,ok
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch5-fase-iii" class="level2" data-number="5.3">
 <h2 data-number="5.3" class="anchored" data-anchor-id="sec-ch5-fase-iii"><span class="header-section-number">5.3</span> Fase III · Primale, duale, KKT e prezzi ombra</h2>
@@ -1540,6 +1619,298 @@ V(m)=\frac1A+\frac A\Delta(m-B/A)^2.\]</span> La formula vale per <span class="m
 <span id="cb10-82"><a href="#cb10-82" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="st">"Budget di rischio non verificato."</span>)</span>
 <span id="cb10-83"><a href="#cb10-83" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> w</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+
+<aside id="ricetta-python-05-ottimizzazione" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-05-ottimizzazione-titolo"><p id="ricetta-python-05-ottimizzazione-titolo" class="mb-1"><strong>Ricetta Python · Solver, certificato duale e frontiera vincolata</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Input: r (DataFrame T×N, rendimenti semplici giornalieri decimali),
+# famiglie (N etichette nello stesso ordine delle colonne), mu e S annuali.
+# G @ w &lt;= h: una riga per vincolo; gamma è la tolleranza al rischio.
+# Uso: risultati = frontiere(r, famiglie); esamina ogni riga con pesi e prezzi ombra.
+
+import numpy as np
+import pandas as pd
+import cvxpy as cp
+from scipy.optimize import linprog
+from itertools import combinations
+from sklearn.covariance import LedoitWolf
+
+K = 252
+RF = .04
+
+def annual_moments(r):
+    return K*r.mean().to_numpy(),K*r.cov().to_numpy()
+
+def bounds(n, tickers, families=None, cap=None, family_cap=None):
+    """Costruisce G w &lt;= h, conservando i nomi per la diagnostica."""
+    G, h, names = -np.eye(n), [0.] * n, ['Min '+x for x in tickers]
+    if cap is not None:
+        G = np.vstack([G, np.eye(n)])
+        h.extend(np.broadcast_to(cap, n))
+        names.extend('Cap '+x for x in tickers)
+    if family_cap is not None:
+        for f in dict.fromkeys(families):
+            G = np.vstack([G, np.array([x==f for x in families], float)])
+            h.append(family_cap)
+            names.append('Famiglia: '+f)
+    return G, np.array(h), names
+
+
+def feasible_range(mu, G, h):
+    """Gli estremi sono problemi lineari, indipendenti dalla covarianza."""
+    lp = [linprog(s*mu, A_ub=G, b_ub=h, A_eq=np.ones((1,len(mu))),
+                  b_eq=[1.], bounds=(None, None), method='highs') for s in (1.,-1.)]
+    if not all(x.success for x in lp):
+        raise ValueError(f"Nessun intervallo finito certificato: {[x.status for x in lp]}")
+    return lp[0].fun, -lp[1].fun
+
+
+class QuadraticLab:
+    """QP parametrizzato; i certificati sono ricalcolati dopo il solver."""
+
+    def __init__(self, mu, S, G=None, h=None, names=None, target=False):
+        self.mu, self.S = np.asarray(mu), np.asarray(S)
+        n = len(mu)
+        if (S.shape != (n,n) or not np.isfinite(S).all() or not np.isfinite(mu).all()
+                or not np.allclose(S,S.T,atol=1e-12,rtol=0) or np.linalg.eigvalsh(S)[0] &lt;= 0):
+            raise ValueError("Il laboratorio richiede input finiti e covarianza SPD simmetrica.")
+        self.G = np.array(G).reshape(-1,n) if G is not None else np.empty((0,n))
+        self.h = np.asarray(h) if h is not None else np.empty(0)
+        self.names = list(names or [])
+        if target:
+            self.G = np.vstack((self.G,-self.mu))
+            self.h = np.append(self.h,0.)
+            self.names += ['Target di rendimento']
+        self.uses_target = target
+        self.w = cp.Variable(n)
+        self.gamma = cp.Parameter(nonneg=True, value=0.)
+        self.budget = cp.sum(self.w)==1.
+        self.rhs = cp.Parameter(len(self.h)) if len(self.h) else None
+        self.inequality = self.G@self.w &lt;= self.rhs if self.rhs is not None else None
+        self.problem = cp.Problem(cp.Minimize(.5*cp.quad_form(self.w, S)-self.gamma*(self.mu@self.w)),
+             [self.budget]+([self.inequality] if self.inequality is not None else []))
+
+    def solve(self, gamma=0., target=None, solver='CLARABEL'):
+        if (target is not None) != self.uses_target:
+            raise ValueError("Passare un target solo ai problemi costruiti con target.")
+        h = self.h.copy()
+        if target is not None:
+            h[-1] = -target
+        if self.rhs is not None:
+            self.rhs.value = h
+        self.gamma.value = gamma
+        args = (dict(tol_gap_abs=1e-11,tol_gap_rel=1e-11,tol_feas=1e-11) if solver=='CLARABEL'
+                 else dict(eps_abs=5e-10,eps_rel=5e-10,polishing=True,max_iter=150000))
+        self.problem.solve(solver=solver, warm_start=True, **args)
+        if self.problem.status in ('infeasible','infeasible_inaccurate'):
+            return None
+        if self.problem.status not in ('optimal','optimal_inaccurate'):
+            raise RuntimeError(f"QP non certificato: {self.problem.status}")
+        w = np.asarray(self.w.value).ravel()
+        lam = np.asarray(self.inequality.dual_value).ravel() if self.inequality is not None else np.empty(0)
+        nu = float(self.budget.dual_value)
+        q = -gamma*self.mu
+        z = q+nu+self.G.T@lam
+        slack = h-self.G@w
+        primal = .5*w@self.S@w+q@w
+        # Clipping only for the lower bound certificate; raw dual signs still tested.
+        bound_lam = np.maximum(0.,lam)
+        bound_z = q+nu+self.G.T@bound_lam
+        dual = -.5*bound_z@np.linalg.solve(self.S,bound_z)-nu-h@bound_lam
+        residuals = [abs(w.sum()-1.),max(0.,max(-slack,default=0.)),max(0.,max(-lam,default=0.)),
+                     np.linalg.norm(self.S@w+z,np.inf),max(abs(slack*lam),default=0.)]
+        if max(residuals)&gt;1e-7 or abs(primal-dual)&gt;1e-7:
+            raise RuntimeError(f"KKT non certificato: {residuals}, gap={primal-dual}")
+        return dict(w=w, ret=float(self.mu@w), vol=float(np.sqrt(w@self.S@w)),
+                    primal=primal, dual=dual, gap=primal-dual, residuals=residuals,
+                    multipliers=lam, slack=slack, nu=nu,
+                    iterations=self.problem.solver_stats.num_iters,
+                    active=np.flatnonzero(slack&lt;=2e-7))
+
+def critical_segments(mu, S, G, h, max_gamma=1.):
+    """Linea critica didattica: ricostruzione esatta per enumerazione (3 asset).
+
+    Un sistema KKT affine per ciascun insieme; intersezione delle condizioni
+    di fattibilità/segno in gamma. Non è un algoritmo scalabile per 15 ETF.
+    """
+    segments = []
+    n = len(mu)
+    for k in range(n):
+        for active in combinations(range(len(h)),k):
+            idx = list(active)
+            M = np.vstack((np.ones(n), G[idx]))
+            K = np.block([[S,M.T],[M,np.zeros((k+1,k+1))]])
+            intercept = np.r_[np.zeros(n),1.,h[idx]]
+            slope = np.r_[mu,np.zeros(k+1)]
+            try:
+                a,b = np.linalg.solve(K,np.column_stack((intercept,slope))).T
+            except np.linalg.LinAlgError:
+                continue
+            lo,hi = 0.,max_gamma
+            u = np.r_[h-G@a[:n], a[n+1:]]
+            v = np.r_[-G@b[:n], b[n+1:]]
+            for c,d in zip(u,v):
+                if abs(d)&lt;1e-12:
+                    if c &lt; -1e-10:
+                        hi = -1.
+                elif d&gt;0:
+                    lo = max(lo,-c/d)
+                else:
+                    hi = min(hi,-c/d)
+            if hi-lo&gt;1e-9:
+                segments.append((lo,hi,active,a[:n],b[:n]))
+    return sorted(segments,key=lambda q:q[0])
+
+
+def bisect_gamma(model, target, maximum, tol=1e-10):
+    """Cerca un gamma fattibile; conserva il bracket e non impone unicità."""
+    if target&gt;maximum+tol:
+        return None,[]
+    gmv = model.solve()
+    if gmv['ret'] &gt;= target:
+        return gmv,[]
+    lo, hi = 0., .01
+    best = model.solve(hi)
+    while best['ret']&lt;target and hi&lt;64:
+        lo,hi = hi,2*hi
+        best=model.solve(hi)
+    if best['ret']&lt;target:
+        return None,[]
+    path=[]
+    for _ in range(70):
+        mid=(lo+hi)/2
+        sol=model.solve(mid)
+        path.append((mid,sol['ret']-target))
+        if sol['ret']&lt;target:
+            lo=mid
+        else:
+            hi,best=mid,sol
+        if hi-lo&lt;tol and best['ret']-target&lt;tol:
+            break
+    return best,path
+
+
+def risk_budget(mu, S, G, h, sigma, floor):
+    """Massimo rendimento con norma del fattore di Cholesky (SOCP)."""
+    if sigma &lt; floor-1e-9:
+        return None
+    x=cp.Variable(len(mu))
+    p=cp.Problem(cp.Maximize(mu@x),[cp.sum(x)==1,G@x&lt;=h,
+                 cp.norm(np.linalg.cholesky(S).T@x,2)&lt;=sigma])
+    p.solve(solver='CLARABEL',tol_gap_abs=1e-10,tol_gap_rel=1e-10,tol_feas=1e-10)
+    if p.status not in ('optimal','optimal_inaccurate'):
+        return None
+    w=np.asarray(x.value)
+    if max(abs(w.sum()-1),max(0.,*(G@w-h)),np.sqrt(w@S@w)-sigma)&gt;1e-7:
+        raise RuntimeError("Budget di rischio non verificato.")
+    return w
+
+def euler(w,S):
+    vol=np.sqrt(w@S@w)
+    rc=w*(S@w)/vol
+    np.testing.assert_allclose(rc.sum(),vol,atol=1e-12)
+    return rc
+
+MANDATES = {"Long-only":(None,None),"Cap ETF":(.10,None),
+            "Cap famiglia":(None,.50),"Congiunto":(.10,.50)}
+
+def mandate_models(r, famiglie, mandati=None):
+    """Famiglie esplicite: non si presume alcun universo o ordine dei ticker."""
+    symbols=list(r)
+    if len(famiglie)!=len(symbols):
+        raise ValueError("Una famiglia per colonna del pannello.")
+    m,S=annual_moments(r)
+    for name,(u,v) in (MANDATES if mandati is None else mandati).items():
+        G,h,n=bounds(len(m),symbols,list(famiglie),u,v)
+        left,right=feasible_range(m,G,h)
+        gmv=QuadraticLab(m,S,G,h,n).solve()
+        yield name,m,S,G,h,n,left,right,gmv
+
+def frontiere(r,famiglie,npoints=160,pavimenti=(.08,.10,.12),mandati=None):
+    out={}
+    for name,m,S,G,h,n,left,right,gmv in mandate_models(r,famiglie,mandati):
+        targets=np.unique(np.r_[np.linspace(gmv["ret"],right,npoints),
+                         [t for t in pavimenti if gmv["ret"]&lt;=t&lt;=right]])
+        mod=QuadraticLab(m,S,G,h,n,target=True)
+        rows=[mod.solve(target=t) for t in targets]
+        out[name]={"intervallo":(left,right),"pavimenti":{t:mod.solve(target=t)
+                     if t&lt;=right+1e-12 else None for t in pavimenti},
+                   "target":targets,"soluzioni":rows,"vincoli":mod.names,
+                   "euler":[euler(z["w"],S) for z in rows]}
+    return out
+
+def rischio_per_famiglia(w,S,famiglie):
+    """Somma dei contributi firmati, senza ricondurli a quote di capitale."""
+    rc=euler(w,S)
+    if len(famiglie)!=len(rc): raise ValueError("Una famiglia per peso.")
+    return pd.Series(rc,index=famiglie).groupby(level=0).sum()
+
+def prezzo_ombra_cap(mu,S,G,h,names,indice_cap,incremento,target):
+    """Espone la sensibilità in mezza varianza e la verifica non lineare."""
+    opts=[QuadraticLab(mu,S,G,u,names,target=True).solve(target=target)
+          for u in (h, np.asarray(h)+incremento*np.eye(len(h))[indice_cap])]
+    if any(z is None for z in opts):
+        raise ValueError("Cap iniziale o perturbato non ammissibile.")
+    a,b=opts
+    return {"mezza_varianza_esatto":b["primal"]-a["primal"],
+            "mezza_varianza_lineare":-a["multipliers"][indice_cap]*incremento,
+            "vol_esatta":b["vol"]-a["vol"]}
+
+def derivata_kkt(Q,M,w,y,dQ,dq,dM,dk):
+    """Valida localmente a rango pieno e insieme attivo invariato."""
+    n,k=len(w),len(y)
+    H=np.block([[Q,M.T],[M,np.zeros((k,k))]])
+    sol=np.linalg.solve(H,np.r_[-dQ@w-dq-dM.T@y,dk-dM@w])
+    return sol[:n],sol[n:]
+
+def perturbations(r, famiglie):
+    m,S,G,h,n,*_=next(x for x in mandate_models(r,famiglie) if x[0]=='Congiunto')[1:]
+    x=QuadraticLab(m,S,G,h,n,target=True).solve(target=.10)
+    if x is None: raise ValueError('Target 10% non fattibile')
+    w=x['w']
+    baseline_vol=x['vol']
+    rows=[]
+    shocks=[]
+    for j,k in enumerate(r):
+        delta=np.eye(len(m))[j]
+        D=np.diag(1+.10*delta)
+        shocks.extend([(k,"Media +100 bp",m+.01*delta,S),
+                       (k,"Vol. +10% relativa",m,D@S@D)])
+    # Mixing correlation with identity preserves positive definiteness.
+    shocks.append(("Tutti","Correlazioni ×0,9",m,.90*S+.10*np.diag(np.diag(S))))
+    for asset,label,mi,Si in shocks:
+        new=QuadraticLab(mi,Si,G,h,n,target=True).solve(target=.10)
+        if new is None:
+            rows.append((asset,label,np.nan,np.nan,np.nan,np.nan,True))
+            continue
+        direct=np.sqrt(w@Si@w)-baseline_vol
+        rows.append((asset,label,100*direct,100*(new['vol']-baseline_vol-direct),
+                     100*(new['vol']-baseline_vol),50*np.abs(new['w']-w).sum(),
+                     set(x['active'])!=set(new['active'])))
+    return pd.DataFrame(rows,columns=["ETF","Shock","Diretto (pp)","Riallocazione (pp)","Totale (pp)",
+                                    "Turnover %","Cambio vincoli attivi"])
+
+def conditioning(r,reps=96,block=20,monetario="BIL"):
+    """Paired block bootstrap; estimation diagnostic, not out-of-sample."""
+    vals=r.to_numpy()
+    idx=np.random.default_rng(505).integers(0,len(vals),size=(reps,int(np.ceil(len(vals)/block))))
+    select=((idx[...,None]+np.arange(block))%len(vals)).reshape(reps,-1)[:,:len(vals)]
+    symbols=list(r)
+    if monetario not in symbols or len(symbols)&lt;3:
+        raise ValueError("Serve un titolo monetario dichiarato nel pannello con almeno tre serie.")
+    G,h,n=bounds(len(symbols),symbols)
+    keep=[j for j,s in enumerate(symbols) if s!=monetario]
+    limited=QuadraticLab(vals.mean(0)*K,np.cov(vals,rowvar=False)*K,
+        *bounds(len(symbols),symbols,cap=np.where(np.asarray(symbols)==monetario,.10,1.))).solve()
+    omit=QuadraticLab(vals.mean(0)[keep]*K,np.cov(vals[:,keep],rowvar=False)*K,
+        *bounds(len(keep),[symbols[j] for j in keep])).solve()
+    rows=[]
+    for r_idx in select:
+        s=vals[r_idx]
+        q=s.mean(0)*K
+        for estimator,cov in [('Raw',np.cov(s,rowvar=False)*K),
+            ('Ledoit–Wolf',LedoitWolf().fit(s).covariance_*K)]:
+            x=QuadraticLab(q,cov,G,h,n).solve()
+            rows.append((estimator,100*x['w'][symbols.index(monetario)],np.linalg.cond(cov)))
+    return pd.DataFrame(rows,columns=['Stimatore','Peso strumento monetario (%)','Condizionamento']),limited,omit
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch5-fase-v" class="level2" data-number="5.5">
 <h2 data-number="5.5" class="anchored" data-anchor-id="sec-ch5-fase-v"><span class="header-section-number">5.5</span> Fase V · Laboratorio sui 15 ETF</h2>
@@ -3464,6 +3835,424 @@ w_{h,k}=\arg\min_{\substack{w\ge0,\;\mathbf1^\top w=1\\ \hat\mu_h^\top w\ge m_{h
 <span id="cb19-67"><a href="#cb19-67" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"Vol. REF (%)"</span>,<span class="st">"Rotazione fra i modelli (%)"</span>])</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
+
+<aside id="ricetta-python-05-resampling" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-05-resampling-titolo"><p id="ricetta-python-05-resampling-titolo" class="mb-1"><strong>Ricetta Python · Linea critica dei pesi e frontiere ricampionate</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Input: r o x (T×N): rendimenti semplici giornalieri decimali, ordine cronologico.
+# mu (N,) e S (N,N) sono annuali; definisci ranks crescente da 0 a 1.
+# block=None simula il modello normale; block intero ricampiona blocchi circolari.
+# Uso: w, draws, curve, estremi = rank_resample(x, ranks, block=20)
+# paired_oos usa r con date, stesso budget di rischio Raw e costo in bp su turnover.
+
+import numpy as np
+import pandas as pd
+import cvxpy as cp
+from scipy.optimize import linprog
+from dataclasses import dataclass
+
+K = 252
+WEIGHT_EPS = 1e-8
+
+def bounds(n, tickers, families=None, cap=None, family_cap=None):
+    """Costruisce G w &lt;= h, conservando i nomi per la diagnostica."""
+    G, h, names = -np.eye(n), [0.] * n, ['Min '+x for x in tickers]
+    if cap is not None:
+        G = np.vstack([G, np.eye(n)])
+        h.extend(np.broadcast_to(cap, n))
+        names.extend('Cap '+x for x in tickers)
+    if family_cap is not None:
+        for f in dict.fromkeys(families):
+            G = np.vstack([G, np.array([x==f for x in families], float)])
+            h.append(family_cap)
+            names.append('Famiglia: '+f)
+    return G, np.array(h), names
+
+
+def feasible_range(mu, G, h):
+    """Gli estremi sono problemi lineari, indipendenti dalla covarianza."""
+    lp = [linprog(s*mu, A_ub=G, b_ub=h, A_eq=np.ones((1,len(mu))),
+                  b_eq=[1.], bounds=(None, None), method='highs') for s in (1.,-1.)]
+    if not all(x.success for x in lp):
+        raise ValueError(f"Nessun intervallo finito certificato: {[x.status for x in lp]}")
+    return lp[0].fun, -lp[1].fun
+
+
+class QuadraticLab:
+    """QP parametrizzato; i certificati sono ricalcolati dopo il solver."""
+
+    def __init__(self, mu, S, G=None, h=None, names=None, target=False):
+        self.mu, self.S = np.asarray(mu), np.asarray(S)
+        n = len(mu)
+        if (S.shape != (n,n) or not np.isfinite(S).all() or not np.isfinite(mu).all()
+                or not np.allclose(S,S.T,atol=1e-12,rtol=0) or np.linalg.eigvalsh(S)[0] &lt;= 0):
+            raise ValueError("Il laboratorio richiede input finiti e covarianza SPD simmetrica.")
+        self.G = np.array(G).reshape(-1,n) if G is not None else np.empty((0,n))
+        self.h = np.asarray(h) if h is not None else np.empty(0)
+        self.names = list(names or [])
+        if target:
+            self.G = np.vstack((self.G,-self.mu))
+            self.h = np.append(self.h,0.)
+            self.names += ['Target di rendimento']
+        self.uses_target = target
+        self.w = cp.Variable(n)
+        self.gamma = cp.Parameter(nonneg=True, value=0.)
+        self.budget = cp.sum(self.w)==1.
+        self.rhs = cp.Parameter(len(self.h)) if len(self.h) else None
+        self.inequality = self.G@self.w &lt;= self.rhs if self.rhs is not None else None
+        self.problem = cp.Problem(cp.Minimize(.5*cp.quad_form(self.w, S)-self.gamma*(self.mu@self.w)),
+             [self.budget]+([self.inequality] if self.inequality is not None else []))
+
+    def solve(self, gamma=0., target=None, solver='CLARABEL'):
+        if (target is not None) != self.uses_target:
+            raise ValueError("Passare un target solo ai problemi costruiti con target.")
+        h = self.h.copy()
+        if target is not None:
+            h[-1] = -target
+        if self.rhs is not None:
+            self.rhs.value = h
+        self.gamma.value = gamma
+        args = (dict(tol_gap_abs=1e-11,tol_gap_rel=1e-11,tol_feas=1e-11) if solver=='CLARABEL'
+                 else dict(eps_abs=5e-10,eps_rel=5e-10,polishing=True,max_iter=150000))
+        self.problem.solve(solver=solver, warm_start=True, **args)
+        if self.problem.status in ('infeasible','infeasible_inaccurate'):
+            return None
+        if self.problem.status not in ('optimal','optimal_inaccurate'):
+            raise RuntimeError(f"QP non certificato: {self.problem.status}")
+        w = np.asarray(self.w.value).ravel()
+        lam = np.asarray(self.inequality.dual_value).ravel() if self.inequality is not None else np.empty(0)
+        nu = float(self.budget.dual_value)
+        q = -gamma*self.mu
+        z = q+nu+self.G.T@lam
+        slack = h-self.G@w
+        primal = .5*w@self.S@w+q@w
+        # Clipping only for the lower bound certificate; raw dual signs still tested.
+        bound_lam = np.maximum(0.,lam)
+        bound_z = q+nu+self.G.T@bound_lam
+        dual = -.5*bound_z@np.linalg.solve(self.S,bound_z)-nu-h@bound_lam
+        residuals = [abs(w.sum()-1.),max(0.,max(-slack,default=0.)),max(0.,max(-lam,default=0.)),
+                     np.linalg.norm(self.S@w+z,np.inf),max(abs(slack*lam),default=0.)]
+        if max(residuals)&gt;1e-7 or abs(primal-dual)&gt;1e-7:
+            raise RuntimeError(f"KKT non certificato: {residuals}, gap={primal-dual}")
+        return dict(w=w, ret=float(self.mu@w), vol=float(np.sqrt(w@self.S@w)),
+                    primal=primal, dual=dual, gap=primal-dual, residuals=residuals,
+                    multipliers=lam, slack=slack, nu=nu,
+                    iterations=self.problem.solver_stats.num_iters,
+                    active=np.flatnonzero(slack&lt;=2e-7))
+
+YEAR = 252
+RF = .04
+EXECUTION_LAG = 1
+@dataclass(frozen=True)
+class Fold:
+    train: slice
+    test: slice
+
+
+def build_folds(n, train_days, step, common_warmup):
+    """Same OOS dates across configurations; keep and disclose the final short block."""
+    if not (2 &lt;= train_days &lt;= common_warmup-EXECUTION_LAG &lt; n and common_warmup&lt;n and step &gt;= 1):
+        raise ValueError("TRAIN, OOS o warm-up comune non valido.")
+    return tuple(Fold(slice(i-EXECUTION_LAG-train_days, i-EXECUTION_LAG), slice(i, min(i+step, n)))
+                 for i in range(common_warmup, n, step))
+
+
+def execute_targets(returns, folds, targets, bps):
+    """Drift and trade at the close preceding first TEST return.
+
+    Target funding at the first origin is exempt. A failed fold leaves missing
+    values throughout the remainder of OOS (no fallback, no retrospective fill).
+    """
+    if not np.isfinite(bps) or not 0 &lt;= bps &lt; 10000:
+        raise ValueError("Tariffa di turnover fuori dominio.")
+    arr = returns.to_numpy(float)
+    cols = ("Net", "Gross", "Turnover", "Target rotation", "Fee bp")
+    path = pd.DataFrame(np.nan, index=returns.index[folds[0].test.start:], columns=cols)
+    result = np.full((len(path), len(cols)), np.nan)
+    w, prev = None,None
+    for fold,target in zip(folds,targets,strict=True):
+        if target is None:
+            break
+        w_star = target[0]
+        if w_star.shape!=(arr.shape[1],) or not np.isfinite(w_star).all() or min(w_star)&lt;0 or not np.isclose(w_star.sum(),1.,atol=1e-9,rtol=0):
+            raise ValueError("Target di replay non ammissibile.")
+        turn = .5*np.abs(w_star-w).sum() if w is not None else 0.
+        rotation = .5*np.abs(w_star-prev).sum() if prev is not None else 0.
+        fee = bps*turn
+        prev = w_star
+        w = w_star.copy()
+        for t in range(fold.test.start,fold.test.stop):
+            gross = float(w@arr[t])
+            if not np.isfinite(gross) or gross&lt;=-1:
+                raise ValueError("Ricchezza lorda non positiva.")
+            opening = t==fold.test.start
+            net = (1-fee/1e4)*(1+gross)-1 if opening else gross
+            result[t-folds[0].test.start] = net,gross,turn if opening else 0.,rotation if opening else 0.,fee if opening else 0.
+            w = w*(1+arr[t])/(1+gross)
+    path.loc[:,:] = result
+    return path
+
+
+def expected_shortfall(x, alpha=.95):
+    """Empirical upper loss tail with exact fractional boundary mass."""
+    losses = np.sort(-np.asarray(x,float))[::-1]
+    mass = len(losses)*(1-alpha)
+    return float(losses@np.clip(mass-np.arange(len(losses)),0,1)/mass)
+
+
+def oos_metrics(path, rf=RF):
+    labels = ("Rendimento ann. (%)", "CAGR (%)", "Vol. ann. (%)", "Sharpe ann.", "Sharpe ann. a RF 0%",
+              "Sortino ann.",
+              "ES95 giorn. (%)", "MaxDD (%)", "Turnover OOS (%)", "Turnover ann. (%)",
+              "Rotazione target ann. (%)", "Costo OOS (bp)")
+    if not np.isfinite(path.Net.to_numpy()).all():
+        return dict.fromkeys(labels, np.nan)
+    r = path.Net.to_numpy()
+    ex = r-rf/YEAR
+    vol = r.std(ddof=1)
+    downside = np.sqrt(np.mean(np.minimum(ex,0)**2))
+    wealth = np.r_[1., np.cumprod(1+r)]
+    drawdown = np.min(wealth/np.maximum.accumulate(wealth)-1.)
+    turn = path.Turnover.sum()
+    return dict(zip(labels, (
+        100*YEAR*r.mean(), 100*(wealth[-1]**(YEAR/len(r))-1), 100*np.sqrt(YEAR)*vol,
+        np.sqrt(YEAR)*ex.mean()/vol if vol&gt;0 else np.nan,
+        np.sqrt(YEAR)*r.mean()/vol if vol&gt;0 else np.nan,
+        np.sqrt(YEAR)*ex.mean()/downside if downside&gt;0 else np.nan,
+        100*expected_shortfall(r), 100*drawdown, 100*turn, 100*turn*YEAR/len(r),
+        100*path["Target rotation"].sum()*YEAR/len(r), path["Fee bp"].sum(),
+    )))
+
+@dataclass(frozen=True)
+class Path:
+    gamma: np.ndarray
+    w: np.ndarray
+    m: np.ndarray
+    s: np.ndarray
+
+    @property
+    def returns(self):
+        return self.w @ self.m
+
+    @property
+    def vols(self):
+        return risk(self.w, self.s)
+
+    def at_return(self, target):
+        t = np.clip(np.asarray(target), self.returns[0], self.returns[-1])
+        return np.stack([np.interp(t, self.returns, z) for z in self.w.T], axis=-1)
+
+    def at_rank(self, a):
+        return self.at_return(self.returns[0] + np.asarray(a)*(self.returns[-1]-self.returns[0]))
+
+    def at_vol(self, budget):
+        """Maximum-return efficient portfolio under a feasible volatility cap."""
+        if budget &lt; self.vols[0] - 1e-10:
+            raise ValueError("Budget inferiore al rischio GMV")
+        if budget &gt;= self.vols[-1]:
+            return self.w[-1].copy()
+        i = max(0, np.searchsorted(self.vols, budget, side="right")-1)
+        w, d = self.w[i], self.w[i+1]-self.w[i]
+        a, b = 0., 1.
+        for _ in range(45):
+            c = (a+b)/2
+            if risk(w+c*d, self.s) &lt;= budget:
+                a = c
+            else:
+                b = c
+        return w+a*d
+
+
+def risk(w, s):
+    return np.sqrt(np.einsum("...i,ij,...j-&gt;...", w, s, w))
+
+
+def moments(x):
+    return K*x.mean(axis=0), K*np.cov(x, rowvar=False, ddof=1)
+
+
+def affine_support(m, s, support):
+    """Primal weights and reduced costs affine in gamma on a fixed face."""
+    j = np.array(sorted(support))
+    n = len(j)
+    matrix = np.block([[s[np.ix_(j,j)], np.ones((n,1))], [np.ones((1,n)),np.zeros((1,1))]])
+    sol = np.linalg.solve(matrix, np.column_stack([np.r_[np.zeros(n),1.],np.r_[m[j],0.]]))
+    a,b = np.zeros((2,len(m)))
+    a[j], b[j] = sol[:-1,0], sol[:-1,1]
+    c, d = s@a+sol[-1,0], s@b-m+sol[-1,1]
+    return a,b,c,d
+
+
+def primal_dual_check(m,s,w,g,tol=4e-8):
+    z=s@w-g*m
+    nu=-w@z
+    slack=z+nu
+    if (abs(w.sum()-1)&gt;tol or w.min() &lt; -tol or slack.min() &lt; -tol
+            or np.max(abs(slack*w)) &gt; tol):
+        raise AssertionError("KKT non certificate sulla frontiera long-only")
+
+
+def long_only_path(m, s):
+    """Follow KKT breakpoints on the simplex; no grid-based event approximation."""
+    m, s = np.asarray(m,float), np.asarray(s,float)
+    if np.linalg.eigvalsh(s)[0] &lt;= 0 or np.ptp(m)&lt;1e-10:
+        raise ValueError("Il percorso richiede covarianza definita positiva e medie distinte")
+    n = len(m)
+    g, h, labels = bounds(n, [str(i) for i in range(n)])
+    qp = None
+    def support_qp(gamma):
+        nonlocal qp
+        if qp is None:
+            qp = QuadraticLab(m,s,g,h,labels)
+        return set(np.flatnonzero(qp.solve(gamma=gamma)["w"]&gt;8e-7))
+    # Start cheaply from the unrestricted support and repair by primal/dual violations.
+    support=set(range(n))
+    history=set()
+    for _ in range(4*n):
+        key=tuple(sorted(support))
+        if key in history:
+            support=support_qp(0.);break
+        history.add(key)
+        a,b,c,d=affine_support(m,s,support)
+        if a.min()&lt;-2e-10:
+            support.remove(int(a.argmin())); continue
+        if c.min()&lt;-2e-10:
+            support.add(int(c.argmin())); continue
+        break
+    else:
+        support=support_qp(0.)
+    winner=set(np.flatnonzero(abs(m-m.max())&lt;=1e-13))
+    knots=[]; gamma=0.; seen=set()
+    for _ in range(500):
+        a,b,c,d=affine_support(m,s,support)
+        w=a+gamma*b
+        primal_dual_check(m,s,w,gamma)
+        w[np.abs(w)&lt;5e-13]=0.
+        knots.append((gamma,w))
+        active=np.array([i in support for i in range(n)])
+        v=np.where(active,a,c)
+        slope=np.where(active,b,d)
+        falling=slope &lt; -1e-13
+        critical=np.full(n,np.inf)
+        critical[falling]=-v[falling]/slope[falling]
+        slack=critical-gamma
+        close=1e-10*max(1.,gamma)
+        critical[slack &lt; -close]=np.inf
+        nxt=critical.min()
+        if not np.isfinite(nxt):
+            if not support.issubset(winner):
+                raise AssertionError("Il percorso non termina al massimo rendimento")
+            break
+        if nxt&gt;gamma+close:
+            mid=(gamma+nxt)/2
+            primal_dual_check(m,s,a+mid*b,mid)
+            seen.clear()
+        hit=set(np.flatnonzero(abs(critical-nxt)&lt;=close))
+        proposal=support.symmetric_difference(hit)
+        signature=tuple(sorted(proposal))
+        if not proposal or signature in seen:
+            proposal=support_qp(max(nxt,gamma)+max(1e-6,abs(nxt)*1e-6))
+        seen.add(signature)
+        gamma=max(gamma,nxt);support=proposal
+    else:
+        raise AssertionError("Troppi eventi sulla linea critica")
+    gg=np.array([x[0] for x in knots])
+    w=np.stack([x[1] for x in knots])
+    # Coalescing simultaneous numerical events and zero-length plateaus.
+    rr=w@m
+    take=np.r_[True,np.diff(rr)&gt;1e-12]
+    path=Path(gg[take],w[take],m,s)
+    if abs(path.returns[-1]-m.max())&gt;1e-9 or np.any(np.diff(path.vols)&lt;-1e-9):
+        raise AssertionError("Frontiera incompleta o non monotona")
+    return path
+
+
+def rank_resample(x, ranks, runs=500, length=None, seed=5142, block=None):
+    """Average efficient weights at equally spaced relative expected returns."""
+    x=np.asarray(x,float)
+    T=len(x)
+    length=T if length is None else int(length)
+    rng=np.random.default_rng(seed)
+    mean=x.mean(axis=0)
+    L=np.linalg.cholesky(np.cov(x,rowvar=False,ddof=1))
+    w=[]; curves=[]; endpoints=[]
+    for _ in range(runs):
+        if block is None:
+            y=mean+rng.standard_normal((length,x.shape[1]))@L.T
+        else:
+            start=rng.integers(T,size=int(np.ceil(length/block)))
+            i=((start[:,None]+np.arange(block))%T).ravel()[:length]
+            y=x[i]
+        mb,sb=moments(y)
+        path=long_only_path(mb,sb)
+        z=path.at_rank(ranks)
+        w.append(z)
+        curves.append(np.stack([risk(z,sb),z@mb],axis=-1))
+        endpoints.append(np.argmax(z[-1]))
+    draws=np.stack(w); avg=draws.mean(axis=0)
+    if avg.min()&lt;-1e-10 or not np.allclose(avg.sum(axis=1),1.,atol=2e-10):
+        raise AssertionError("La media dei pesi non è ammissibile")
+    return avg, draws, np.stack(curves), np.asarray(endpoints)
+
+
+def turnover(a,b):
+    return .5*np.sum(abs(a-b),axis=-1)
+
+
+def n_effective(w):
+    return 1/np.sum(np.square(w),axis=-1)
+
+
+def event_rows(path,names):
+    rows=[]
+    for i in range(1,len(path.gamma)-1):
+        previous=(path.w[i-1]+path.w[i])/2 &gt; WEIGHT_EPS
+        following=(path.w[i]+path.w[i+1])/2 &gt; WEIGHT_EPS
+        add=", ".join(np.asarray(names)[following &amp; ~previous])
+        drop=", ".join(np.asarray(names)[previous &amp; ~following])
+        if add or drop:
+            rows.append((i,path.gamma[i],100*path.vols[i],100*path.returns[i],
+                         add or "—",drop or "—",int(following.sum())))
+    return pd.DataFrame(rows,columns=["Nodo","Tolleranza","Vol. (%)","Media (%)","Entrano","Escono","ETF dopo"])
+
+
+def paired_oos(r, folds=12, draws=72, risk_budget=.10,train_days=756,step=63,costo_turnover=20):
+    """Small rolling illustration: match both candidates on ex ante Raw volatility."""
+    dates=r.index
+    x=r.to_numpy()
+    chosen=build_folds(len(r),train_days,step,train_days+EXECUTION_LAG)[-folds:]
+    left={"Classica":[],"Ricampionata":[]}
+    diagnostics=[]
+    for i,f in enumerate(chosen):
+        assert f.train.stop &lt; f.test.start
+        train=x[f.train]; mu,s=moments(train); klass=long_only_path(mu,s)
+        risk_grid=np.linspace(0,1,71)
+        weights,*_=rank_resample(train,risk_grid,runs=draws,seed=51000+i)
+        # Match the risk target along the ray out of classical GMV only if needed.
+        gmv=klass.w[0]
+        if risk(gmv,s)&gt;risk_budget:
+            raise ValueError("Limite OOS inferiore al GMV della finestra")
+        # REF defines a discrete family. Pick the best mean among feasible rank samples
+        # and consecutive-rank interpolations that hit the given volatility sphere.
+        qs=[]
+        for a,b in zip(weights[:-1],weights[1:]):
+            d=b-a
+            A,B,C=d@s@d,2*a@s@d,a@s@a-risk_budget**2
+            qs.extend(y for y in (a,b) if risk(y,s)&lt;=risk_budget+1e-10)
+            if A&gt;1e-15 and B*B-4*A*C&gt;0:
+                for t in ((-B-np.sqrt(B*B-4*A*C))/(2*A),(-B+np.sqrt(B*B-4*A*C))/(2*A)):
+                    if 0&lt;t&lt;1:
+                        qs.append(a+t*d)
+        if not qs:
+            raise ValueError("Limite OOS infeasible per la famiglia REF")
+        w=qs[int(np.argmax(np.stack(qs)@mu))]
+        w0=klass.at_vol(risk_budget)
+        left["Classica"].append((np.maximum(w0,0)/np.maximum(w0,0).sum(),))
+        left["Ricampionata"].append((np.maximum(w,0)/np.maximum(w,0).sum(),))
+        diagnostics.append([dates[f.train.stop-1],dates[f.test.start],100*risk(w0,s),100*risk(w,s),
+                            100*turnover(w0,w)])
+    p={k:execute_targets(r,chosen,v,costo_turnover) for k,v in left.items()}
+    tab=pd.DataFrame([{"Modello":k,**oos_metrics(v)} for k,v in p.items()])
+    return p,tab,pd.DataFrame(diagnostics,columns=["Fine stima","Inizio test","Vol. classica (%)",
+                   "Vol. REF (%)","Rotazione fra i modelli (%)"])
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="ponte-verso-lequilibrio" class="level2" data-number="5.8">
 <h2 data-number="5.8" class="anchored" data-anchor-id="ponte-verso-lequilibrio"><span class="header-section-number">5.8</span> Ponte verso l’equilibrio</h2>
@@ -3782,6 +4571,118 @@ w_{h,k}=\arg\min_{\substack{w\ge0,\;\mathbf1^\top w=1\\ \hat\mu_h^\top w\ge m_{h
 <span id="cb21-54"><a href="#cb21-54" aria-hidden="true" tabindex="-1"></a>        out.append((w,<span class="dv">1</span><span class="op">-</span>w.<span class="bu">sum</span>(),rf<span class="op">+</span>w<span class="op">@</span>e,np.sqrt(w<span class="op">@</span>S<span class="op">@</span>w),wedge,error))</span>
 <span id="cb21-55"><a href="#cb21-55" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+
+<aside id="ricetta-python-05-tangenza" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-05-tangenza-titolo"><p id="ricetta-python-05-tangenza-titolo" class="mb-1"><strong>Ricetta Python · Tangenza con e senza cash</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Input: m (N,), S (N,N), media e covarianza annuali in decimali; rf annuo.
+# G (J,N) e h (J,) impongono G @ w &lt;= h, anche sull'intero capitale con cash.
+# Uso: w = max_ratio(m - rf, S, G, h); curve = cash_problem(m,S,G,h,gammas,rf).
+# Se usi cash long-only, includi -I @ w &lt;= 0 nei vincoli e cap assoluti.
+
+import numpy as np
+import cvxpy as cp
+from scipy.optimize import linprog
+
+RF = .04
+K = 252
+COLUMN = "SP500TR"
+NATIVE = dict(tol_gap_abs=1e-10,tol_gap_rel=1e-10,tol_feas=1e-10)
+
+def bounds(n, tickers, families=None, cap=None, family_cap=None):
+    """Costruisce G w &lt;= h, conservando i nomi per la diagnostica."""
+    G, h, names = -np.eye(n), [0.] * n, ['Min '+x for x in tickers]
+    if cap is not None:
+        G = np.vstack([G, np.eye(n)])
+        h.extend(np.broadcast_to(cap, n))
+        names.extend('Cap '+x for x in tickers)
+    if family_cap is not None:
+        for f in dict.fromkeys(families):
+            G = np.vstack([G, np.array([x==f for x in families], float)])
+            h.append(family_cap)
+            names.append('Famiglia: '+f)
+    return G, np.array(h), names
+
+
+def feasible_range(mu, G, h):
+    """Gli estremi sono problemi lineari, indipendenti dalla covarianza."""
+    lp = [linprog(s*mu, A_ub=G, b_ub=h, A_eq=np.ones((1,len(mu))),
+                  b_eq=[1.], bounds=(None, None), method='highs') for s in (1.,-1.)]
+    if not all(x.success for x in lp):
+        raise ValueError(f"Nessun intervallo finito certificato: {[x.status for x in lp]}")
+    return lp[0].fun, -lp[1].fun
+
+def solve_forward(problem, variable, **kwargs):
+    problem.solve(solver="CLARABEL",**(NATIVE|kwargs))
+    if problem.status in ("infeasible","infeasible_inaccurate"):
+        return None
+    if problem.status not in ("optimal","optimal_inaccurate") or variable.value is None:
+        raise RuntimeError(f"Esito numerico non valido: {problem.status}")
+    return np.asarray(variable.value).ravel()
+
+
+def closed_tangency(m,S,rf=RF):
+    e=m-rf
+    z=np.linalg.solve(S,e)
+    if z.sum()&lt;=1e-12 or e@z&lt;=1e-14:
+        return None
+    return z/z.sum()
+
+
+def max_ratio(e,S,G,h,c=None,v=0.,maximum=None):
+    """Use a normalized positive numerator; handles external benchmark separately."""
+    if maximum is None:
+        _,maximum=feasible_range(e,G,h)
+    if maximum&lt;=1e-12:
+        return None
+    n=len(e)
+    u=cp.Variable(n)
+    t=cp.Variable(nonneg=True)
+    if c is None:
+        L=np.linalg.cholesky(S).T
+        x=L@u
+    else:
+        L=np.linalg.cholesky(np.block([[S,c[:,None]],[c[None,:],np.array([[v]])]])).T
+        x=L@cp.hstack((u,-t))
+    p=cp.Problem(cp.Minimize(cp.sum_squares(x)),[e@u==1,cp.sum(u)==t,G@u&lt;=h*t])
+    y=solve_forward(p,u)
+    if y is None or t.value&lt;=1e-12:
+        return None
+    w=y/float(t.value)
+    if max(abs(w.sum()-1),max(G@w-h))&gt;1e-7 or e@w&lt;=0:
+        raise RuntimeError("Ricostruzione del rapporto non ammissibile.")
+    return w
+
+
+def cash_problem(m,S,G,h,gammas,rf=RF):
+    """Cap su capitale totale. Target rendimento assoluto è opzionale nei vincoli."""
+    x=cp.Variable(len(m))
+    e=m-rf
+    g=cp.Parameter(nonneg=True)
+    lim=G@x&lt;=h
+    funding=cp.sum(x)&lt;=1.
+    p=cp.Problem(cp.Minimize(.5*cp.quad_form(x,S)-g*e@x),[lim,funding])
+    out=[]
+    for value in gammas:
+        if value == 0. and np.min(h) &gt;= 0.:
+            # Zero is the unique minimum of the SPD form when cash-only is feasible.
+            out.append((np.zeros(len(m)),1.,rf,0.,np.zeros(len(m)),0.))
+            continue
+        g.value=value
+        w=solve_forward(p,x)
+        if w is None or max(max(G@w-h),w.sum()-1)&gt;1e-7:
+            raise RuntimeError("Esposizione cash non ammissibile.")
+        wedge=G.T@lim.dual_value+float(funding.dual_value)
+        error=np.linalg.norm(S@w-value*e+wedge,np.inf)
+        if error&gt;1e-7:
+            raise RuntimeError("Stazionarietà del problema cash non riuscita.")
+        out.append((w,1-w.sum(),rf+w@e,np.sqrt(w@S@w),wedge,error))
+    return out
+
+
+def target_bounds(m,G,h,rf=None,target=.10):
+    """Min return as a linear constraint in the risky sleeve or total capital."""
+    if rf is None:
+        return np.vstack([G,-m]),np.r_[h,-target]
+    return np.vstack([G,-(m-rf)]),np.r_[h,rf-target]
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch5-fase-vii" class="level2" data-number="5.10">
 <h2 data-number="5.10" class="anchored" data-anchor-id="sec-ch5-fase-vii"><span class="header-section-number">5.10</span> Fase VII · Equilibrio e regressione CAPM</h2>
@@ -5616,6 +6517,142 @@ w_{h,k}=\arg\min_{\substack{w\ge0,\;\mathbf1^\top w=1\\ \hat\mu_h^\top w\ge m_{h
 <span id="cb26-28"><a href="#cb26-28" aria-hidden="true" tabindex="-1"></a>    sigma<span class="op">=</span>np.sqrt((sv<span class="op">+</span>rv).<span class="bu">sum</span>())</span>
 <span id="cb26-29"><a href="#cb26-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sv,rv,sv<span class="op">/</span>sigma,rv<span class="op">/</span>sigma</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+
+<aside id="ricetta-python-05-capm" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-05-capm-titolo"><p id="ricetta-python-05-capm-titolo" class="mb-1"><strong>Ricetta Python · CAPM, beta dinamici e rischio fattoriale</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Input: j (DataFrame T×(N+1)): rendimenti semplici giornalieri decimali del mercato
+# nella colonna SP500TR e degli ETF nelle altre; date comuni, univoche e ordinate.
+# rf è annuo aritmetico; N varia liberamente. Nessun ticker entra automaticamente.
+# Uso: tabella, raw, fattore, residui, fit = estimate_capm(j, diagnostics=True)
+
+import numpy as np
+import pandas as pd
+from sklearn.covariance import LedoitWolf
+import statsmodels.api as sm
+from statsmodels.stats.multitest import multipletests
+from statsmodels.stats.diagnostic import acorr_ljungbox, het_arch
+
+RF = .04
+K = 252
+COLUMN = "SP500TR"
+NATIVE = dict(tol_gap_abs=1e-10,tol_gap_rel=1e-10,tol_feas=1e-10)
+
+def estimate_capm(j,lags=5,rf=RF,diagnostics=False):
+    """Same dates for every asset, constant risk-free and HAC standard errors."""
+    m=j[COLUMN]
+    assets=j.drop(columns=COLUMN)
+    if not np.isfinite(j).all().all() or len(j)&lt;30 or m.var()&lt;1e-16:
+        raise ValueError("Campione CAPM non valido.")
+    x=(m-rf/K).rename('Premio')
+    design=sm.add_constant(x,has_constant='add')
+    rows=[]; residuals={}; fits={}
+    for name in assets:
+        fit=sm.OLS(assets[name]-rf/K,design).fit(cov_type='HAC',cov_kwds={'maxlags':lags})
+        a,b=fit.params
+        ci=fit.conf_int()
+        vol=assets[name].std()*np.sqrt(K)
+        v_s=b*b*m.var()*K
+        v_e=fit.resid.var()*K
+        rows.append([name,len(j),K*assets[name].mean(),rf+b*(K*m.mean()-rf),b,*ci.loc['Premio'],
+                     K*a,*(K*ci.loc['const']),fit.pvalues['const'],fit.pvalues['Premio'],
+                     fit.rsquared,vol,np.sqrt(v_s),np.sqrt(v_e),
+                     acorr_ljungbox(fit.resid,lags=[10],return_df=True)['lb_pvalue'].iloc[0] if diagnostics else np.nan,
+                     het_arch(fit.resid,nlags=5,ddof=2,result_object=False)[1] if diagnostics else np.nan])
+        residuals[name]=fit.resid
+        fits[name]=fit
+    t=pd.DataFrame(rows,columns=['ETF','N','Storico','CAPM','Beta','Beta lo','Beta hi',
+              'Alpha','Alpha lo','Alpha hi','p alpha','p beta','R2','Vol. totale',
+              'Vol. sistematica','Vol. residua','p Ljung–Box','p ARCH']).set_index('ETF')
+    t['p Holm']=multipletests(t['p alpha'],method='holm')[1]
+    eps=pd.DataFrame(residuals,index=j.index)
+    mktvar=K*m.var()
+    b=t.Beta.to_numpy()
+    raw=K*assets.cov().to_numpy()
+    systematic=mktvar*np.outer(b,b)
+    residual=K*eps.cov().to_numpy()
+    np.testing.assert_allclose(raw,systematic+residual,atol=1e-12,rtol=0)
+    np.testing.assert_allclose(t.Storico-t.CAPM,t.Alpha,atol=1e-12,rtol=0)
+    np.testing.assert_allclose(t.Beta,assets.apply(lambda s:s.cov(m)/m.var()),atol=1e-12,rtol=0)
+    return t,raw,systematic,residual,fits
+
+
+def capm_core(j):
+    """Fast projection for causal estimation, same OLS point estimates."""
+    y=j.drop(columns=COLUMN).to_numpy()
+    x=j[COLUMN].to_numpy()
+    a=y-y.mean(0)
+    d=x-x.mean()
+    b=(d@a)/(d@d)
+    e=a-d[:,None]*b
+    u=K*y.mean(0)
+    v=K*(d@d)/(len(x)-1)
+    sys=v*np.outer(b,b)
+    res=K*np.atleast_2d(np.cov(e,rowvar=False,ddof=1))
+    mr=K*x.mean()
+    return u,RF+b*(mr-RF),b,sys,res,mr,v
+
+
+def joint_bootstrap(j,draws=350,block=20):
+    """Sample synchronized circular blocks; re-estimate beta and market premium."""
+    rng=np.random.default_rng(5157)
+    starts=rng.integers(len(j),size=(draws,int(np.ceil(len(j)/block))))
+    indices=((starts[...,None]+np.arange(block))%len(j)).reshape(draws,-1)[:,:len(j)]
+    y=j.drop(columns=COLUMN).to_numpy(); x=j[COLUMN].to_numpy()
+    beta=[];alpha=[];prem=[]
+    for i in indices:
+        v=x[i]; a=y[i]; d=v-v.mean()
+        b=(d@a)/(d@d)
+        p=b*(K*v.mean()-RF)
+        beta.append(b);alpha.append(K*a.mean(0)-RF-p);prem.append(p)
+    out={}
+    for name,arr in [('Beta',beta),('Alpha',alpha),('Premio CAPM',prem)]:
+        lo,hi=np.quantile(arr,[.025,.975],axis=0)
+        out[name+' lo']=lo;out[name+' hi']=hi
+    return pd.DataFrame(out,index=j.columns.drop(COLUMN))
+
+
+def dynamic_betas(j):
+    x=j[COLUMN]
+    out={}
+    for l in (63,126,252,756):
+        w=x.rolling(l)
+        y=j.drop(columns=COLUMN).rolling(l)
+        beta=y.cov(x).div(w.var(),axis=0)
+        out[l]=(beta,y.corr(x),y.std().div(w.std(),axis=0))
+    return out
+
+
+def directional_regimes(j, assets=None, regimi=None):
+    """regimi: dizionario nome → maschera booleana sulla lunghezza di j."""
+    result=[]
+    definitions=[("Mercato positivo",j[COLUMN]&gt;0),("Mercato negativo",j[COLUMN]&lt;0),
+         ("Crisi finanziaria (2008)",j.index.year==2008),
+         ("Pandemia (marzo 2020)",(j.index.year==2020)&amp;(j.index.month==3)),
+         ("Rialzo tassi (2022)",j.index.year==2022)]
+    for name,mask in (definitions if regimi is None else regimi.items()):
+        q=j.loc[mask]
+        if len(q)&lt;18:
+            continue
+        x=(q[COLUMN]-RF/K).rename('Premio')
+        X=sm.add_constant(x,has_constant='add')
+        for ticker in (j.columns.drop(COLUMN) if assets is None else assets):
+            f=sm.OLS(q[ticker]-RF/K,X).fit(cov_type='HAC',cov_kwds={'maxlags':5})
+            result.append((name,ticker,len(q),f.params.Premio,*f.conf_int().loc['Premio']))
+    return pd.DataFrame(result,columns=['Regime','ETF','N','Beta','IC inf.','IC sup.'])
+
+
+def covariance_engines(j):
+    m,u,b,sys,res,mr,v=capm_core(j)
+    di=np.diag(np.diag(res))
+    x=j.drop(columns=COLUMN).to_numpy()
+    return {"Raw":sys+res,"Fattore + residui completi":sys+res,
+            "Single Index":sys+di,"Residui shrinkage 50%":sys+.5*(res+di),
+            "Ledoit–Wolf":K*LedoitWolf().fit(x).covariance_}
+
+
+def decomposition(weights,systematic,residual):
+    sv=weights*(systematic@weights); rv=weights*(residual@weights)
+    sigma=np.sqrt((sv+rv).sum())
+    return sv,rv,sv/sigma,rv/sigma
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch5-fase-ix" class="level2" data-number="5.12">
 <h2 data-number="5.12" class="anchored" data-anchor-id="sec-ch5-fase-ix"><span class="header-section-number">5.12</span> Fase IX · Gestione relativa, reverse optimization e prime view</h2>
@@ -6225,6 +7262,198 @@ w_{h,k}=\arg\min_{\substack{w\ge0,\;\mathbf1^\top w=1\\ \hat\mu_h^\top w\ge m_{h
 <span id="cb29-103"><a href="#cb29-103" aria-hidden="true" tabindex="-1"></a>               <span class="st">'Blend 50%'</span>:<span class="fl">.5</span><span class="op">*</span>(cap<span class="op">+</span>m)},index<span class="op">=</span>labels),views,p,q,omega,phi</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
+
+<aside id="ricetta-python-05-relativa" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-05-relativa-titolo"><p id="ricetta-python-05-relativa-titolo" class="mb-1"><strong>Ricetta Python · Gestione relativa e medie implicite</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Input: j (DataFrame T×(N+1), rendimenti semplici giornalieri decimali).
+# La colonna SP500TR è la proxy esterna. name='EW' usa invece i pesi 1/N.
+# Input per l'inverso: pesi (N,), P (V,N), q (V,), Omega (V,V; varianze annue).
+# G @ w &lt;= h impone limiti; tassi e budget di tracking error sono annuali.
+# Uso: out, curva = active_frontier(j,G,h,name='EW')
+
+import numpy as np
+import cvxpy as cp
+from scipy.optimize import linprog
+
+RF = .04
+K = 252
+COLUMN = "SP500TR"
+NATIVE = dict(tol_gap_abs=1e-10,tol_gap_rel=1e-10,tol_feas=1e-10)
+
+def annual_moments(r):
+    return K*r.mean().to_numpy(),K*r.cov().to_numpy()
+
+def bounds(n, tickers, families=None, cap=None, family_cap=None):
+    """Costruisce G w &lt;= h, conservando i nomi per la diagnostica."""
+    G, h, names = -np.eye(n), [0.] * n, ['Min '+x for x in tickers]
+    if cap is not None:
+        G = np.vstack([G, np.eye(n)])
+        h.extend(np.broadcast_to(cap, n))
+        names.extend('Cap '+x for x in tickers)
+    if family_cap is not None:
+        for f in dict.fromkeys(families):
+            G = np.vstack([G, np.array([x==f for x in families], float)])
+            h.append(family_cap)
+            names.append('Famiglia: '+f)
+    return G, np.array(h), names
+
+
+def feasible_range(mu, G, h):
+    """Gli estremi sono problemi lineari, indipendenti dalla covarianza."""
+    lp = [linprog(s*mu, A_ub=G, b_ub=h, A_eq=np.ones((1,len(mu))),
+                  b_eq=[1.], bounds=(None, None), method='highs') for s in (1.,-1.)]
+    if not all(x.success for x in lp):
+        raise ValueError(f"Nessun intervallo finito certificato: {[x.status for x in lp]}")
+    return lp[0].fun, -lp[1].fun
+
+def solve_forward(problem, variable, **kwargs):
+    problem.solve(solver="CLARABEL",**(NATIVE|kwargs))
+    if problem.status in ("infeasible","infeasible_inaccurate"):
+        return None
+    if problem.status not in ("optimal","optimal_inaccurate") or variable.value is None:
+        raise RuntimeError(f"Esito numerico non valido: {problem.status}")
+    return np.asarray(variable.value).ravel()
+
+
+def max_ratio(e,S,G,h,c=None,v=0.,maximum=None):
+    """Use a normalized positive numerator; handles external benchmark separately."""
+    if maximum is None:
+        _,maximum=feasible_range(e,G,h)
+    if maximum&lt;=1e-12:
+        return None
+    n=len(e)
+    u=cp.Variable(n)
+    t=cp.Variable(nonneg=True)
+    if c is None:
+        L=np.linalg.cholesky(S).T
+        x=L@u
+    else:
+        L=np.linalg.cholesky(np.block([[S,c[:,None]],[c[None,:],np.array([[v]])]])).T
+        x=L@cp.hstack((u,-t))
+    p=cp.Problem(cp.Minimize(cp.sum_squares(x)),[e@u==1,cp.sum(u)==t,G@u&lt;=h*t])
+    y=solve_forward(p,u)
+    if y is None or t.value&lt;=1e-12:
+        return None
+    w=y/float(t.value)
+    if max(abs(w.sum()-1),max(G@w-h))&gt;1e-7 or e@w&lt;=0:
+        raise RuntimeError("Ricostruzione del rapporto non ammissibile.")
+    return w
+
+
+def capm_core(j):
+    """Fast projection for causal estimation, same OLS point estimates."""
+    y=j.drop(columns=COLUMN).to_numpy()
+    x=j[COLUMN].to_numpy()
+    a=y-y.mean(0)
+    d=x-x.mean()
+    b=(d@a)/(d@d)
+    e=a-d[:,None]*b
+    u=K*y.mean(0)
+    v=K*(d@d)/(len(x)-1)
+    sys=v*np.outer(b,b)
+    res=K*np.atleast_2d(np.cov(e,rowvar=False,ddof=1))
+    mr=K*x.mean()
+    return u,RF+b*(mr-RF),b,sys,res,mr,v
+
+
+def active_frontier(j,G,h,name,limits=(.005,.01,.02,.04),points=45):
+    """Close the active QP cone against either EW or the actual external series."""
+    tickers=j.columns.drop(COLUMN)
+    n=len(tickers)
+    r=j[tickers]; m,S=annual_moments(r)
+    if name=='EW':
+        b=np.ones(n)/n
+        bm=float(m@b); c=S@b; v=b@S@b
+        test=lambda w:r@w-r@b
+    else:
+        market=j[COLUMN]
+        bm=K*market.mean(); v=K*market.var(); c=K*r.apply(market.cov).to_numpy()
+        test=lambda w:r@w-market
+    x=cp.Variable(n)
+    sigma=np.linalg.cholesky(S).T
+    if name=='EW':
+        z=sigma@(x-b)
+    else:
+        L=np.linalg.cholesky(np.block([[S,c[:,None]],[c[None,:],np.array([[v]])]])).T
+        z=L@cp.hstack([x,-1.])
+    cc=[cp.sum(x)==1,G@x&lt;=h]
+    min_te=solve_forward(cp.Problem(cp.Minimize(cp.sum_squares(z)),cc),x)
+    get=lambda w:np.sqrt(max(0.,w@S@w-2*w@c+v))
+    get_te=lambda w:float(test(w).std()*np.sqrt(K))
+    def record(w):
+        if w is None:
+            return dict(mu=np.nan,te=np.nan,ir=np.nan,w=None)
+        if max(abs(w.sum()-1),max(G@w-h))&gt;1e-7:
+            raise ValueError("Benchmark attivo: pesi non fattibili.")
+        te=get_te(w)
+        np.testing.assert_allclose(get(w),te,atol=1e-8,rtol=0)
+        a=m@w-bm
+        return dict(mu=a,te=te,ir=a/te if te&gt;1e-7 else np.nan,w=w)
+    out={'Min TE':record(min_te)}
+    if name=='EW':  # exact lift of the same EW portfolio, where feasible
+        if max(G@b-h)&lt;1e-12:
+            out['Min TE']=record(b)
+    else:
+        _,_,beta,_,res,_,mv=capm_core(j)
+        np.testing.assert_allclose(get_te(min_te)**2,(min_te@beta-1)**2*mv+min_te@res@min_te,atol=1e-12)
+    if name=='EW':
+        # The zero-TE feasible origin can make positive-IR scaling non-identifying.
+        ei=m-bm
+        L=np.linalg.cholesky(S).T
+        v_=cp.Variable(n)
+        t=cp.Variable(nonneg=True)
+        if feasible_range(ei,G,h)[1]&gt;1e-11:
+            y=solve_forward(cp.Problem(cp.Minimize(cp.sum_squares(L@(v_-b*t))),
+                       [ei@v_==1,cp.sum(v_)==t,G@v_&lt;=h*t]),v_)
+            w=y/float(t.value) if y is not None and t.value&gt;1e-12 else None
+            if w is not None:  # EW fixes the origin; maximize scale on the optimal ray.
+                d=w-b
+                rise=G@d
+                take=rise&gt;1e-11
+                if take.any():
+                    scale=np.min((h-G@b)[take]/rise[take])
+                    w=b+max(0.,scale)*d
+        else:
+            w=None
+    else:
+        w=max_ratio(m-bm,S,G,h,c,v)
+    out['Max IR']=record(w)
+    _,max_ret=feasible_range(m,G,h)
+    # Lexicographic selection minimizes TE among maximizers of expected return.
+    out['Max excess']=record(solve_forward(cp.Problem(cp.Minimize(cp.sum_squares(z)),
+                              cc+[m@x&gt;=max_ret-1e-10]),x))
+    cap=cp.Parameter(nonneg=True)
+    soc=cp.Problem(cp.Maximize(m@x),cc+[cp.norm(z)&lt;=cap])
+    def at(l):
+        if l&lt;out['Min TE']['te']-1e-8:
+            return record(None)
+        if l&gt;=out['Max excess']['te']:
+            return out['Max excess']
+        cap.value=l
+        w=solve_forward(soc,x)
+        q=record(w)
+        if w is not None and q['te']&gt;l+1e-7:
+            raise RuntimeError("Superamento del budget di rischio attivo.")
+        return q
+    for l in limits:
+        out[f'TE ≤ {100*l:g}%']=at(l)
+    path=[out['Min TE']]+[at(l) for l in np.linspace(out['Min TE']['te'],out['Max excess']['te'],points+1)[1:]]
+    return out,path
+
+def reverse_views(j,pesi,P,q,Omega,rf=RF):
+    """Medie implicite dal benchmark e sorpresa delle view, senza posterior."""
+    m,_,beta,sys,res,mr,v=capm_core(j)
+    w,P,q,O=map(lambda x:np.asarray(x,float),(pesi,P,q,Omega))
+    S=sys+res
+    phi=(mr-rf)/v
+    if phi&lt;=0 or w.shape!=(len(m),) or abs(w.sum()-1)&gt;1e-8:
+        raise ValueError("Serve un premio di mercato positivo e un benchmark a budget uno.")
+    if (P.shape!=(len(q),len(m)) or O.shape!=(len(q),len(q)) or
+        not np.allclose(O,O.T) or np.linalg.eigvalsh(O).min() &lt; -1e-12):
+        raise ValueError("Dimensioni o covarianza delle view non valide.")
+    cap=rf+beta*(mr-rf); impl=rf+phi*(S@w)
+    np.testing.assert_allclose(np.linalg.solve(S,impl-rf)/phi,w,atol=1e-9)
+    return {"storico":m,"capm":cap,"implicito":impl,"blend":.5*(cap+m),
+            "premio_rischio":phi,"view":q,"prior_view":P@cap,"sorpresa":q-P@cap,"omega":O}
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch5-fase-x" class="level2" data-number="5.13">
 <h2 data-number="5.13" class="anchored" data-anchor-id="sec-ch5-fase-x"><span class="header-section-number">5.13</span> Fase X · Il CAPM come input di Markowitz: verifica cronologica</h2>
@@ -7522,6 +8751,297 @@ w_{h,k}=\arg\min_{\substack{w\ge0,\;\mathbf1^\top w=1\\ \hat\mu_h^\top w\ge m_{h
 
 
 </section>
+
+<aside id="ricetta-python-05-walkforward" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-05-walkforward-titolo"><p id="ricetta-python-05-walkforward-titolo" class="mb-1"><strong>Ricetta Python · Confronto cronologico dei motori CAPM</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Input: j (DataFrame T×(N+1), rendimenti semplici decimali, date di mercato),
+# proxy nella colonna SP500TR; famiglie (N,), come le colonne degli ETF.
+# Configura windows, steps, costi in bp PER LATO, cap ETF e cap famiglia.
+# Uso: tab, percorsi, calendario, previsioni, errori = walkforward_capm(j, famiglie)
+
+import numpy as np
+import pandas as pd
+import cvxpy as cp
+from scipy.optimize import linprog
+from dataclasses import dataclass
+
+RF = .04
+K = 252
+COLUMN = "SP500TR"
+NATIVE = dict(tol_gap_abs=1e-10,tol_gap_rel=1e-10,tol_feas=1e-10)
+
+def bounds(n, tickers, families=None, cap=None, family_cap=None):
+    """Costruisce G w &lt;= h, conservando i nomi per la diagnostica."""
+    G, h, names = -np.eye(n), [0.] * n, ['Min '+x for x in tickers]
+    if cap is not None:
+        G = np.vstack([G, np.eye(n)])
+        h.extend(np.broadcast_to(cap, n))
+        names.extend('Cap '+x for x in tickers)
+    if family_cap is not None:
+        for f in dict.fromkeys(families):
+            G = np.vstack([G, np.array([x==f for x in families], float)])
+            h.append(family_cap)
+            names.append('Famiglia: '+f)
+    return G, np.array(h), names
+
+
+def feasible_range(mu, G, h):
+    """Gli estremi sono problemi lineari, indipendenti dalla covarianza."""
+    lp = [linprog(s*mu, A_ub=G, b_ub=h, A_eq=np.ones((1,len(mu))),
+                  b_eq=[1.], bounds=(None, None), method='highs') for s in (1.,-1.)]
+    if not all(x.success for x in lp):
+        raise ValueError(f"Nessun intervallo finito certificato: {[x.status for x in lp]}")
+    return lp[0].fun, -lp[1].fun
+
+
+class QuadraticLab:
+    """QP parametrizzato; i certificati sono ricalcolati dopo il solver."""
+
+    def __init__(self, mu, S, G=None, h=None, names=None, target=False):
+        self.mu, self.S = np.asarray(mu), np.asarray(S)
+        n = len(mu)
+        if (S.shape != (n,n) or not np.isfinite(S).all() or not np.isfinite(mu).all()
+                or not np.allclose(S,S.T,atol=1e-12,rtol=0) or np.linalg.eigvalsh(S)[0] &lt;= 0):
+            raise ValueError("Il laboratorio richiede input finiti e covarianza SPD simmetrica.")
+        self.G = np.array(G).reshape(-1,n) if G is not None else np.empty((0,n))
+        self.h = np.asarray(h) if h is not None else np.empty(0)
+        self.names = list(names or [])
+        if target:
+            self.G = np.vstack((self.G,-self.mu))
+            self.h = np.append(self.h,0.)
+            self.names += ['Target di rendimento']
+        self.uses_target = target
+        self.w = cp.Variable(n)
+        self.gamma = cp.Parameter(nonneg=True, value=0.)
+        self.budget = cp.sum(self.w)==1.
+        self.rhs = cp.Parameter(len(self.h)) if len(self.h) else None
+        self.inequality = self.G@self.w &lt;= self.rhs if self.rhs is not None else None
+        self.problem = cp.Problem(cp.Minimize(.5*cp.quad_form(self.w, S)-self.gamma*(self.mu@self.w)),
+             [self.budget]+([self.inequality] if self.inequality is not None else []))
+
+    def solve(self, gamma=0., target=None, solver='CLARABEL'):
+        if (target is not None) != self.uses_target:
+            raise ValueError("Passare un target solo ai problemi costruiti con target.")
+        h = self.h.copy()
+        if target is not None:
+            h[-1] = -target
+        if self.rhs is not None:
+            self.rhs.value = h
+        self.gamma.value = gamma
+        args = (dict(tol_gap_abs=1e-11,tol_gap_rel=1e-11,tol_feas=1e-11) if solver=='CLARABEL'
+                 else dict(eps_abs=5e-10,eps_rel=5e-10,polishing=True,max_iter=150000))
+        self.problem.solve(solver=solver, warm_start=True, **args)
+        if self.problem.status in ('infeasible','infeasible_inaccurate'):
+            return None
+        if self.problem.status not in ('optimal','optimal_inaccurate'):
+            raise RuntimeError(f"QP non certificato: {self.problem.status}")
+        w = np.asarray(self.w.value).ravel()
+        lam = np.asarray(self.inequality.dual_value).ravel() if self.inequality is not None else np.empty(0)
+        nu = float(self.budget.dual_value)
+        q = -gamma*self.mu
+        z = q+nu+self.G.T@lam
+        slack = h-self.G@w
+        primal = .5*w@self.S@w+q@w
+        # Clipping only for the lower bound certificate; raw dual signs still tested.
+        bound_lam = np.maximum(0.,lam)
+        bound_z = q+nu+self.G.T@bound_lam
+        dual = -.5*bound_z@np.linalg.solve(self.S,bound_z)-nu-h@bound_lam
+        residuals = [abs(w.sum()-1.),max(0.,max(-slack,default=0.)),max(0.,max(-lam,default=0.)),
+                     np.linalg.norm(self.S@w+z,np.inf),max(abs(slack*lam),default=0.)]
+        if max(residuals)&gt;1e-7 or abs(primal-dual)&gt;1e-7:
+            raise RuntimeError(f"KKT non certificato: {residuals}, gap={primal-dual}")
+        return dict(w=w, ret=float(self.mu@w), vol=float(np.sqrt(w@self.S@w)),
+                    primal=primal, dual=dual, gap=primal-dual, residuals=residuals,
+                    multipliers=lam, slack=slack, nu=nu,
+                    iterations=self.problem.solver_stats.num_iters,
+                    active=np.flatnonzero(slack&lt;=2e-7))
+
+YEAR = 252
+RF = .04
+EXECUTION_LAG = 1
+@dataclass(frozen=True)
+class Fold:
+    train: slice
+    test: slice
+
+
+def build_folds(n, train_days, step, common_warmup):
+    """Same OOS dates across configurations; keep and disclose the final short block."""
+    if not (2 &lt;= train_days &lt;= common_warmup-EXECUTION_LAG &lt; n and common_warmup&lt;n and step &gt;= 1):
+        raise ValueError("TRAIN, OOS o warm-up comune non valido.")
+    return tuple(Fold(slice(i-EXECUTION_LAG-train_days, i-EXECUTION_LAG), slice(i, min(i+step, n)))
+                 for i in range(common_warmup, n, step))
+
+
+def execute_targets(returns, folds, targets, bps):
+    """Drift and trade at the close preceding first TEST return.
+
+    Target funding at the first origin is exempt. A failed fold leaves missing
+    values throughout the remainder of OOS (no fallback, no retrospective fill).
+    """
+    if not np.isfinite(bps) or not 0 &lt;= bps &lt; 10000:
+        raise ValueError("Tariffa di turnover fuori dominio.")
+    arr = returns.to_numpy(float)
+    cols = ("Net", "Gross", "Turnover", "Target rotation", "Fee bp")
+    path = pd.DataFrame(np.nan, index=returns.index[folds[0].test.start:], columns=cols)
+    result = np.full((len(path), len(cols)), np.nan)
+    w, prev = None,None
+    for fold,target in zip(folds,targets,strict=True):
+        if target is None:
+            break
+        w_star = target[0]
+        if w_star.shape!=(arr.shape[1],) or not np.isfinite(w_star).all() or min(w_star)&lt;0 or not np.isclose(w_star.sum(),1.,atol=1e-9,rtol=0):
+            raise ValueError("Target di replay non ammissibile.")
+        turn = .5*np.abs(w_star-w).sum() if w is not None else 0.
+        rotation = .5*np.abs(w_star-prev).sum() if prev is not None else 0.
+        fee = bps*turn
+        prev = w_star
+        w = w_star.copy()
+        for t in range(fold.test.start,fold.test.stop):
+            gross = float(w@arr[t])
+            if not np.isfinite(gross) or gross&lt;=-1:
+                raise ValueError("Ricchezza lorda non positiva.")
+            opening = t==fold.test.start
+            net = (1-fee/1e4)*(1+gross)-1 if opening else gross
+            result[t-folds[0].test.start] = net,gross,turn if opening else 0.,rotation if opening else 0.,fee if opening else 0.
+            w = w*(1+arr[t])/(1+gross)
+    path.loc[:,:] = result
+    return path
+
+
+def expected_shortfall(x, alpha=.95):
+    """Empirical upper loss tail with exact fractional boundary mass."""
+    losses = np.sort(-np.asarray(x,float))[::-1]
+    mass = len(losses)*(1-alpha)
+    return float(losses@np.clip(mass-np.arange(len(losses)),0,1)/mass)
+
+
+def oos_metrics(path, rf=RF):
+    labels = ("Rendimento ann. (%)", "CAGR (%)", "Vol. ann. (%)", "Sharpe ann.", "Sharpe ann. a RF 0%",
+              "Sortino ann.",
+              "ES95 giorn. (%)", "MaxDD (%)", "Turnover OOS (%)", "Turnover ann. (%)",
+              "Rotazione target ann. (%)", "Costo OOS (bp)")
+    if not np.isfinite(path.Net.to_numpy()).all():
+        return dict.fromkeys(labels, np.nan)
+    r = path.Net.to_numpy()
+    ex = r-rf/YEAR
+    vol = r.std(ddof=1)
+    downside = np.sqrt(np.mean(np.minimum(ex,0)**2))
+    wealth = np.r_[1., np.cumprod(1+r)]
+    drawdown = np.min(wealth/np.maximum.accumulate(wealth)-1.)
+    turn = path.Turnover.sum()
+    return dict(zip(labels, (
+        100*YEAR*r.mean(), 100*(wealth[-1]**(YEAR/len(r))-1), 100*np.sqrt(YEAR)*vol,
+        np.sqrt(YEAR)*ex.mean()/vol if vol&gt;0 else np.nan,
+        np.sqrt(YEAR)*r.mean()/vol if vol&gt;0 else np.nan,
+        np.sqrt(YEAR)*ex.mean()/downside if downside&gt;0 else np.nan,
+        100*expected_shortfall(r), 100*drawdown, 100*turn, 100*turn*YEAR/len(r),
+        100*path["Target rotation"].sum()*YEAR/len(r), path["Fee bp"].sum(),
+    )))
+
+ENGINE_NAMES=("Storico · Raw","CAPM · Raw","Storico · Single Index","CAPM · Single Index",
+                 "CAPM · Residui shrinkage","Blend 50% · Raw")
+
+def capm_core(j):
+    """Fast projection for causal estimation, same OLS point estimates."""
+    y=j.drop(columns=COLUMN).to_numpy()
+    x=j[COLUMN].to_numpy()
+    a=y-y.mean(0)
+    d=x-x.mean()
+    b=(d@a)/(d@d)
+    e=a-d[:,None]*b
+    u=K*y.mean(0)
+    v=K*(d@d)/(len(x)-1)
+    sys=v*np.outer(b,b)
+    res=K*np.atleast_2d(np.cov(e,rowvar=False,ddof=1))
+    mr=K*x.mean()
+    return u,RF+b*(mr-RF),b,sys,res,mr,v
+
+
+def engine_specs(j):
+    m,cap,b,sys,res,mr,v=capm_core(j)
+    S=sys+res
+    D=np.diag(np.diag(res))
+    return list(zip(ENGINE_NAMES,[(m,S),(cap,S),(m,sys+D),(cap,sys+D),
+                               (cap,sys+.5*(res+D)),(.5*(m+cap),S)]))
+
+
+def fit_policy(m,S,G,h,n,gamma=.25):
+    q=QuadraticLab(m,S,G,h,n).solve(gamma=gamma)
+    w=np.maximum(q['w'],0.)
+    w/=w.sum()
+    if max(G@w-h)&gt;1e-8:
+        raise RuntimeError("Correzione numerica incompatibile con i limiti.")
+    return w
+
+
+def walkforward_capm(j,famiglie,windows=(756,252),steps=(21,63),costi=(0,10,25),cap_etf=.10,cap_famiglia=.50):
+    """Common OOS timeline, known target only after preceding execution close."""
+    if (not isinstance(j.index,pd.DatetimeIndex) or not j.index.is_unique or
+        not j.index.is_monotonic_increasing or not j.columns.is_unique or
+        not np.isfinite(j.to_numpy()).all() or (j.to_numpy()&lt;=-1).any()):
+        raise ValueError("Il pannello dev'essere completo, finito, datato e cronologico.")
+    if not windows or not steps or not costi or len(j)-max(windows)&lt;3:
+        raise ValueError("Servono almeno due rendimenti di test dopo il warm-up.")
+    if len(famiglie)!=j.shape[1]-1:
+        raise ValueError("Una famiglia per ETF, senza la proxy di mercato.")
+    dates=j.index; assets=j.drop(columns=COLUMN)
+    keys=list(ENGINE_NAMES)+['EW','GMV Raw']
+    G,h,n=bounds(assets.shape[1],list(assets.columns),list(famiglie),cap_etf,cap_famiglia)
+    feasible_range(np.ones(assets.shape[1]),G,h)
+    allpaths={}; calendars={}; rows=[]; forecasts=[]; failures=[]
+    for L in windows:
+        for H in steps:
+            folds=build_folds(len(j),L,H,max(windows)+EXECUTION_LAG)
+            targets={k:[] for k in keys}
+            for fold in folds:
+                train=j.iloc[fold.train]
+                assert fold.train.stop&lt;fold.test.start
+                live=assets.iloc[fold.test]
+                specs=engine_specs(train)
+                m,S=specs[0][1]
+                for key,(mu,cov) in specs+[('EW',(m,S)),('GMV Raw',(m,S))]:
+                    try:
+                        if key=='EW':
+                            w=np.full(len(m),1/len(m))
+                        else:
+                            w=fit_policy(mu,cov,G,h,n,gamma=0. if key=='GMV Raw' else .25)
+                        targets[key].append((w,))
+                        future=(live@w).to_numpy()
+                        forecasts.append((L,H,key,dates[fold.test.start],len(live),K*future.mean()-mu@w,
+                                          K*future.std(ddof=1)**2-w@cov@w if len(live)&gt;1 else np.nan))
+                    except (RuntimeError,ValueError,np.linalg.LinAlgError,cp.error.SolverError) as e:
+                        failures.append((L,H,key,dates[fold.test.start],type(e).__name__))
+                        targets[key].append(None)
+            calendars[L,H]=(dates[folds[0].train.start],dates[folds[0].train.stop-1],
+                            dates[folds[0].test.start],dates[-1],len(folds))
+            for cost_per_side in costi:
+                for key in keys:
+                    # Existing replay expects cost per unit of ONE-WAY turnover.
+                    p=execute_targets(assets,folds,targets[key],2*cost_per_side)
+                    allpaths[L,H,cost_per_side,key]=p
+                    data=oos_metrics(p)
+                    market=j.loc[p.index,COLUMN]; active=p.Net-market
+                    te=active.std()*np.sqrt(K)
+                    ratio=K*active.mean()/te if te&gt;1e-9 else np.nan
+                    beta=p.Net.cov(market)/market.var()
+                    alpha=K*p.Net.mean()-RF-beta*(K*market.mean()-RF)
+                    rows.append(dict(Finestra=L,Passo=H,Costo=cost_per_side,Modello=key,
+                                     TE=100*te,IR=ratio,Beta=beta,Alpha=100*alpha,**data))
+    return (pd.DataFrame(rows),allpaths,calendars,
+            pd.DataFrame(forecasts,columns=['Finestra','Passo','Modello','Inizio test','N',
+                                           'Errore media','Errore varianza']),
+            pd.DataFrame(failures,columns=['Finestra','Passo','Modello','Inizio test','Tipo']))
+
+
+def paired_gain(a,b,rf=RF,block=63,draws=500):
+    """Pair aligned observations and preserve serial dependence approximately."""
+    x=pd.concat([a,b],axis=1).dropna().to_numpy()
+    rng=np.random.default_rng(50510)
+    starts=rng.integers(len(x),size=(draws,int(np.ceil(len(x)/block))))
+    i=((starts[...,None]+np.arange(block))%len(x)).reshape(draws,-1)[:,:len(x)]
+    rs=x[i]; rr=np.sqrt(K)*(rs.mean(axis=1)-rf/K)/rs.std(axis=1,ddof=1)
+    observed=np.sqrt(K)*(x.mean(0)-rf/K)/x.std(0,ddof=1)
+    return observed[0]-observed[1],np.quantile(rr[:,0]-rr[:,1],[.025,.975])
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 
 </main> <!-- /main -->

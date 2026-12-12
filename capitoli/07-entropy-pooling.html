@@ -295,6 +295,8 @@ window.Quarto = {
 
 
 </header>
+<aside id="ricette-python" class="book-python-index callout callout-style-simple callout-note"><div class="callout-body-container callout-body"><p><strong>Riproduci le analisi in Python.</strong> Apri «Mostra il codice Python», copia il blocco nel tuo ambiente e passa i tuoi dati alle funzioni. I commenti indicano forma, unità e ordine degli input. Non servono i moduli interni che generano i grafici del libro. Il sito rimane in sola lettura; con input diversi cambiano i risultati.</p><details><summary>Indice delle ricette Python</summary><ul><li><a href="#ricetta-python-07-bl-bridge">Dalla likelihood al confronto BL–Entropy Pooling</a></li><li><a href="#ricetta-python-07-affine-gaussian">Proiezioni affini, gaussiana e correlazione vincolata</a></li><li><a href="#ricetta-python-07-extreme">Expected Shortfall: soglia fissa, Extreme Views e piani di taglio</a></li><li><a href="#ricetta-python-07-copula-marginal">Copula–Marginal: calibrazione, ablation e audit separato</a></li><li><a href="#ricetta-python-07-frontiers">Frontiere, portafogli e attribuzione su leggi confrontabili</a></li><li><a href="#ricetta-python-07-validation">Sensitività, bootstrap, repliche e replay cronologico</a></li></ul><p>Pacchetti pubblici usati nel capitolo (ciascun blocco importa solo quelli necessari): cvxpy, numpy, pandas, scipy.</p><p>Edizione 20261212-23.</p></details></div></aside>
+
 
 
 <p><strong>Percorso:</strong> <a href="#sec-ep-blep">I. Black–Litterman vs Entropy Pooling</a> · <a href="#sec-ep-models">II. Le quattro formulazioni</a> · <a href="#sec-ep-five">III. Cinque view, un solo laboratorio</a> · <a href="#sec-ep-decision">IV. Decisione, controlli e limiti</a>. <strong>Estensione:</strong> <a href="#sec-ep-phase-vi">M4</a> · <a href="#sec-ep-phase-vii">Frontiere</a> · <a href="#sec-ep-phase-viii">Pesi e rischio</a> · <a href="#sec-ep-phase-ix">Validazione</a>.</p>
@@ -907,6 +909,179 @@ window.academyCh7Plot = function(id,data,layout,config) {
 </div>
 <p>La distanza tra i pesi è <span class="math inline">\(\frac12\sum_i|w_i^{EP}-w_i^{BL}|\)</span>. Il menu confronta tre mandati lungo sette valori di <span class="math inline">\(\delta\)</span>: il 25% riprende la sezione precedente, il mandato più stretto usa 10% per ETF e 50% per famiglia. A <span class="math inline">\(\delta=3\)</span> con il cap del 25%, le quattro soluzioni posteriori coincidono entro tolleranza: la tabella verifica tutto il vettore e identifica il quarto ETF al tetto. Non segue che i posterior coincidano: a <span class="math inline">\(\delta=3\)</span> EEM, <strong>EFA</strong>, GLD e TLT sono tutti al 25%; a <span class="math inline">\(\delta=10\)</span> con lo stesso tetto, per passare da BL al portafoglio EP con media dura occorre riallocare <strong>il 30,70% del capitale</strong>. L’uguaglianza del primo risultato era quindi una proprietà della decisione vincolata, non dei due modelli. Un tetto di volatilità comune è un limite, non un vincolo di uguaglianza: se il massimo rendimento è ottenibile al di sotto del tetto, esponiamo la volatilità effettiva.</p>
 </section>
+
+<aside id="ricetta-python-07-bl-bridge" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-07-bl-bridge-titolo"><p id="ricetta-python-07-bl-bridge-titolo" class="mb-1"><strong>Ricetta Python · Dalla likelihood al confronto BL–Entropy Pooling</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: pi e w sono vettori (N,) di premi annui decimali e di pesi.
+# A (N,N) = covarianza della media latente, S (N,N) = rischio dei rendimenti.
+# P (M,N), Q (M,) e Omega (M,M) = viste sui premi e varianza dell'errore.
+# supporti = dizionario di matrici (J,N) opzionali, allineate nello stesso ordine.
+# Compila i vettori e chiama ponte_bl(pi, A, S, P, Q, Omega, w), con w fisso.
+
+import numpy as np
+from scipy import stats, optimize, special
+ALPHA = .99
+K = 252
+RF = .04
+SEED = 120727
+from itertools import combinations
+from scipy.linalg import cho_factor, cho_solve, solve_triangular
+
+def gaussian_update(pi,a,p,q,omega):
+    """Gaussian conditioning with exact and redundant observations supported."""
+    pi,a,p,q,omega=map(lambda z:np.asarray(z,float),(pi,a,p,q,omega))
+    n,k=len(pi),len(q)
+    if a.shape!=(n,n) or p.shape!=(k,n) or omega.shape!=(k,k):
+        raise ValueError("Dimensioni incompatibili.")
+    for m in (a,omega):
+        if not np.allclose(m,m.T,atol=1e-12,rtol=0) or (len(m) and np.linalg.eigvalsh(m)[0]&lt;-1e-12):
+            raise ValueError("Covarianza non simmetrica o non positiva semidefinita.")
+    if not all(np.isfinite(z).all() for z in (pi,a,p,q,omega)):
+        raise ValueError("Input non finiti.")
+    if k==0:
+        return pi.copy(), a.copy(), np.empty((n,0))
+    cross=a@p.T
+    innovation=q-p@pi
+    b=p@cross+omega
+    b=(b+b.T)/2
+    eigen,v=np.linalg.eigh(b)
+    keep=eigen&gt;max(eigen[-1]*1e-12,1e-15)
+    if np.all(keep):
+        gain=cho_solve(cho_factor(b,lower=True),cross.T).T
+    else:
+        if np.max(abs(v[:,~keep].T@innovation),initial=0)&gt;1e-9:
+            raise ValueError("View esatte incompatibili nelle direzioni senza varianza.")
+        gain=((cross@v[:,keep])/eigen[keep])@v[:,keep].T
+    w0=np.eye(n)-gain@p
+    post=w0@a@w0.T+gain@omega@gain.T
+    return pi+gain@innovation,(post+post.T)/2,gain
+
+def lse(logw):
+    return logw-special.logsumexp(logw)
+
+def weights(f, target, p=None, omega=None):
+    """I-projection with affine moments, optionally penalized rather than forced."""
+    f=np.asarray(f,float)
+    if f.ndim==1: f=f[:,None]
+    target=np.atleast_1d(target).astype(float)
+    p=np.asarray(p,float) if p is not None else np.full(len(f),1/len(f))
+    if (len(p)!=len(f) or np.any(p&lt;=0) or not np.isclose(p.sum(),1)
+        or f.shape[1]!=len(target) or not np.isfinite(f).all()):
+        raise ValueError("Supporto positivo e dimensioni coerenti richiesti.")
+    avg=p@f
+    sd=np.sqrt(p@((f-avg)**2))
+    if np.min(sd)&lt;1e-14:
+        raise ValueError("Feature costante: nessuna nuova informazione identificata.")
+    z=(f-avg)/sd; y=(target-avg)/sd
+    penalty=np.zeros((len(y),len(y))) if omega is None else np.asarray(omega,float)/np.outer(sd,sd)
+    if omega is None and np.any((y&lt;=z.min(0))|(y&gt;=z.max(0))):
+        raise ValueError("Target sulla frontiera o fuori dal supporto: nessun tilt interno certificato.")
+    logp=np.log(p)
+    def fun(t):
+        logq=logp+z@t
+        z0=special.logsumexp(logq)
+        q=np.exp(logq-z0)
+        return z0-t@y+.5*t@penalty@t,q@z-y+penalty@t
+    opt=optimize.minimize(fun,np.zeros(len(y)),jac=True,method="BFGS",
+         options={"gtol":2e-10,"maxiter":500})
+    err=np.max(abs(fun(opt.x)[1]))
+    if not np.isfinite(err) or err&gt;2e-6:
+        raise ValueError(f"Tilt non certificato, residuo standardizzato {err:.3g}.")
+    return np.exp(lse(logp+z@opt.x))
+
+def moments(x,p):
+    m=p@x
+    a=x-m
+    return m,(a*p[:,None]).T@a
+
+def kl_gaussian(mp,sp,mq,sq):
+    z=mq-mp
+    return float(.5*(np.trace(np.linalg.solve(sp,sq))+z@np.linalg.solve(sp,z)-len(mp)
+                     +np.linalg.slogdet(sp)[1]-np.linalg.slogdet(sq)[1]))
+
+def sobol(power,dim,seed):
+    return np.clip(stats.qmc.Sobol(d=dim,scramble=True,seed=seed).random_base2(power),1e-12,1-1e-12)
+
+def opinion_pool(p,solutions,counts,c):
+    """Independent Bernoulli coalition confidence, not Gaussian noise precision."""
+    from math import prod
+    c=np.asarray(c)
+    z=np.zeros_like(p)
+    for k,t in zip(counts,solutions):
+        z+=prod(c[j] if j in k else 1-c[j] for j in range(len(c)))*t
+    return z
+
+def quantile_es(loss,q,alpha=ALPHA):
+    """Generalized inverse VaR and exact fractional tail mass on discrete support."""
+    n=np.argsort(loss)
+    x=np.asarray(loss)[n]; m=np.asarray(q)[n]
+    if np.any(m&lt;0) or not np.isclose(m.sum(),1):
+        raise ValueError("Probabilità non valide.")
+    c=np.cumsum(m); c[-1]=1.
+    i=np.searchsorted(c,alpha,side="left")
+    h=1-alpha
+    area=np.maximum(0.,c-np.maximum(np.r_[0.,c[:-1]],alpha))
+    a=area&gt;1e-16
+    return x[i],float(area@x/h),float(h*h/(area@area)),int(a.sum())
+
+def divergence(p, q):
+    """D(q||p); normalize upstream, never add mass outside support."""
+    positive = q &gt; 0
+    if np.any((p == 0) &amp; positive):
+        return np.inf
+    return float(q[positive] @ (np.log(q[positive]) - np.log(p[positive])))
+
+def ponte_bl(pi,A,S,P,Q,Omega,w,*,supporti=None,confidence=.5,
+             powers=(12,14,16),seeds=(120727,120734),rf=.04,alpha=.99):
+    """Likelihood e penalità media latenti, hard/soft e coalizioni predittive."""
+    pi,A,S,P,Q,Omega,w = [np.asarray(k,float) for k in (pi,A,S,P,Q,Omega,w)]
+    if not np.isclose(w.sum(),1) or w.ndim!=1:
+        raise ValueError("w dev'essere pienamente investito")
+    conf=np.broadcast_to(confidence,len(Q))
+    if np.any((conf&lt;0)|(conf&gt;1)): raise ValueError("Confidence tra 0 e 1")
+    b,M,gain=gaussian_update(pi,A,P,Q,Omega)
+    prior=S+A; posterior=S+M
+    kl_lat=kl_gaussian(pi,A,b,M)
+    kl_pred=kl_gaussian(pi,prior,b,posterior)
+    errors=[]
+    for power in powers:
+        for seed in seeds:
+            X=pi+special.ndtri(sobol(power,len(pi),seed))@np.linalg.cholesky(A).T
+            v=X@P.T-Q
+            p=np.full(len(X),1/len(X))
+            likelihood=np.exp(lse(-.5*np.sum(v*np.linalg.solve(Omega,v.T).T,axis=1)))
+            for label,q in (("likelihood",likelihood),("penalità sulla media",weights(X@P.T,Q,p,Omega))):
+                m,s=moments(X,q)
+                errors.append(dict(N=len(X),seed=seed,metodo=label,KL=divergence(p,q),
+                    ESS=1/(q@q),rmse_media=float(np.sqrt(np.mean((m-b)**2))),
+                    errore_cov=np.linalg.norm(s-M)/np.linalg.norm(M)))
+    G=P@prior@P.T
+    medie={"Prior":pi,"BL":b,"EP hard":pi+prior@P.T@np.linalg.solve(G,Q-P@pi),
+           "EP soft":pi+prior@P.T@np.linalg.solve(G+Omega,Q-P@pi)}
+    u=sobol(max(powers),len(pi)+1,seeds[0]+3); z=special.ndtri(u[:,:-1])
+    supports={"Gaussiana":z,"Student t":z*np.sqrt(4/stats.chi2.ppf(u[:,-1],6))[:,None]}
+    if supporti: supports.update(supporti)
+    comparison={}
+    for name,X in supports.items():
+        X=np.asarray(X,float); X=X-X.mean(0)
+        L=np.linalg.cholesky(X.T@X/len(X))
+        X=pi+solve_triangular(L,X.T,lower=True).T@np.linalg.cholesky(prior).T
+        p=np.full(len(X),1/len(X)); F=X@P.T
+        sub=[v for n in range(len(Q)+1) for v in combinations(range(len(Q)),n)]
+        qs=[p if not v else weights(F[:,v],Q[list(v)],p) for v in sub]
+        mix=opinion_pool(p,qs,sub,conf)
+        if name=="Gaussiana": medie["EP coalizioni"]=mix@X
+        qf=qs[-1]
+        if kl_pred&gt;divergence(p,qf)+1e-10:
+            comparison[name]=dict(status="KL predittivo fuori dal segmento prior–hard")
+            continue
+        c=optimize.brentq(lambda a:divergence(p,p+a*(qf-p))-kl_pred,0,1)
+        q=p+c*(qf-p)
+        VaR,ES,ess,n=quantile_es(-rf-X@w,q,alpha)
+        comparison[name]=dict(mistura=c,VaR=VaR,ES=ES,ESS_coda=ess,scenari=n)
+    sd=np.sqrt(w@posterior@w); center=-rf-w@b
+    comparison["BL"]=dict(VaR=center+sd*stats.norm.ppf(alpha),ES=center+sd*stats.norm.pdf(stats.norm.ppf(alpha))/(1-alpha))
+    return dict(posterior=b,M=M,gain=gain,cov_predittiva=posterior,
+        KL_latente=kl_lat,KL_predittivo=kl_pred,medie=medie,convergenza=errors,code=comparison)
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ep-models" class="level2" data-number="7.2">
 <h2 data-number="7.2" class="anchored" data-anchor-id="sec-ep-models"><span class="header-section-number">7.2</span> II · Quattro modi di aggiornare gli scenari</h2>
@@ -1584,6 +1759,185 @@ D_{\rm KL}(Q\Vert P)=
 <span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>        all_rows.append((label,mu,vol,<span class="op">-</span>mu<span class="op">+</span>z<span class="op">*</span>vol,es,kl,kl_y,central,status))</span>
 <span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> all_rows</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+
+<aside id="ricetta-python-07-affine-gaussian" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-07-affine-gaussian-titolo"><p id="ricetta-python-07-affine-gaussian-titolo" class="mb-1"><strong>Ricetta Python · Proiezioni affini, gaussiana e correlazione vincolata</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: X (J,N) sono scenari di rendimenti semplici giornalieri decimali.
+# p (J,) contiene masse prior; e, qqq, spread e durata (N,) definiscono le viste.
+# targets = tre target annui decimali; rho = correlazione D3 non annualizzata.
+# Compila gli input e chiama cinque_momenti(X,p,e,qqq,spread,durata,targets,rho).
+# Per E5 usare il blocco separato: non è una view affine nei momenti.
+
+import numpy as np
+from scipy import stats, optimize, special
+ALPHA = .99
+K = 252
+RF = .04
+SEED = 120727
+
+
+def lse(logw):
+    return logw-special.logsumexp(logw)
+
+def weights(f, target, p=None, omega=None):
+    """I-projection with affine moments, optionally penalized rather than forced."""
+    f=np.asarray(f,float)
+    if f.ndim==1: f=f[:,None]
+    target=np.atleast_1d(target).astype(float)
+    p=np.asarray(p,float) if p is not None else np.full(len(f),1/len(f))
+    if (len(p)!=len(f) or np.any(p&lt;=0) or not np.isclose(p.sum(),1)
+        or f.shape[1]!=len(target) or not np.isfinite(f).all()):
+        raise ValueError("Supporto positivo e dimensioni coerenti richiesti.")
+    avg=p@f
+    sd=np.sqrt(p@((f-avg)**2))
+    if np.min(sd)&lt;1e-14:
+        raise ValueError("Feature costante: nessuna nuova informazione identificata.")
+    z=(f-avg)/sd; y=(target-avg)/sd
+    penalty=np.zeros((len(y),len(y))) if omega is None else np.asarray(omega,float)/np.outer(sd,sd)
+    if omega is None and np.any((y&lt;=z.min(0))|(y&gt;=z.max(0))):
+        raise ValueError("Target sulla frontiera o fuori dal supporto: nessun tilt interno certificato.")
+    logp=np.log(p)
+    def fun(t):
+        logq=logp+z@t
+        z0=special.logsumexp(logq)
+        q=np.exp(logq-z0)
+        return z0-t@y+.5*t@penalty@t,q@z-y+penalty@t
+    opt=optimize.minimize(fun,np.zeros(len(y)),jac=True,method="BFGS",
+         options={"gtol":2e-10,"maxiter":500})
+    err=np.max(abs(fun(opt.x)[1]))
+    if not np.isfinite(err) or err&gt;2e-6:
+        raise ValueError(f"Tilt non certificato, residuo standardizzato {err:.3g}.")
+    return np.exp(lse(logp+z@opt.x))
+
+def moments(x,p):
+    m=p@x
+    a=x-m
+    return m,(a*p[:,None]).T@a
+
+def kl_gaussian(mp,sp,mq,sq):
+    z=mq-mp
+    return float(.5*(np.trace(np.linalg.solve(sp,sq))+z@np.linalg.solve(sp,z)-len(mp)
+                     +np.linalg.slogdet(sp)[1]-np.linalg.slogdet(sq)[1]))
+
+def sobol(power,dim,seed):
+    return np.clip(stats.qmc.Sobol(d=dim,scramble=True,seed=seed).random_base2(power),1e-12,1-1e-12)
+
+def conditional_transport(m,s,h,target,new_cov=None):
+    """Preserve the Gaussian conditional distribution given the constrained projection."""
+    h=np.atleast_2d(h)
+    v=h@s@h.T
+    b=np.linalg.solve(v,h@s).T
+    c=s if new_cov is None else s+b@(new_cov-v)@b.T
+    return m+b@(np.atleast_1d(target)-h@m),(c+c.T)/2
+
+def divergence(p, q):
+    """D(q||p); normalize upstream, never add mass outside support."""
+    positive = q &gt; 0
+    if np.any((p == 0) &amp; positive):
+        return np.inf
+    return float(q[positive] @ (np.log(q[positive]) - np.log(p[positive])))
+
+def dual_state(theta, z, y, logp, penalty):
+    work = logp + z @ theta
+    normalizer = special.logsumexp(work)
+    q = np.exp(work-normalizer)
+    mean = q @ z
+    centered = z-mean
+    value = normalizer - theta @ y + .5*theta @ penalty @ theta
+    return value, mean-y+penalty@theta, (centered*q[:,None]).T@centered+penalty, q
+
+def affine_projection(p, f, b, omega=None):
+    """Separate infeasible, boundary and unresolved from an interior optimum."""
+    p,f,b = np.asarray(p,float), np.asarray(f,float), np.atleast_1d(b).astype(float)
+    if f.ndim == 1: f=f[:,None]
+    if (p.ndim!=1 or f.shape!=(len(p),len(b)) or len(b)==0
+        or not all(np.isfinite(v).all() for v in (p,f,b))
+        or np.any(p&lt;0) or abs(p.sum()-1)&gt;1e-10):
+        raise ValueError("Masse, target o dimensioni non validi.")
+    idx = p&gt;0
+    prior, feature = p[idx],f[idx]
+    avg = prior@feature
+    raw_scale = np.sqrt(prior@((feature-avg)**2))
+    scale = np.where(raw_scale&gt;1e-14, raw_scale, np.maximum(1.,np.abs(avg)))
+    z,y = (feature-avg)/scale,(b-avg)/scale
+    H=np.zeros((len(b),len(b))) if omega is None else np.asarray(omega,float)/np.outer(scale,scale)
+    rank = int(np.linalg.matrix_rank(z, tol=1e-10*np.sqrt(len(prior))))
+    if omega is not None and (not np.allclose(H,H.T) or np.linalg.eigvalsh(H)[0]&lt;=0):
+        raise ValueError("La penalità soft deve essere definita positiva.")
+    margin=np.nan
+    if omega is None:
+        # q = r + t p on the prior support, maximize t.
+        eq=np.vstack((np.ones(len(prior)+1),np.c_[z.T, prior@z]))
+        lp=optimize.linprog(np.r_[np.zeros(len(prior)),-1.],A_eq=eq,b_eq=np.r_[1.,y],
+                            bounds=(0,None),method="highs")
+        if not lp.success:
+            return dict(status="infeasible" if lp.status==2 else "unresolved",rank=rank)
+        margin=float(lp.x[-1])
+        if margin&lt;=1e-8:
+            return dict(status="boundary",margin=margin,rank=rank)
+    logp=np.log(prior)
+    def objective(t):
+        logq=logp+z@t
+        lz=special.logsumexp(logq)
+        q=np.exp(logq-lz)
+        return lz-t@y+.5*t@H@t, q@z-y+H@t
+    opt=optimize.minimize(objective,np.zeros(len(b)),jac=True,method="BFGS",
+                           options=dict(gtol=1e-10,maxiter=500))
+    val,grad,hess,qq=dual_state(opt.x,z,y,logp,H)
+    scaled_error=float(np.max(abs(grad)))
+    restored=np.zeros_like(p); restored[idx]=qq
+    kl=divergence(p,restored)
+    residual=restored@f-b
+    # Primal candidate for hard constraints is exactly feasible only in the
+    # limit. Report gap at the numerical residual, not a rigorous upper bound.
+    objective_primal=kl if omega is None else kl+.5*residual@np.linalg.solve(omega,residual)
+    return dict(status="calibrated" if scaled_error&lt;2e-6 else "unresolved",
+                q=restored,kl=kl,rank=rank,margin=margin,lam=opt.x/scale,
+                residual=residual,stationarity=scaled_error,numerical_gap=objective_primal+val,
+                hessian=hess)
+
+def costruisci_view(X,p,e,qqq,spread,durata,targets,rho=.60,k=252):
+    """Tre feature di media e D3 con cinque momenti imposti."""
+    if abs(rho)&gt;=1: raise ValueError("Serve |rho| &lt; 1")
+    X,p,e,qqq,spread,durata=map(np.asarray,(X,p,e,qqq,spread,durata))
+    H=np.stack([e,durata]); y=X@H.T; m,V=moments(y,p)
+    z=y-m
+    cov=rho*np.sqrt(V[0,0]*V[1,1])
+    F=np.c_[z,z*z,z.prod(1)]; b=np.r_[0.,0.,np.diag(V),cov]
+    Vpost=np.diag(np.diag(V))+cov*np.array([[0,1],[1,0]])
+    mean_views=[(X@w,t/k,w,t/k,None) for w,t in zip((e,qqq,spread),targets,strict=True)]
+    return mean_views+[(F,b,H,m,Vpost)]
+
+def cinque_momenti(X,p,e,qqq,spread,durata,targets,rho=.60,k=252):
+    X,p=np.asarray(X,float),np.asarray(p,float)
+    m,S=moments(X,p)
+    out={}
+    for name,(F,b,H,h_mu,h_cov) in zip(("F1","S1","relativa","D3"),
+       costruisci_view(X,p,e,qqq,spread,durata,targets,rho,k)):
+        d=affine_projection(p,F,b)
+        mg,Sg=conditional_transport(m,S,H,h_mu,h_cov)
+        d["M2"]=dict(m=mg,S=Sg,kl=kl_gaussian(m,S,mg,Sg))
+        if d["status"]=="calibrated":
+            d["M1_m"],d["M1_S"]=moments(X,d["q"])
+            # Per le prime quattro view M3 coincide con M1.
+        out[name]=d
+    return out
+
+def convergenza_gaussiana(m,S,e,qqq,spread,durata,targets,rho=.60,
+                         powers=(12,14,16),seeds=(121290,121618),k=252):
+    """Come nel capitolo, pareggia prima i momenti del supporto gaussiano."""
+    L=np.linalg.cholesky(S); rows=[]
+    for power in powers:
+        for seed in seeds:
+            X=m+special.ndtri(sobol(power,len(m),seed))@L.T
+            p=np.full(len(X),1/len(X))
+            X=m+np.linalg.solve(np.linalg.cholesky(moments(X,p)[1]),(X-p@X).T).T@L.T
+            for j,(F,b,H,mm,V) in enumerate(costruisci_view(X,p,e,qqq,spread,durata,targets,rho,k)):
+                mg,Sg=conditional_transport(m,S,H,mm,V)
+                q=weights(F,b,p); mc,Sc=moments(X,q)
+                rows.append(dict(N=len(p),seed=seed,view=j,m_rmse_pp=100*k*np.linalg.norm(mc-mg)/np.sqrt(len(m)),
+                    cov_rel=np.linalg.norm(Sc-Sg)/np.linalg.norm(Sg),
+                    kl_error=abs(divergence(p,q)-kl_gaussian(m,S,mg,Sg))))
+    return rows
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="un-solo-caso-di-coda-letto-in-profondità-e5" class="level3" data-number="7.3.2">
 <h3 data-number="7.3.2" class="anchored" data-anchor-id="un-solo-caso-di-coda-letto-in-profondità-e5"><span class="header-section-number">7.3.2</span> Un solo caso di coda, letto in profondità: E5</h3>
@@ -2073,6 +2427,254 @@ D_{\rm KL}(Q\Vert P)=
 <span id="cb17-124"><a href="#cb17-124" aria-hidden="true" tabindex="-1"></a>        eta.append(out[<span class="st">"var"</span>])</span>
 <span id="cb17-125"><a href="#cb17-125" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">dict</span>(status<span class="op">=</span><span class="st">"unresolved"</span>,trace<span class="op">=</span>result)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+
+<aside id="ricetta-python-07-extreme" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-07-extreme-titolo"><p id="ricetta-python-07-extreme-titolo" class="mb-1"><strong>Ricetta Python · Expected Shortfall: soglia fissa, Extreme Views e piani di taglio</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: X (J,N), rendimenti semplici giornalieri decimali; p (J,), probabilità prior;
+# w (N,), pesi del portafoglio fisso della view; target = perdita ES giornaliera decimale.
+# M2 usa i primi due momenti del prior; alpha=.99 indica la coda peggiore dell'1%.
+# Compila questi input e chiama confronto_e5(X,p,w,target); non cambiare w in ricorsione.
+
+import numpy as np
+from scipy import stats, optimize, special
+ALPHA = .99
+K = 252
+RF = .04
+SEED = 120727
+
+
+def lse(logw):
+    return logw-special.logsumexp(logw)
+
+def weights(f, target, p=None, omega=None):
+    """I-projection with affine moments, optionally penalized rather than forced."""
+    f=np.asarray(f,float)
+    if f.ndim==1: f=f[:,None]
+    target=np.atleast_1d(target).astype(float)
+    p=np.asarray(p,float) if p is not None else np.full(len(f),1/len(f))
+    if (len(p)!=len(f) or np.any(p&lt;=0) or not np.isclose(p.sum(),1)
+        or f.shape[1]!=len(target) or not np.isfinite(f).all()):
+        raise ValueError("Supporto positivo e dimensioni coerenti richiesti.")
+    avg=p@f
+    sd=np.sqrt(p@((f-avg)**2))
+    if np.min(sd)&lt;1e-14:
+        raise ValueError("Feature costante: nessuna nuova informazione identificata.")
+    z=(f-avg)/sd; y=(target-avg)/sd
+    penalty=np.zeros((len(y),len(y))) if omega is None else np.asarray(omega,float)/np.outer(sd,sd)
+    if omega is None and np.any((y&lt;=z.min(0))|(y&gt;=z.max(0))):
+        raise ValueError("Target sulla frontiera o fuori dal supporto: nessun tilt interno certificato.")
+    logp=np.log(p)
+    def fun(t):
+        logq=logp+z@t
+        z0=special.logsumexp(logq)
+        q=np.exp(logq-z0)
+        return z0-t@y+.5*t@penalty@t,q@z-y+penalty@t
+    opt=optimize.minimize(fun,np.zeros(len(y)),jac=True,method="BFGS",
+         options={"gtol":2e-10,"maxiter":500})
+    err=np.max(abs(fun(opt.x)[1]))
+    if not np.isfinite(err) or err&gt;2e-6:
+        raise ValueError(f"Tilt non certificato, residuo standardizzato {err:.3g}.")
+    return np.exp(lse(logp+z@opt.x))
+
+def moments(x,p):
+    m=p@x
+    a=x-m
+    return m,(a*p[:,None]).T@a
+
+def kl_gaussian(mp,sp,mq,sq):
+    z=mq-mp
+    return float(.5*(np.trace(np.linalg.solve(sp,sq))+z@np.linalg.solve(sp,z)-len(mp)
+                     +np.linalg.slogdet(sp)[1]-np.linalg.slogdet(sq)[1]))
+
+def conditional_transport(m,s,h,target,new_cov=None):
+    """Preserve the Gaussian conditional distribution given the constrained projection."""
+    h=np.atleast_2d(h)
+    v=h@s@h.T
+    b=np.linalg.solve(v,h@s).T
+    c=s if new_cov is None else s+b@(new_cov-v)@b.T
+    return m+b@(np.atleast_1d(target)-h@m),(c+c.T)/2
+
+def gaussian_tail_shift(m,s,w,goal,alpha=ALPHA):
+    # A Gaussian negative portfolio projection: ES=-mean+k*sd.
+    mu=float(w@m); sd=float(np.sqrt(w@s@w))
+    k=stats.norm.pdf(stats.norm.ppf(alpha))/(1-alpha)
+    # First-order condition for the one-dimensional KL under the affine ES equality.
+    a=1+k*k; b=-k*(goal+mu)
+    new=(np.sqrt(b*b+4*a*sd*sd)-b)/(2*a)
+    center=k*new-goal
+    return conditional_transport(m,s,w,center,np.array([[new*new]]))
+
+def divergence(p, q):
+    """D(q||p); normalize upstream, never add mass outside support."""
+    positive = q &gt; 0
+    if np.any((p == 0) &amp; positive):
+        return np.inf
+    return float(q[positive] @ (np.log(q[positive]) - np.log(p[positive])))
+
+def fractional_tail(loss,q,alpha=ALPHA):
+    """Aggregate equal losses and spread the fractional threshold mass pro rata."""
+    loss,q=np.asarray(loss,float),np.asarray(q,float)
+    if (loss.ndim!=1 or loss.shape!=q.shape or not len(loss) or not 0&lt;alpha&lt;1
+        or not np.isfinite(loss).all() or not np.isfinite(q).all() or np.any(q&lt;0)
+        or abs(q.sum()-1)&gt;1e-10):
+        raise ValueError("Perdite, masse o quantile non validi.")
+    levels, group=np.unique(loss,return_inverse=True)
+    mass=np.bincount(group,weights=q,minlength=len(levels))
+    tail=1-alpha
+    over=np.r_[np.cumsum(mass[:0:-1])[::-1],0.]
+    taken=np.minimum(mass,np.maximum(0.,tail-over))
+    frac=np.divide(taken,mass,out=np.zeros_like(mass),where=mass&gt;0)
+    t=q*frac[group]
+    c=np.cumsum(mass);c[-1]=1.
+    v=levels[np.searchsorted(c,alpha,side="left")]
+    return dict(var=float(v),es=float(t@loss/tail),ess=float(tail**2/(t@t)),
+                max_tail=float(t.max()/tail),tail=t,n_tail=int(np.count_nonzero(t&gt;1e-16)))
+
+def recursive_tail(loss,p,target,alpha=ALPHA,iterations=25,tol=2e-6):
+    loss,p=np.asarray(loss,float),np.asarray(p,float)
+    eta=fractional_tail(loss,p,alpha)["var"]
+    q=p.copy(); trace=[]; seen=set()
+    if target&gt;np.max(loss[p&gt;0]): return dict(status="infeasible",q=q,trace=trace)
+    for _ in range(iterations):
+        seen.add(eta)
+        h=eta+np.maximum(loss-eta,0)/(1-alpha)
+        try:
+            ok=p&gt;0
+            q=np.zeros_like(p);q[ok]=weights(h[ok],target,p[ok])
+        except ValueError:
+            return dict(status="unresolved",q=q,trace=trace)
+        vals=fractional_tail(loss,q,alpha)
+        v,e,ess,max_mass=(vals[k] for k in ("var","es","ess","max_tail"))
+        trace.append((eta,v,float(q@h),e,divergence(p,q),1/(q@q),ess,max_mass,e-target))
+        if abs(e-target)&lt;=tol: return dict(status="calibrated",q=q,trace=trace)
+        if v in seen: return dict(status="cycle",q=q,trace=trace)
+        eta=v
+    return dict(status="unresolved",q=q,trace=trace)
+
+def cutting_plane_es(loss,p,target,alpha=ALPHA,tol=1e-8,max_rounds=60):
+    """KL-minimum stress for ES&gt;=target; dual lower and feasible upper bounds."""
+    loss,p=np.asarray(loss,float),np.asarray(p,float)
+    initial=fractional_tail(loss,p,alpha)
+    if initial["es"]&gt;=target:
+        return dict(status="prior_feasible",q=p,lower=0.,upper=0.,gap=0.,trace=[])
+    valid=p&gt;0
+    worst=np.max(loss[valid])
+    if target&gt;worst: return dict(status="infeasible",trace=[])
+    if target==worst: return dict(status="boundary",trace=[])
+    eta=[initial["var"]]; result=[]
+    extreme=np.zeros_like(p)
+    extreme[valid &amp; (loss==worst)]=1./np.count_nonzero(valid &amp; (loss==worst))
+    logp=np.log(p[valid])
+    for step in range(max_rounds):
+        cuts=np.asarray(eta)
+        f=cuts+np.maximum(loss[:,None]-cuts,0)/(1-alpha)
+        avg=p@f
+        scale=np.sqrt(p@((f-avg)**2))
+        if np.any(scale&lt;1e-14): break
+        z=(f[valid]-target)/scale
+        def obj(lam):
+            l=logp+z@lam
+            c=special.logsumexp(l)
+            return c,np.exp(l-c)@z
+        fit=optimize.minimize(obj,np.zeros(len(cuts)),jac=True,method="L-BFGS-B",
+                    bounds=[(0,None)]*len(cuts),options=dict(ftol=5e-16,gtol=5e-11,maxiter=1500))
+        # Closely spaced cuts have nearly parallel score vectors. Solve the
+        # tiny dual again at a different scale, then polish each plausible
+        # active set with a preconditioned moment root.
+        obj2=lambda v:tuple(1e4*x for x in obj(v))
+        alt=optimize.minimize(obj2,fit.x,jac=True,method="SLSQP",
+                              bounds=[(0,None)]*len(cuts),options=dict(ftol=5e-14,maxiter=300))
+        dual_var=min((fit.x,alt.x),key=lambda v:obj(v)[0])
+        sorted_idx=np.argsort(cuts)
+        active_sets=[(int(i),) for i in sorted_idx]+[tuple(k) for k in zip(sorted_idx,sorted_idx[1:])]
+        for ia in active_sets:
+            Z=z[:,list(ia)]
+            center=Z-(p[valid]@Z)
+            cov=(center*p[valid,None]).T@center
+            try:
+                ch=np.linalg.cholesky(cov)
+            except np.linalg.LinAlgError:
+                continue
+            zz=np.linalg.solve(ch,Z.T).T
+            def root(b):
+                logw=logp+zz@b
+                v=np.exp(logw-special.logsumexp(logw))
+                a=v@zz
+                return a,((zz-a)*v[:,None]).T@(zz-a)
+            guess=ch.T@dual_var[list(ia)]
+            root_fit=optimize.root(root,guess,jac=True,tol=1e-10)
+            candidate=np.zeros(len(cuts))
+            candidate[list(ia)]=np.linalg.solve(ch.T,root_fit.x)
+            if np.min(candidate)&lt;-1e-11: continue
+            candidate=np.maximum(0.,candidate)
+            _, gg=obj(candidate)
+            if np.max(abs(gg[list(ia)]))&lt;1e-8 and np.min(gg)&gt;=-1e-8:
+                dual_var=candidate; break
+        val, grad=obj(dual_var)
+        q=np.zeros_like(p)
+        q[valid]=np.exp(logp+z@dual_var-val)
+        out=fractional_tail(loss,q,alpha)
+        dual=float(-val)
+        kkt=float(max(np.max(np.maximum(-grad,0)),np.max(abs(grad*dual_var))))
+        result.append((len(cuts),out["var"],out["es"],target-out["es"],dual,kkt))
+        if out["es"]&gt;=target-tol:
+            # Concavity gives a feasible upper bound even at a small negative
+            # residual; mixing with the worst-loss atom implies ES&gt;=target.
+            a=max(0.,(target-out["es"])/(worst-out["es"])) if out["es"]&lt;worst else 0.
+            if a&gt;0:
+                def on_segment(t):
+                    return fractional_tail(loss,(1-t)*q+t*extreme,alpha)["es"]-target
+                if on_segment(a)&gt;=0:
+                    a=min(a,optimize.brentq(on_segment,0,a,xtol=1e-14)+1e-13)
+            feasible=(1-a)*q+a*extreme
+            f_out=fractional_tail(loss,feasible,alpha)
+            upper=divergence(p,feasible)
+            gap=upper-dual
+            return dict(status="certified" if -1e-9&lt;=gap&lt;=5e-7 and kkt&lt;=2e-6
+                        and f_out["es"]&gt;=target-1e-11 else "unresolved",q=feasible,
+                        lower=dual,upper=upper,gap=gap,kkt=kkt,trace=result)
+        if out["var"] in eta: break
+        eta.append(out["var"])
+    return dict(status="unresolved",trace=result)
+
+def gaussian_locks(m,s,w,g,alpha=ALPHA):
+    mean=w@m; sd=np.sqrt(w@s@w)
+    z=stats.norm.ppf(alpha); k=stats.norm.pdf(z)/(1-alpha)
+    free,free_cov=gaussian_tail_shift(m,s,w,g,alpha)
+    all_rows=[]
+    for label,mu,vol in (("Prior",mean,sd),("Location e scala libere",w@free,np.sqrt(w@free_cov@w)),
+                         ("Media bloccata",mean,(g+mean)/k),("Scala bloccata",k*sd-g,sd),
+                         ("Entrambe bloccate",mean,sd)):
+        es=-mu+k*vol
+        if vol&lt;=0:
+            all_rows.append((label,mu,vol,np.nan,np.nan,np.nan,np.nan,np.nan,"infeasible"))
+            continue
+        mn,sc=conditional_transport(m,s,w,mu,np.array([[vol**2]]))
+        kl=kl_gaussian(m,s,mn,sc)
+        kl_y=np.log(sd/vol)+(vol**2+(mu-mean)**2)/(2*sd**2)-.5
+        a,b=stats.norm.ppf([.05,.95],loc=mean,scale=sd)
+        central=stats.norm.cdf(b,loc=mu,scale=vol)-stats.norm.cdf(a,loc=mu,scale=vol)
+        status="prior" if label=="Prior" else "calibrated" if abs(es-g)&lt;1e-10 else "infeasible"
+        all_rows.append((label,mu,vol,-mu+z*vol,es,kl,kl_y,central,status))
+    return all_rows
+
+def confronto_e5(X,p,w,target,alpha=.99):
+    """Stessi scenari M1, M3, M3-CP; M2 gaussiano con momenti pareggiati."""
+    X,p,w=np.asarray(X,float),np.asarray(p,float),np.asarray(w,float)
+    L=-X@w
+    t0=fractional_tail(L,p,alpha); eta=t0["var"]
+    f=eta+np.maximum(L-eta,0)/(1-alpha)
+    q=np.zeros_like(p)
+    try:
+        use=p&gt;0; q[use]=weights(f[use],target,p[use])
+        m1=dict(status="solo proxy",q=q,proxy=float(q@f),actual=fractional_tail(L,q,alpha),kl=divergence(p,q))
+    except ValueError as exc:
+        m1=dict(status="non risolto",motivo=str(exc))
+    m,S=moments(X,p)
+    r3=recursive_tail(L,p,target,alpha)
+    if r3["status"]=="calibrated": r3["actual"]=fractional_tail(L,r3["q"],alpha)
+    cp=cutting_plane_es(L,p,target,alpha)
+    if "q" in cp: cp["actual"]=fractional_tail(L,cp["q"],alpha)
+    return dict(prior=t0,M1=m1,M2=gaussian_locks(m,S,w,target,alpha),M3=r3,M3_CP=cp)
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 </section>
 <section id="sec-ep-decision" class="level2" data-number="7.4">
@@ -2483,6 +3085,317 @@ D_{\rm KL}(Q\Vert P)=
 <span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>    z<span class="op">=</span>np.partition(loss,n<span class="op">-</span>k<span class="op">-</span><span class="dv">1</span>)</span>
 <span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (np.<span class="bu">sum</span>(z[n<span class="op">-</span>k:])<span class="op">+</span>rest<span class="op">*</span>z[n<span class="op">-</span>k<span class="op">-</span><span class="dv">1</span>])<span class="op">/</span>(p<span class="op">*</span>n)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+
+<aside id="ricetta-python-07-copula-marginal" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-07-copula-marginal-titolo"><p id="ricetta-python-07-copula-marginal-titolo" class="mb-1"><strong>Ricetta Python · Copula–Marginal: calibrazione, ablation e audit separato</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: R (T,N) di rendimenti semplici giornalieri decimali per il fit del prior.
+# para (N,4) = media, deviazione, gradi di libertà, asimmetria Hansen; C (N,N) = copula.
+# e,d,w (N,) = panieri Equity e Duration disgiunti e portafoglio fisso E5.
+# direzioni: dizionario di maschere booleane (N,) per scala (nel libro: tutti, Equity, Equity+credito, Equity+duration).
+# affini: coppie (esposizione, target GIORNALIERO), ad es. (equity, target_annuo/252).
+# para, C = stima_prior(R)
+# risultati = ablations(para,C,e,d,w,target_es,riferimenti=direzioni,te=rho_d3,affini=affini)
+
+import numpy as np
+from scipy import stats, optimize, special
+ALPHA = .99
+K = 252
+RF = .04
+SEED = 120727
+import pandas as pd
+
+def hansen_constants(nu, lam):
+    lc=special.gammaln((nu+1)/2)-special.gammaln(nu/2)-.5*np.log(np.pi*(nu-2))
+    a=4*lam*np.exp(lc)*(nu-2)/(nu-1)
+    b=np.sqrt(1+3*lam*lam-a*a)
+    return lc,a,b
+
+def hansen_logpdf(x, mu, sigma, nu, lam):
+    lc,a,b=hansen_constants(nu,lam)
+    w=b*((np.asarray(x)-mu)/sigma)+a
+    d=np.where(w&lt;0,1-lam,1+lam)
+    return np.log(b)+lc-np.log(sigma)-.5*(nu+1)*np.log1p((w/d)**2/(nu-2))
+
+def hansen_cdf(x, mu, sigma, nu, lam):
+    _,a,b=hansen_constants(nu,lam)
+    w=b*((np.asarray(x)-mu)/sigma)+a
+    d=np.where(w&lt;0,1-lam,1+lam)
+    u=stats.t.cdf((w/d)*np.sqrt(nu/(nu-2)),nu)
+    return np.where(w&lt;0,(1-lam)*u,(1+lam)*u-lam)
+
+def hansen_ppf(q, mu, sigma, nu, lam):
+    _,a,b=hansen_constants(nu,lam)
+    q=np.asarray(q); lower=q&lt;(1-lam)/2
+    d=np.where(lower,1-lam,1+lam)
+    v=np.where(lower,q/(1-lam),(q+lam)/(1+lam))
+    return mu+sigma*(d*np.sqrt((nu-2)/nu)*stats.t.ppf(v,nu)-a)/b
+
+def fit_models(train):
+    """x in percentage points of daily log return; KDE policy fixed ex ante."""
+    mean,std=stats.norm.fit(train)
+    z=(train-mean)/std
+    normal=stats.norm(mean,std)
+    # Student as nested Hansen at lambda=0: sigma really is standard deviation.
+    # Bound stable fitting on standardized TRAIN; OOS never used for fit/bandwidth.
+    bounds=[(-5,5),(-4,3),(2.05,150)]
+    def mkfit(asym, starts):
+        def obj(theta):
+            mu,ls,nu=theta[:3]
+            return -hansen_logpdf(z,mu,np.exp(ls),nu,theta[3] if asym else 0.).mean()
+        b=bounds+([(-.95,.95)] if asym else [])
+        results=[optimize.minimize(obj,start,bounds=b,method="L-BFGS-B",
+                    options={"ftol":1e-12,"gtol":1e-7,"maxiter":500}) for start in starts]
+        good=[v for v in results if v.success and np.isfinite(v.fun)]
+        if not good: raise RuntimeError("Nessuna inizializzazione converge.")
+        opt=min(good,key=lambda q:q.fun)
+        at_bound=any(abs(x-y)&lt;1e-3 for x,ends in zip(opt.x,b) for y in ends)
+        return opt.x, at_bound
+    symmetric,t_bound=mkfit(False,[[0,0,n] for n in (4,8,30)])
+    skew,skew_bound=mkfit(True,[list(symmetric)+[l] for l in (0,-.2,.2)])
+    def build(theta,lam,bound):
+        mu,ls,nu=theta[:3]
+        pars=(mean+mu*std,np.exp(ls)*std,nu,lam)
+        return (lambda x:hansen_logpdf(x,*pars),
+                lambda q:hansen_ppf(q,*pars),(*pars,float("nan"),bound))
+    kde=stats.gaussian_kde(train,bw_method="scott")
+    lo=train.min()-12*np.sqrt(kde.covariance[0,0])
+    hi=train.max()+12*np.sqrt(kde.covariance[0,0])
+    def kde_ppf(q):
+        return np.array([optimize.brentq(lambda v:kde.integrate_box_1d(-np.inf,v)-float(u),lo,hi) for u in np.atleast_1d(q)])
+    return {"Normale":(normal.logpdf,normal.ppf,(mean,std,np.nan,np.nan,np.nan,False)),
+            "Student t":build(symmetric,0.,t_bound),
+            "Skewed t":build(skew,skew[3],skew_bound),
+            "KDE":(kde.logpdf,kde_ppf,(np.nan,np.nan,np.nan,np.nan,
+                np.sqrt(kde.covariance[0,0]),False))}
+
+def latent_corr(x):
+    """Kendall-to-elliptical mapping, SPD if needed by clipping and renormalizing."""
+    tau = x.corr(method="kendall").to_numpy()
+    a = np.sin(np.pi*tau/2)
+    if not np.isfinite(a).all() or not np.allclose(a, a.T) or not np.allclose(np.diag(a),1):
+        raise ValueError("Concordanze non finite, non simmetriche o diagonale non unitaria.")
+    val, vec = np.linalg.eigh(a)
+    out = a.copy()
+    floor = 1e-7
+    if val[0] &lt; floor:
+        out = (vec * np.maximum(val, floor)) @ vec.T
+        out /= np.sqrt(np.outer(np.diag(out), np.diag(out)))
+    np.linalg.cholesky(out)
+    tau_out = 2/np.pi*np.arcsin(np.clip(out, -1, 1))
+    return out, {"λ min prima": val[0], "λ min dopo": np.linalg.eigvalsh(out)[0],
+                 "Correzione Frobenius": np.linalg.norm(out-a),
+                 "Massimo |Δτ|": np.max(abs(tau_out-tau)),
+                 "Err. diagonale max": np.max(abs(np.diag(out)-1)),
+                 "Err. simmetria max": np.max(abs(out-out.T))}
+
+def sobol(power,dim,seed):
+    return np.clip(stats.qmc.Sobol(d=dim,scramble=True,seed=seed).random_base2(power),1e-12,1-1e-12)
+
+def scenarios(base,corr,params,pts,grid):
+    z=base@np.linalg.cholesky(corr).T
+    if np.max(abs(z))&gt;=max(pts): raise ValueError("Griglia marginale insufficiente.")
+    x=np.column_stack([np.interp(z[:,i],pts,grid[:,i]) for i in range(len(params))])
+    return params[:,0]+params[:,1]*x,z
+
+def copula_log(z,c):
+    return -.5*(np.linalg.slogdet(c)[1]+np.sum(z*np.linalg.solve(c,z.T).T,1)-np.sum(z*z,1))
+
+def copula_kl(x,z,param0,corr0,param1,corr1):
+    more=[]; to_z=[]
+    for j in range(len(param0)):
+        a,b=param0[j],param1[j]
+        more.append(hansen_logpdf(x[:,j],*b)-hansen_logpdf(x[:,j],*a))
+        u=np.clip(hansen_cdf(x[:,j],*a),1e-14,1-1e-14)
+        to_z.append(special.ndtri(u))
+    dm=np.sum(more,axis=0)
+    dc=copula_log(z,corr1)-copula_log(z,corr0)
+    cross=copula_log(z,corr0)-copula_log(np.column_stack(to_z),corr0)
+    return np.array([dm.mean(),dc.mean(),cross.mean(),(dm+dc+cross).mean()])
+
+def projection_corr(x,p,v1,v2):
+    a=x@v1; b=x@v2
+    a-=p@a; b-=p@b
+    return float(p@(a*b)/np.sqrt((p@(a*a))*(p@(b*b))))
+
+def moments(x,p):
+    m=p@x
+    a=x-m
+    return m,(a*p[:,None]).T@a
+
+def tail_scalar(loss,p=.01):
+    """Fast uniform ES: include only the fractional next order statistic."""
+    n=len(loss); k=int(np.floor(p*n)); rest=p*n-k
+    z=np.partition(loss,n-k-1)
+    return (np.sum(z[n-k:])+rest*z[n-k-1])/(p*n)
+
+def corr_path(c,a,b):
+    """Change cross-block dependence without changing either basket's block."""
+    E=np.flatnonzero(a); D=np.flatnonzero(b); ij=np.r_[E,D]; kk=np.setdiff1d(np.arange(len(c)),ij)
+    aa=c[np.ix_(E,E)]; dd=c[np.ix_(D,D)]
+    L=np.linalg.cholesky(aa); R=np.linalg.cholesky(dd)
+    v=L.T@a[E]; u=R.T@b[D]; v/=np.linalg.norm(v); u/=np.linalg.norm(u)
+    cross=.995*np.outer(L@v,R@u)
+    goal=np.block([[aa,cross],[cross.T,dd]])
+    c0=c[np.ix_(ij,ij)]
+    transfer=np.linalg.solve(c0,c[np.ix_(ij,kk)]).T
+    residual=c[np.ix_(kk,kk)]-transfer@c0@transfer.T
+    def path(t):
+        B=(1-t)*c0+t*goal
+        x=c.copy()
+        x[np.ix_(ij,ij)]=B
+        x[np.ix_(kk,ij)]=transfer@B
+        x[np.ix_(ij,kk)]=x[np.ix_(kk,ij)].T
+        x[np.ix_(kk,kk)]=residual+transfer@B@transfer.T
+        s=np.sqrt(np.diag(x))
+        return x/np.outer(s,s)
+    return path
+
+def free_corr_path(c,a,b):
+    L=np.linalg.cholesky(c)
+    v=L.T@a;u=L.T@b;v/=np.linalg.norm(v);u/=np.linalg.norm(u)
+    ev,U=np.linalg.eigh(np.outer(u,v)+np.outer(v,u))
+    def path(t):
+        z=L@((U*np.exp(t*ev))@U.T)@L.T
+        return z/np.sqrt(np.outer(np.diag(z),np.diag(z)))
+    return path
+
+def bounded_root(fun,lo,hi):
+    if fun(lo)*fun(hi)&gt;0: return None
+    return optimize.brentq(fun,lo,hi,xtol=3e-9)
+
+def generators(power,seed,n):
+    return special.ndtri(sobol(power,n,seed))
+
+def hansen_grid(para):
+    if (para.ndim!=2 or para.shape[1]!=4 or not np.isfinite(para).all()
+        or np.any(para[:,1]&lt;=0) or np.any(para[:,2]&lt;=2) or np.any(abs(para[:,3])&gt;=1)):
+        raise ValueError("Parametri Hansen non validi")
+    pts=np.linspace(-7.5,7.5,20001)
+    u=np.clip(special.ndtr(pts),1e-14,1-1e-14)
+    grid=np.stack([hansen_ppf(u,0.,1.,n,l) for _,_,n,l in para],axis=1)
+    return pts,grid
+
+def stima_prior(R):
+    X=np.asarray(R,float)
+    if X.ndim!=2 or not np.isfinite(X).all() or np.any(X.std(0)&lt;=0):
+        raise ValueError("R completo con colonne non costanti")
+    para=[]
+    for x in X.T:
+        h=fit_models(100*x)["Skewed t"][2]
+        para.append((x.mean(),x.std(ddof=0),h[2],h[3]))
+    return np.asarray(para),latent_corr(pd.DataFrame(X))[0]
+
+
+def ablations(para,c0,ec,dc,w,t,*,riferimenti=None,te=.60,affini=(),
+              fit_power=16,audit_power=17,fit_seed=121035,audit_seeds=(122170,123870),alpha=.99,cov_affine=None):
+    """Stessi percorsi dichiarati nel manuale; qmc di audit indipendenti."""
+    para,c0,ec,dc,w=map(lambda x:np.asarray(x,float),(para,c0,ec,dc,w))
+    if len(set((fit_seed,*audit_seeds)))!=3:
+        raise ValueError("Fit e audit richiedono tre semi distinti")
+    if np.any((ec!=0)&amp;(dc!=0)) or not ec.any() or not dc.any() or (c0.shape!=(len(w),len(w))):
+        raise ValueError("I panieri D3 sono non vuoti, disgiunti e nello stesso ordine della copula")
+    if not np.allclose(c0,c0.T) or not np.allclose(np.diag(c0),1) or np.linalg.eigvalsh(c0)[0]&lt;=0:
+        raise ValueError("Serve una matrice di correlazione definita positiva")
+    if riferimenti is None: riferimenti={"Tutti":np.ones(len(w),bool)}
+    for mask in riferimenti.values():
+        if np.asarray(mask).shape!=w.shape or not np.asarray(mask,bool).any():
+            raise ValueError("Direzione di scala non valida")
+    pts,grid=hansen_grid(para)
+    z0=generators(fit_power,fit_seed,len(w))
+    z1=generators(audit_power,audit_seeds[0],len(w))
+    z2=generators(audit_power,audit_seeds[1],len(w))
+    x0,_=scenarios(z0,c0,para,pts,grid)
+    x1,_=scenarios(z1,c0,para,pts,grid)
+    p0=np.full(len(z0),1/len(z0))
+    p1=np.full(len(z1),1/len(z1))
+    L=-x0@w
+    out={}
+    a,b=ec*para[:,1],dc*para[:,1]
+    center=np.quantile(-x1@w,[.05,.95]); central0=(-x1@w)
+    keep0=(central0&gt;=center[0])&amp;(central0&lt;=center[1])
+    def eval_model(name,pars,c,fitted_value,kind,parms=None):
+        def audit(z):
+            x,u=scenarios(z,c,pars,pts,grid)
+            v=projection_corr(x,p1,ec,dc) if kind=="D3" else tail_scalar(-x@w,1-alpha)
+            return v,x,u
+        v,x,u=audit(z1); v2,_,_=audit(z2)
+        xc,_=scenarios(z0,c,pars,pts,grid)
+        kl=copula_kl(x,u,para,c0,pars,c)
+        ux=x@np.vstack([ec,dc]).T
+        L1=-x@w
+        keep=(L1&gt;=center[0])&amp;(L1&lt;=center[1])
+        W1=stats.wasserstein_distance(central0[keep0],L1[keep])/central0.std() if keep.any() else np.nan
+        result=dict(name=name,kind=kind,fit=fitted_value,audit=v,audit2=v2,kl=kl,
+            min_eig=np.linalg.eigvalsh(c)[0],central=keep.mean(),w1=W1,
+            fit_x=xc,audit_x=x,pars=pars,corr=c,parameters=parms,
+            baskets_mean=ux.mean(0),baskets_vol=ux.std(0))
+        out[name]=result
+        return result
+    for name,pth,hi in (
+        ("D3 · copula libera",free_corr_path(c0,a,b),4.),
+        ("D3 · blocchi preservati",corr_path(c0,a,b),1.)):
+        def val(s):
+            x,_=scenarios(z0,pth(s),para,pts,grid)
+            return projection_corr(x,p0,ec,dc)
+        th=bounded_root(lambda s:val(s)-te,0.,hi)
+        if th is None:
+            out[name]=dict(name=name,kind="D3",status="non raggiunto nel percorso",fit=val(hi));continue
+        eval_model(name,para,pth(th),val(th),"D3",dict(theta=th))
+    # E5 with location only: an exact common translation, no change of shape.
+    pl=para.copy()
+    pl[:,0]-=t-tail_scalar(L,1-alpha)
+    eval_model("E5 · posizione",pl,c0,t,"E5")
+    # Cholesky path toward strongly positive latent dependence, in a single dimension.
+    def cop(t):
+        return (1-t)*c0+t*(.995*np.ones_like(c0)+.005*np.eye(len(c0)))
+    def sim(u):
+        return scenarios(z0,cop(u),para,pts,grid)
+    ch=bounded_root(lambda u:tail_scalar(-sim(u)[0]@w,1-alpha)-t,0.,1.)
+    if ch is None:
+        cap=np.array([tail_scalar(-sim(u)[0]@w,1-alpha) for u in np.linspace(0,1,13)])
+        out["E5 · copula"]=dict(name="E5 · copula",kind="E5",status="target non raggiunto nella griglia",
+                                fit=float(cap.max()))
+    else:
+        eval_model("E5 · copula",para,cop(ch),t,"E5",dict(theta=ch))
+    candidates=[]
+    allfits=[]
+    for u in (0.,.15,.3,.45,.6,.75,.9):
+        x,z=sim(u); loss=-x@w
+        for label, direction in riferimenti.items():
+            idx=np.asarray(direction,bool)
+            component=-(x[:,idx]-para[idx,0])@w[idx]
+            func=lambda v:tail_scalar(loss+np.expm1(v)*component,1-alpha)-t
+            v=bounded_root(func,0.,np.log(5.))
+            if v is None:
+                allfits.append((label,u,None,None,"fuori intervallo"));continue
+            pp=para.copy();pp[idx,1]*=np.exp(v)
+            y=x.copy();y[:,idx]=para[idx,0]+(x[:,idx]-para[idx,0])*np.exp(v)
+            KL=copula_kl(y,z,para,c0,pp,cop(u))[-1]
+            allfits.append((label,u,v,float(KL),"fit"))
+            candidates.append((KL,u,v,label,pp))
+    for label,ff in [("E5 · scala",[x for x in candidates if x[1]==0]),
+                     ("E5 · scala e copula",[x for x in candidates if x[1]&gt;0])]:
+        if ff:
+            kl,u,v,group,pp=min(ff,key=lambda row:row[0])
+            eval_model(label,pp,cop(u),t,"E5",dict(theta=u,log_scale=v,direction=group,fit_kl=kl))
+        else:
+            out[label]=dict(name=label,kind="E5",status="non raggiunto",fit=None)
+    # For pure means M4 original bounded shifts, independent two sizes from same law.
+    affine=[]
+    # Nel capitolo le direzioni affini usano la covarianza del prior M1 da 32.768 scenari.
+    if cov_affine is None:
+        _,S=moments(x0,p0)
+    else:
+        S=np.asarray(cov_affine,float)
+    for vec,v in affini:
+        # Target affine v in unità giornaliera; la posizione è l'unico parametro modificato.
+        vec=np.asarray(vec,float); shift=S@vec*((v-vec@para[:,0])/(vec@S@vec))
+        xa=x1+shift; xb,_=scenarios(z2,c0,para,pts,grid); xb=xb+shift
+        affine.append(dict(target=v,fit=float(np.mean((x0+shift)@vec)),audit=float(np.mean(xa@vec)),
+                           audit2=float(np.mean(xb@vec)),X_fit=x0+shift,X_audit=xa))
+    return dict(models=out,candidates=allfits,affine=affine,prior_fit=x0,prior_audit=x1,
+        base_basket_mean=(x1@np.vstack([ec,dc]).T).mean(0),
+        base_basket_vol=(x1@np.vstack([ec,dc]).T).std(0),
+        seed_fit=fit_seed,seed_audit=list(audit_seeds),central_range=center)
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ep-phase-vii" class="level3" data-number="7.4.3">
 <h3 data-number="7.4.3" class="anchored" data-anchor-id="sec-ep-phase-vii"><span class="header-section-number">7.4.3</span> Fase VII · Frontiere native, rivalutazioni e budget comuni</h3>
@@ -3012,6 +3925,416 @@ D_{\rm KL}(Q\Vert P)=
 <span id="cb24-116"><a href="#cb24-116" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> <span class="bu">dict</span>(w<span class="op">=</span>best,lower<span class="op">=</span><span class="bu">float</span>(mu<span class="op">@</span>best),upper<span class="op">=</span>upper,gap<span class="op">=</span>upper<span class="op">-</span><span class="bu">float</span>(mu<span class="op">@</span>best))</span>
 <span id="cb24-117"><a href="#cb24-117" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="st">"Budget ES non certificato."</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+
+<aside id="ricetta-python-07-frontiers" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-07-frontiers-titolo"><p id="ricetta-python-07-frontiers-titolo" class="mb-1"><strong>Ricetta Python · Frontiere, portafogli e attribuzione su leggi confrontabili</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: m(N,) e S(N,N) giornalieri; oppure X(J,N) giornaliera e p(J,) delle masse.
+# cap(N,) = tetti long-only; i pesi sommano a 1. K = 252, RF = 0.04, ES giornaliero.
+# prior = Law.from_scenarios(X_prior,p_prior); modello = Law.from_scenarios(X_post,p_post)
+# Per un modello normale: modello = Law(m,S). Calcola confronto(prior,modello,cap).
+# Per lo storico: storico = Law.from_scenarios(R_storico). Nessun input è caricato automaticamente.
+
+import numpy as np
+from scipy import stats, optimize, special
+ALPHA = .99
+K = 252
+RF = .04
+SEED = 120727
+from dataclasses import dataclass
+import cvxpy as cp
+from scipy.optimize import linprog
+KTAIL=stats.norm.pdf(stats.norm.ppf(ALPHA))/(1-ALPHA)
+VARZ=stats.norm.ppf(ALPHA)
+ES_TOL=2e-6
+EPS=1e-6
+
+def moments(x,p):
+    m=p@x
+    a=x-m
+    return m,(a*p[:,None]).T@a
+
+@dataclass
+class Law:
+    m: np.ndarray
+    s: np.ndarray
+    x: np.ndarray|None=None
+    p: np.ndarray|None=None
+
+    @classmethod
+    def from_scenarios(cls,x,p=None):
+        p=np.full(len(x),1/len(x)) if p is None else p
+        m,s=moments(x,p)
+        return cls(m,s,x,p)
+
+    def tail(self,w,gradient=False):
+        if self.x is None:
+            v=np.sqrt(w@self.s@w)
+            eta=-self.m@w+VARZ*v
+            g=-self.m+KTAIL*(self.s@w)/v
+            return float(eta),float(g@w),g if gradient else None
+        return discrete_tail(self.x,self.p,w,gradient)
+
+    def metrics(self,w,gradient=False):
+        v=np.sqrt(w@self.s@w)
+        eta,e,g=self.tail(w,gradient)
+        mu=K*(self.m@w)
+        vol=np.sqrt(K)*v
+        return dict(mu=float(mu),vol=float(vol),es=e,var=eta,sharpe=float((mu-RF)/vol),
+             rc=w*(self.s@w)*np.sqrt(K)/v if gradient else None,
+             ces=w*g if gradient else None)
+
+def discrete_tail(x,p,w,gradient=False):
+    L=-x@w
+    order=np.argsort(-L,kind="stable")
+    c=np.cumsum(p[order])
+    beta=1-ALPHA
+    i=min(np.searchsorted(c,beta,side="left"),len(c)-1)
+    v=L[order[i]]
+    before=order[:i]
+    rest=beta-(c[i-1] if i else 0.)
+    obj=(p[before]@L[before]+rest*v)/beta
+    if not gradient: return float(v),float(obj),None
+    # Use a valid, order-invariant subgradient when loss is tied at VaR.
+    if (i&gt;0 and L[order[i-1]]==v) or (i+1&lt;len(order) and L[order[i+1]]==v):
+        above=np.flatnonzero(L&gt;v);ties=np.flatnonzero(L==v)
+        rest=beta-p[above].sum()
+        g=-(p[above]@x[above]+rest*(p[ties]@x[ties])/p[ties].sum())/beta
+    else:
+        g=-(p[before]@x[before]+rest*x[order[i]])/beta
+    return float(v),float(obj),g
+
+def base_lp(c,cap,target=None,mu=None):
+    con=None if target is None else -mu[None,:]
+    b=None if target is None else [-target]
+    opt=optimize.linprog(c,A_ub=con,b_ub=b,A_eq=np.ones((1,len(cap))),b_eq=[1.],
+                 bounds=list(zip(np.zeros(len(cap)),cap)),method="highs")
+    return opt
+
+def gaussian_min_es(law,target,cap,solver_data=None):
+    if solver_data is None:
+        w=cp.Variable(len(cap)); r=cp.Parameter()
+        R=np.linalg.cholesky(law.s)
+        obj=-law.m@w+KTAIL*cp.norm(R.T@w,2)
+        problem=cp.Problem(cp.Minimize(100*obj),
+            [cp.sum(w)==1,w&gt;=0,w&lt;=cap,K*law.m@w&gt;=r])
+        solver_data=w,r,problem
+    w,r,problem=solver_data
+    r.value=-10. if target is None else target
+    problem.solve(solver="CLARABEL",warm_start=True,tol_gap_abs=1e-10,tol_gap_rel=1e-10,tol_feas=1e-10)
+    if problem.status not in ("optimal","optimal_inaccurate"):
+        raise RuntimeError(f"Frontiera conica non risolta: {problem.status}")
+    ww=np.asarray(w.value)
+    _,upper,g=law.tail(ww,True)
+    check=base_lp(g,cap,target,K*law.m)
+    if not check.success: raise RuntimeError(check.message)
+    lower=check.fun
+    if upper-lower&gt;ES_TOL or abs(ww.sum()-1)&gt;1e-8 or ww.min()&lt;-1e-8 or np.max(ww-cap)&gt;1e-8:
+        raise RuntimeError(f"Certificato conico ES non valido: gap={upper-lower}.")
+    if target is not None and K*law.m@ww&lt;target-2e-8:
+        raise RuntimeError("Vincolo rendimento non verificato.")
+    return dict(w=ww,upper=upper,lower=lower,gap=upper-lower,steps=1),solver_data
+
+class TailMaster:
+    """ES is max over admissible tail masses; each cut is globally valid."""
+    def __init__(self,law,cap):
+        self.law,self.cap,self.mu=law,cap,K*law.m
+        self.n=len(cap)
+        self.cuts=[]
+        self.bound=list(zip(np.zeros(self.n),cap))
+        self.w0=np.ones(self.n)/self.n
+        self.eq=np.ones((1,self.n))
+        self.add(self.w0)
+        self.last=self.w0
+    def add(self,w):
+        _,es,g=self.law.tail(w,True)
+        self.cuts.append(g)
+        return es
+    def minimum(self,target=None,initial=(),tol=ES_TOL,maxiter=300):
+        start=[self.last,*initial]
+        if target is not None and self.mu@self.last&lt;target-1e-10:
+            b=base_lp(-self.mu,self.cap)
+            if not b.success or -b.fun&lt;target-1e-8: raise RuntimeError("Target ES irraggiungibile.")
+            den=self.mu@(b.x-self.last)
+            if den&gt;1e-10:
+                mix=np.clip((target-self.mu@self.last)/den,0,1)
+                start.append((1-mix)*self.last+mix*b.x)
+        upper=np.inf; best=None
+        for w in start:
+            if target is None or self.mu@w&gt;=target-2e-10:
+                es=self.add(w)
+                if es&lt;upper: upper,best=es,w
+        goal=np.r_[np.zeros(self.n),1.]
+        con=np.r_[self.eq.ravel(),0.][None,:]
+        for j in range(maxiter):
+            A=np.c_[100*np.asarray(self.cuts),-np.ones(len(self.cuts))]
+            b=np.zeros(len(A))
+            if target is not None:
+                A=np.vstack([A,np.r_[-self.mu,0.]])
+                b=np.r_[b,-target]
+            opt=optimize.linprog(goal,A_ub=A,b_ub=b,A_eq=con,b_eq=[1.],
+                           bounds=self.bound+[(None,None)],method="highs")
+            if not opt.success: raise RuntimeError(f"Master ES: {opt.message}")
+            ww=opt.x[:-1]; lower=opt.fun/100
+            es=self.add(ww)
+            if es&lt;upper: upper,best=es,ww
+            if upper-lower&lt;=tol:
+                self.last=best
+                if max(abs(best.sum()-1),max(-best),max(best-self.cap))&gt;1e-8 or \
+                   (target is not None and best@self.mu&lt;target-2e-8):
+                    raise RuntimeError("Punto di coda non ammissibile.")
+                return dict(w=best,upper=upper,lower=lower,gap=upper-lower,steps=j+1)
+        raise RuntimeError(f"Master ES non certificato, gap {upper-lower:.3g}")
+    def max_mu_at_common_es(self,mu,es,anchor,initial=(),tol=2e-6,maxiter=140):
+        upper=np.inf; best=anchor
+        if self.law.tail(best)[1]&gt;es+2e-10: raise ValueError("Ancoraggio sopra il budget di ES.")
+        for w in initial:
+            e=self.add(w)
+            if e&lt;=es and mu@w&gt;mu@best: best=w
+        for _ in range(maxiter):
+            opt=optimize.linprog(-mu,A_ub=100*np.asarray(self.cuts),
+                              b_ub=np.full(len(self.cuts),100*es),A_eq=self.eq,b_eq=[1.],
+                              bounds=self.bound,method="highs")
+            if not opt.success: raise RuntimeError(opt.message)
+            w=opt.x; upper=-opt.fun
+            e=self.add(w)
+            if e&lt;=es+1e-12:
+                if mu@w&gt;mu@best: best=w
+            else:
+                ea=self.law.tail(anchor)[1]
+                a=np.clip((es-ea)/(e-ea),0.,1.)
+                certified=(1-a)*anchor+a*w
+                if mu@certified&gt;mu@best: best=certified
+            if upper-mu@best&lt;=tol and self.law.tail(best)[1]&lt;=es+1e-10:
+                return dict(w=best,lower=float(mu@best),upper=upper,gap=upper-float(mu@best))
+        raise RuntimeError("Budget ES non certificato.")
+
+def tail_frontier(law,cap,n=31):
+    mu=K*law.m
+    rmax=-base_lp(-mu,cap).fun
+    if law.x is None:
+        first,state=gaussian_min_es(law,None,cap)
+        solve=lambda t:gaussian_min_es(law,t,cap,state)[0]
+    else:
+        tail=TailMaster(law,cap)
+        first=tail.minimum()
+        solve=tail.minimum
+    floor=float(mu@first["w"])
+    path=[first]+[solve(t) for t in np.linspace(floor,rmax,n)[1:]]
+    means=np.array([mu@v["w"] for v in path])
+    values=np.array([v["upper"] for v in path])
+    if not np.all(np.diff(values)&gt;=-ES_TOL*1.1) or abs(means[-1]-rmax)&gt;3e-8:
+        raise RuntimeError("Frontiera ES non coerente con endpoint o monotonia.")
+    return path
+
+def bounds(n, tickers, families=None, cap=None, family_cap=None):
+    """Costruisce G w &lt;= h, conservando i nomi per la diagnostica."""
+    G, h, names = -np.eye(n), [0.] * n, ['Min '+x for x in tickers]
+    if cap is not None:
+        G = np.vstack([G, np.eye(n)])
+        h.extend(np.broadcast_to(cap, n))
+        names.extend('Cap '+x for x in tickers)
+    if family_cap is not None:
+        for f in dict.fromkeys(families):
+            G = np.vstack([G, np.array([x==f for x in families], float)])
+            h.append(family_cap)
+            names.append('Famiglia: '+f)
+    return G, np.array(h), names
+
+class QuadraticLab:
+    """QP parametrizzato; i certificati sono ricalcolati dopo il solver."""
+
+    def __init__(self, mu, S, G=None, h=None, names=None, target=False):
+        self.mu, self.S = np.asarray(mu), np.asarray(S)
+        n = len(mu)
+        if (S.shape != (n,n) or not np.isfinite(S).all() or not np.isfinite(mu).all()
+                or not np.allclose(S,S.T,atol=1e-12,rtol=0) or np.linalg.eigvalsh(S)[0] &lt;= 0):
+            raise ValueError("Il laboratorio richiede input finiti e covarianza SPD simmetrica.")
+        self.G = np.array(G).reshape(-1,n) if G is not None else np.empty((0,n))
+        self.h = np.asarray(h) if h is not None else np.empty(0)
+        self.names = list(names or [])
+        if target:
+            self.G = np.vstack((self.G,-self.mu))
+            self.h = np.append(self.h,0.)
+            self.names += ['Target di rendimento']
+        self.uses_target = target
+        self.w = cp.Variable(n)
+        self.gamma = cp.Parameter(nonneg=True, value=0.)
+        self.budget = cp.sum(self.w)==1.
+        self.rhs = cp.Parameter(len(self.h)) if len(self.h) else None
+        self.inequality = self.G@self.w &lt;= self.rhs if self.rhs is not None else None
+        self.problem = cp.Problem(cp.Minimize(.5*cp.quad_form(self.w, S)-self.gamma*(self.mu@self.w)),
+             [self.budget]+([self.inequality] if self.inequality is not None else []))
+
+    def solve(self, gamma=0., target=None, solver='CLARABEL'):
+        if (target is not None) != self.uses_target:
+            raise ValueError("Passare un target solo ai problemi costruiti con target.")
+        h = self.h.copy()
+        if target is not None:
+            h[-1] = -target
+        if self.rhs is not None:
+            self.rhs.value = h
+        self.gamma.value = gamma
+        args = (dict(tol_gap_abs=1e-11,tol_gap_rel=1e-11,tol_feas=1e-11) if solver=='CLARABEL'
+                 else dict(eps_abs=5e-10,eps_rel=5e-10,polishing=True,max_iter=150000))
+        self.problem.solve(solver=solver, warm_start=True, **args)
+        if self.problem.status in ('infeasible','infeasible_inaccurate'):
+            return None
+        if self.problem.status not in ('optimal','optimal_inaccurate'):
+            raise RuntimeError(f"QP non certificato: {self.problem.status}")
+        w = np.asarray(self.w.value).ravel()
+        lam = np.asarray(self.inequality.dual_value).ravel() if self.inequality is not None else np.empty(0)
+        nu = float(self.budget.dual_value)
+        q = -gamma*self.mu
+        z = q+nu+self.G.T@lam
+        slack = h-self.G@w
+        primal = .5*w@self.S@w+q@w
+        # Clipping only for the lower bound certificate; raw dual signs still tested.
+        bound_lam = np.maximum(0.,lam)
+        bound_z = q+nu+self.G.T@bound_lam
+        dual = -.5*bound_z@np.linalg.solve(self.S,bound_z)-nu-h@bound_lam
+        residuals = [abs(w.sum()-1.),max(0.,max(-slack,default=0.)),max(0.,max(-lam,default=0.)),
+                     np.linalg.norm(self.S@w+z,np.inf),max(abs(slack*lam),default=0.)]
+        if max(residuals)&gt;1e-7 or abs(primal-dual)&gt;1e-7:
+            raise RuntimeError(f"KKT non certificato: {residuals}, gap={primal-dual}")
+        return dict(w=w, ret=float(self.mu@w), vol=float(np.sqrt(w@self.S@w)),
+                    primal=primal, dual=dual, gap=primal-dual, residuals=residuals,
+                    multipliers=lam, slack=slack, nu=nu,
+                    iterations=self.problem.solver_stats.num_iters,
+                    active=np.flatnonzero(slack&lt;=2e-7))
+
+def risk_budget(mu, S, G, h, sigma, floor):
+    """Massimo rendimento con norma del fattore di Cholesky (SOCP)."""
+    if sigma &lt; floor-1e-9:
+        return None
+    x=cp.Variable(len(mu))
+    p=cp.Problem(cp.Maximize(mu@x),[cp.sum(x)==1,G@x&lt;=h,
+                 cp.norm(np.linalg.cholesky(S).T@x,2)&lt;=sigma])
+    p.solve(solver='CLARABEL',tol_gap_abs=1e-10,tol_gap_rel=1e-10,tol_feas=1e-10)
+    if p.status not in ('optimal','optimal_inaccurate'):
+        return None
+    w=np.asarray(x.value)
+    if max(abs(w.sum()-1),max(0.,*(G@w-h)),np.sqrt(w@S@w)-sigma)&gt;1e-7:
+        raise RuntimeError("Budget di rischio non verificato.")
+    return w
+
+def tangency(mu,s,g,h):
+    """Positive-excess tangency via perspective, with a convex certificate."""
+    ex=mu-RF
+    y=cp.Variable(len(mu))
+    t=cp.Variable(nonneg=True)
+    opt=cp.Problem(cp.Minimize(cp.quad_form(y,s)),
+        [cp.sum(y)==t,ex@y==1,g@y&lt;=h*t])
+    opt.solve(solver="CLARABEL",tol_gap_abs=1e-10,tol_gap_rel=1e-10,tol_feas=1e-10)
+    if opt.status not in ("optimal","optimal_inaccurate") or t.value&lt;=0:
+        return None
+    w=np.asarray(y.value/t.value).ravel()
+    if abs(w.sum()-1)&gt;1e-7 or max(g@w-h)&gt;1e-7 or ex@w&lt;=0:
+        raise RuntimeError("Tangente non certificata.")
+    return w
+
+def corner_state(w,cap):
+    return np.where(w&lt;=EPS,0,np.where((cap-w&lt;=EPS) if cap is not None else False,2,1))
+
+def frontier(mu,s,cap,num=101,refine=2):
+    cap=np.broadcast_to(cap,np.shape(mu))
+    labels=list(map(str,range(len(mu))))
+    g,h,n=bounds(len(mu),labels,labels,cap,None)
+    opt=QuadraticLab(mu,s,g,h,n)
+    gmv=opt.solve()
+    util=opt.solve(gamma=1/3)
+    lp=linprog(-mu,A_ub=g,b_ub=h,A_eq=np.ones((1,len(mu))),b_eq=[1.],
+               bounds=(None,None),method="highs")
+    if not lp.success:
+        raise RuntimeError(lp.message)
+    maximum=-lp.fun
+    qp=QuadraticLab(mu,s,g,h,n,target=True)
+    points={gmv["ret"]:gmv}
+    def add(t):
+        result=qp.solve(target=float(t))
+        if result is None:
+            raise RuntimeError(f"Target non ammissibile: {t}, {maximum},")
+        points[t]=result
+    for t in np.linspace(gmv["ret"],maximum,num)[1:]:
+        add(t)
+    def state(sol):
+        v=corner_state(sol["w"],cap)
+        return tuple(v)+tuple(sol["slack"][2*len(mu):len(h)]&lt;EPS)
+    for _ in range(refine):
+        order=sorted(points)
+        for l,r in zip(order,order[1:]):
+            if state(points[l])!=state(points[r]):
+                add((r+l)/2)
+    order=sorted(points)
+    sols=[points[t] for t in order]
+    weights=np.stack([z["w"] for z in sols])
+    vols=np.array([z["vol"] for z in sols])
+    means=weights@mu
+    if np.min(np.diff(vols),initial=0)&lt;-2e-6 or np.min(np.diff(means),initial=0)&lt;-2e-7:
+        raise RuntimeError("Ramo numerico non monotono.")
+    if abs(means[-1]-maximum)&gt;5e-8:
+        raise RuntimeError("Endpoint LP/QP incoerente.")
+    states=corner_state(weights,cap)
+    fam_act=np.stack([z["slack"][2*len(mu):len(h)]&lt;EPS for z in sols])
+    breaks=np.where(np.any(states[1:]!=states[:-1],axis=1)|
+                    np.any(fam_act[1:]!=fam_act[:-1],axis=1))[0]+1
+    tan=tangency(mu,s,g,h)
+    return dict(mu=mu,s=s,targets=np.array(order),sols=sols,w=weights,vol=vols,
+        mean=means,gmv=gmv["w"],util=util["w"],tan=tan,max=weights[-1],states=states,
+        breaks=breaks,cap=cap,g=g,h=h,names=n)
+
+def portopt(law,cap,delta=3.):
+    labels=[str(i) for i in range(len(cap))]
+    g,h,n=bounds(len(cap),labels,labels,cap,None)
+    qp=QuadraticLab(K*law.m,K*law.s,g,h,n)
+    return dict(MinVar=qp.solve()["w"],MaxUtility=qp.solve(gamma=1/delta)["w"])
+
+def two_factor(metric,w0,w1,p,q):
+    f=np.array([[p.metrics(w0)[metric],p.metrics(w1)[metric]],
+                [q.metrics(w0)[metric],q.metrics(w1)[metric]]])
+    a=((f[1,0]-f[0,0])+(f[1,1]-f[0,1]))/2
+    b=((f[0,1]-f[0,0])+(f[1,1]-f[1,0]))/2
+    return dict(corners=f.tolist(),law=float(a),weights=float(b),total=float(f[1,1]-f[0,0]))
+
+def confronto(prior,modello,cap,*,budget_vol=(),budget_es=(),storico=None,n_mv=101,n_es=31):
+    """Punti nativi, rischio comune, confronti a budget e attribuzione firmata."""
+    cap=np.broadcast_to(np.asarray(cap,float),prior.m.shape)
+    if not np.isfinite(cap).all() or cap.min()&lt;0 or cap.sum()&lt;1:
+        raise ValueError("Cap incompatibili con il pieno investimento")
+    leggi={"Prior":prior,"Posterior":modello}
+    native={}
+    out={"frontiere":{},"allocatori":{},"budget":{}}
+    gc,hc,nc=bounds(len(cap),list(map(str,range(len(cap)))),cap=cap)
+    ref=frontier(K*prior.m,K*prior.s,cap,num=n_mv)
+    if len(budget_es):
+        master=TailMaster(prior,cap) if prior.x is not None else None
+        if master is None: raise ValueError("Per i tetti ES comuni, passare scenari espliciti del prior")
+        anchor=master.minimum()["w"]
+    for nome,law in leggi.items():
+        mv=ref if nome=="Prior" else frontier(K*law.m,K*law.s,cap,num=n_mv)
+        tp=tail_frontier(law,cap,n=n_es)
+        def record(w):
+            return dict(w=w,native=law.metrics(w,True),common=prior.metrics(w),
+                        storico=None if storico is None else storico.metrics(w),
+                        efficaci=1/(w@w),n_cap=int(np.count_nonzero(w&gt;=cap-1e-6)))
+        out["frontiere"][nome]={"MV":[record(w) for w in mv["w"]],
+             "ES":[dict(**record(o["w"]),gap=o["gap"]) for o in tp]}
+        alloc={"MinVar":mv["gmv"],"MaxUtility":mv["util"],"MinES99":tp[0]["w"]}
+        if mv["tan"] is not None: alloc["MaxSharpe"]=mv["tan"]
+        native[nome]=alloc
+        out["allocatori"][nome]={k:record(w) for k,w in alloc.items()}
+        out["budget"][nome]=[]
+        for B in budget_vol:
+            w=risk_budget(K*law.m,K*prior.s,gc,hc,B,ref["vol"][0])
+            out["budget"][nome].append(dict(vol_cap=B,status="non raggiunto") if w is None else dict(vol_cap=B,**record(w)))
+        for B in budget_es:
+            w=master.max_mu_at_common_es(K*law.m,B,anchor)["w"]
+            out["budget"][nome].append(dict(es_cap=B,**record(w)))
+    w0,w1=native["Prior"]["MaxUtility"],native["Posterior"]["MaxUtility"]
+    m=portopt(Law(modello.m,prior.s),cap)["MaxUtility"]
+    s=portopt(Law(prior.m,modello.s),cap)["MaxUtility"]
+    out["attribuzione_media_covarianza"]={"media":.5*((m-w0)+(w1-s)),"covarianza":.5*((s-w0)+(w1-m))}
+    out["attribuzione_legge_pesi"]={n:{k:two_factor(k,native["Prior"][n],native["Posterior"][n],prior,modello)
+        for k in ("mu","vol","es")} for n in ("MinVar","MaxUtility","MinES99")}
+    return out
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ep-phase-viii" class="level3" data-number="7.4.4">
 <h3 data-number="7.4.4" class="anchored" data-anchor-id="sec-ep-phase-viii"><span class="header-section-number">7.4.4</span> Fase VIII · Pesi lungo le frontiere e attribuzione del rischio</h3>
@@ -4062,6 +5385,273 @@ D_{\rm KL}(Q\Vert P)=
 <span id="cb31-42"><a href="#cb31-42" aria-hidden="true" tabindex="-1"></a>                      np.<span class="bu">min</span>(g<span class="op">/</span>P<span class="op">-</span><span class="dv">1</span>),es,np.mean(rotations[name])))</span>
 <span id="cb31-43"><a href="#cb31-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">dict</span>(rows<span class="op">=</span>results,periods<span class="op">=</span>periods)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+
+<aside id="ricetta-python-07-validation" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-07-validation-titolo"><p id="ricetta-python-07-validation-titolo" class="mb-1"><strong>Ricetta Python · Sensitività, bootstrap, repliche e replay cronologico</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT: R DataFrame (T,N) cronologico di rendimenti giornalieri decimali con date uniche.
+# X (J,N) e p (J,) = scenari e probabilità prior; w (N,) = pesi fissi di E5.
+# para (N,4) e C (N,N) = marginali Hansen [media, scala, gradi, asimmetria] e copula.
+# cap (N,) = limiti long-only; target di E5 in unità giornaliera (es. 3,20% è 0.032).
+# Inizia da replay(R,cap), qmc(para,C,w,cap,target), bootstrap(R,para,w,cap,target)
+# o superfici(X,p,w,target). Per perturbare altre view passa la matrice di feature
+# e due vettori target, come costruiti nel blocco M1/M2 (unità native delle feature).
+
+import numpy as np
+from scipy import stats, optimize, special
+ALPHA = .99
+K = 252
+RF = .04
+SEED = 120727
+import pandas as pd
+import cvxpy as cp
+from scipy import sparse
+
+def lse(logw):
+    return logw-special.logsumexp(logw)
+
+def weights(f, target, p=None, omega=None):
+    """I-projection with affine moments, optionally penalized rather than forced."""
+    f=np.asarray(f,float)
+    if f.ndim==1: f=f[:,None]
+    target=np.atleast_1d(target).astype(float)
+    p=np.asarray(p,float) if p is not None else np.full(len(f),1/len(f))
+    if (len(p)!=len(f) or np.any(p&lt;=0) or not np.isclose(p.sum(),1)
+        or f.shape[1]!=len(target) or not np.isfinite(f).all()):
+        raise ValueError("Supporto positivo e dimensioni coerenti richiesti.")
+    avg=p@f
+    sd=np.sqrt(p@((f-avg)**2))
+    if np.min(sd)&lt;1e-14:
+        raise ValueError("Feature costante: nessuna nuova informazione identificata.")
+    z=(f-avg)/sd; y=(target-avg)/sd
+    penalty=np.zeros((len(y),len(y))) if omega is None else np.asarray(omega,float)/np.outer(sd,sd)
+    if omega is None and np.any((y&lt;=z.min(0))|(y&gt;=z.max(0))):
+        raise ValueError("Target sulla frontiera o fuori dal supporto: nessun tilt interno certificato.")
+    logp=np.log(p)
+    def fun(t):
+        logq=logp+z@t
+        z0=special.logsumexp(logq)
+        q=np.exp(logq-z0)
+        return z0-t@y+.5*t@penalty@t,q@z-y+penalty@t
+    opt=optimize.minimize(fun,np.zeros(len(y)),jac=True,method="BFGS",
+         options={"gtol":2e-10,"maxiter":500})
+    err=np.max(abs(fun(opt.x)[1]))
+    if not np.isfinite(err) or err&gt;2e-6:
+        raise ValueError(f"Tilt non certificato, residuo standardizzato {err:.3g}.")
+    return np.exp(lse(logp+z@opt.x))
+
+def moments(x,p):
+    m=p@x
+    a=x-m
+    return m,(a*p[:,None]).T@a
+
+def sobol(power,dim,seed):
+    return np.clip(stats.qmc.Sobol(d=dim,scramble=True,seed=seed).random_base2(power),1e-12,1-1e-12)
+
+def scenarios(base,corr,params,pts,grid):
+    z=base@np.linalg.cholesky(corr).T
+    if np.max(abs(z))&gt;=max(pts): raise ValueError("Griglia marginale insufficiente.")
+    x=np.column_stack([np.interp(z[:,i],pts,grid[:,i]) for i in range(len(params))])
+    return params[:,0]+params[:,1]*x,z
+
+def fractional_tail(loss,q,alpha=ALPHA):
+    """Aggregate equal losses and spread the fractional threshold mass pro rata."""
+    loss,q=np.asarray(loss,float),np.asarray(q,float)
+    if (loss.ndim!=1 or loss.shape!=q.shape or not len(loss) or not 0&lt;alpha&lt;1
+        or not np.isfinite(loss).all() or not np.isfinite(q).all() or np.any(q&lt;0)
+        or abs(q.sum()-1)&gt;1e-10):
+        raise ValueError("Perdite, masse o quantile non validi.")
+    levels, group=np.unique(loss,return_inverse=True)
+    mass=np.bincount(group,weights=q,minlength=len(levels))
+    tail=1-alpha
+    over=np.r_[np.cumsum(mass[:0:-1])[::-1],0.]
+    taken=np.minimum(mass,np.maximum(0.,tail-over))
+    frac=np.divide(taken,mass,out=np.zeros_like(mass),where=mass&gt;0)
+    t=q*frac[group]
+    c=np.cumsum(mass);c[-1]=1.
+    v=levels[np.searchsorted(c,alpha,side="left")]
+    return dict(var=float(v),es=float(t@loss/tail),ess=float(tail**2/(t@t)),
+                max_tail=float(t.max()/tail),tail=t,n_tail=int(np.count_nonzero(t&gt;1e-16)))
+
+def recursive_tail(loss,p,target,alpha=ALPHA,iterations=25,tol=2e-6):
+    loss,p=np.asarray(loss,float),np.asarray(p,float)
+    eta=fractional_tail(loss,p,alpha)["var"]
+    q=p.copy(); trace=[]; seen=set()
+    if target&gt;np.max(loss[p&gt;0]): return dict(status="infeasible",q=q,trace=trace)
+    for _ in range(iterations):
+        seen.add(eta)
+        h=eta+np.maximum(loss-eta,0)/(1-alpha)
+        try:
+            ok=p&gt;0
+            q=np.zeros_like(p);q[ok]=weights(h[ok],target,p[ok])
+        except ValueError:
+            return dict(status="unresolved",q=q,trace=trace)
+        vals=fractional_tail(loss,q,alpha)
+        v,e,ess,max_mass=(vals[k] for k in ("var","es","ess","max_tail"))
+        trace.append((eta,v,float(q@h),e,divergence(p,q),1/(q@q),ess,max_mass,e-target))
+        if abs(e-target)&lt;=tol: return dict(status="calibrated",q=q,trace=trace)
+        if v in seen: return dict(status="cycle",q=q,trace=trace)
+        eta=v
+    return dict(status="unresolved",q=q,trace=trace)
+
+def divergence(p, q):
+    """D(q||p); normalize upstream, never add mass outside support."""
+    positive = q &gt; 0
+    if np.any((p == 0) &amp; positive):
+        return np.inf
+    return float(q[positive] @ (np.log(q[positive]) - np.log(p[positive])))
+
+def hansen_constants(nu, lam):
+    lc=special.gammaln((nu+1)/2)-special.gammaln(nu/2)-.5*np.log(np.pi*(nu-2))
+    a=4*lam*np.exp(lc)*(nu-2)/(nu-1)
+    b=np.sqrt(1+3*lam*lam-a*a)
+    return lc,a,b
+
+def hansen_ppf(q, mu, sigma, nu, lam):
+    _,a,b=hansen_constants(nu,lam)
+    q=np.asarray(q); lower=q&lt;(1-lam)/2
+    d=np.where(lower,1-lam,1+lam)
+    v=np.where(lower,q/(1-lam),(q+lam)/(1+lam))
+    return mu+sigma*(d*np.sqrt((nu-2)/nu)*stats.t.ppf(v,nu)-a)/b
+
+def griglia_hansen(para):
+    pts=np.linspace(-7.5,7.5,20001)
+    u=np.clip(special.ndtr(pts),1e-14,1-1e-14)
+    grid=np.stack([hansen_ppf(u,0.,1.,n,l) for _,_,n,l in para],axis=1)
+    return pts,grid
+
+def minvar(X,p,cap):
+    _,V=moments(X,p)
+    w=cp.Variable(X.shape[1])
+    problem=cp.Problem(cp.Minimize(cp.quad_form(w,K*V)),[cp.sum(w)==1,w&gt;=0,w&lt;=cap])
+    problem.solve(solver="CLARABEL",tol_gap_abs=1e-10,tol_gap_rel=1e-10,tol_feas=1e-10)
+    if problem.status not in ("optimal","optimal_inaccurate"): raise RuntimeError(problem.status)
+    ww=np.asarray(w.value)
+    if max(abs(ww.sum()-1),max(-ww),max(ww-cap))&gt;1e-8: raise RuntimeError("MinVar non ammissibile")
+    return ww
+
+def mines_empirico(X,p,cap,alpha=.99):
+    """LP sparso Rockafellar–Uryasev: stessa funzione obiettivo dei piani del manuale."""
+    n,d=X.shape
+    c=np.r_[np.zeros(d),1.,p/(1-alpha)]
+    A=sparse.hstack([sparse.csr_matrix(-X),-np.ones((n,1)),-sparse.eye(n)],format="csr")
+    B=sparse.csr_matrix(np.r_[np.ones(d),np.zeros(n+1)][None,:])
+    s=optimize.linprog(c,A_ub=A,b_ub=np.zeros(n),A_eq=B,b_eq=[1.],
+                 bounds=list(zip(np.zeros(d),cap))+[(None,None)]+[(0,None)]*n,
+                 method="highs")
+    if not s.success: raise RuntimeError(s.message)
+    w=s.x[:d]
+    if abs(fractional_tail(-X@w,p,alpha)["es"]-s.fun)&gt;2e-7:
+        raise RuntimeError("Ricalcolo ES divergente dall'ottimo")
+    return w
+
+def replay(R,cap,*,target=.032,train=756,periodi=24,step=21,costi=(0,5,10,25),alpha=.99):
+    """Gap a un close; stesso obiettivo di coda risolto come LP sparso esatto."""
+    if not isinstance(R,pd.DataFrame) or not R.index.is_unique or not R.index.is_monotonic_increasing:
+        raise ValueError("Occorre un DataFrame cronologico con date uniche")
+    X=R.to_numpy(dtype=float)
+    if len(X)&lt;train+1+periodi*step or not np.isfinite(X).all() or np.min(X)&lt;=-1:
+        raise ValueError("Servono righe finite, semplici &gt; −1 e un pre-campione sufficiente")
+    ew=np.full(X.shape[1],1/X.shape[1])
+    realized={k:[] for k in ("EW","Prior","M3")}
+    rotation={k:[] for k in realized}; prev={k:ew.copy() for k in realized}
+    periods=[]
+    for i in range(len(X)-periodi*step,len(X),step):
+        Y=X[i-train-1:i-1]; p=np.full(len(Y),1/len(Y))
+        base=mines_empirico(Y,p,cap,alpha)
+        rr=recursive_tail(-Y@ew,p,target,alpha,tol=4e-6)
+        post=mines_empirico(Y,rr["q"],cap,alpha) if rr["status"]=="calibrated" else base
+        for label,w in (("EW",ew),("Prior",base),("M3",post)):
+            rotation[label].append(float(.5*sum(abs(w-prev[label])))); drift=w.copy()
+            for row in X[i:i+step]:
+                r=float(drift@row); realized[label].append(r); drift*=1+row;drift/=1+r
+            prev[label]=drift
+        periods.append((R.index[i-2],R.index[i-1],R.index[i],rr["status"]))
+    out=[]
+    for b in costi:
+        for n,r in realized.items():
+            r=np.asarray(r,float).copy()
+            r[::step]=(1+r[::step])*(1-b/1e4*np.asarray(rotation[n]))-1
+            g=np.cumprod(1+r); dd=g/np.maximum.accumulate(np.r_[1.,g])[1:]-1
+            es=fractional_tail(-r,np.full(len(r),1/len(r)),alpha)["es"]
+            out.append((b,n,g[-1]**(K/len(r))-1,r.std(ddof=1)*np.sqrt(K),dd.min(),es,np.mean(rotation[n])))
+    return pd.DataFrame(out,columns=["bp_costo","metodo","CAGR","vol","drawdown","ES","rotazione"]),periods
+
+def qmc(para,C,w,cap,target,*,powers=(15,16,17),seeds=(123227,123340,123453,123566),alpha=.99):
+    pts,grid=griglia_hansen(para); rows=[]
+    for power in powers:
+        for seed in seeds:
+            X,_=scenarios(special.ndtri(sobol(power,len(w),seed)),C,para,pts,grid)
+            p=np.full(len(X),1/len(X)); L=-X@w
+            ref=fractional_tail(L,p,alpha)
+            r=recursive_tail(L,p,target,alpha)
+            row=dict(N=len(p),seed=seed,status=r["status"],ES_prior=ref["es"])
+            if r["status"]=="calibrated":
+                q=r["q"];t=fractional_tail(L,q,alpha)
+                qc=q.copy(); qc[np.argmax(t["tail"])]=0.; qc/=qc.sum()
+                row.update(ES=t["es"],ESS=t["ess"],KL=divergence(p,q),max_massa=t["max_tail"],
+                   influenza=t["es"]-fractional_tail(L,qc,alpha)["es"],minvar=minvar(X,q,cap))
+            rows.append(row)
+    return rows
+
+def bootstrap(R,para,w,cap,target,*,C_base=None,blocchi=(5,10,21),count=200,fit_count=100,power=12,seed=124887,alpha=.99):
+    """Blocchi circolari, Hansen con forma congelata e dipendenza ristimata per ranghi."""
+    R=np.asarray(R,float); pts,grid=griglia_hansen(para); n=len(R); rows=[]
+    rng=np.random.default_rng(seed)
+    z=special.ndtri(sobol(power,len(w),seed+1))
+    p=np.full(len(z),1/len(z))
+    def rankcorr(Y):
+        U=(stats.rankdata(Y,axis=0)-.5)/len(Y)
+        C=np.corrcoef(special.ndtri(U),rowvar=False)
+        return .999*C+.001*np.eye(len(w))
+    # Per replicare il baseline di rotazione del manuale passa C_base stimata sul TRAIN.
+    if C_base is None: C_base=rankcorr(R)
+    Xbase,_=scenarios(z,C_base,para,pts,grid)
+    rb=recursive_tail(-Xbase@w,p,target,alpha)
+    wb=minvar(Xbase,rb["q"],cap) if rb["status"]=="calibrated" else None
+    for b in blocchi:
+        for j in range(count):
+            starts=rng.integers(n,size=(int(np.ceil(n/b)),1))
+            idx=((starts+np.arange(b))%n).ravel()[:n]
+            Y=R[idx]
+            pars=para.copy(); pars[:,0]=Y.mean(0); pars[:,1]=Y.std(0)
+            if np.any(pars[:,1]&lt;=0):
+                rows.append(dict(blocco=b,rep=j,status="marginale costante"));continue
+            X,_=scenarios(z,rankcorr(Y),pars,pts,grid); L=-X@w
+            row=dict(blocco=b,rep=j,ES_prior=fractional_tail(L,p,alpha)["es"])
+            if j&lt;fit_count:
+                r=recursive_tail(L,p,target,alpha); row["status"]=r["status"]
+                if r["status"]=="calibrated":
+                    q=r["q"]; t=fractional_tail(L,q,alpha); u=minvar(X,q,cap)
+                    row.update(ES=t["es"],ESS=t["ess"],ES_nativo=fractional_tail(-X@u,q,alpha)["es"],
+                               rotazione=None if wb is None else .5*sum(abs(wb-u)))
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+def superfici(X,p,w,target,severita=np.linspace(0,1.5,11),confidence=np.linspace(0,1,11),alpha=.99):
+    """ES è ricalcolato sulla miscela, non interpolato tra due valori di ES."""
+    L=-X@w; a=fractional_tail(L,p,alpha)["es"]
+    out=[]
+    for h in severita:
+        r=recursive_tail(L,p,a+h*(target-a),alpha) if h else dict(q=p,status="calibrated")
+        for c in confidence:
+            base=dict(severita=h,confidence=c,status=r["status"])
+            if r["status"]=="calibrated":
+                q=p+c*(r["q"]-p); t=fractional_tail(L,q,alpha)
+                base.update(ES=t["es"],ESS=t["ess"],KL=divergence(p,q))
+            out.append(base)
+    return pd.DataFrame(out)
+
+def sensibilita_affine(X,p,F,targets,cap,delta=3.):
+    """Target nelle unità di F; le feature D3 contengono media, scala e prodotto."""
+    out=[]
+    for target in targets:
+        q=weights(F,target,p)
+        m,S=moments(X,q)
+        w=cp.Variable(X.shape[1]); obj=K*m@w-delta/2*cp.quad_form(w,K*S)
+        pr=cp.Problem(cp.Maximize(obj),[cp.sum(w)==1,w&gt;=0,w&lt;=cap])
+        pr.solve(solver="CLARABEL",tol_gap_abs=1e-10,tol_gap_rel=1e-10,tol_feas=1e-10)
+        if pr.status not in ("optimal","optimal_inaccurate"): raise RuntimeError(pr.status)
+        out.append(dict(target=target,pesi=np.asarray(w.value),ESS=1/(q@q)))
+    return out
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ep-phase-x" class="level3" data-number="7.4.6">
 <h3 data-number="7.4.6" class="anchored" data-anchor-id="sec-ep-phase-x"><span class="header-section-number">7.4.6</span> Fase X · Come leggere e riprodurre le evidenze</h3>

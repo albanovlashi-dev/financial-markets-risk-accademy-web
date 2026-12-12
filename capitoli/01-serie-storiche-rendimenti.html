@@ -348,6 +348,8 @@ window.Quarto = {
 
 
 </header>
+<aside id="ricette-python" class="book-python-index callout callout-style-simple callout-note"><div class="callout-body-container callout-body"><p><strong>Riproduci le analisi in Python.</strong> Apri «Mostra il codice Python», copia il blocco nel tuo ambiente e passa i tuoi dati alle funzioni. I commenti indicano forma, unità e ordine degli input. Non servono i moduli interni che generano i grafici del libro. Il sito rimane in sola lettura; con input diversi cambiano i risultati.</p><details><summary>Indice delle ricette Python</summary><ul><li><a href="#ricetta-python-01-calendario-rendimenti">Da prezzi e calendario ai rendimenti</a></li><li><a href="#ricetta-python-01-rendimento-economico">Prezzo, reinvestimento, valuta e flussi</a></li><li><a href="#ricetta-python-01-dispersione">Volatilità per orizzonte e downside</a></li><li><a href="#ricetta-python-01-momenti-robusti">Precisione della media e sensibilità dei momenti</a></li><li><a href="#ricetta-python-01-leggi-univariate">Momenti, normalità e modelli a più scale</a></li><li><a href="#ricetta-python-01-code-empiriche">ECDF, quantili, code e rischio di perdita</a></li><li><a href="#ricetta-python-01-dipendenza">Dipendenza seriale e frequenze condizionate</a></li><li><a href="#ricetta-python-01-previsioni-marginali">Modelli marginali e diagnostica fuori campione</a></li><li><a href="#ricetta-python-01-raccordo-portafoglio">Frequenze comuni e contabilità di portafoglio</a></li></ul><p>Pacchetti pubblici usati nel capitolo (ciascun blocco importa solo quelli necessari): exchange-calendars, numpy, pandas, scipy, yfinance.</p><p>Edizione 20261212-23.</p></details></div></aside>
+
 
 
 <div class="callout callout-style-default callout-note no-icon callout-titled">
@@ -657,6 +659,288 @@ Nota
 </div>
 </div>
 <p>La scheda dichiara data di acquisizione e impronte disponibili per l’edizione verificata. Non fornisce un orario di download che non è stato registrato. Le discontinuità legate a frazionamenti o distribuzioni richiedono un controllo distinto: il rapporto fra due prezzi rettificati può essere aritmeticamente valido anche se il flusso economico sottostante è stato rappresentato male. La fase II confronta prezzi e flussi effettivi dove reperibili.</p>
+
+<aside id="ricetta-python-01-calendario-rendimenti" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-01-calendario-rendimenti-titolo"><p id="ricetta-python-01-calendario-rendimenti-titolo" class="mb-1"><strong>Ricetta Python · Da prezzi e calendario ai rendimenti</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Da prezzi e calendario ai rendimenti
+# Inserisci prices: Series di Adj Close positivi nella stessa valuta; date di seduta locali, uniche, senza fuso.
+# Per Yahoo inserisci ticker e date (end esclusa), oppure usa la tua Series. Audit e periodi completi usano XNYS.
+# Copia tutto il blocco: dopo gli input puoi chiamare analisi_prezzi(prices) o le singole funzioni.
+
+import exchange_calendars as xc
+import numpy as np
+import pandas as pd
+
+
+
+def validate_price(price):
+    p = pd.to_numeric(price, errors="raise").astype(float)
+    if (len(p) &lt; 2 or not isinstance(p.index, pd.DatetimeIndex)
+        or p.index.hasnans or not p.index.is_unique or not p.index.is_monotonic_increasing
+        or not np.isfinite(p).all() or (p &lt;= 0).any()):
+        raise ValueError("Occorrono almeno due prezzi positivi e finiti con date ordinate e uniche.")
+    return p
+
+
+def period_returns(price):
+    p = validate_price(price)
+    return pd.DataFrame({"Semplice": p.pct_change(fill_method=None),
+                         "Log": np.log(p).diff()}).iloc[1:]
+
+
+def calendar_returns(price, period="M"):
+    """Gruppi osservati: rendimenti con data finale nel periodo, senza imputazioni."""
+    p = validate_price(price)
+    d = period_returns(p)
+    g = d.groupby(d.index.to_period(period), sort=True)
+    endpoints = pd.Series(d.index, index=d.index).groupby(d.index.to_period(period))
+    closing = endpoints.last()
+    opening = pd.Series(p.index[:-1], index=p.index[1:]).groupby(d.index.to_period(period)).first()
+    out = pd.DataFrame({"Dal prezzo del": opening, "Al prezzo del": closing,
+                        "N": g.size(), "Semplice": g["Semplice"].apply(lambda r: (1+r).prod()-1),
+                        "Log": g["Log"].sum()})
+    out["Da estremi"] = p.loc[closing].to_numpy()/p.loc[opening].to_numpy()-1
+    np.testing.assert_allclose(out["Semplice"], np.expm1(out["Log"]), atol=1e-12, rtol=0)
+    np.testing.assert_allclose(out["Semplice"], out["Da estremi"], atol=1e-12, rtol=0)
+    return out
+
+
+def whole_span(price):
+    p = validate_price(price)
+    r = period_returns(p)
+    multiple = p.iloc[-1]/p.iloc[0]
+    years = (p.index[-1]-p.index[0]).days/365.2425
+    log_total = r["Log"].sum()
+    cagr = np.expm1(log_total/years)
+    product = (1+r["Semplice"]).prod()-1
+    np.testing.assert_allclose([product,np.expm1(log_total)], multiple-1, rtol=1e-12, atol=1e-12)
+    return dict(multiple=multiple, simple=multiple-1, log=log_total, years=years,
+                continuous_annual=log_total/years, cagr=cagr, product=product)
+
+
+def observed_intervals(prices, sessions):
+    """Distinguish changes across one scheduled session from a price gap."""
+    p=validate_price(prices)
+    slots=sessions.get_indexer(p.index)
+    if (slots&lt;0).any():
+        raise ValueError("È presente un prezzo su una data fuori dal calendario.")
+    span=pd.Series(np.r_[np.nan,np.diff(slots)],index=p.index,name="n_sessions_spanned")
+    single=p.pct_change(fill_method=None).where(span.eq(1))
+    return pd.DataFrame({"n_sessions_spanned":span,"return_simple":single,
+                         "return_log":np.log1p(single)})
+
+
+FREQUENCIES=("W-FRI","M","Y")
+
+
+def period_audit(prices, freq):
+    """Evaluate every calendar period including partial ones; no cross-gap return."""
+    if freq not in FREQUENCIES:
+        raise ValueError("Usare frequenze W-FRI, M o Y.")
+    p=validate_price(prices)
+    periods=pd.period_range(p.index[0],p.index[-1],freq=freq)
+    begin=periods[0].start_time.normalize()-pd.Timedelta(days=45)
+    end=periods[-1].end_time.normalize()
+    sessions=xc.get_calendar("XNYS",start=begin,end=end).sessions
+    sessions=sessions[(sessions&gt;=begin)&amp;(sessions&lt;=end)]
+    daily=observed_intervals(p,sessions)
+    observed={period:d.index for period,d in p.groupby(p.index.to_period(freq))}
+    scheduled={period:d.index for period,d in pd.Series(1,index=sessions).groupby(sessions.to_period(freq))}
+    rows=[]
+    for period in periods:
+        dates=scheduled.get(period,pd.DatetimeIndex([]))
+        got=observed.get(period,pd.DatetimeIndex([]))
+        before=sessions[sessions.get_loc(dates[0])-1] if len(dates) else None
+        has_base=before in p.index
+        full=len(dates)&gt;0 and got.equals(dates) and has_base
+        end=got[-1] if len(got) else pd.NaT
+        first=got[0] if len(got) else pd.NaT
+        start=before if len(got) and has_base and first==dates[0] else first
+        positions=sessions.get_indexer(got)
+        internal_gap=bool((np.diff(positions)&gt;1).any())
+        n_changes=0
+        rr=ll=np.nan
+        if pd.notna(start) and start!=end and not internal_gap:
+            steps=daily.loc[start:end].iloc[1:]
+            n_changes=int(steps["return_simple"].notna().sum())
+            if n_changes==len(steps)&gt;0:
+                ll=float(steps["return_log"].sum())
+                rr=float(np.expm1(ll))
+                np.testing.assert_allclose(rr,p.loc[end]/p.loc[start]-1,rtol=1e-12,atol=1e-13)
+        status="Completo" if full else ("N/D · nessun intervallo continuo" if not np.isfinite(rr)
+                 else "Parziale · fino al cutoff" if end==p.index[-1] else "Parziale · base o bordo")
+        if internal_gap:
+            status="N/D · vuoto interno"
+        elif not np.isfinite(rr) and len(got)==1 and first==p.index[0]:
+            status="Solo prezzo base"
+        reported_span=daily.loc[got,"n_sessions_spanned"].max()
+        rows.append((rr,ll,full,has_base,len(dates),len(got),n_changes,start,end,reported_span,status))
+    return pd.DataFrame(rows,index=periods,columns=[
+        "return_simple","return_log","is_complete","has_previous_period_close",
+        "n_expected_sessions","n_observed_sessions","n_return_intervals","start","end",
+        "max_sessions_spanned","status"])
+
+
+def _prices(prices):
+    if (not isinstance(prices, pd.Series) or not isinstance(prices.index, pd.DatetimeIndex)
+            or len(prices) &lt; 2 or not prices.index.is_unique or not prices.index.is_monotonic_increasing):
+        raise ValueError("Occorrono prezzi ordinati, univoci e almeno due date.")
+    values = prices.to_numpy(float)
+    if not np.isfinite(values).all() or (values &lt;= 0).any():
+        raise ValueError("I livelli devono essere positivi e finiti.")
+    return values
+
+
+SESSIONS_PER_YEAR = 252
+
+
+DAYS_PER_YEAR = 365.2425
+
+
+def growth_reconciliation(prices, sessions_per_year=SESSIONS_PER_YEAR, days_per_year=DAYS_PER_YEAR):
+    """Match endpoint, product and log on an already calendar-validated daily panel."""
+    p = _prices(prices)
+    if not (np.isfinite(sessions_per_year) and sessions_per_year &gt; 0
+            and np.isfinite(days_per_year) and days_per_year &gt; 0):
+        raise ValueError("Convenzioni di annualizzazione positive richieste.")
+    years = (prices.index[-1]-prices.index[0]).days/days_per_year
+    if years &lt;= 0:
+        raise ValueError("Distanza in anni non positiva.")
+    factors = p[1:]/p[:-1]
+    simple = factors - 1
+    log_returns = np.log(factors)
+    gross = p[-1]/p[0]
+    gross_product = float(np.prod(factors))
+    gross_exp = float(np.exp(log_returns.sum()))
+    np.testing.assert_allclose([gross_product, gross_exp], gross, rtol=2e-11, atol=1e-12)
+    mu = simple.mean()
+    log_mu = log_returns.mean()
+    log_cal = float(np.log(gross)/years)
+    log_sess = float(sessions_per_year*log_mu)
+    return {
+        "first": prices.index[0], "last": prices.index[-1], "n_prices": len(p), "n_returns": len(simple),
+        "price_first": p[0], "price_last": p[-1], "elapsed_years": years,
+        "gross_endpoint": gross, "gross_prod": gross_product, "gross_exp": gross_exp,
+        "log_path": float(log_returns.sum()), "cumulative": gross-1, "nav_last": 100*gross,
+        "simple_mean_daily": mu, "log_mean_daily": log_mu, "simple_mean_linear": sessions_per_year*mu,
+        "daily_geo_equivalent": float(np.expm1(log_mu)),
+        "log_cal": log_cal, "log_sessions": log_sess,
+        "cagr": float(np.expm1(log_cal)), "geometric_252": float(np.expm1(log_sess)),
+        "difference_bps": float(1e4*(np.expm1(log_sess)-np.expm1(log_cal))),
+        "lognormal_iid_expected": float(np.expm1(log_sess + .5*sessions_per_year*np.var(log_returns, ddof=0))),
+        "linear_minus_log": sessions_per_year*(mu-log_mu),
+        "jensen_gap": sessions_per_year*(np.log1p(mu)-log_mu),
+        "half_var_proxy": .5*sessions_per_year*np.var(simple, ddof=0),
+        "jensen_taylor_proxy": .5*sessions_per_year*np.var(simple, ddof=0)/(1+mu)**2,
+        "half_second_moment_proxy": .5*sessions_per_year*np.mean(simple**2),
+    }
+
+
+def nominal_equivalence(continuous_rate, frequencies=(1, 2, 4, 12, 252)):
+    """Nominal quotes that produce the same effective annual capital growth."""
+    if not np.isfinite(continuous_rate) or not len(frequencies) or any(
+        not isinstance(m, (int, np.integer)) or m &lt;= 0 for m in frequencies
+    ):
+        raise ValueError("Tasso continuo e frequenze di capitalizzazione non validi.")
+    rows = []
+    for m in frequencies:
+        j = m*np.expm1(continuous_rate/m)
+        effective = np.expm1(m*np.log1p(j/m))
+        same_number = (np.expm1(m*np.log1p(continuous_rate/m))
+                       if 1+continuous_rate/m &gt; 0 else np.nan)
+        rows.append((m, j, effective, same_number))
+    return pd.DataFrame(rows, columns=["Capitalizzazioni", "Nominale equivalente",
+                         "Effettivo equivalente", "Effettivo usando lo stesso numero c"]).set_index("Capitalizzazioni")
+
+
+CALENDAR_PERIODS = (("W-FRI", "Settimana", "WTD"), ("M", "Mese", "MTD"), ("Y", "Anno", "YTD"))
+
+
+def period_views(prices):
+    """Use calendar flags, never ordinal slicing, to classify aggregation windows."""
+
+    _prices(prices)
+    tables, counts, checks = {}, [], []
+    for freq,label,partial in CALENDAR_PERIODS:
+        frame = period_audit(prices, freq).copy()
+        finite = np.isfinite(frame["return_simple"]) &amp; np.isfinite(frame["return_log"])
+        complete = frame["is_complete"] &amp; frame["has_previous_period_close"] &amp; finite
+        last_period = prices.index[-1].to_period(freq)
+        is_to_date = ((frame.index == last_period) &amp; ~complete &amp; finite
+                      &amp; frame["has_previous_period_close"]
+                      &amp; (frame["n_observed_sessions"] &lt; frame["n_expected_sessions"])
+                      &amp; (frame["max_sessions_spanned"] &lt;= 1))
+        frame["Uso"] = np.select([complete, is_to_date, finite],
+                                 ["Completo", partial+" · parziale", "Parziale non confrontabile"],
+                                 default=frame["status"].to_numpy())
+        frame["Campione completo"] = complete
+        tables[freq] = frame
+        eligible = frame.loc[complete]
+        counts.append({
+            "Frequenza": label, "Periodi con prezzi": len(frame),
+            "Completi inclusi": int(complete.sum()), "Esclusi dal campione completo": int((~complete).sum()),
+            "Primo incluso": str(eligible.index[0]) if len(eligible) else "N/D",
+            "Ultimo incluso": str(eligible.index[-1]) if len(eligible) else "N/D",
+        })
+        e_simple, e_log = [], []
+        for _, row in frame.loc[finite].iterrows():
+            p = prices.loc[row["start"]:row["end"]].to_numpy(float)
+            if len(p)&lt;2:
+                raise ValueError(f"{label}: aggregato calcolato senza due prezzi.")
+            gross=p[-1]/p[0]
+            returns=p[1:]/p[:-1]-1
+            by_prod=float(np.prod(1+returns)-1)
+            by_log=float(np.log1p(returns).sum())
+            e_simple.extend((abs(gross-1-row["return_simple"]),abs(by_prod-row["return_simple"])))
+            e_log.extend((abs(np.log(gross)-row["return_log"]),abs(by_log-row["return_log"])))
+        np.testing.assert_allclose(e_simple,0.,atol=2e-11)
+        np.testing.assert_allclose(e_log,0.,atol=2e-11)
+        checks.append({"Frequenza":label, "Aggregati riconciliati":int(finite.sum()),
+                       "Scarto massimo semplice":max(e_simple,default=np.nan),
+                       "Scarto massimo log":max(e_log,default=np.nan)})
+    return tables,pd.DataFrame(counts).set_index("Frequenza"),pd.DataFrame(checks).set_index("Frequenza")
+
+
+def rolling_comparison(prices, monthly, horizon=21):
+    """Compare complete calendar months to rolling windows at the same endpoint."""
+    if not isinstance(horizon,(int,np.integer)) or not 1&lt;horizon&lt;len(prices):
+        raise ValueError("Orizzonte mobile fuori dominio.")
+    import exchange_calendars as xc
+
+    _prices(prices)
+    first, last = prices.index[[0,-1]]
+    sessions = xc.get_calendar("XNYS",start=first,end=last).sessions_in_range(first,last)
+    logs=observed_intervals(prices,sessions)["return_log"].reindex(sessions)
+    rolling_log=logs.rolling(horizon,min_periods=horizon).sum()
+    available=rolling_log.dropna()
+    direct=prices.div(prices.shift(horizon)).sub(1).reindex(available.index)
+    np.testing.assert_allclose(np.expm1(available),direct,rtol=1e-10,atol=1e-12)
+    complete=monthly["Campione completo"]
+    comp=monthly.loc[complete,["end","return_simple","n_expected_sessions"]].copy()
+    comp["Mobile"] = np.expm1(rolling_log.reindex(comp["end"]).to_numpy())
+    comp["Scarto (pp)"]=100*(comp["Mobile"]-comp["return_simple"])
+    comp=comp.dropna(subset=["Mobile"])
+    overlap=pd.DataFrame({"Lag (sedute)":np.arange(horizon+1),
+                          "ACF mobile osservata":[rolling_log.autocorr(lag=i) if rolling_log.notna().sum()&gt;i+1
+                                                   else np.nan for i in range(horizon+1)],
+                          "Soli overlap, sotto IID":1-np.arange(horizon+1)/horizon})
+    return comp,overlap
+
+def prezzi_yahoo(ticker, start=None, end=None):
+    import yfinance as yf
+    frame = yf.download(ticker, start=start, end=end,
+                        period="max" if start is None and end is None else None,
+                        auto_adjust=False, progress=False, interval="1d")
+    col = frame["Adj Close"]
+    s = col[ticker] if isinstance(col, pd.DataFrame) else col
+    s.index = pd.DatetimeIndex(s.index).tz_localize(None).normalize()
+    return validate_price(s)
+
+def analisi_prezzi(prices, sessions_per_year=252):
+    p = validate_price(prices)
+    sessions = xc.get_calendar("XNYS", start=p.index[0], end=p.index[-1]).sessions_in_range(p.index[0], p.index[-1])
+    daily = observed_intervals(p, sessions)
+    calendars, counts, checks = period_views(p)
+    return daily, calendars, counts, checks, growth_reconciliation(prices,sessions_per_year)
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 </section>
 <section id="rendimento-semplice-un-confronto-moltiplicativo-fra-due-livelli" class="level2" data-number="1.2">
@@ -2160,6 +2444,113 @@ Figura&nbsp;1.3
 </div>
 <p><strong>Come leggere il confronto.</strong> Un modello può avere un log-score migliore e sbagliare comunque la probabilità a una soglia specifica. Confronta la probabilità prevista da ogni legge con la frequenza nel TEST. Per la Cauchy, il parametro di scala non è la deviazione standard.</p>
 </section>
+
+<aside id="ricetta-python-01-leggi-univariate" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-01-leggi-univariate-titolo"><p id="ricetta-python-01-leggi-univariate-titolo" class="mb-1"><strong>Ricetta Python · Momenti, normalità e modelli a più scale</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Momenti, normalità e modelli a più scale
+# x: vettore di log-rendimenti cronologici espresso in punti percentuali (100 × log) per compare_marginals.
+# mu_log, var_log: momenti giornalieri in decimali per lognormal_moments. h: numero di sedute sotto ipotesi i.i.d.
+# Chiamate: normality(x), compare_marginals(x), lognormal_moments(mu_log, var_log, h).
+
+from scipy import special, stats
+import numpy as np
+
+
+
+def empirical_quantile(x, p):
+    """Generalized inverse of the ECDF, no interpolation."""
+    z=np.sort(np.asarray(x,dtype=float))
+    if z.ndim!=1 or not z.size or not np.isfinite(z).all() or np.any((np.asarray(p)&lt;=0)|(np.asarray(p)&gt;1)):
+        raise ValueError("Campione finito non vuoto e probabilità in (0,1] richiesti.")
+    idx=np.ceil(np.asarray(p)*len(z)).astype(int)-1
+    return z[idx]
+
+
+def moments(x):
+    """Uncorrected central moments m_j; volatility with ddof=1."""
+    x=np.asarray(x,dtype=float)
+    a=x-x.mean()
+    m2=np.mean(a*a)
+    if x.ndim!=1 or len(x)&lt;8 or not np.isfinite(x).all() or m2&lt;=0:
+        raise ValueError("Campione univariato, finito e non costante richiesto.")
+    g1=np.mean(a**3)/m2**1.5
+    k=np.mean(a**4)/m2**2
+    return dict(n=len(x),mean=x.mean(),variance=x.var(ddof=1),sd=x.std(ddof=1),
+                g1=g1,k=k,g2=k-3)
+
+
+def normality(x):
+    d=moments(x)
+    n=d["n"]
+    zs=d["g1"]/np.sqrt(6/n)
+    zk=d["g2"]/np.sqrt(24/n)
+    jb=zs**2+zk**2
+    np.testing.assert_allclose(jb,stats.jarque_bera(x).statistic,rtol=1e-12)
+    return dict(N=n, Z_skew=zs, Z_excess=zk, JB=jb,
+                log_p_skew=np.log(2)+special.log_ndtr(-abs(zs)),
+                log_p_excess=np.log(2)+special.log_ndtr(-abs(zk)),
+                log_p_JB=-jb/2)
+
+
+def format_p(logp):
+    """Avoid displaying a numerical underflow as p=0."""
+    return "&lt;1e−300" if logp &lt; -300*np.log(10) else f"{np.exp(logp):.3g}"
+
+
+def compare_marginals(x):
+    """Normal, Cauchy, and symmetric two-scale Gaussian mixture on chronological holdout."""
+    import pandas as pd
+    from scipy import optimize
+    x=np.asarray(x,dtype=float)
+    cut=int(.75*len(x))
+    train,test=x[:cut],x[cut:]
+    if len(test)&lt;50 or not np.isfinite(x).all():
+        raise ValueError("Occorrono almeno 50 osservazioni TEST e dati finiti.")
+    mid,scale=stats.norm.fit(train)
+    if scale&lt;=0: raise ValueError("Campione TRAIN costante.")
+    z=(train-mid)/scale
+
+    def params(t):
+        log_lo,log_gap,q,loc=t
+        lo=np.exp(log_lo)
+        return mid+scale*loc,scale*lo,scale*(lo+np.exp(log_gap)),q
+    def logpdf(x,t):
+        loc,lo,hi,q=params(t)
+        return np.logaddexp(np.log1p(-q)+stats.norm.logpdf(x,loc,lo),
+                            np.log(q)+stats.norm.logpdf(x,loc,hi))
+    bounds=[(-5,1.3),(-5,3),(.005,.495),(-1,1)]
+    starts=[[-.65,.25,q,0] for q in (.05,.15,.35)]
+    fits=[optimize.minimize(lambda t:-logpdf(train,t).mean(),t,
+                method="L-BFGS-B",bounds=bounds,options={"ftol":1e-12}) for t in starts]
+    good=[f for f in fits if f.success and np.isfinite(f.fun)]
+    if not good: raise RuntimeError("Fit della miscela non convergente.")
+    t=min(good,key=lambda a:a.fun).x
+    loc,lo,hi,q=params(t)
+    c_loc,c_scale=stats.cauchy.fit(train,loc=np.median(z)*scale+mid,scale=scale/2)
+    norm=stats.norm(mid,scale)
+    cauchy=stats.cauchy(c_loc,c_scale)
+    models={
+        "Normale":dict(logpdf=norm.logpdf,cdf=norm.cdf,pos=mid,lo=scale,hi=np.nan,q=np.nan),
+        "Cauchy":dict(logpdf=cauchy.logpdf,cdf=cauchy.cdf,pos=c_loc,lo=c_scale,hi=np.nan,q=np.nan),
+        "Miscela di normali":dict(logpdf=lambda x:logpdf(x,t),
+            cdf=lambda x:(1-q)*stats.norm.cdf(x,loc,lo)+q*stats.norm.cdf(x,loc,hi),
+            pos=loc,lo=lo,hi=hi,q=q),
+    }
+    out=[]
+    for name,m in models.items():
+        out.append([name,m["pos"],m["lo"],m["hi"],m["q"],
+                    m["logpdf"](test).mean(),100*m["cdf"](-3),100*np.mean(test&lt;=-3)])
+    tab=pd.DataFrame(out,columns=["Modello","Posizione","Scala 1","Scala 2","Peso scala 2",
+                 "Log-score TEST","P modello sotto −3 (%)","Frequenza TEST sotto −3 (%)"]).set_index("Modello")
+    return tab,models,train,test
+
+def lognormal_moments(mu_log, var_log, h=1):
+    if not np.isfinite([mu_log, var_log, h]).all() or var_log &lt; 0 or h &lt; 1:
+        raise ValueError("Momenti finiti, varianza non negativa e orizzonte positivo richiesti.")
+    m, v = h * mu_log, h * var_log
+    mean, var = np.expm1(m + v / 2), np.exp(2 * m + v) * np.expm1(v)
+    vv = np.log1p(var / (1 + mean) ** 2)
+    return dict(mean_log=m, var_log=v, mean_simple=mean, var_simple=var,
+                recovered_mu=np.log1p(mean) - vv / 2, recovered_var=vv)
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-magnitudine-rendimenti" class="level2" data-number="1.11">
 <h2 data-number="1.11" class="anchored" data-anchor-id="sec-magnitudine-rendimenti"><span class="header-section-number">1.11</span> Proprietà univariate: rendimenti con segno, assoluti e al quadrato</h2>
@@ -2680,6 +3071,80 @@ Figura&nbsp;1.4
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-01-rendimento-economico" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-01-rendimento-economico-titolo"><p id="ricetta-python-01-rendimento-economico-titolo" class="mb-1"><strong>Ricetta Python · Prezzo, reinvestimento, valuta e flussi</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Prezzo, reinvestimento, valuta e flussi
+# observed: DataFrame per seduta con Close, Adj Close e Distribuzione, nella stessa valuta e base per quota.
+# Inserisci cambi, inflazione e rendimenti sullo stesso intervallo in decimali; i flussi MWR devono essere equidistanti.
+# Chiamate: market_reconciliation(observed), investor_conversions(...), time_weighted(...), money_weighted(...).
+
+import numpy as np
+import pandas as pd
+
+
+
+def market_reconciliation(observed):
+    """Compare price return, synthetic reinvestment, and vendor adjusted."""
+    c = observed["Close"]
+    d = observed["Distribuzione"]
+    a = observed["Adj Close"]
+    rp = c.pct_change(fill_method=None)
+    rt = (c + d) / c.shift(1) - 1
+    ra = a.pct_change(fill_method=None)
+    wealth = pd.concat([
+        c / c.iloc[0], a / a.iloc[0], (1 + rt.fillna(0)).cumprod(),
+    ], axis=1)
+    wealth.columns = ["Solo prezzo", "Adj Close", "Reinv. teorico"]
+    # Aggregate monthly at last actual close only, retaining the origin.
+    monthly = wealth.groupby(wealth.index.to_period("M")).tail(1)
+    monthly = pd.concat([wealth.iloc[:1], monthly])
+    events = pd.DataFrame({
+        "Distribuzione (USD/quota)": d, "Solo prezzo (%)": 100 * rp,
+        "Reinv. teorico (%)": 100 * rt, "Adj Close (%)": 100 * ra,
+        "Adj − teorico (pb)": 10000 * (ra - rt),
+    }).loc[(d &gt; 0) &amp; rp.notna()]
+    return monthly, events
+
+
+def investor_conversions(local_return, eur_per_usd_return, inflation):
+    """Nominal unhedged EUR and real EUR growth, with matched denominators."""
+    growth = 1 + np.asarray([local_return, eur_per_usd_return, inflation], dtype=float)
+    if growth.shape != (3,) or not np.isfinite(growth).all() or (growth &lt;= 0).any():
+        raise ValueError("I fattori devono essere positivi e finiti.")
+    eur = growth[0] * growth[1]
+    return eur - 1, eur / growth[2] - 1
+
+
+def time_weighted(start_after_flows, end_before_flows):
+    """Link unit-period investment returns stripped of external flows."""
+    a, b = np.asarray(start_after_flows, float), np.asarray(end_before_flows, float)
+    if (a.ndim != 1 or a.size == 0 or a.shape != b.shape
+        or not np.isfinite(a).all() or not np.isfinite(b).all()
+        or (a &lt;= 0).any() or (b &lt; 0).any()):
+        raise ValueError("Valori dei sottoperiodi non validi.")
+    return float(np.prod(b/a) - 1)
+
+
+def money_weighted(cash_flows):
+    """All distinct finite real IRRs greater than -100%, equal cash-flow intervals.
+
+    Cash flow signs are from the investor's point of view. A positive root
+    of sum(C_t * z**t)=0 is a discount factor z=1/(1+IRR).
+    """
+    values = np.asarray(cash_flows, dtype=float)
+    if (values.ndim != 1 or values.size &lt; 2 or not np.isfinite(values).all()
+        or not (np.any(values &gt; 0) and np.any(values &lt; 0))):
+        raise ValueError("Servono flussi equidistanti finiti con segni opposti.")
+    ratios = np.polynomial.polynomial.polyroots(values/np.max(np.abs(values)))
+    candidates = []
+    for z in ratios:
+        if np.isfinite(z) and abs(z.imag) &lt;= 1e-8 * max(1., abs(z.real)) and z.real &gt; 0:
+            candidates.append(float(1/z.real - 1))
+    distinct = []
+    for rate in sorted(candidates):
+        if not distinct or not np.isclose(rate, distinct[-1], rtol=1e-8, atol=1e-10):
+            distinct.append(rate)
+    return distinct
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch1-fase-iii" class="level2" data-number="1.16">
 <h2 data-number="1.16" class="anchored" data-anchor-id="sec-ch1-fase-iii"><span class="header-section-number">1.16</span> Fase III · Aggregazione, annualizzazione e crescita</h2>
@@ -4088,6 +4553,155 @@ D_\tau=\sqrt{p_\tau}\times\sqrt{E[S^2\mid R_h&lt;\tau_h]}.
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-01-dispersione" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-01-dispersione-titolo"><p id="ricetta-python-01-dispersione-titolo" class="mb-1"><strong>Ricetta Python · Volatilità per orizzonte e downside</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Volatilità per orizzonte e downside
+# r: Series di rendimenti giornalieri semplici, decimali; indice DatetimeIndex per la serie trailing.
+# annual_target: tasso effettivo annuo in decimali. horizons: orizzonti in sedute.
+# Chiamate: study_dispersion(r), quarterly_trailing_volatility(r), downside_measures(r, soglia).
+
+from numpy.lib.stride_tricks import sliding_window_view
+import numpy as np
+import pandas as pd
+
+
+
+def _validated(r):
+    if not isinstance(r, pd.Series) or not isinstance(r.index, pd.DatetimeIndex):
+        raise ValueError("Serve una serie di rendimenti con indice temporale.")
+    if not r.index.is_unique or not r.index.is_monotonic_increasing or r.index.hasnans:
+        raise ValueError("Le sedute devono essere valide, ordinate e senza duplicati.")
+    # The chapter may supply the first price date without a return; do not
+    # remove any missing data inside the return series.
+    if len(r) and pd.isna(r.iloc[0]):
+        r = r.iloc[1:]
+    x = r.to_numpy(dtype=float)
+    if len(x) &lt; 2 or not np.isfinite(x).all() or np.any(x &lt;= -1.):
+        raise ValueError("Rendimenti non finiti, insufficienti o ≤ −100%.")
+    return r.astype(float)
+
+
+HORIZONS = (1, 5, 21, 63, 126, 252)
+
+
+def matched_log_windows(r, horizons=HORIZONS):
+    """Match the terminal session of all windows, including the daily baseline."""
+    r = _validated(r)
+    if (not horizons or len(set(horizons)) != len(horizons)
+            or any(not isinstance(h, int) or h &lt; 1 for h in horizons)):
+        raise ValueError("Gli orizzonti devono essere interi positivi e distinti.")
+    hmax = max(horizons)
+    # Need at least hmax matches to estimate each lag up to hmax−1
+    # on the very same daily terminal-index sample.
+    if len(r) &lt; max(2, 2 * hmax - 1):
+        raise ValueError("Campione troppo corto per il massimo orizzonte.")
+    ell = np.log1p(r.to_numpy())
+    return r.index[hmax - 1:], {
+        h: sliding_window_view(ell, h)[hmax - h:] for h in horizons
+    }
+
+
+def sample_sum_variance(log_windows):
+    """Exact finite-sample decomposition: s²(sum x_j) = sum_ij Cov_sample(x_i,x_j)."""
+    x = np.asarray(log_windows, dtype=float)
+    if x.ndim != 2 or x.shape[0] &lt; 2 or not np.isfinite(x).all():
+        raise ValueError("Servono almeno due finestre valide.")
+    c = x - x.mean(axis=0)
+    cov = c.T @ c / (len(x) - 1)
+    diagonal = float(np.trace(cov))
+    offdiag = float(2 * np.triu(cov, k=1).sum())
+    direct = float(np.var(x.sum(axis=1), ddof=1))
+    np.testing.assert_allclose(direct, diagonal + offdiag, atol=1e-14, rtol=1e-12)
+    return direct, diagonal, offdiag
+
+
+def stationary_log_variance(daily_log, h):
+    """Plug in a homogeneous Bartlett-weighted autocovariance for each lag."""
+    x = np.asarray(daily_log, dtype=float)
+    if x.ndim != 1 or len(x) &lt; 2 or not 1 &lt;= h &lt;= len(x) or not np.isfinite(x).all():
+        raise ValueError("Orizzonte o serie giornaliera non validi.")
+    z = x - x.mean()
+    # Use one mean and denominator N for all lags. This Bartlett
+    # plug-in has a nonnegative variance up to rounding error.
+    gam = np.array([z @ z / len(z)] +
+                   [z[j:] @ z[:-j] / len(z) for j in range(1, h)])
+    weights = h - np.arange(1, h)
+    var = float(h * gam[0] + 2 * weights @ gam[1:])
+    if var &lt; -1e-13:
+        raise ValueError("La varianza stimata non è positiva semidefinita.")
+    return max(0., var)
+
+
+def downside_measures(simple, threshold):
+    """Finite-sample LPMs and RMS conditional on a strictly missed target."""
+    x = np.asarray(simple, dtype=float)
+    if x.ndim != 1 or not len(x) or not np.isfinite(x).all() or not np.isfinite(threshold):
+        raise ValueError("Campione o soglia non validi.")
+    under = x &lt; threshold
+    loss = np.maximum(threshold - x, 0)
+    count = int(under.sum())
+    lpm0, lpm1, lpm2 = count / len(x), float(loss.mean()), float(np.mean(loss**2))
+    down = float(np.sqrt(lpm2))
+    severity = float(np.sqrt(np.mean(loss[under]**2))) if count else np.nan
+    if count:
+        np.testing.assert_allclose(down, np.sqrt(lpm0) * severity, atol=1e-14)
+    sortino = float((x.mean() - threshold) / down) if down &gt; 0 else np.nan
+    return dict(count=count, lpm0=lpm0, lpm1=lpm1, lpm2=lpm2, down=down,
+                severity=severity, sortino=sortino)
+
+
+PER_YEAR = 252
+
+
+def study_dispersion(r, annual_target=.04, horizons=HORIZONS):
+    """Returns aggregate tables only, not the underlying rolling returns."""
+    if not np.isfinite(annual_target) or annual_target &lt;= -1:
+        raise ValueError("L'obiettivo effettivo annuo deve essere maggiore di −100%.")
+    dates, windows = matched_log_windows(r, horizons)
+    daily = next(iter(windows.values()))[:, -1]
+    sigma_d = daily.std(ddof=1)
+    if sigma_d &lt;= 0:
+        raise ValueError("Il variance ratio richiede varianza giornaliera positiva.")
+    scale, exact, downside = [], [], []
+    for h, window in windows.items():
+        total_log = window.sum(axis=1)
+        simple = np.expm1(total_log)
+        var, diag, off = sample_sum_variance(window)
+        iid = np.sqrt(h) * sigma_d
+        bat = np.sqrt(stationary_log_variance(daily, h))
+        # One fixed anchoring, backwards from the last observed session.
+        nonoverlap = total_log[::-h]
+        scale.append((h, len(total_log), len(nonoverlap), 100 * simple.std(ddof=1),
+                      100 * np.sqrt(var), 100 * iid, 100 * bat, var / iid**2,
+                      100 * nonoverlap.std(ddof=1) if len(nonoverlap) &gt;= 2 else np.nan))
+        exact.append((h, 10_000 * diag, 10_000 * off, 10_000 * var))
+        for target in dict.fromkeys((0., annual_target)):
+            tau = float(np.expm1(h / PER_YEAR * np.log1p(target)))
+            m = downside_measures(simple, tau)
+            downside.append((h, 100 * target, 100 * tau, m["count"], 100 * m["lpm0"],
+                             100 * m["lpm1"], 10_000 * m["lpm2"], 100 * m["down"],
+                             100 * m["severity"], m["sortino"]))
+    scale = pd.DataFrame(scale, columns=[
+        "Sedute", "N sovrapposte", "N disgiunte", "SD semplice (%)", "SD log diretta (%)",
+        "Log radice del tempo (%)", "Log autocov. (%)", "VR log", "SD log disgiunta (%)",
+    ]).set_index("Sedute")
+    exact = pd.DataFrame(exact, columns=[
+        "Sedute", "Σ varianze (pp²)", "2Σ covarianze (pp²)", "Varianza somma log (pp²)",
+    ]).set_index("Sedute")
+    downside = pd.DataFrame(downside, columns=[
+        "Sedute", "Obiettivo annuo eff. (%)", "Soglia di periodo (%)", "N violazioni",
+        "LPM₀ (%)", "LPM₁ (pp)", "LPM₂ (pp²)", "Semidev. (%)", "RMS cond. (%)",
+        "Sortino di periodo",
+    ]).set_index(["Sedute", "Obiettivo annuo eff. (%)"])
+    return scale, exact, downside, (dates[0], dates[-1])
+
+
+def quarterly_trailing_volatility(r, horizons=(21, 63, 252)):
+    """Past-only log volatility; retain only the last available session each quarter."""
+    ell = np.log1p(_validated(r))
+    vol = pd.DataFrame({h: 100 * np.sqrt(PER_YEAR) * ell.rolling(h, min_periods=h).std(ddof=1)
+                        for h in horizons}).dropna()
+    return vol.groupby(vol.index.to_period("Q")).tail(1)
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch1-fase-v" class="level2" data-number="1.18">
 <h2 data-number="1.18" class="anchored" data-anchor-id="sec-ch1-fase-v"><span class="header-section-number">1.18</span> Fase V · Incertezza della media e robustezza dei momenti</h2>
@@ -4719,6 +5333,151 @@ D_\tau=\sqrt{p_\tau}\times\sqrt{E[S^2\mid R_h&lt;\tau_h]}.
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-01-momenti-robusti" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-01-momenti-robusti-titolo"><p id="ricetta-python-01-momenti-robusti-titolo" class="mb-1"><strong>Ricetta Python · Precisione della media e sensibilità dei momenti</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Precisione della media e sensibilità dei momenti
+# logs: vettore di log-rendimenti cronologici, finiti, in decimali, senza buchi nelle sedute.
+# Specificare numero di repliche e seed; le stime robuste non sostituiscono le osservazioni di coda.
+# Chiamate: mean_and_moments(logs), robust_sensitivity(logs).
+
+from scipy import stats
+import numpy as np
+import pandas as pd
+
+
+
+def _values(x, minimum=4):
+    a = np.asarray(x, dtype=float)
+    if a.ndim != 1 or len(a) &lt; minimum or not np.isfinite(a).all():
+        raise ValueError(f"Expected at least {minimum} finite scalar observations")
+    return a
+
+
+def long_run_variance(x, lag):
+    """Bartlett HAC long-run variance; autocovariances use denominator n."""
+    a = _values(x, 2)
+    if not isinstance(lag, (int, np.integer)) or not 0 &lt;= lag &lt; len(a):
+        raise ValueError("Lag must be an integer in [0,n)")
+    z = a-a.mean()
+    res = z@z/len(a)
+    for k in range(1,lag+1):
+        res += 2*(1-k/(lag+1))*(z[k:]@z[:-k]/len(a))
+    if res &lt; -1e-14:
+        raise ArithmeticError("Bartlett long-run variance below numerical tolerance")
+    return max(0.,float(res))
+
+
+def sample_moments(x):
+    """Population plug-in g1/g2, finite-sample G1/G2 and classical JB."""
+    a = _values(x)
+    n = len(a)
+    z = a-a.mean()
+    m2 = np.mean(z**2)
+    if m2 &lt;= 0:
+        raise ValueError("Standardized moments require nonzero variance")
+    g1 = float(np.mean(z**3)/m2**1.5)
+    g2 = float(np.mean(z**4)/m2**2-3.)
+    G1 = np.sqrt(n*(n-1))/(n-2)*g1
+    G2 = (n-1)/((n-2)*(n-3))*((n+1)*g2+6.)
+    jb = n*(g1*g1/6.+g2*g2/24.)
+    return dict(n=n,sd=float(np.sqrt(m2*n/(n-1))),g1=g1,g2=g2,G1=G1,G2=G2,
+                jb=jb,log10p_jb=-jb/(2*np.log(10.)))
+
+
+WINDOW_YEARS, LAGS = (1, 3, 5, 10), (5, 21, 63)
+
+
+YEAR, Z95 = 252, stats.norm.ppf(.975)
+
+
+def _draw_mbb_powers(x, length, draws, rng):
+    """Non-circular moving-block samples, evaluated via sums of powers."""
+    a = _values(x)
+    n = len(a)
+    if not (1 &lt;= length &lt;= n and draws &gt;= 1):
+        raise ValueError("Invalid moving-block bootstrap settings")
+    m = float(a.mean())
+    z = a-m
+    c = np.vstack([np.zeros((1,4)), np.cumsum(z[:,None]**np.arange(1,5),axis=0)])
+    k, tail = divmod(n,length)
+    start = rng.integers(0,n-length+1,size=(draws,k))
+    moments = (c[start+length]-c[start]).sum(axis=1)
+    if tail:
+        end = rng.integers(0,n-length+1,size=draws)
+        moments += c[end+tail]-c[end]
+    z1,z2,z3,z4 = (moments/n).T
+    v = z2-z1*z1
+    if np.any(v &lt;= 0):
+        raise ValueError("Bootstrap produced a constant sample")
+    g1 = (z3-3*z1*z2+2*z1**3)/v**1.5
+    g2 = (z4-4*z1*z3+6*z1**2*z2-3*z1**4)/v**2-3.
+    G1 = np.sqrt(n*(n-1))/(n-2)*g1
+    G2 = (n-1)/((n-2)*(n-3))*((n+1)*g2+6.)
+    return np.column_stack([m+z1,G1,G2])
+
+
+def mean_and_moments(logs, draws=2400, seed=17502):
+    """Calendar lookbacks with aligned return dates and shared cutoff."""
+    if not isinstance(logs.index,pd.DatetimeIndex) or not logs.index.is_monotonic_increasing \
+            or not logs.index.is_unique:
+        raise ValueError("One sorted and unique observation per return date is required")
+    _values(logs)
+    end = logs.index[-1]
+    widths = {f"{yr} {'anno' if yr==1 else 'anni'}":logs.loc[logs.index&gt;end-pd.DateOffset(years=yr)]
+              for yr in WINDOW_YEARS}
+    widths["Intero storico"] = logs
+    rows,ls,ms = [],[],[]
+    for label,series in widths.items():
+        a = _values(series,LAGS[-1]+1)
+        n = len(a)
+        avg = YEAR*a.mean()*100
+        lag_rule = int(np.floor(4*(n/100)**(2/9)))
+        iid = YEAR*a.std(ddof=1)/np.sqrt(n)*100
+        hac = YEAR*np.sqrt(long_run_variance(a,lag_rule)/n)*100
+        stats0 = sample_moments(a)
+        for B in LAGS:
+            rng = np.random.default_rng(np.random.SeedSequence([seed,n,B]))
+            boot = _draw_mbb_powers(a,B,draws,rng)
+            q = np.quantile(boot,[.025,.975],axis=0)
+            hB = YEAR*np.sqrt(long_run_variance(a,B)/n)*100
+            lo,hi = YEAR*100*q[:,0]
+            ls.append((label,B,hB,lo,hi))
+            if B==21:
+                rows.append((label,series.index[0].strftime("%d/%m/%Y"),end.strftime("%d/%m/%Y"),
+                             n,avg,iid,avg-Z95*iid,avg+Z95*iid,lag_rule,hac,
+                             avg-Z95*hac,avg+Z95*hac,lo,hi))
+                ms.append((label,n,stats0["G1"],q[0,1],q[1,1],stats0["G2"],q[0,2],q[1,2]))
+    means = pd.DataFrame(rows,columns=["Finestra","Da","A","N","Media log ann. %",
+        "SE IID pp","IID 2,5%","IID 97,5%","Lag HAC","SE HAC pp","HAC 2,5%","HAC 97,5%",
+        "MBB 2,5%","MBB 97,5%"]).set_index("Finestra")
+    bands = pd.DataFrame(ms,columns=["Finestra","N","G₁","G₁ 2,5%","G₁ 97,5%",
+        "G₂","G₂ 2,5%","G₂ 97,5%"]).set_index("Finestra")
+    sensitivity = pd.DataFrame(ls,columns=["Finestra","Lag HAC / blocco MBB","SE HAC pp",
+        "MBB 2,5%","MBB 97,5%"]).set_index(["Finestra","Lag HAC / blocco MBB"])
+    return means,bands,sensitivity
+
+
+def robust_sensitivity(logs, proportion=.01):
+    """Diagnostic transformations; never modify the official sample."""
+    a = _values(logs)
+    if not 0 &lt; proportion &lt; .5:
+        raise ValueError("Trimming proportion must be between zero and one half")
+    k = int(np.floor(proportion*len(a)))
+    if k==0 or len(a)-2*k&lt;4:
+        raise ValueError("Insufficient sample for nontrivial trimming")
+    s = np.sort(a)
+    views = {"Originale":a,f"Trim {100*proportion:g}% per coda":s[k:-k],
+             f"Winsor {100*proportion:g}% per coda":np.clip(a,s[k],s[-k-1])}
+    rows = []
+    for label,z in views.items():
+        mo = sample_moments(z)
+        md = np.median(z)
+        lower,upper = np.quantile(z,[.25,.75])
+        rows.append((label,len(z),YEAR*100*z.mean(),100*md,100*mo["sd"],
+                     100*1.4826*np.median(np.abs(z-md)),100*(upper-lower),
+                     mo["G1"],mo["G2"]))
+    return pd.DataFrame(rows,columns=["Vista","N","Media log ann. %","Mediana giorn. %",
+        "Dev. st. giorn. %","MAD scalata %","IQR %","G₁","G₂"]).set_index("Vista")
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch1-fase-vi" class="level2" data-number="1.19">
 <h2 data-number="1.19" class="anchored" data-anchor-id="sec-ch1-fase-vi"><span class="header-section-number">1.19</span> Fase VI · Distribuzione empirica, quantili e perdite di coda</h2>
@@ -5260,6 +6019,164 @@ D_\tau=\sqrt{p_\tau}\times\sqrt{E[S^2\mid R_h&lt;\tau_h]}.
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-01-code-empiriche" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-01-code-empiriche-titolo"><p id="ricetta-python-01-code-empiriche-titolo" class="mb-1"><strong>Ricetta Python · ECDF, quantili, code e rischio di perdita</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># ECDF, quantili, code e rischio di perdita
+# daily_simple e monthly_simple: rendimenti semplici decimali, vettori cronologici. Giorni e mesi completi vanno tenuti separati.
+# Per tail_risk inserisci perdite (segno opposto al rendimento) e confidenza in (0,1).
+# Chiamate: tail_study(daily_simple, monthly_simple), ecdf_coordinates(x), gaussian_plot_bands(n, grid).
+
+from scipy import stats
+import numpy as np
+import pandas as pd
+
+
+
+def _values(x):
+    a = np.asarray(x, dtype=float)
+    if a.ndim != 1 or len(a) &lt; 1 or not np.isfinite(a).all():
+        raise ValueError("Serve un campione finito e non vuoto.")
+    return a
+
+
+def ecdf_coordinates(x):
+    """Support, exact right-continuous cumulative mass and positive atom counts."""
+    support, counts = np.unique(_values(x), return_counts=True)
+    return support, np.cumsum(counts) / counts.sum(), counts
+
+
+def empirical_quantiles(x, levels):
+    """Left generalized inverse of the ECDF, without interpolation."""
+    return np.quantile(_values(x), levels, method="inverted_cdf")
+
+
+def cdf_at(x, threshold):
+    a = np.sort(_values(x))
+    return np.searchsorted(a, threshold, side="right") / len(a)
+
+
+PERCENTILES = np.array([.01, .05, .50, .95, .99])
+
+
+def log_quantile_comparison(simple, levels=PERCENTILES):
+    r = _values(simple)
+    if len(r) &lt; 2 or np.any(r &lt;= -1):
+        raise ValueError("Rendimenti non validi per la trasformazione logaritmica.")
+    x = np.log1p(r)
+    q = empirical_quantiles(x, levels)
+    q_normal = stats.norm.ppf(levels, loc=x.mean(), scale=x.std(ddof=1))
+    q_simple = empirical_quantiles(r, levels)
+    np.testing.assert_allclose(q_simple, np.expm1(q), atol=1e-14)
+    return pd.DataFrame({
+        "Log empirico (%)": 100 * q,
+        "Log normale (%)": 100 * q_normal,
+        "Scarto log (pp)": 100 * (q - q_normal),
+        "Semplice empirico (%)": 100 * q_simple,
+        "Semplice da log-normale (%)": 100 * np.expm1(q_normal),
+        "Fₙ al quantile (%)": 100 * cdf_at(x, q),
+    }, index=pd.Index(100 * np.asarray(levels), name="Percentile (%)"))
+
+
+def tail_risk(loss, level, *, already_sorted=False):
+    """Empirical upper loss VaR and integrated ES; fractional tail mass at ties."""
+    if not np.isfinite(level) or not 0 &lt; level &lt; 1:
+        raise ValueError("Il livello di confidenza deve essere tra zero e uno.")
+    x = _values(loss)
+    x = x if already_sorted else np.sort(x)
+    if already_sorted and np.any(np.diff(x) &lt; 0):
+        raise ValueError("Le perdite devono essere ordinate in senso crescente.")
+    n = len(x)
+    var = float(np.quantile(x, level, method="inverted_cdf"))
+    n_above = n - np.searchsorted(x, var, side="right")
+    n_at = np.searchsorted(x, var, side="right") - np.searchsorted(x, var, side="left")
+    # Integrate the upper (1−level) probability of the ECDF. Any units of
+    # boundary mass are valued at VaR; tied observations are fungible.
+    tail_n = n * (1 - level)
+    extra = max(0., tail_n - n_above)
+    if extra &gt; n_at + 1e-9 or n_above &gt; tail_n + 1e-9:
+        raise ArithmeticError("Massa empirica fuori dal supporto al VaR.")
+    tail_sum = float(np.sum(x[n - n_above:]))
+    es = (tail_sum + extra * var) / tail_n
+    return dict(n=n, var=var, es=es, tail_n=tail_n,
+                above=int(n_above), at_var=int(n_at), boundary_n=extra)
+
+
+def circular_block_sample(x, block_length, rng):
+    """Draw n observations in uniformly chosen, circular contiguous blocks."""
+    x = _values(x)
+    n = len(x)
+    if not isinstance(block_length, int) or not 1 &lt;= block_length &lt;= n:
+        raise ValueError("Lunghezza dei blocchi non valida.")
+    starts = rng.integers(0, n, size=(n + block_length - 1) // block_length)
+    indices = ((starts[:, None] + np.arange(block_length)) % n).ravel()[:n]
+    return x[indices]
+
+
+CONFIDENCE = (.95, .99)
+
+
+def bootstrap_tail_intervals(loss, block_length, levels=CONFIDENCE, reps=799, seed=80412):
+    """Descriptive percentile intervals for empirical VaR and ES (not forecasts)."""
+    x = _values(loss)
+    if reps &lt; 99:
+        raise ValueError("Numero di repliche insufficiente.")
+    rng = np.random.default_rng(seed)
+    levels = tuple(levels)
+    result = np.empty((reps, len(levels), 2))
+    for j in range(reps):
+        draw = np.sort(circular_block_sample(x, block_length, rng))
+        for k, level in enumerate(levels):
+            m = tail_risk(draw, level, already_sorted=True)
+            result[j, k] = m["var"], m["es"]
+    return np.quantile(result, [.025, .975], axis=0, method="linear")
+
+
+def tail_study(daily_simple, monthly_simple, reps=799):
+    rows = []
+    for frequency, sample, block in (("Giornaliero", daily_simple, 20),
+                                     ("Mensile completo", monthly_simple, 6)):
+        loss = -_values(sample)
+        ci = bootstrap_tail_intervals(loss, block, reps=reps)
+        for k, level in enumerate(CONFIDENCE):
+            point = tail_risk(loss, level)
+            rows.append([frequency, 100 * level, point["n"], block, point["tail_n"],
+                         point["above"], point["at_var"], point["boundary_n"],
+                         100 * point["var"], 100 * ci[0, k, 0], 100 * ci[1, k, 0],
+                         100 * point["es"], 100 * ci[0, k, 1], 100 * ci[1, k, 1]])
+    return pd.DataFrame(rows, columns=[
+        "Frequenza", "Confidenza (%)", "N", "Blocco", "Massa equivalente",
+        "N &gt; VaR", "N = VaR", "Massa al VaR",
+        "VaR (%)", "VaR 2,5% (%)", "VaR 97,5% (%)",
+        "ES (%)", "ES 2,5% (%)", "ES 97,5% (%)",
+    ]).set_index(["Frequenza", "Confidenza (%)"])
+
+
+def strict_tail_coordinates(log_returns, right=True):
+    """Exact right-continuous P(ell&gt;x) or P(ell&lt;−x), at x≥0."""
+    x = _values(log_returns)
+    y = np.sort(x if right else -x)
+    thresholds = np.unique(np.r_[0., y[y &gt; 0.]])
+    mass = (len(y) - np.searchsorted(y, thresholds, side="right")) / len(y)
+    return thresholds, mass
+
+
+def gaussian_plot_bands(n, grid, reps=499, seed=80512):
+    """Pointwise Gaussian-IID bootstrap Q–Q/P–P envelopes, refitting each sample."""
+    p = _values(grid)
+    if n &lt; 3 or reps &lt; 99 or np.any((p &lt;= 0.) | (p &gt;= 1.)):
+        raise ValueError("Numerosità, repliche o probabilità della griglia non ammesse.")
+    z = stats.norm.ppf(p)
+    rng = np.random.default_rng(seed)
+    by_quantile = np.empty((reps, len(p)))
+    by_cdf = np.empty_like(by_quantile)
+    for i in range(reps):
+        sample = rng.normal(size=n)
+        # Refit location and sample scale before constructing each plot.
+        sample = np.sort((sample - sample.mean()) / sample.std(ddof=1))
+        by_quantile[i] = empirical_quantiles(sample, p)
+        by_cdf[i] = np.searchsorted(sample, z, side="right") / n
+    return (np.quantile(by_quantile, [.025, .975], axis=0, method="linear"),
+            np.quantile(by_cdf, [.025, .975], axis=0, method="linear"))
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch1-fase-vii" class="level2" data-number="1.20">
 <h2 data-number="1.20" class="anchored" data-anchor-id="sec-ch1-fase-vii"><span class="header-section-number">1.20</span> Fase VII · Condizionamento, dipendenza e regimi</h2>
@@ -5915,6 +6832,165 @@ D_\tau=\sqrt{p_\tau}\times\sqrt{E[S^2\mid R_h&lt;\tau_h]}.
 </div>
 <p>Riferimento: <a href="https://rama.cont.perso.math.cnrs.fr/empirical.pdf">Cont (2001), proprietà empiriche dei rendimenti e aggregazione temporale</a>.</p>
 </section>
+
+<aside id="ricetta-python-01-dipendenza" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-01-dipendenza-titolo"><p id="ricetta-python-01-dipendenza-titolo" class="mb-1"><strong>Ricetta Python · Dipendenza seriale e frequenze condizionate</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Dipendenza seriale e frequenze condizionate
+# log_series: Series cronologica, log-rendimenti giornalieri in decimali, senza salti nel calendario.
+# Regola le soglie in decimali (es. 0,02 per 2%) e il numero di lag in sedute.
+# Chiamate: correlogram(log_series), conditional_grid(log_series), split_comparison(log_series), shuffle_study(log_series).
+
+import numpy as np
+import pandas as pd
+
+
+
+def acf_values(series, lags=20):
+    """Fixed mean and denominator; assumes consecutive, equally indexed periods."""
+    x = np.asarray(series, dtype=float)
+    if x.ndim != 1 or len(x) &lt;= lags or lags &lt; 1:
+        raise ValueError("Occorre una serie più lunga del lag massimo.")
+    if not np.isfinite(x).all():
+        raise ValueError("ACF: intervalli non contigui o osservazioni non valide.")
+    z = x - x.mean()
+    den = z @ z
+    if den == 0:
+        return np.full(lags, np.nan)
+    return np.array([z[k:] @ z[:-k] / den for k in range(1,lags+1)])
+
+
+def transforms(log_return):
+    """Returns expressed in percent units; squared returns in squared percent units."""
+    x = 100*log_return
+    return pd.DataFrame({"Log-rendimento":x,"Valore assoluto":x.abs(),"Al quadrato":x*x})
+
+
+def correlogram(log_return,lags=20):
+    t = transforms(log_return)
+    return t.apply(lambda x: acf_values(x,lags)).set_axis(range(1,lags+1)).rename_axis("Lag")
+
+
+def pair_rates(previous, current, boundary=.02, threshold=-.01):
+    """Fixed thresholds in decimal log-return units."""
+    high = np.abs(previous) &gt; boundary
+    hit = current &lt;= threshold
+    counts = np.array([(~high).sum(), high.sum()])
+    events = np.array([(hit &amp; ~high).sum(), (hit &amp; high).sum()])
+    probability = np.divide(events, counts, out=np.full(2, np.nan), where=counts &gt; 0)
+    return counts, events, probability
+
+
+def log_vector(x):
+    v = np.asarray(x, dtype=float)
+    if v.ndim != 1 or len(v) &lt; 3 or not np.isfinite(v).all():
+        raise ValueError("Occorrono log-rendimenti consecutivi, finiti e unidimensionali.")
+    return v
+
+
+def event_bootstrap(log_returns, block=21, reps=1500, seed=715, *,
+                    boundary=.02, threshold=-.01):
+    """Moving blocks of original returns; omit pairs crossing block boundaries."""
+    v = log_vector(log_returns)
+    if block &lt; 2 or block &gt;= len(v) or reps &lt; 2:
+        raise ValueError("Blocchi e repliche insufficienti.")
+    rng = np.random.default_rng(seed)
+    n = len(v)
+    widths = [block] * (n // block) + ([n % block] if n % block else [])
+    eligible = np.concatenate([np.arange(width - 1) for width in widths])
+    order = np.repeat(np.arange(len(widths)), np.array(widths) - 1)
+    draws = []
+    for _ in range(reps):
+        starts = rng.integers(0, n - block + 1, len(widths))
+        index = starts[order] + eligible
+        counts, events, rates = pair_rates(v[index], v[index + 1], boundary, threshold)
+        odds = np.divide(events, counts - events, out=np.full(2, np.nan), where=counts &gt; events)
+        draws.append(np.r_[rates, rates[1] - rates[0],
+                           rates[1] / rates[0] if rates[0] &gt; 0 else np.nan,
+                           odds[1] / odds[0] if odds[0] &gt; 0 else np.nan])
+    return np.asarray(draws)
+
+
+def conditional_grid(log_returns, prior=(.01, .015, .02, .025, .03),
+                     loss=(-.03, -.025, -.02, -.015, -.01, -.005), minimum=50):
+    v = log_vector(log_returns)
+    rows = []
+    for b in prior:
+        group = np.abs(v[:-1]) &gt; b
+        n = int(group.sum())
+        for a in loss:
+            count = int((v[1:][group] &lt;= a).sum())
+            rows.append((100*b, 100*a, n, 100*count/n if n &gt;= minimum else np.nan))
+    return pd.DataFrame(rows, columns=["Magnitudine precedente &gt;", "Perdita log ≤",
+                                       "Coppie", "Frequenza (%)"])
+
+
+def split_comparison(log_returns, train_fraction=.70, minimum=30):
+    """Fixed levels and past-only train quantile boundaries reused on held-out data."""
+    v = log_vector(log_returns)
+    cut = int(len(v) * train_fraction)
+    if not 3 &lt;= cut &lt;= len(v) - 3:
+        raise ValueError("Split cronologico insufficiente.")
+    vs = [("Train", v[:cut]), ("Test", v[cut:])]
+    # Quantiles of lagged magnitudes within the training pairs only.
+    edges = np.quantile(np.abs(v[:cut-1]), [.25, .50, .75])
+    rows = []
+    for sample, x in vs:
+        mag, signs, curr = np.abs(x[:-1]), x[:-1], x[1:]
+        quartile = np.digitize(mag, edges)
+        groups = [("≤ 2%", mag &lt;= .02), ("&gt; 2%", mag &gt; .02),
+                  ("&gt; 2%, precedente negativa", (mag &gt; .02) &amp; (signs &lt; 0)),
+                  ("&gt; 2%, precedente positiva", (mag &gt; .02) &amp; (signs &gt; 0)),
+                  *[(f"Quartile {j+1} del train", quartile == j) for j in range(4)]]
+        for label, selected in groups:
+            n = int(selected.sum())
+            left = (curr[selected] &lt;= -.01).sum()
+            right = (curr[selected] &gt;= .01).sum()
+            rows.append((sample, label, n, 100*left/n if n &gt;= minimum else np.nan,
+                         100*right/n if n &gt;= minimum else np.nan))
+    table = pd.DataFrame(rows, columns=["Campione", "Condizione su ℓ(t−1)", "Coppie",
+                       "P(ℓ ≤ −1%) (%)", "P(ℓ ≥ +1%) (%)"])
+    return table, cut, edges
+
+
+def regime_summary(log_series):
+    """Prespecified calendar slices; no estimated change-points."""
+    windows = (("Avvio–2007", "1993", "2007"), ("2008–2009", "2008", "2009"),
+               ("2010–2019", "2010", "2019"), ("2020–2021", "2020", "2021"),
+               ("2022–fine", "2022", "2026"))
+    out = []
+    for label, start, end in windows:
+        y = log_series.loc[start:end]
+        if len(y) &lt;= 20:
+            continue
+        acf = correlogram(y, 20)
+        counts, _, rates = pair_rates(y.to_numpy()[:-1], y.to_numpy()[1:])
+        out.append((label, len(y), 100*np.sqrt(252)*y.std(ddof=1),
+                    acf.iloc[0, 0], acf.iloc[0, 1], acf.iloc[19, 1], acf.iloc[0, 2],
+                    counts[1], 100*rates[1] if counts[1] &gt;= 30 else np.nan))
+    return pd.DataFrame(out, columns=["Periodo", "Sedute", "Vol. log annua (%)",
+                         "ACF log(1)", "ACF |log|(1)", "ACF |log|(20)", "ACF log²(1)",
+                         "Coppie agitate", "P(coda | agitato) (%)"])
+
+
+def shuffle_study(log_series, permutations=3, seed=771):
+    """Preserve the exact marginal and endpoint, vary the chronological order."""
+    v = log_vector(log_series)
+    if permutations &lt; 1:
+        raise ValueError("Serve almeno una permutazione.")
+    rng = np.random.default_rng(seed)
+    wealth, rdf, acfs = {}, [], {}
+    for i, x in enumerate([v, *[rng.permutation(v) for _ in range(permutations)]]):
+        name = "Storico" if not i else f"Permutazione {i}"
+        path = np.r_[0., np.cumsum(x)]
+        drawdown = np.expm1(path - np.maximum.accumulate(path))
+        # Website plots expose only monthly marks; metrics are assessed daily.
+        daily = pd.Series(path[1:], index=log_series.index)
+        wealth[name] = daily.groupby(daily.index.to_period("M")).tail(1) / np.log(10.)
+        acfs[name] = acf_values(np.abs(x), 20)
+        rdf.append((name, float(np.expm1(path[-1])), 100*drawdown.min(),
+                    acf_values(x, 1)[0], acfs[name][0]))
+    return (pd.DataFrame(wealth), pd.DataFrame(acfs, index=np.arange(1,21)),
+            pd.DataFrame(rdf, columns=["Percorso", "Crescita finale (× capitale, al netto di 1)",
+                                      "Max drawdown (%)", "ACF log(1)", "ACF |log|(1)"]))
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch1-fase-viii" class="level2" data-number="1.21">
 <h2 data-number="1.21" class="anchored" data-anchor-id="sec-ch1-fase-viii"><span class="header-section-number">1.21</span> Fase VIII · Supporto, fit e verifica cronologica delle densità</h2>
@@ -8077,6 +9153,252 @@ D_\tau=\sqrt{p_\tau}\times\sqrt{E[S^2\mid R_h&lt;\tau_h]}.
 </div>
 <p>Riferimenti: <a href="https://users.ssc.wisc.edu/~behansen/papers/ier_94.html">Hansen (1994), skewed Student t</a>; <a href="https://www.nber.org/papers/t0215">Diebold, Gunther e Tay (1998), valutazione delle densità e PIT</a>; <a href="https://doi.org/10.1198/016214506000001437">Gneiting e Raftery (2007), scoring rules</a>.</p>
 </section>
+
+<aside id="ricetta-python-01-previsioni-marginali" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-01-previsioni-marginali-titolo"><p id="ricetta-python-01-previsioni-marginali-titolo" class="mb-1"><strong>Ricetta Python · Modelli marginali e diagnostica fuori campione</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Modelli marginali e diagnostica fuori campione
+# logs: Series di log-rendimenti giornalieri in decimali in ordine cronologico. train e test sono numeri di sedute.
+# Chiamata: folds, params, points = evaluate_chronologically(logs, train=1260, test=126, folds=24).
+# Solo per fit_models(train) direttamente, passare log ×100 se si vogliono le unità della tabella del libro.
+
+from scipy import optimize, special, stats
+import numpy as np
+import pandas as pd
+
+
+
+def fit_gaussian_mixture(train):
+    """Two normal scales, common location, using TRAIN-only constrained MLE."""
+    mu, sigma = stats.norm.fit(train)
+    z = (train-mu)/sigma
+    bounds = [(-1.5,1.5),(-4.,1.3),(-5.,2.8),(.005,.995)]
+
+    def pars(t):
+        pos,lo,gap,q = t
+        return pos,np.exp(lo),np.exp(lo)+np.exp(gap),q
+
+    def logpdf(x,t):
+        pos,lo,hi,q = pars(t)
+        return np.logaddexp(np.log1p(-q)+stats.norm.logpdf(x,pos,lo),
+                            np.log(q)+stats.norm.logpdf(x,pos,hi))
+
+    results = [optimize.minimize(lambda t:-logpdf(z,t).mean(), [0.,-.5,.2,q],
+                method="L-BFGS-B",bounds=bounds,options={"ftol":1e-12,"maxiter":500})
+               for q in (.08,.25,.5)]
+    good = [f for f in results if f.success and np.isfinite(f.fun)]
+    if not good:
+        raise RuntimeError("Gaussian mixture fit failed")
+    theta = min(good,key=lambda f:f.fun).x
+    loc,lo,hi,q = pars(theta)
+    pos,lo_x,hi_x = mu+sigma*loc,sigma*lo,sigma*hi
+
+    def cdf(x):
+        return (1-q)*stats.norm.cdf(x,pos,lo_x)+q*stats.norm.cdf(x,pos,hi_x)
+
+    def ppf(prob):
+        return np.asarray([optimize.brentq(lambda x:cdf(x)-p,pos-15*hi_x,pos+15*hi_x)
+                           for p in np.atleast_1d(prob)])
+
+    bound = any(abs(x-b)&lt;.001 for x,bb in zip(theta,bounds) for b in bb)
+    return (lambda x:logpdf((np.asarray(x)-mu)/sigma,theta)-np.log(sigma),
+            cdf,ppf,dict(loc=pos,sd=np.sqrt((1-q)*lo_x**2+q*hi_x**2),
+                         low=lo_x,high=hi_x,q=q,bound=bound))
+
+
+def rolling_splits(n, train=1260, test=126, folds=24):
+    """Fixed trailing train and consecutive, disjoint test folds, ending at cutoff."""
+    begin = n-folds*test
+    if not (train &gt;= 30 and test &gt;= 10 and folds &gt;= 1 and begin &gt;= train):
+        raise ValueError("Insufficient data for the requested chronological folds")
+    return [(slice(k-train,k),slice(k,k+test)) for k in range(begin,n,test)]
+
+
+def hansen_constants(nu, lam):
+    lc=special.gammaln((nu+1)/2)-special.gammaln(nu/2)-.5*np.log(np.pi*(nu-2))
+    a=4*lam*np.exp(lc)*(nu-2)/(nu-1)
+    b=np.sqrt(1+3*lam*lam-a*a)
+    return lc,a,b
+
+
+def hansen_logpdf(x, mu, sigma, nu, lam):
+    lc,a,b=hansen_constants(nu,lam)
+    w=b*((np.asarray(x)-mu)/sigma)+a
+    d=np.where(w&lt;0,1-lam,1+lam)
+    return np.log(b)+lc-np.log(sigma)-.5*(nu+1)*np.log1p((w/d)**2/(nu-2))
+
+
+def hansen_ppf(q, mu, sigma, nu, lam):
+    _,a,b=hansen_constants(nu,lam)
+    q=np.asarray(q); lower=q&lt;(1-lam)/2
+    d=np.where(lower,1-lam,1+lam)
+    v=np.where(lower,q/(1-lam),(q+lam)/(1+lam))
+    return mu+sigma*(d*np.sqrt((nu-2)/nu)*stats.t.ppf(v,nu)-a)/b
+
+
+def fit_models(train):
+    """x in percentage points of daily log return; KDE policy fixed ex ante."""
+    mean,std=stats.norm.fit(train)
+    z=(train-mean)/std
+    normal=stats.norm(mean,std)
+    # Student as nested Hansen at lambda=0: sigma really is standard deviation.
+    # Bound stable fitting on standardized TRAIN; OOS never used for fit/bandwidth.
+    bounds=[(-5,5),(-4,3),(2.05,150)]
+    def mkfit(asym, starts):
+        def obj(theta):
+            mu,ls,nu=theta[:3]
+            return -hansen_logpdf(z,mu,np.exp(ls),nu,theta[3] if asym else 0.).mean()
+        b=bounds+([(-.95,.95)] if asym else [])
+        results=[optimize.minimize(obj,start,bounds=b,method="L-BFGS-B",
+                    options={"ftol":1e-12,"gtol":1e-7,"maxiter":500}) for start in starts]
+        good=[v for v in results if v.success and np.isfinite(v.fun)]
+        if not good: raise RuntimeError("Nessuna inizializzazione converge.")
+        opt=min(good,key=lambda q:q.fun)
+        at_bound=any(abs(x-y)&lt;1e-3 for x,ends in zip(opt.x,b) for y in ends)
+        return opt.x, at_bound
+    symmetric,t_bound=mkfit(False,[[0,0,n] for n in (4,8,30)])
+    skew,skew_bound=mkfit(True,[list(symmetric)+[l] for l in (0,-.2,.2)])
+    def build(theta,lam,bound):
+        mu,ls,nu=theta[:3]
+        pars=(mean+mu*std,np.exp(ls)*std,nu,lam)
+        return (lambda x:hansen_logpdf(x,*pars),
+                lambda q:hansen_ppf(q,*pars),(*pars,float("nan"),bound))
+    kde=stats.gaussian_kde(train,bw_method="scott")
+    lo=train.min()-12*np.sqrt(kde.covariance[0,0])
+    hi=train.max()+12*np.sqrt(kde.covariance[0,0])
+    def kde_ppf(q):
+        return np.array([optimize.brentq(lambda v:kde.integrate_box_1d(-np.inf,v)-float(u),lo,hi) for u in np.atleast_1d(q)])
+    return {"Normale":(normal.logpdf,normal.ppf,(mean,std,np.nan,np.nan,np.nan,False)),
+            "Student t":build(symmetric,0.,t_bound),
+            "Skewed t":build(skew,skew[3],skew_bound),
+            "KDE":(kde.logpdf,kde_ppf,(np.nan,np.nan,np.nan,np.nan,
+                np.sqrt(kde.covariance[0,0]),False))}
+
+
+def hansen_cdf(x, mu, sigma, nu, lam):
+    _,a,b=hansen_constants(nu,lam)
+    w=b*((np.asarray(x)-mu)/sigma)+a
+    d=np.where(w&lt;0,1-lam,1+lam)
+    u=stats.t.cdf((w/d)*np.sqrt(nu/(nu-2)),nu)
+    return np.where(w&lt;0,(1-lam)*u,(1+lam)*u-lam)
+
+
+def marginal_models(train):
+    """Base fits shared with Chapter 2; convert to a common logpdf/CDF/PPF API."""
+    defs = fit_models(train)
+    out={}
+    for name in ("Normale","Student t","Skewed t","KDE"):
+        logpdf,ppf,parts = defs[name]
+        loc,sd,nu,lam,h,bound = parts
+        if name=="Normale":
+            cdf=stats.norm(loc,sd).cdf
+        elif name=="KDE":
+            def cdf(x):
+                # Exact CDF of the TRAIN Gaussian-kernel mixture.
+                return special.ndtr((np.asarray(x)[...,None]-train)/h).mean(axis=-1)
+        else:
+            cdf=lambda x,ij=parts[:4]:hansen_cdf(x,*ij)
+        out[name]=(logpdf,cdf,ppf,dict(loc=loc,sd=sd,nu=nu,lam=lam,h=h,bound=bound))
+    out["Miscela gaussiana"]=fit_gaussian_mixture(train)
+    return out
+
+
+MODELS = ("Normale", "Student t", "Skewed t", "Miscela gaussiana", "KDE")
+
+
+LEFT_LEVELS = np.array([.01, .05])
+
+
+LEFT_EVENTS = np.array([-3., -5.])  # percentage points of daily log return
+
+
+def evaluate_chronologically(logs, train=1260, test=126, folds=24):
+    """Refit at each origin and freeze its density for the following test block."""
+    if not isinstance(logs.index,pd.DatetimeIndex) or not logs.index.is_monotonic_increasing \
+            or not logs.index.is_unique:
+        raise ValueError("Sorted unique session dates are required")
+    x = 100.*logs.to_numpy(dtype=float)
+    if x.ndim!=1 or not np.isfinite(x).all():
+        raise ValueError("Univariate daily log returns must be finite")
+    rows,params,points=[],[],[]
+    for k,(a,b) in enumerate(rolling_splits(len(x),train,test,folds),1):
+        xa,xb=x[a],x[b]
+        ta,tb=logs.index[a],logs.index[b]
+        fits=marginal_models(xa)
+        if ta[-1]&gt;=tb[0]:
+            raise RuntimeError("Chronological leakage")
+        for model in MODELS:
+            lp,cdf,ppf,pars=fits[model]
+            scores,pit=lp(xb),cdf(xb)
+            if np.any(~np.isfinite(scores)) or np.any(~np.isfinite(pit)):
+                raise ArithmeticError(f"Nonfinite OOS result: fold {k}, {model}")
+            if np.any((pit&lt;-1e-12)|(pit&gt;1+1e-12)):
+                raise ArithmeticError("Invalid PIT range")
+            pit=np.clip(pit,0.,1.)
+            thresholds=ppf(LEFT_LEVELS)
+            p_events=cdf(LEFT_EVENTS)
+            events=(xb[:,None]&lt;LEFT_EVENTS)
+            errors=(events-p_events)**2
+            qerror=xb[:,None]-thresholds
+            pinball=qerror*(LEFT_LEVELS-(qerror&lt;0))
+            hits=(qerror&lt;0)
+            rows.append((k,model,ta[0].date().isoformat(),ta[-1].date().isoformat(),len(xa),
+                         tb[0].date().isoformat(),tb[-1].date().isoformat(),len(xb),
+                         scores.mean(),int(hits[:,0].sum()),int(hits[:,1].sum()),
+                         p_events[0]*100,p_events[1]*100,bool(pars["bound"])))
+            params.append({"Finestra":k,"Modello":model,**pars})
+            points.append(pd.DataFrame({"Finestra":k,"Modello":model,"Data":tb,
+                                        "score":scores,"pit":pit,
+                                        "h1":hits[:,0],"h5":hits[:,1],
+                                        "brier3":errors[:,0],"brier5":errors[:,1],
+                                        "pin1":pinball[:,0],"pin5":pinball[:,1]}))
+    folds=pd.DataFrame(rows,columns=["Finestra","Modello","TRAIN da","TRAIN a","N TRAIN",
+        "TEST da","TEST a","N TEST","Log-score","Viol. 1%","Viol. 5%",
+        "P sotto −3 %","P sotto −5 %","Param limite"])
+    return folds,pd.DataFrame(params),pd.concat(points,ignore_index=True)
+
+
+def _values(x, minimum=4):
+    a = np.asarray(x, dtype=float)
+    if a.ndim != 1 or len(a) &lt; minimum or not np.isfinite(a).all():
+        raise ValueError(f"Expected at least {minimum} finite scalar observations")
+    return a
+
+
+def long_run_variance(x, lag):
+    """Bartlett HAC long-run variance; autocovariances use denominator n."""
+    a = _values(x, 2)
+    if not isinstance(lag, (int, np.integer)) or not 0 &lt;= lag &lt; len(a):
+        raise ValueError("Lag must be an integer in [0,n)")
+    z = a-a.mean()
+    res = z@z/len(a)
+    for k in range(1,lag+1):
+        res += 2*(1-k/(lag+1))*(z[k:]@z[:-k]/len(a))
+    if res &lt; -1e-14:
+        raise ArithmeticError("Bartlett long-run variance below numerical tolerance")
+    return max(0.,float(res))
+
+
+def diagnostic_tables(folds, points, lag=21):
+    wide=points.pivot(index="Data",columns="Modello",values="score")
+    if wide.isna().any().any():
+        raise ValueError("Models must be compared on identical TEST dates")
+    summary, bins=[],{}
+    for model in MODELS:
+        q=points.loc[points["Modello"]==model].sort_values("Data")
+        delta=(wide[model]-wide["Normale"]).to_numpy()
+        d=float(delta.mean())
+        se=np.sqrt(long_run_variance(delta,lag)/len(delta))
+        hist,_=np.histogram(q["pit"],np.linspace(0,1,11))
+        bins[model]=hist/len(q)
+        ac=float(q["pit"].autocorr(lag=1))
+        disp=float(((q["pit"]-.5)**2).autocorr(lag=1))
+        summary.append((model,len(q),float(q["score"].mean()),d,d-1.959964*se,d+1.959964*se,
+                        int(q["h1"].sum()),100*q["h1"].mean(),int(q["h5"].sum()),100*q["h5"].mean(),
+                        q["brier3"].mean(),q["brier5"].mean(),q["pin1"].mean(),q["pin5"].mean(),
+                        ac,disp,int(folds.loc[folds["Modello"]==model,"Param limite"].sum())))
+    return (pd.DataFrame(summary,columns=["Modello","N TEST","Log-score","Δ vs normale",
+                    "Δ HAC inf.","Δ HAC sup.","Viol. 1% N","Viol. 1% %","Viol. 5% N","Viol. 5% %",
+                    "Brier −3","Brier −5","Pinball 1%","Pinball 5%",
+                    "ACF(1) PIT","ACF(1) (PIT−½)²","Fit a limite"]).set_index("Modello"), bins)
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch1-fase-ix" class="level2" data-number="1.22">
 <h2 data-number="1.22" class="anchored" data-anchor-id="sec-ch1-fase-ix"><span class="header-section-number">1.22</span> Fase IX · Dalla statistica di SPY alla costruzione di portafoglio</h2>
@@ -8295,6 +9617,137 @@ D_\tau=\sqrt{p_\tau}\times\sqrt{E[S^2\mid R_h&lt;\tau_h]}.
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-01-raccordo-portafoglio" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-01-raccordo-portafoglio-titolo"><p id="ricetta-python-01-raccordo-portafoglio-titolo" class="mb-1"><strong>Ricetta Python · Frequenze comuni e contabilità di portafoglio</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Frequenze comuni e contabilità di portafoglio
+# prices: DataFrame di Adj Close positivi e allineati; simple: rendimenti semplici decimali sulle stesse sedute.
+# weights: Series long-only con indice nello stesso ordine delle colonne di simple e somma 1.
+# Chiamate: complete_panel_periods(prices, "M"), arithmetic_inputs(simple), accounting_example(simple, weights).
+
+import exchange_calendars as xc
+import numpy as np
+import pandas as pd
+
+
+
+FREQUENCIES=("W-FRI","M","Y")
+
+
+def validate_price(price):
+    p = pd.to_numeric(price, errors="raise").astype(float)
+    if (len(p) &lt; 2 or not isinstance(p.index, pd.DatetimeIndex)
+        or p.index.hasnans or not p.index.is_unique or not p.index.is_monotonic_increasing
+        or not np.isfinite(p).all() or (p &lt;= 0).any()):
+        raise ValueError("Occorrono almeno due prezzi positivi e finiti con date ordinate e uniche.")
+    return p
+
+
+def observed_intervals(prices, sessions):
+    """Distinguish changes across one scheduled session from a price gap."""
+    p=validate_price(prices)
+    slots=sessions.get_indexer(p.index)
+    if (slots&lt;0).any():
+        raise ValueError("È presente un prezzo su una data fuori dal calendario.")
+    span=pd.Series(np.r_[np.nan,np.diff(slots)],index=p.index,name="n_sessions_spanned")
+    single=p.pct_change(fill_method=None).where(span.eq(1))
+    return pd.DataFrame({"n_sessions_spanned":span,"return_simple":single,
+                         "return_log":np.log1p(single)})
+
+
+def period_audit(prices, freq):
+    """Evaluate every calendar period including partial ones; no cross-gap return."""
+    if freq not in FREQUENCIES:
+        raise ValueError("Usare frequenze W-FRI, M o Y.")
+    p=validate_price(prices)
+    periods=pd.period_range(p.index[0],p.index[-1],freq=freq)
+    begin=periods[0].start_time.normalize()-pd.Timedelta(days=45)
+    end=periods[-1].end_time.normalize()
+    sessions=xc.get_calendar("XNYS",start=begin,end=end).sessions
+    sessions=sessions[(sessions&gt;=begin)&amp;(sessions&lt;=end)]
+    daily=observed_intervals(p,sessions)
+    observed={period:d.index for period,d in p.groupby(p.index.to_period(freq))}
+    scheduled={period:d.index for period,d in pd.Series(1,index=sessions).groupby(sessions.to_period(freq))}
+    rows=[]
+    for period in periods:
+        dates=scheduled.get(period,pd.DatetimeIndex([]))
+        got=observed.get(period,pd.DatetimeIndex([]))
+        before=sessions[sessions.get_loc(dates[0])-1] if len(dates) else None
+        has_base=before in p.index
+        full=len(dates)&gt;0 and got.equals(dates) and has_base
+        end=got[-1] if len(got) else pd.NaT
+        first=got[0] if len(got) else pd.NaT
+        start=before if len(got) and has_base and first==dates[0] else first
+        positions=sessions.get_indexer(got)
+        internal_gap=bool((np.diff(positions)&gt;1).any())
+        n_changes=0
+        rr=ll=np.nan
+        if pd.notna(start) and start!=end and not internal_gap:
+            steps=daily.loc[start:end].iloc[1:]
+            n_changes=int(steps["return_simple"].notna().sum())
+            if n_changes==len(steps)&gt;0:
+                ll=float(steps["return_log"].sum())
+                rr=float(np.expm1(ll))
+                np.testing.assert_allclose(rr,p.loc[end]/p.loc[start]-1,rtol=1e-12,atol=1e-13)
+        status="Completo" if full else ("N/D · nessun intervallo continuo" if not np.isfinite(rr)
+                 else "Parziale · fino al cutoff" if end==p.index[-1] else "Parziale · base o bordo")
+        if internal_gap:
+            status="N/D · vuoto interno"
+        elif not np.isfinite(rr) and len(got)==1 and first==p.index[0]:
+            status="Solo prezzo base"
+        reported_span=daily.loc[got,"n_sessions_spanned"].max()
+        rows.append((rr,ll,full,has_base,len(dates),len(got),n_changes,start,end,reported_span,status))
+    return pd.DataFrame(rows,index=periods,columns=[
+        "return_simple","return_log","is_complete","has_previous_period_close",
+        "n_expected_sessions","n_observed_sessions","n_return_intervals","start","end",
+        "max_sessions_spanned","status"])
+
+
+def complete_panel_periods(prices, frequency):
+    """Use the common actual start/end closes of valid exchange periods."""
+    if (not len(prices.columns) or not np.isfinite(prices.to_numpy()).all()
+            or (prices &lt;= 0).any().any()):
+        raise ValueError("Il pannello deve contenere prezzi positivi e finiti.")
+    periods = period_audit(prices.iloc[:, 0], frequency)
+    periods = periods.loc[periods["is_complete"]]
+    starting = prices.loc[periods["start"]].to_numpy(dtype=float)
+    closing = prices.loc[periods["end"]].to_numpy(dtype=float)
+    gross = pd.DataFrame(closing / starting, index=periods.index, columns=prices.columns)
+    return gross - 1, np.log(gross)
+
+
+SESSIONS_PER_YEAR = 252
+
+
+def arithmetic_inputs(simple, periods_per_year=SESSIONS_PER_YEAR):
+    """Annualized arithmetic mean and sample covariance, not forecasts or CAGR."""
+    if (len(simple) &lt; 2 or not np.isfinite(simple.to_numpy()).all()
+            or (simple &lt;= -1).any().any() or not np.isfinite(periods_per_year)
+            or periods_per_year &lt;= 0):
+        raise ValueError("Input non valido per la stima aritmetica.")
+    return simple.mean() * periods_per_year, simple.cov(ddof=1) * periods_per_year
+
+
+def accounting_example(simple, weights):
+    """Exact simple-first accounting versus the weighted-log shortcut."""
+    if (not simple.columns.equals(weights.index) or not np.isfinite(weights).all()
+            or (weights &lt; 0).any() or not np.isclose(weights.sum(), 1, atol=1e-12, rtol=0)):
+        raise ValueError("Pesi long-only allineati e con somma unitaria richiesti.")
+    mean, cov = arithmetic_inputs(simple)
+    exact_simple = simple.dot(weights)
+    exact_log = np.log1p(exact_simple)
+    weighted_log = np.log1p(simple).dot(weights)
+    years = len(simple) / SESSIONS_PER_YEAR
+    vol = np.sqrt(weights @ cov @ weights)
+    np.testing.assert_allclose(exact_simple.mean()*SESSIONS_PER_YEAR, weights @ mean, atol=1e-12)
+    np.testing.assert_allclose(exact_simple.std(ddof=1)*np.sqrt(SESSIONS_PER_YEAR), vol, atol=1e-12)
+    np.testing.assert_allclose(np.prod(1+exact_simple), np.exp(exact_log.sum()), rtol=1e-12)
+    if (exact_log &lt; weighted_log - 1e-13).any():
+        raise AssertionError("Fallita la riconciliazione di Jensen.")
+    return pd.Series({"Media semplice ×252 (%)":100*(weights @ mean),
+                      "Crescita geometrica (252 sedute) (%)":100*np.expm1(exact_log.sum()/years),
+                      "Crescita da media dei log dei titoli (%)":100*np.expm1(weighted_log.sum()/years),
+                      "Volatilità semplice ×√252 (%)":100*vol,
+                      "Volatilità media ponderata dei titoli (%)":100*(weights @ np.sqrt(np.diag(cov)))})
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch1-fase-x" class="level2" data-number="1.23">
 <h2 data-number="1.23" class="anchored" data-anchor-id="sec-ch1-fase-x"><span class="header-section-number">1.23</span> Fase X · Controlli di riproducibilità e lettura dei risultati</h2>

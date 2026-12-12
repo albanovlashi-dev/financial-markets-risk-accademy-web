@@ -343,6 +343,8 @@ window.Quarto = {
 
 
 </header>
+<aside id="ricette-python" class="book-python-index callout callout-style-simple callout-note"><div class="callout-body-container callout-body"><p><strong>Riproduci le analisi in Python.</strong> Apri «Mostra il codice Python», copia il blocco nel tuo ambiente e passa i tuoi dati alle funzioni. I commenti indicano forma, unità e ordine degli input. Non servono i moduli interni che generano i grafici del libro. Il sito rimane in sola lettura; con input diversi cambiano i risultati.</p><details><summary>Indice delle ricette Python</summary><ul><li><a href="#ricetta-python-02-pannello">Validare il pannello e aggregare le sedute</a></li><li><a href="#ricetta-python-02-frequenze-e-marginali">Statistiche, rendimenti e fit delle marginali</a></li><li><a href="#ricetta-python-02-incertezza">Geometria multivariata, orizzonte e incertezza</a></li><li><a href="#ricetta-python-02-correlazione-dinamica">Instabilità della correlazione e condizionamento</a></li><li><a href="#ricetta-python-02-covarianza-e-pca">Stimatori di covarianza, PCA e controllo temporale</a></li><li><a href="#ricetta-python-02-verosimiglianza">Normale e Student t multivariate</a></li><li><a href="#ricetta-python-02-densita-condizionate">Densità predittive statiche ed EWMA</a></li><li><a href="#ricetta-python-02-copule-code">Copule, densità e quattro quadranti</a></li><li><a href="#ricetta-python-02-copule-verifica">Stima, confronto e verifica temporale delle copule</a></li><li><a href="#ricetta-python-02-scenari-congiunti">Scenari congiunti e rischio a pesi invariati</a></li><li><a href="#ricetta-python-02-portafoglio-e-nuvole">Geometria osservata e rischio a pesi fissi</a></li></ul><p>Pacchetti pubblici usati nel capitolo (ciascun blocco importa solo quelli necessari): exchange-calendars, numpy, pandas, scikit-learn, scipy.</p><p>Edizione 20261212-23.</p></details></div></aside>
+
 
 
 <p>
@@ -5389,6 +5391,128 @@ Figura&nbsp;2.2
 </div>
 <p>Confronta le curve mobili, mostrate a fine mese, con il valore dell’intero campione. Le righe della distribuzione condizionata usano il 5º, 50º e 95º percentile di TLT osservato nel TRAIN: sono condizioni del modello contemporaneo, non previsioni per la prossima seduta.</p>
 </section>
+
+<aside id="ricetta-python-02-portafoglio-e-nuvole" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-02-portafoglio-e-nuvole-titolo"><p id="ricetta-python-02-portafoglio-e-nuvole-titolo" class="mb-1"><strong>Ricetta Python · Geometria osservata e rischio a pesi fissi</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Geometria osservata e rischio a pesi fissi
+# returns: DataFrame T×N di rendimenti semplici decimali e allineati; w e b: Series N con indice delle colonne.
+# Per i baricentri passa una matrice T×2 di coppie osservate; non si genera jitter.
+# Chiamate: rischio_attivo(returns, w, b); groups = observed_centroids(points).
+
+import numpy as np
+import pandas as pd
+
+
+
+def annual_portfolio(c, weights, a=252):
+    """Weights indexed by ticker; c is daily covariance in decimal units."""
+    w=weights.reindex(c.index).to_numpy(dtype=float)
+    if not np.isfinite(w).all() or abs(w.sum()-1)&gt;1e-10:raise ValueError("Pesi mancanti o budget non unitario.")
+    cov=np.asarray(c)
+    v=a*cov@w
+    sigma=np.sqrt(w@v)
+    if sigma&lt;=0:raise ValueError("Volatilità nulla.")
+    rc=w*v/sigma
+    np.testing.assert_allclose(rc.sum(),sigma,atol=1e-12)
+    return sigma,pd.Series(rc,index=c.index,name="Contributo a volatilità"),float(w@np.sqrt(a*np.diag(cov))/sigma)
+
+
+def corr_profile(c):
+    r=np.asarray(c);v=r[np.triu_indices(len(r),k=1)]
+    return {"Coppie":len(v),"Positive":int((v&gt;0).sum()),"Negative":int((v&lt;0).sum()),
+            "Mediana":np.median(v),"|ρ| ≥ 0,50":int((abs(v)&gt;=.5).sum())}
+
+
+def as_corr(c):
+    arr=np.asarray(c,dtype=float)
+    if arr.ndim!=2 or arr.shape[0]!=arr.shape[1] or not np.isfinite(arr).all():
+        raise ValueError("Matrice di covarianza non valida.")
+    if not np.allclose(arr,arr.T,atol=1e-12):
+        raise ValueError("La matrice non è simmetrica.")
+    d=np.sqrt(np.diag(arr))
+    if not np.isfinite(d).all() or (d&lt;=0).any():
+        raise ValueError("Varianza non positiva.")
+    out=arr/np.outer(d,d)
+    return pd.DataFrame(out,index=c.index,columns=c.columns) if isinstance(c,pd.DataFrame) else out
+
+
+def effective_rank(c):
+    eig=np.maximum(np.linalg.eigvalsh(c),0)
+    p=eig[eig&gt;0]/eig.sum()
+    return np.exp(-np.dot(p,np.log(p)))
+
+
+def method_table(mats,w):
+    out=[]
+    for name,c in mats.items():
+        s,_,d=annual_portfolio(c,w)
+        r=as_corr(c)
+        out.append([name,100*s,d,effective_rank(c),effective_rank(r),np.linalg.cond(c)])
+    return pd.DataFrame(out,columns=["Motore","Volatilità ann. (%)","DR","ER cov.","ER corr.","Condizione"]).set_index("Motore")
+
+
+def observed_centroids(points, low=None, high=None, min_count=8, leaf_target=21):
+    """Return rounded centers, counts and geometric relative cell scores.
+
+    Each leaf contains at least min_count rows, except that no leaf is returned
+    for a smaller input. No individual row is exported. Bounds are diagram units.
+    """
+    pts=np.asarray(points,dtype=float)
+    if pts.ndim!=2 or pts.shape[1]!=2 or not np.isfinite(pts).all():
+        raise ValueError("Expected two finite coordinates per observation.")
+    if min_count&lt;5 or leaf_target&lt;2*min_count:
+        raise ValueError("Invalid group parameters.")
+    if not len(pts):
+        return np.empty((0,4))
+    low=np.asarray(pts.min(axis=0) if low is None else low,dtype=float)
+    high=np.asarray(pts.max(axis=0) if high is None else high,dtype=float)
+    denom=np.maximum(high-low,1e-10)
+    norm=(pts-low)/denom
+    norm=norm[((norm&gt;=0)&amp;(norm&lt;=1)).all(axis=1)]
+    if len(norm)&lt;min_count:
+        return np.empty((0,4))
+    leaves=[]
+    def visit(a,lo,hi):
+        n=len(a)
+        if n&gt;leaf_target:
+            # Try the widest observed axis first. Never split equal coordinates.
+            for axis in np.argsort(-np.ptp(a,axis=0),kind="stable"):
+                b=a[np.argsort(a[:,axis],kind="stable")]
+                k=np.flatnonzero(b[:-1,axis]&lt;b[1:,axis])+1
+                k=k[(k&gt;=min_count)&amp;(k&lt;=n-min_count)]
+                if len(k):
+                    m=int(k[np.argmin(abs(k-n/2))])
+                    split=(b[m-1,axis]+b[m,axis])/2
+                    hi_left=hi.copy()
+                    lo_right=lo.copy()
+                    hi_left[axis]=lo_right[axis]=split
+                    visit(b[:m],lo,hi_left)
+                    visit(b[m:],lo_right,hi)
+                    return
+        center=np.clip(np.round(a.mean(axis=0)*1023),0,1023)
+        score=n/max(float(np.prod(hi-lo)),1e-8)
+        leaves.append([*center,n,score])
+    visit(norm,np.zeros(2),np.ones(2))
+    arr=np.array(leaves)
+    logscore=np.log1p(arr[:,3])
+    arr[:,3]=np.round(255*logscore/logscore.max())
+    return arr
+
+
+def centroid_coordinates(groups,low,high):
+    low=np.asarray(low)
+    high=np.asarray(high)
+    return low+(high-low)*groups[:,:2]/1023
+
+def rischio_attivo(returns, w, b, a=252):
+    s = returns.cov(ddof=1)
+    if not np.isfinite(returns.to_numpy(dtype=float)).all():
+        raise ValueError("Pannello completo richiesto: niente covarianza a coppie disallineate.")
+    sigma, rc, dr = annual_portfolio(s, w, a)
+    # annual_portfolio esegue il controllo d'ordine e budget su entrambi.
+    annual_portfolio(s, b, a)
+    active = (w.reindex(s.index) - b.reindex(s.index)).to_numpy()
+    te = np.sqrt(active @ s.to_numpy() @ active * a)
+    return dict(volatilita=sigma, contributi=rc, diversificazione=dr, tracking_error=te)
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-lab-verosimiglianza" class="level2" data-number="2.10">
 <h2 data-number="2.10" class="anchored" data-anchor-id="sec-lab-verosimiglianza"><span class="header-section-number">2.10</span> Verosimiglianza e distribuzioni multivariate</h2>
@@ -5581,6 +5705,110 @@ Figura&nbsp;2.3
 </div>
 </div>
 <p>Un migliore log-score non garantisce copertura al 95% o al 99%. Le ellissi proiettano in due dimensioni, mentre la tabella delle code usa 15 ETF. Nella nuvola, ogni punto è il <strong>baricentro di almeno otto sedute del TEST</strong>, non una singola osservazione; colore e dimensione aiutano a distinguere la concentrazione e il numero di sedute per gruppo. Le ellissi indicano regioni del 95% previste dai due modelli stimati sul <strong>TRAIN</strong>. La frequenza dei soli baricentri fuori ellisse non è un test di copertura: l’aggregazione può smussare gli estremi. Nel pannello sotto il calcolo usa tutto il TEST a <strong>15 dimensioni</strong>, non i punti aggregati del pannello sopra.</p>
+
+<aside id="ricetta-python-02-verosimiglianza" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-02-verosimiglianza-titolo"><p id="ricetta-python-02-verosimiglianza-titolo" class="mb-1"><strong>Ricetta Python · Normale e Student t multivariate</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Normale e Student t multivariate
+# logs: DataFrame T×N allineato, in decimali; split_models applica ×100 una sola volta prima della stima.
+# window: sedute di stima mobile; observed e target sono colonne, y sono shock nella stessa unità.
+# Chiamate: split_models(logs,fraction=.75,window=252), sample_geometry(logs), cond_gaussian(mean,cov,target,observed,y).
+
+from scipy import linalg, optimize, special, stats
+import numpy as np
+import pandas as pd
+
+
+
+def sample_geometry(x, ddof=1):
+    """Mean, covariance and correlation in original column order (one complete panel)."""
+    values=x.to_numpy(dtype=float)
+    if values.ndim!=2 or len(values)&lt;=values.shape[1] or not np.isfinite(values).all():
+        raise ValueError("Campione comune incompleto o insufficiente.")
+    m=values.mean(axis=0)
+    z=values-m
+    cov=z.T@z/(len(z)-ddof)
+    sd=np.sqrt(np.diag(cov))
+    if (sd&lt;=0).any(): raise ValueError("Varianza nulla su almeno una serie.")
+    corr=cov/np.outer(sd,sd)
+    idx=x.columns
+    return (pd.Series(m,index=idx),pd.DataFrame(cov,index=idx,columns=idx),
+            pd.DataFrame(corr,index=idx,columns=idx))
+
+
+def squared_distance(x, center, chol):
+    z=linalg.solve_triangular(chol,(np.asarray(x)-center).T,lower=True,
+                             check_finite=True).T
+    return np.einsum("...i,...i-&gt;...",z,z)
+
+
+def gaussian_density_terms(x, center, chol):
+    d=len(center)
+    d2=squared_distance(x,center,chol)
+    logdet=2*np.log(np.diag(chol)).sum()
+    return -.5*(d*np.log(2*np.pi)+logdet+d2)
+
+
+def t_logpdf_matched(d2, d, logdet_cov, nu):
+    """t density with location mu and covariance fixed; scale S=(nu-2)/nu*C."""
+    return (special.gammaln((nu+d)/2)-special.gammaln(nu/2)
+            -.5*(d*np.log(np.pi*(nu-2))+logdet_cov)
+            -.5*(nu+d)*np.log1p(np.asarray(d2)/(nu-2)))
+
+
+def split_models(logs, fraction=.75, window=252):
+    """Fixed Gaussian, covariance-matched t, and causal rolling Gaussian benchmarks."""
+    x=100*logs
+    split=int(fraction*len(x))
+    if split&lt;window or split&gt;=len(x):raise ValueError("Campione insufficiente per TRAIN/TEST.")
+    train,test=x.iloc[:split],x.iloc[split:]
+    mean,cov,_=sample_geometry(train,ddof=0)
+    loc=mean.to_numpy()
+    c=cov.to_numpy()
+    chol=linalg.cholesky(c,lower=True)
+    cov_logdet=2*np.log(np.diag(chol)).sum()
+    u,v=squared_distance(train,loc,chol),squared_distance(test,loc,chol)
+    d=x.shape[1]
+    result=optimize.minimize_scalar(
+        lambda nu:-t_logpdf_matched(u,d,cov_logdet,nu).mean(),
+        bounds=(2.05,150),method="bounded",
+        options={"xatol":1e-8})
+    if not result.success: raise RuntimeError("Profilo Student t non convergente.")
+    nu=result.x
+    mean_n=gaussian_density_terms(test,loc,chol)
+    mean_t=t_logpdf_matched(v,d,cov_logdet,nu)
+    a=x.to_numpy()
+    rolling=[]
+    for i in range(split,len(x)):
+        sample=a[i-window:i]
+        center=sample.mean(axis=0)
+        z=sample-center
+        ch=linalg.cholesky((z.T@z)/len(z),lower=True)
+        rolling.append(float(gaussian_density_terms(a[i:i+1],center,ch)[0]))
+    score=pd.DataFrame({"Normale statica":mean_n,"Student t a momenti fissati":mean_t,
+                         "Normale mobile 252 sedute":rolling},index=test.index)
+    levels=np.array([.90,.95,.99])
+    cut_n=stats.chi2.ppf(levels,d)
+    cut_t=(nu-2)/nu*d*stats.f.ppf(levels,d,nu)
+    checks=pd.DataFrame({
+      "Soglia normale":cut_n,"Soglia Student t":cut_t,
+      "Frequenza TEST sopra soglia normale (%)":100*(v[:,None]&gt;cut_n).mean(axis=0),
+      "Frequenza TEST sopra soglia t (%)":100*(v[:,None]&gt;cut_t).mean(axis=0),
+      "Frequenza teorica (%)":100*(1-levels)
+    },index=pd.Index(levels,name="Quantile di riferimento"))
+    return dict(train=train,test=test,mean=mean,cov=cov,nu=nu,score=score,
+                d2=v,coverage=checks,nu_at_bound=(nu&lt;2.051 or nu&gt;149.999))
+
+
+def cond_gaussian(mean,cov,target,observed,y):
+    """Gaussian conditional law at the same time (not a causal forecast)."""
+    b=cov.loc[target,observed]/cov.loc[observed,observed]
+    var=cov.loc[target,target]-b*cov.loc[target,observed]
+    if var&lt;=0:raise ValueError("Varianza condizionata non positiva.")
+    return mean[target]+b*(np.asarray(y)-mean[observed]),np.sqrt(var)
+
+
+def rolling_pairs(x, pairs, window=126):
+    return pd.DataFrame({f"{a} / {b}":x[a].rolling(window,min_periods=window).corr(x[b])
+                         for a,b in pairs})
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-lab-grafici-mensili" class="level2" data-number="2.11">
 <h2 data-number="2.11" class="anchored" data-anchor-id="sec-lab-grafici-mensili"><span class="header-section-number">2.11</span> Proprietà empiriche: semplici e logaritmici a confronto nel tempo</h2>
@@ -5792,6 +6020,279 @@ Figura&nbsp;2.3
 </div>
 <p>Le differenze tra finestre sono evidenza descrittiva di instabilità nella stima, non un test formale di cambio di regime.</p>
 <p>Anche una correlazione di rango stabile può essere insufficiente per descrivere le code. Due coppie con lo stesso <span class="math inline">\(\tau\)</span> possono presentare una probabilità molto diversa di cadere insieme nei peggiori giorni.</p>
+
+<aside id="ricetta-python-02-correlazione-dinamica" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-02-correlazione-dinamica-titolo"><p id="ricetta-python-02-correlazione-dinamica-titolo" class="mb-1"><strong>Ricetta Python · Instabilità della correlazione e condizionamento</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Instabilità della correlazione e condizionamento
+# simple e logs: DataFrame con rendimenti in decimali, stessa cronologia; frame=logs per il caso sulle correlazioni log.
+# Le routine specifiche del caso studio richiedono le colonne SPY e TLT; cambia i nomi/ruoli se analizzi altri ETF.
+# Chiamate: rolling_correlations(logs), counterfactual(simple,logs,rhos), conditional_audit(logs), conditional_fan(logs), dcc_forecast(z,sigma,qbar,a,b).
+
+from itertools import combinations
+from scipy.stats import norm, t
+import numpy as np
+import pandas as pd
+
+
+
+def panel(frame):
+    if (frame.columns.has_duplicates or not isinstance(frame.index, pd.DatetimeIndex)
+            or not frame.index.is_monotonic_increasing or not frame.index.is_unique
+            or not np.isfinite(frame.to_numpy(float)).all()):
+        raise ValueError("È richiesto un pannello finito su calendario comune e ordinato.")
+    return frame
+
+
+def _corr_from_batch(x):
+    z = x - x.mean(axis=-2, keepdims=True)
+    cov = z.swapaxes(-1, -2) @ z
+    s = np.sqrt(np.diagonal(cov, axis1=-2, axis2=-1))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return cov / (s[..., :, None] * s[..., None, :])
+
+
+def block_corr(frame, block=10, draws=499, seed=207):
+    """95% percentile circular moving-block interval, same draws across columns."""
+    x = panel(frame).to_numpy(float)
+    n = len(x)
+    if not (2 &lt;= block &lt; n and draws &gt;= 20):
+        raise ValueError("Blocco o numero di replicazioni non valido.")
+    rng = np.random.default_rng(seed)
+    blocks = rng.integers(n, size=(draws, (n + block - 1) // block))
+    idx = ((blocks[:, :, None] + np.arange(block)) % n).reshape(draws, -1)[:, :n]
+    return np.nanquantile(_corr_from_batch(x[idx]), [.025, .975], axis=0)
+
+
+WINDOWS = (63, 126, 252)
+
+
+def rolling_correlations(frame, windows=WINDOWS):
+    f = panel(frame)
+    pairs = pd.MultiIndex.from_tuples(combinations(f.columns, 2), names=["ETF A", "ETF B"])
+    return {n: pd.DataFrame({p: f[p[0]].rolling(n).corr(f[p[1]]) for p in pairs},
+                            index=f.index).set_axis(pairs, axis=1).iloc[n-1:].clip(-1, 1)
+            for n in windows}
+
+
+def _regimes(f):
+    return {"2008–2009": f.loc["2008":"2009"], "2022": f.loc["2022":"2022"],
+            "Ultime 252": f.iloc[-252:]}
+
+
+PAIR = ("SPY", "TLT")
+
+
+WEIGHTS = np.array([0.6, 0.4])
+
+
+def regime_diagnostics(simple, logs):
+    rows = []
+    for label, x in _regimes(panel(logs)).items():
+        if len(x) &lt;= 21:
+            continue
+        x = x[list(PAIR)]
+        pearson = x.corr().iloc[0, 1]
+        z = np.arctanh(np.clip(pearson, -.999999999, .999999999))
+        fisher = np.tanh(z + np.array([-1, 1]) * norm.ppf(.975) / np.sqrt(len(x) - 3))
+        row = dict(Finestra=label, N=len(x), Pearson=pearson,
+                   Spearman=x.corr(method="spearman").iloc[0, 1],
+                   Kendall=x.corr(method="kendall").iloc[0, 1],
+                   **{"Fisher IID inf.": fisher[0], "Fisher IID sup.": fisher[1],
+                      "Vol. semplice 60/40 real. (%)":
+                      100 * np.sqrt(252) * (simple.loc[x.index, list(PAIR)] @ WEIGHTS).std()})
+        for b in (5, 10, 20):
+            lo, hi = block_corr(x, block=b)[:, 0, 1]
+            row[f"Blocco {b} inf."] = lo
+            row[f"Blocco {b} sup."] = hi
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("Finestra") if rows else pd.DataFrame()
+
+
+def counterfactual(simple, logs, rhos):
+    """Fixed marginal vols, changing only rho. Both branches use all-panel marginals."""
+    result = pd.DataFrame({"ρ imposto": rhos})
+    for f, name in [(simple, "semplice"), (logs, "log lineare")]:
+        s = 100 * np.sqrt(252) * panel(f)[list(PAIR)].std().to_numpy()
+        a, b = WEIGHTS * s
+        vol = np.sqrt(a*a + b*b + 2*a*b*result["ρ imposto"])
+        result[f"Vol. {name} (%)"] = vol
+        result[f"∂vol {name}/∂ρ (pp)"] = a*b / vol
+    return result
+
+
+def quarterly_path(frame, roll, draws=249):
+    """Only quarterly medians/dispersion and quarterly endpoint bootstrap bands."""
+    dates = frame.index.to_series().groupby(frame.index.to_period("Q")).last()
+    out = {}
+    key = PAIR if PAIR in next(iter(roll.values())).columns else PAIR[::-1]
+    pair_frame = frame[list(PAIR)]
+    for w, rr in roll.items():
+        s = rr[key].dropna()
+        agg = s.groupby(s.index.to_period("Q")).agg(["median", "min", "max"])
+        endpoints = []
+        for quarter in agg.index:
+            end = frame.index.get_loc(dates.loc[quarter]) + 1
+            if end &lt; w:
+                endpoints.append([np.nan, np.nan])
+            else:
+                endpoints.append(block_corr(pair_frame.iloc[end-w:end], 10, draws)[:, 0, 1])
+        agg[["Bootstrap inf.", "Bootstrap sup."]] = endpoints
+        out[w] = agg
+    return out
+
+
+def pair_diagnostics(frame, roll, groups):
+    rr_63, rr_126, rr_252 = (roll[n] for n in WINDOWS)
+    rows = []
+    for label, rr in roll.items():
+        ci = block_corr(frame.iloc[-label:], 10)
+        pos = {k: i for i, k in enumerate(frame.columns)}
+        for aa, bb in rr.columns:
+            x = rr[aa, bb].dropna()
+            if x.empty:
+                continue
+            lo, hi = ci[:, pos[aa], pos[bb]]
+            signs = np.sign(x.to_numpy())
+            aligned = pd.concat([rr_63[aa, bb], rr_252[aa, bb]], axis=1).dropna()
+            # Do not silently drop observations or count zero as positive/negative.
+            flips = np.mean(signs[1:]*signs[:-1] &lt; 0) if len(x) &gt; 1 else np.nan
+            q05, q95 = x.quantile([.05, .95])
+            rows.append({
+                "ETF A": aa, "ETF B": bb, "Sedute": label,
+                "Famiglia": "Intra" if groups[aa] == groups[bb] else "Inter",
+                "N finestre": len(x), "Media": x.mean(), "Mediana": x.median(),
+                "Dev. std.": x.std(), "Min": x.min(), "Max": x.max(),
+                "Ampiezza": x.max()-x.min(), "Q05": q05, "Q95": q95,
+                "Positive (%)": 100*np.mean(signs &gt; 0),
+                "Cambi di segno (%)": 100*flips,
+                "|ρ63−ρ252| medio (comune)": (aligned.iloc[:, 0]-aligned.iloc[:, 1]).abs().mean(),
+                "Ultima ρ63": rr_63[aa, bb].iloc[-1],
+                "Ultima ρ126": rr_126[aa, bb].iloc[-1],
+                "Ultima ρ252": rr_252[aa, bb].iloc[-1],
+                "IC ultima inf.": lo, "IC ultima sup.": hi,
+            })
+    return pd.DataFrame(rows).set_index(["Sedute", "ETF A", "ETF B"])
+
+
+def matrix_drift(frame, groups, window=126):
+    """Monthly endpoints; compare with the previous month, not with all history."""
+    f = panel(frame)
+    n = len(f.columns)
+    i, j = np.triu_indices(n, k=1)
+    g = np.array([groups[k] for k in f.columns])
+    within = g[i] == g[j]
+    rows = []
+    prev = None
+    size = min(3, n - 1)
+    for period, date in f.index.to_series().groupby(f.index.to_period("M")).last().items():
+        end = f.index.get_loc(date) + 1
+        if end &lt; window:
+            continue
+        c = f.iloc[end-window:end].corr().to_numpy()
+        if not np.isfinite(c).all():
+            continue
+        e, u = np.linalg.eigh(c)
+        projector = u[:, -size:] @ u[:, -size:].T
+        logc = (u * np.log(.99*e + .01)) @ u.T
+        pair = c[i, j]
+        row = {"Mese": str(period), "Mediana ρ": np.median(pair), "Q10 ρ": np.quantile(pair, .10),
+               "Q90 ρ": np.quantile(pair, .90), "Negative (%)": 100*np.mean(pair &lt; 0),
+               "Media intra": np.mean(pair[within]) if within.any() else np.nan,
+               "Media inter": np.mean(pair[~within]) if (~within).any() else np.nan,
+               "λ1": e[-1], "Gap alla frontiera top 3": e[-size] - e[-size-1]}
+        if prev is not None:
+            pc, pe, pp, pl = prev
+            row.update({"dF normalizzata": np.linalg.norm(c-pc, "fro") / np.sqrt(n*(n-1)),
+                        "d spettrale": np.linalg.norm(c-pc, 2),
+                        "d log-euclidea SPD": np.linalg.norm(logc-pl, "fro"),
+                        "d spettro": np.linalg.norm(e-pe),
+                        "d proiettore top 3": np.linalg.norm(projector-pp, "fro")/np.sqrt(2*size)})
+        rows.append(row)
+        prev = c, e, projector, logc
+    return pd.DataFrame(rows).set_index("Mese")
+
+
+def conditional_audit(logs, train_n=756):
+    """TRAIN threshold frozen, use only information through t-1 for regime labeling."""
+    pair = panel(logs)[list(PAIR)]
+    if not 63 &lt; train_n &lt; len(pair):
+        raise ValueError("TRAIN troppo corto o TEST assente.")
+    train, test = pair.iloc[:train_n], pair.iloc[train_n:]
+    lag = pair.SPY.rolling(63).std().shift()
+    cutoff = lag.loc[train.index].quantile(.75)
+    q = train.SPY.quantile(.10)
+    rho = train.corr().iloc[0, 1]
+
+    # Bivariate normal: Corr(X,Y | X ≤ c) given rho and standardized c.
+    def gaussian(c):
+        imr = np.exp(norm.logpdf(c) - norm.logcdf(c))
+        v = 1 - c*imr - imr**2
+        return rho*np.sqrt(v)/np.sqrt(rho**2*v + 1-rho**2)
+    rows = []
+    idx = test.index
+    for name, mask, benchmark in [
+        ("TEST intero", np.ones(len(test), bool), rho),
+        ("Alta volatilità SPY nota a t−1", lag.loc[idx] &gt;= cutoff, np.nan),
+        ("Altra volatilità SPY nota a t−1", lag.loc[idx] &lt; cutoff, np.nan),
+        ("SPY sotto soglia: selezione ex post a t", test.SPY &lt;= q,
+         gaussian((q-train.SPY.mean())/train.SPY.std())),
+    ]:
+        subset = test[mask]
+        row = {"Regola": name, "N": len(subset),
+               "ρ TEST": subset.corr().iloc[0, 1], "ρ benchmark gaussiano TRAIN": benchmark}
+        # Bootstrap contiguous TEST blocks; reapply the sampled selection mask
+        # rather than making originally distant retained rows adjacent.
+        if len(subset) &gt;= 20:
+            n, block = len(test), 10
+            rng = np.random.default_rng(128)
+            starts = rng.integers(n, size=(399, (n + block - 1) // block))
+            ix = ((starts[:, :, None] + np.arange(block)) % n).reshape(399, -1)[:, :n]
+            xx = test.to_numpy()
+            keep = np.asarray(mask)
+            cs = [_corr_from_batch(xx[ii[keep[ii]]])[0, 1] for ii in ix if keep[ii].sum() &gt;= 10]
+            row["IC 95% inf."], row["IC 95% sup."] = np.nanquantile(cs, [.025, .975])
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("Regola")
+
+
+def conditional_fan(logs, train_n=756, nu=6):
+    """TRAIN-fitted moments, illustrative fixed Student-t df, no out-of-sample forecast."""
+    train = panel(logs).iloc[:train_n][list(PAIR)]
+    a, b = train.mean().to_numpy()
+    c = train.cov().to_numpy()
+    nu = float(nu)
+    if nu &lt;= 2:
+        raise ValueError("Per condividere la covarianza TRAIN serve ν &gt; 2.")
+    s = c * (nu - 2)/nu
+    vals = train.TLT.quantile([.01, .05, .50, .95, .99]).to_numpy()
+    mu = a + s[0, 1]/s[1, 1]*(vals-b)
+    schur = s[0, 0]-s[0, 1]**2/s[1, 1]
+    scale = np.sqrt(schur*(nu + (vals-b)**2/s[1, 1])/(nu+1))
+    gauss = np.sqrt(c[0, 0]-c[0, 1]**2/c[1, 1])
+    out = {"Shock TLT log (×100)": vals, "Media cond. SPY": mu}
+    for q in (.05, .50, .95):
+        out[f"Normale Q{q:.0%}"] = mu + gauss*norm.ppf(q)
+        out[f"Student-t Q{q:.0%}"] = mu + scale*t.ppf(q, nu+1)
+    return 100*pd.DataFrame(out, index=pd.Index(["Q01","Q05","Q50","Q95","Q99"], name="Shock TRAIN"))
+
+def dcc_forecast(z, sigma, qbar, a, b):
+    # z[t] contiene il residuo standardizzato al tempo t; sigma[t] le scale
+    # per t già stimate con soli dati fino a t-1; qbar da un TRAIN precedente.
+    # Questo è il filtro DCC del testo, non una stima GARCH o ADCC.
+    z, sigma, qbar = map(lambda x: np.asarray(x, dtype=float), (z, sigma, qbar))
+    if (z.ndim != 2 or not len(z) or sigma.shape != z.shape
+        or qbar.shape != (z.shape[1], z.shape[1]) or not np.isfinite(z).all()
+        or not np.isfinite(sigma).all() or np.any(sigma &lt;= 0)
+        or not np.isfinite(qbar).all() or not np.allclose(qbar, qbar.T)
+        or a &lt; 0 or b &lt; 0 or not a + b &lt; 1):
+        raise ValueError("Residui, scale e parametri DCC non validi.")
+    np.linalg.cholesky(qbar)
+    q = qbar.copy()
+    cov = np.empty((len(z), *q.shape))
+    for i, (innovation, scale) in enumerate(zip(z, sigma)):
+        d = np.sqrt(np.diag(q))
+        cov[i] = q / np.outer(d, d) * np.outer(scale, scale)
+        q = (1 - a - b) * qbar + a * np.outer(innovation, innovation) + b * q
+    return cov
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-lab-copule" class="level2" data-number="2.13">
 <h2 data-number="2.13" class="anchored" data-anchor-id="sec-lab-copule"><span class="header-section-number">2.13</span> Copule: le stesse marginali, dipendenza diversa</h2>
@@ -6666,6 +7167,143 @@ F_{X,Y}(x,y)=C\big(F_X(x), F_Y(y)\big).
 </div>
 </div>
 </div>
+
+<aside id="ricetta-python-02-pannello" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-02-pannello-titolo"><p id="ricetta-python-02-pannello-titolo" class="mb-1"><strong>Ricetta Python · Validare il pannello e aggregare le sedute</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Validare il pannello e aggregare le sedute
+# prices: DataFrame di Adj Close positivi in stessa valuta, indice di sedute locali date uniche (no fuso); usa la finestra scelta.
+# Per benchmark diversi da USA, passare calendar_name appropriato al controllo. Periodi completi: XNYS come nel manuale.
+# Chiamate: valida_pannello(prices), complete_panel_periods(prices,"M"), sincronizzazione(daily,weekly,reference,pairs).
+
+import exchange_calendars as xc
+import numpy as np
+import pandas as pd
+
+
+
+FREQUENCIES=("W-FRI","M","Y")
+
+
+def validate_price(price):
+    p = pd.to_numeric(price, errors="raise").astype(float)
+    if (len(p) &lt; 2 or not isinstance(p.index, pd.DatetimeIndex)
+        or p.index.hasnans or not p.index.is_unique or not p.index.is_monotonic_increasing
+        or not np.isfinite(p).all() or (p &lt;= 0).any()):
+        raise ValueError("Occorrono almeno due prezzi positivi e finiti con date ordinate e uniche.")
+    return p
+
+
+def observed_intervals(prices, sessions):
+    """Distinguish changes across one scheduled session from a price gap."""
+    p=validate_price(prices)
+    slots=sessions.get_indexer(p.index)
+    if (slots&lt;0).any():
+        raise ValueError("È presente un prezzo su una data fuori dal calendario.")
+    span=pd.Series(np.r_[np.nan,np.diff(slots)],index=p.index,name="n_sessions_spanned")
+    single=p.pct_change(fill_method=None).where(span.eq(1))
+    return pd.DataFrame({"n_sessions_spanned":span,"return_simple":single,
+                         "return_log":np.log1p(single)})
+
+
+def period_audit(prices, freq):
+    """Evaluate every calendar period including partial ones; no cross-gap return."""
+    if freq not in FREQUENCIES:
+        raise ValueError("Usare frequenze W-FRI, M o Y.")
+    p=validate_price(prices)
+    periods=pd.period_range(p.index[0],p.index[-1],freq=freq)
+    begin=periods[0].start_time.normalize()-pd.Timedelta(days=45)
+    end=periods[-1].end_time.normalize()
+    sessions=xc.get_calendar("XNYS",start=begin,end=end).sessions
+    sessions=sessions[(sessions&gt;=begin)&amp;(sessions&lt;=end)]
+    daily=observed_intervals(p,sessions)
+    observed={period:d.index for period,d in p.groupby(p.index.to_period(freq))}
+    scheduled={period:d.index for period,d in pd.Series(1,index=sessions).groupby(sessions.to_period(freq))}
+    rows=[]
+    for period in periods:
+        dates=scheduled.get(period,pd.DatetimeIndex([]))
+        got=observed.get(period,pd.DatetimeIndex([]))
+        before=sessions[sessions.get_loc(dates[0])-1] if len(dates) else None
+        has_base=before in p.index
+        full=len(dates)&gt;0 and got.equals(dates) and has_base
+        end=got[-1] if len(got) else pd.NaT
+        first=got[0] if len(got) else pd.NaT
+        start=before if len(got) and has_base and first==dates[0] else first
+        positions=sessions.get_indexer(got)
+        internal_gap=bool((np.diff(positions)&gt;1).any())
+        n_changes=0
+        rr=ll=np.nan
+        if pd.notna(start) and start!=end and not internal_gap:
+            steps=daily.loc[start:end].iloc[1:]
+            n_changes=int(steps["return_simple"].notna().sum())
+            if n_changes==len(steps)&gt;0:
+                ll=float(steps["return_log"].sum())
+                rr=float(np.expm1(ll))
+                np.testing.assert_allclose(rr,p.loc[end]/p.loc[start]-1,rtol=1e-12,atol=1e-13)
+        status="Completo" if full else ("N/D · nessun intervallo continuo" if not np.isfinite(rr)
+                 else "Parziale · fino al cutoff" if end==p.index[-1] else "Parziale · base o bordo")
+        if internal_gap:
+            status="N/D · vuoto interno"
+        elif not np.isfinite(rr) and len(got)==1 and first==p.index[0]:
+            status="Solo prezzo base"
+        reported_span=daily.loc[got,"n_sessions_spanned"].max()
+        rows.append((rr,ll,full,has_base,len(dates),len(got),n_changes,start,end,reported_span,status))
+    return pd.DataFrame(rows,index=periods,columns=[
+        "return_simple","return_log","is_complete","has_previous_period_close",
+        "n_expected_sessions","n_observed_sessions","n_return_intervals","start","end",
+        "max_sessions_spanned","status"])
+
+
+def complete_panel_periods(prices, frequency):
+    """Use the common actual start/end closes of valid exchange periods."""
+    if (not len(prices.columns) or not np.isfinite(prices.to_numpy()).all()
+            or (prices &lt;= 0).any().any()):
+        raise ValueError("Il pannello deve contenere prezzi positivi e finiti.")
+    periods = period_audit(prices.iloc[:, 0], frequency)
+    periods = periods.loc[periods["is_complete"]]
+    starting = prices.loc[periods["start"]].to_numpy(dtype=float)
+    closing = prices.loc[periods["end"]].to_numpy(dtype=float)
+    gross = pd.DataFrame(closing / starting, index=periods.index, columns=prices.columns)
+    return gross - 1, np.log(gross)
+
+
+def calendar_edges(prices):
+    """Summarize end-to-end shared period eligibility, including actual close."""
+    rows = []
+    for label, freq in (("Settimane", "W-FRI"), ("Mesi", "M"), ("Anni", "Y")):
+        audit = period_audit(prices.iloc[:, 0], freq)
+        complete = audit.loc[audit["is_complete"]]
+        last = audit.iloc[-1]
+        rows.append((label, len(audit), len(complete),
+                     str(complete.index[0]) if len(complete) else "N/D",
+                     str(complete.index[-1]) if len(complete) else "N/D",
+                     complete["end"].iloc[-1].strftime("%d/%m/%Y") if len(complete) else "N/D",
+                     f"{last['n_observed_sessions']}/{last['n_expected_sessions']}",
+                     last["status"]))
+    return pd.DataFrame(rows, columns=["Frequenza", "Periodi toccati", "Completi",
+                        "Primo completo", "Ultimo completo", "Chiusura effettiva dell’ultimo completo",
+                        "Ultimo: sedute osservate/attese", "Stato ultimo periodo"]).set_index("Frequenza")
+
+def valida_pannello(prices, calendar_name="XNYS"):
+    if not isinstance(prices.index,pd.DatetimeIndex) or prices.index.tz is not None:
+        raise ValueError("Indice richiesto: date locali di seduta senza fuso orario.")
+    if (len(prices) &lt; 2 or not prices.shape[1] or prices.columns.has_duplicates
+        or not prices.index.is_unique or not prices.index.is_monotonic_increasing
+        or not np.isfinite(prices.to_numpy(dtype=float)).all() or (prices &lt;= 0).any().any()):
+        raise ValueError("Pannello non valido: non imputare prezzi mancanti.")
+    start, stop = prices.index[[0,-1]]
+    expected = xc.get_calendar(calendar_name,start=start,end=stop).sessions_in_range(start,stop)
+    if not prices.index.equals(expected.tz_localize(None)):
+        raise ValueError("Le sedute del pannello non coincidono con il calendario scelto.")
+    r=prices.pct_change(fill_method=None).iloc[1:]
+    diagnostics=pd.DataFrame({"n":r.count(),"zeri":r.eq(0).sum(),"max_assoluto":r.abs().max(),
+                              "movimenti_10pct":r.abs().ge(.10).sum()})
+    return r,np.log1p(r),diagnostics
+
+def sincronizzazione(daily,weekly,reference,pairs):
+    return pd.DataFrame({asset:{"ritardo":daily[asset].corr(daily[reference].shift(1)),
+                           "stessa_seduta":daily[asset].corr(daily[reference]),
+                           "anticipo_ex_post":daily[asset].corr(daily[reference].shift(-1)),
+                           "settimana":weekly[asset].corr(weekly[reference])}
+                        for asset in pairs}).T
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch2-fase-ii" class="level2" data-number="2.17">
 <h2 data-number="2.17" class="anchored" data-anchor-id="sec-ch2-fase-ii"><span class="header-section-number">2.17</span> Fase II · Aggregare nel tempo non è aggregare tra asset</h2>
@@ -6973,6 +7611,188 @@ F_{X,Y}(x,y)=C\big(F_X(x), F_Y(y)\big).
 </div>
 </div>
 </div>
+
+<aside id="ricetta-python-02-frequenze-e-marginali" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-02-frequenze-e-marginali-titolo"><p id="ricetta-python-02-frequenze-e-marginali-titolo" class="mb-1"><strong>Ricetta Python · Statistiche, rendimenti e fit delle marginali</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Statistiche, rendimenti e fit delle marginali
+# simple: T×N, rendimenti semplici giornalieri in decimali; weights: Series N nello stesso ordine, long-only e somma 1.
+# log_daily: DataFrame T×N = np.log1p(simple), non moltiplicare per 100 prima di fit_panel.
+# Chiamate: full_returns(prices), describe(simple), fit_panel(log_daily), jensen_components(simple,weights). Per annual passare i pannelli alla frequenza richiesta; per dependence_invariance passare le tue coppie.
+
+from scipy import optimize, special, stats
+import numpy as np
+import pandas as pd
+
+
+
+def full_returns(p):
+    years=(p.index[-1]-p.index[0]).days/365.2425
+    gross=p.iloc[-1]/p.iloc[0]
+    simple=p.pct_change(fill_method=None).iloc[1:]
+    log=np.log(p).diff().iloc[1:]
+    np.testing.assert_allclose((1+simple).prod(),gross,rtol=2e-12)
+    np.testing.assert_allclose(np.exp(log.sum()),gross,rtol=2e-12)
+    return pd.DataFrame({"Multiplo":gross,"Cumulato (%)":100*(gross-1),
+                      "Log cumulato (×100)":100*log.sum(),
+                      "Multiplo annuo":gross**(1/years),
+                      "CAGR (%)":100*np.expm1(log.sum()/years),
+                      "Continuo annuo (%)":100*log.sum()/years})
+
+
+def describe(x, target=0.0):
+    """Statistics in percent or percent-log units; adjusted Fisher-Pearson moments."""
+    q=pd.DataFrame(100*np.quantile(x,[.25,.5,.75],axis=0,method="inverted_cdf"),
+                   index=[.25,.5,.75],columns=x.columns)
+    return pd.DataFrame({"N":x.count(),"Media":100*x.mean(),"Q1":q.loc[.25],
+                      "Mediana":q.loc[.5],"Q3":q.loc[.75],
+                      "Volatilità":100*x.std(ddof=1),
+                      "Semidev. target":100*np.sqrt((x-target).clip(upper=0).pow(2).mean()),
+                      "Sotto target (%)":100*x.lt(target).mean(),
+                      "Skewness":x.skew(),"Curtosi in eccesso":x.kurt()})
+
+
+def annual(xdaily,xdaily_log,m_log,year_simple,year_log):
+    p=describe(year_simple)
+    log=describe(year_log)
+    result=pd.DataFrame({"Media giorn. ×252 (%)":100*252*xdaily.mean(),
+        "Media log giorn. ×252 (%)":100*252*xdaily_log.mean(),
+        "Vol. log giorn. ×√252 (%)":100*np.sqrt(252)*xdaily_log.std(ddof=1),
+        "Vol. log mens. ×√12 (%)":100*np.sqrt(12)*m_log.std(ddof=1),
+        "Vol. log annua osservata (%)":log["Volatilità"],
+        "Vol. semplice annua osservata (%)":p["Volatilità"],
+        "Semidev. semplice annua osservata (%)":p["Semidev. target"],
+        "Semidev. log annua osservata (%)":log["Semidev. target"]})
+    return result
+
+
+def hansen_constants(nu, lam):
+    lc=special.gammaln((nu+1)/2)-special.gammaln(nu/2)-.5*np.log(np.pi*(nu-2))
+    a=4*lam*np.exp(lc)*(nu-2)/(nu-1)
+    b=np.sqrt(1+3*lam*lam-a*a)
+    return lc,a,b
+
+
+def hansen_logpdf(x, mu, sigma, nu, lam):
+    lc,a,b=hansen_constants(nu,lam)
+    w=b*((np.asarray(x)-mu)/sigma)+a
+    d=np.where(w&lt;0,1-lam,1+lam)
+    return np.log(b)+lc-np.log(sigma)-.5*(nu+1)*np.log1p((w/d)**2/(nu-2))
+
+
+def hansen_ppf(q, mu, sigma, nu, lam):
+    _,a,b=hansen_constants(nu,lam)
+    q=np.asarray(q); lower=q&lt;(1-lam)/2
+    d=np.where(lower,1-lam,1+lam)
+    v=np.where(lower,q/(1-lam),(q+lam)/(1+lam))
+    return mu+sigma*(d*np.sqrt((nu-2)/nu)*stats.t.ppf(v,nu)-a)/b
+
+
+def fit_models(train):
+    """x in percentage points of daily log return; KDE policy fixed ex ante."""
+    mean,std=stats.norm.fit(train)
+    z=(train-mean)/std
+    normal=stats.norm(mean,std)
+    # Student as nested Hansen at lambda=0: sigma really is standard deviation.
+    # Bound stable fitting on standardized TRAIN; OOS never used for fit/bandwidth.
+    bounds=[(-5,5),(-4,3),(2.05,150)]
+    def mkfit(asym, starts):
+        def obj(theta):
+            mu,ls,nu=theta[:3]
+            return -hansen_logpdf(z,mu,np.exp(ls),nu,theta[3] if asym else 0.).mean()
+        b=bounds+([(-.95,.95)] if asym else [])
+        results=[optimize.minimize(obj,start,bounds=b,method="L-BFGS-B",
+                    options={"ftol":1e-12,"gtol":1e-7,"maxiter":500}) for start in starts]
+        good=[v for v in results if v.success and np.isfinite(v.fun)]
+        if not good: raise RuntimeError("Nessuna inizializzazione converge.")
+        opt=min(good,key=lambda q:q.fun)
+        at_bound=any(abs(x-y)&lt;1e-3 for x,ends in zip(opt.x,b) for y in ends)
+        return opt.x, at_bound
+    symmetric,t_bound=mkfit(False,[[0,0,n] for n in (4,8,30)])
+    skew,skew_bound=mkfit(True,[list(symmetric)+[l] for l in (0,-.2,.2)])
+    def build(theta,lam,bound):
+        mu,ls,nu=theta[:3]
+        pars=(mean+mu*std,np.exp(ls)*std,nu,lam)
+        return (lambda x:hansen_logpdf(x,*pars),
+                lambda q:hansen_ppf(q,*pars),(*pars,float("nan"),bound))
+    kde=stats.gaussian_kde(train,bw_method="scott")
+    lo=train.min()-12*np.sqrt(kde.covariance[0,0])
+    hi=train.max()+12*np.sqrt(kde.covariance[0,0])
+    def kde_ppf(q):
+        return np.array([optimize.brentq(lambda v:kde.integrate_box_1d(-np.inf,v)-float(u),lo,hi) for u in np.atleast_1d(q)])
+    return {"Normale":(normal.logpdf,normal.ppf,(mean,std,np.nan,np.nan,np.nan,False)),
+            "Student t":build(symmetric,0.,t_bound),
+            "Skewed t":build(skew,skew[3],skew_bound),
+            "KDE":(kde.logpdf,kde_ppf,(np.nan,np.nan,np.nan,np.nan,
+                np.sqrt(kde.covariance[0,0]),False))}
+
+
+def fit_panel(log_daily, fraction=.75):
+    """Chronological holdout, descriptive log-score and 1%/5% calibration."""
+    i=int(len(log_daily)*fraction)
+    train,test=(100*log_daily.iloc[:i],100*log_daily.iloc[i:])
+    if len(test)&lt;100: raise ValueError("Test troppo corto.")
+    rows=[]; fitted={}
+    for ticker in log_daily:
+        a,b=train[ticker].to_numpy(),test[ticker].to_numpy()
+        model=fit_models(a); fitted[ticker]=model
+        for name,(logpdf,ppf,par) in model.items():
+            cut=ppf([.01,.05])
+            score=logpdf(b).mean()
+            if not np.isfinite(score): raise ValueError(f"Log-score non finito: {ticker} {name}.")
+            rows.append([ticker,name,*par,score,*cut,int((b&lt;cut[0]).sum()),int((b&lt;cut[1]).sum())])
+    frame=pd.DataFrame(rows,columns=["Ticker","Modello","μ","σ","ν","λ","Bandwidth","Limite",
+                  "Log-score TEST","Soglia 1%","Soglia 5%","N sotto 1%","N sotto 5%"])
+    return frame, fitted, train, test
+
+
+def jensen_components(simple, weights):
+    """Cross-sectional Jensen gap and second-order approximation, decimals."""
+    if (not simple.columns.equals(weights.index) or weights.min() &lt; 0
+            or not np.isfinite(weights).all() or not np.isclose(weights.sum(), 1, atol=1e-12, rtol=0)
+            or not np.isfinite(simple.to_numpy()).all() or (simple&lt;=-1).any().any()):
+        raise ValueError("Richiesti rendimenti &gt; −1 e pesi long-only allineati e unitari.")
+    weighted_simple = simple.dot(weights)
+    logs = np.log1p(simple)
+    weighted_log = logs.dot(weights)
+    exact_log = np.log1p(weighted_simple)
+    gap = exact_log - weighted_log
+    approx = .5 * ((logs*logs).dot(weights) - weighted_log**2)
+    if (gap &lt; -1e-12).any():
+        raise AssertionError("Il divario Jensen non può essere negativo oltre la tolleranza.")
+    return pd.DataFrame({"Semplice": weighted_simple, "Log esatto": exact_log,
+                         "Media log": weighted_log, "Jensen": gap, "Ordine 2": approx})
+
+
+def dependence_invariance(simple, pairs=(("SPY", "QQQ"), ("SPY", "TLT"))):
+    """Full pairwise invariance under log1p; report selected pairs and maxima."""
+    logs = np.log1p(simple)
+    if not simple.rank(method="average").equals(logs.rank(method="average")):
+        raise AssertionError("I ranghi non coincidono alla precisione del campione.")
+    mats = {m: (simple.corr(method=m), logs.corr(method=m)) for m in
+            ("pearson", "spearman", "kendall")}
+    upper = np.triu_indices(len(simple.columns), 1)
+    maxima = {}
+    for method, (s, l) in mats.items():
+        maxima[method] = float(np.nanmax(np.abs((l-s).to_numpy()[upper])))
+    rows = []
+    for a, b in pairs:
+        pear_s, pear_l = (x.loc[a,b] for x in mats["pearson"])
+        rows.append((f"{a}–{b}", len(simple), pear_s, pear_l, pear_l-pear_s,
+                     mats["spearman"][0].loc[a,b], mats["kendall"][0].loc[a,b]))
+    df = pd.DataFrame(rows, columns=["Coppia", "Periodi", "Pearson semplice", "Pearson log",
+                      "Δ Pearson", "Spearman (entrambi)", "Kendall (entrambi)"]).set_index("Coppia")
+    return df, pd.Series(maxima, name="Massima differenza assoluta")
+
+
+SESSIONS_PER_YEAR = 252
+
+
+def arithmetic_inputs(simple, periods_per_year=SESSIONS_PER_YEAR):
+    """Annualized arithmetic mean and sample covariance, not forecasts or CAGR."""
+    if (len(simple) &lt; 2 or not np.isfinite(simple.to_numpy()).all()
+            or (simple &lt;= -1).any().any() or not np.isfinite(periods_per_year)
+            or periods_per_year &lt;= 0):
+        raise ValueError("Input non valido per la stima aritmetica.")
+    return simple.mean() * periods_per_year, simple.cov(ddof=1) * periods_per_year
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch2-fase-iii" class="level2" data-number="2.18">
 <h2 data-number="2.18" class="anchored" data-anchor-id="sec-ch2-fase-iii"><span class="header-section-number">2.18</span> Fase III · Matrici statistiche, rischio di orizzonte e incertezza</h2>
@@ -7805,6 +8625,226 @@ F_{X,Y}(x,y)=C\big(F_X(x), F_Y(y)\big).
 </div>
 <p>Un <strong>forecast</strong> è un’altra domanda: stimerebbe <span class="math inline">\(\operatorname{Cov}(\sum_{j=1}^h\ell_{t+j}\mid\mathcal F_t)\)</span> usando solo informazioni disponibili alla data <span class="math inline">\(t\)</span>, per esempio da un modello dinamico, e andrebbe confrontato con esiti successivi in un protocollo fuori campione. Le tabelle precedenti sono campionarie; anche una banda stretta non dimostra stabilità predittiva.</p>
 </section>
+
+<aside id="ricetta-python-02-incertezza" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-02-incertezza-titolo"><p id="ricetta-python-02-incertezza-titolo" class="mb-1"><strong>Ricetta Python · Geometria multivariata, orizzonte e incertezza</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Geometria multivariata, orizzonte e incertezza
+# frame: DataFrame T×N di rendimenti/log della stessa unità su sedute comuni, righe cronologiche senza dati mancanti.
+# Per horizon_study usare log-rendimenti in decimali: somma log su orizzonti, non dei rendimenti semplici.
+# Chiamate: joint_uncertainty(frame), horizon_study(log_frame), ellipse_projection(...).
+
+import numpy as np
+import pandas as pd
+
+
+
+def moment_matrices(x):
+    """Sample covariance and Pearson matrix; constant rows/columns are undefined."""
+    x = np.asarray(x, dtype=float)
+    if x.ndim != 2 or x.shape[0] &lt; 2 or x.shape[1] &lt; 2 or not np.isfinite(x).all():
+        raise ValueError("Pannello non valido.")
+    z = x - x.mean(axis=0)
+    # A constant input can have a tiny nonzero centered value by rounding.
+    z[:, np.ptp(x, axis=0) == 0.] = 0.
+    cov = z.T @ z / (len(z) - 1)
+    s = np.sqrt(np.diag(cov))
+    valid = s &gt; 0.
+    corr = np.full(cov.shape, np.nan)
+    block = np.ix_(valid, valid)
+    corr[block] = cov[block] / np.outer(s[valid], s[valid])
+    if valid.any():
+        cor = corr[block]
+        if (not np.allclose(cor, cor.T, atol=1e-12)
+                or not np.allclose(np.diag(cor), 1., atol=1e-12)
+                or np.linalg.eigvalsh(cor).min() &lt; -1e-10):
+            raise ArithmeticError("La correlazione definita non è simmetrica, unitaria e PSD.")
+    return cov, corr
+
+
+def circular_indices(n, length, rng):
+    """One draw of contiguous time blocks, applied to all tickers together."""
+    if not isinstance(length, (int, np.integer)) or not 1 &lt;= length &lt;= n:
+        raise ValueError("Lunghezza dei blocchi non valida.")
+    starts = rng.integers(0, n, size=(n + length - 1) // length)
+    return ((starts[:, None] + np.arange(length)) % n).ravel()[:n]
+
+
+def _values(frame):
+    if (not isinstance(frame, pd.DataFrame) or not frame.index.is_monotonic_increasing
+            or not frame.index.is_unique or not frame.columns.is_unique):
+        raise ValueError("Pannello non ordinato, con date o strumenti duplicati.")
+    x = frame.to_numpy(dtype=float)
+    if x.shape[0] &lt; 2 or x.shape[1] &lt; 2 or not np.isfinite(x).all():
+        raise ValueError("Servono almeno due serie complete con osservazioni finite.")
+    return x
+
+
+YEAR = 252
+
+
+def joint_uncertainty(frame, length=20, reps=799, seed=121826):
+    """Approximate joint mean region and max-deviation Pearson bands."""
+    x = _values(frame)
+    if reps &lt; max(99, x.shape[1] + 1):
+        raise ValueError("Troppe poche repliche bootstrap.")
+    n, p = x.shape
+    names = frame.columns.tolist()
+    hi = np.triu_indices(p, 1)
+    cov, corr = moment_matrices(x)
+    if not np.isfinite(corr).all():
+        raise ValueError("La famiglia congiunta richiede serie non costanti; Pearson N/D altrimenti.")
+    mean = YEAR * x.mean(axis=0)
+    mu_draws = np.empty((reps, p))
+    corr_draws = np.empty((reps, len(hi[0])))
+    rng = np.random.default_rng(seed)
+    for k in range(reps):
+        draw = x[circular_indices(n, length, rng)]
+        mu_draws[k] = YEAR * draw.mean(axis=0)
+        _, rhat = moment_matrices(draw)
+        corr_draws[k] = rhat[hi]
+    if not np.isfinite(corr_draws).all():
+        raise ValueError("Un ricampionamento contiene una serie costante; bande N/D.")
+
+    mu_sigma = np.cov(mu_draws, rowvar=False, ddof=1)
+    centered = mu_draws - mean
+    # Stable Mahalanobis computation via the correlation of bootstrap means.
+    mu_se = np.sqrt(np.diag(mu_sigma))
+    if (mu_se &lt;= 0.).any():
+        raise ValueError("Regione congiunta non identificata: SE nulli.")
+    L = np.linalg.cholesky(mu_sigma / np.outer(mu_se, mu_se))
+    whitened = np.linalg.solve(L, (centered / mu_se).T)
+    radius2 = float(np.quantile(np.sum(whitened**2, axis=0), .95, method="linear"))
+    lo, hi_mu = np.quantile(mu_draws, [.025, .975], axis=0, method="linear")
+    half = np.sqrt(radius2) * mu_se
+    forecast = pd.DataFrame({
+        "Media storica annualizzata (%)": 100 * mean,
+        "SE IID (pp)": 100 * YEAR * np.sqrt(np.diag(cov) / n),
+        "SE blocchi (pp)": 100 * mu_se,
+        "Marginale inf. (%)": 100 * lo,
+        "Marginale sup. (%)": 100 * hi_mu,
+        "Proiez. congiunta inf. (%)": 100 * (mean - half),
+        "Proiez. congiunta sup. (%)": 100 * (mean + half),
+    }, index=pd.Index(names, name="ETF"))
+
+    point = corr[hi]
+    corr_se = corr_draws.std(axis=0, ddof=1)
+    if (corr_se &lt;= 0.).any():
+        raise ValueError("Intervalli non identificati: errore standard nullo.")
+    max_dev = np.max(np.abs((corr_draws - point) / corr_se), axis=1)
+    cut = float(np.quantile(max_dev, .95, method="linear"))
+    marginal = np.quantile(corr_draws, [.025, .975], axis=0, method="linear")
+    pairs = pd.DataFrame({
+        "Pearson": point,
+        "Marginale inf.": marginal[0],
+        "Marginale sup.": marginal[1],
+        "Simultaneo inf.": np.maximum(-1., point - cut * corr_se),
+        "Simultaneo sup.": np.minimum(1., point + cut * corr_se),
+    }, index=pd.Index([f"{names[i]} / {names[j]}" for i, j in zip(*hi)], name="Coppia"))
+    return forecast, pairs, mean, mu_sigma, radius2, cut
+
+
+def ellipse_projection(mean, covariance, radius2, i, j, points=121):
+    """Geometric projection of the full ellipsoid, preserving its full p-dimensional cutoff."""
+    ids = np.array([i, j])
+    V = np.asarray(covariance)[np.ix_(ids, ids)]
+    theta = np.linspace(0, 2 * np.pi, points)
+    circle = np.vstack([np.cos(theta), np.sin(theta)])
+    return np.asarray(mean)[ids, None] + np.sqrt(radius2) * np.linalg.cholesky(V) @ circle
+
+
+HORIZONS = (1, 5, 21, 63, 126, 252)
+
+
+def horizon_covariances(frame, horizons=HORIZONS):
+    """Observed log sums, iid scaling, and stationary/Bartlett covariance at each h."""
+    x = _values(frame)
+    hs = tuple(horizons)
+    if not hs or len(set(hs)) != len(hs) or any(not isinstance(h, int) or h &lt; 1 for h in hs):
+        raise ValueError("Orizzonti non validi.")
+    hmax = max(hs)
+    if len(x) &lt; max(2, 2 * hmax - 1):
+        raise ValueError("Campione insufficiente per gli orizzonti e i ritardi richiesti.")
+    daily = x[hmax - 1:]
+    z = daily - daily.mean(axis=0)
+    n = len(z)
+    gamma = [z.T @ z / n] + [z[k:].T @ z[:-k] / n for k in range(1, hmax)]
+    raw = z.T @ z / (n - 1)
+    prefix = np.vstack([np.zeros((1, x.shape[1])), np.cumsum(x, axis=0)])
+    ends = np.arange(hmax, len(prefix))
+    models = {}
+    for h in hs:
+        obs = prefix[ends] - prefix[ends - h]
+        separate = obs[::-h]
+        scaled = h * raw
+        stationary = h * gamma[0]
+        for k in range(1, h):
+            stationary += (h - k) * (gamma[k] + gamma[k].T)
+        observed = np.cov(obs, rowvar=False, ddof=1)
+        disj = np.cov(separate, rowvar=False, ddof=1) if len(separate) &gt; 1 else np.full_like(raw, np.nan)
+        for c in (scaled, stationary, observed):
+            if (not np.allclose(c, c.T, atol=1e-12)
+                    or np.linalg.eigvalsh(c).min() &lt; -1e-10):
+                raise ArithmeticError("Covarianza di orizzonte non simmetrica o non PSD.")
+        models[h] = (scaled, stationary, observed, disj, obs, len(separate))
+    return models, daily, frame.index[hmax - 1:]
+
+
+def _ratio_intervals(a, b, horizon, reps, rng):
+    """Block bootstrap on pairs [terminal daily vector, h-sum], never resplicing h-sums."""
+    n = len(a)
+    length = max(20, 2 * horizon)
+    if length &gt; n or reps &lt; 99:
+        raise ValueError("Campione insufficiente per gli intervalli del variance ratio.")
+    draws = np.empty((reps, a.shape[1]))
+    for k in range(reps):
+        idx = circular_indices(n, length, rng)
+        den = horizon * a[idx].var(axis=0, ddof=1)
+        draws[k] = np.divide(b[idx].var(axis=0, ddof=1), den,
+                             out=np.full_like(den, np.nan), where=den &gt; 0)
+    if not np.isfinite(draws).all():
+        raise ValueError("Un ricampionamento ha varianza giornaliera nulla; VR N/D.")
+    return np.quantile(draws, [.025, .975], axis=0, method="linear")
+
+
+def horizon_study(log_frame, horizons=HORIZONS, reps=499, seed=120226):
+    """Publish aggregate portfolio-projected diagnostics, not raw returns/windows."""
+    mats, daily, dates = horizon_covariances(log_frame, horizons)
+    names = log_frame.columns.tolist()
+    n = len(names)
+    weights = {"EW log-lineare": np.full(n, 1 / n)}
+    eye = np.eye(n)
+    for ticker in ("BIL", "SPY", "TLT", "VNQ"):
+        if ticker in names:
+            weights[ticker] = eye[names.index(ticker)]
+    w_matrix = np.column_stack(list(weights.values()))
+    a = daily @ w_matrix
+    rng = np.random.default_rng(seed)
+    risk, pairs = [], []
+    for h, (s, st, o, ds, obs, n2) in mats.items():
+        lo, hi = _ratio_intervals(a, obs @ w_matrix, h, reps, rng)
+        # Keep the no-serial-covariance matrix as a separate sample reference.
+        # Isolate pure lagged terms from the denominator ddof difference.
+        lag = st - s * (len(daily) - 1) / len(daily)
+        off = lag - np.diag(np.diag(lag))
+        for k, (label, w) in enumerate(weights.items()):
+            vs, vt, vo, vd = [float(w @ c @ w) for c in (s, st, o, ds)]
+            if vs &lt;= 0:
+                raise ValueError("Il variance ratio richiede varianza positiva.")
+            pct = lambda v: 100 * np.sqrt(max(v, 0.)) if np.isfinite(v) else np.nan
+            risk.append([h, label, len(dates), n2, pct(vs), pct(vt), pct(vo), pct(vd),
+                         vo / vs, lo[k], hi[k], 10_000 * (w @ off @ w),
+                         10_000 * (w @ np.diag(np.diag(lag)) @ w)])
+        for tickers in (("SPY", "TLT"), ("SPY", "VNQ"), ("BIL", "TLT")):
+            if all(t in names for t in tickers):
+                i, j = map(names.index, tickers)
+                pairs.append([h, " / ".join(tickers), *(10_000 * c[i, j] for c in (s, st, o, ds)),
+                              10_000 * lag[i, j]])
+    return (pd.DataFrame(risk, columns=["Sedute", "Serie", "N sovrapp.", "N disgiunte",
+                                        "√h · SD (%)", "SD Bartlett (%)", "SD osservata (%)", "SD disgiunta (%)",
+                                        "VR", "VR 2,5%", "VR 97,5%", "Cross-lag (pp²)", "Auto-lag (pp²)"]
+                         ).set_index(["Serie", "Sedute"]),
+            pd.DataFrame(pairs, columns=["Sedute", "Coppia", "hΣd (pp²)", "Bartlett (pp²)", "Osservata (pp²)",
+                                         "Disgiunta (pp²)", "Ritardi (pp²)"]).set_index(["Coppia", "Sedute"]),
+            dates[[0, -1]])
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch2-fase-iv" class="level2" data-number="2.19">
 <h2 data-number="2.19" class="anchored" data-anchor-id="sec-ch2-fase-iv"><span class="header-section-number">2.19</span> Fase IV · Instabilità delle correlazioni</h2>
@@ -17035,6 +18075,202 @@ Figura&nbsp;2.4
 </div>
 <p>Gli angoli principali confrontano l’intero sottospazio senza inseguire segni, scambi o rotazioni interne dei singoli autovettori. Angoli grandi indicano che le direzioni stimate non sono le stesse, non identificano la causa macrofinanziaria. I due oggetti residui non competono nel TEST di <strong>rischio totale</strong>. La matrice incrociata di pesi diversi, MinVar ed ERC, appartiene al Capitolo 4: qui si isola l’effetto del modello di rischio.</p>
 </section>
+
+<aside id="ricetta-python-02-covarianza-e-pca" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-02-covarianza-e-pca-titolo"><p id="ricetta-python-02-covarianza-e-pca-titolo" class="mb-1"><strong>Ricetta Python · Stimatori di covarianza, PCA e controllo temporale</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Stimatori di covarianza, PCA e controllo temporale
+# x/r: DataFrame T×N di rendimenti semplici giornalieri, finiti in decimali; w: Series N indicizzata come le colonne di x.
+# Per pca(c,w) inserire la covarianza giornaliera etichettata c; per altri orizzonti adeguare il fattore annuale.
+# Chiamate: matrices(x), pca(x.cov(), w), time_test(r,w), mp_edge_table(x).
+
+from scipy.linalg import subspace_angles
+from sklearn.covariance import LedoitWolf, OAS
+import numpy as np
+import pandas as pd
+
+
+
+def spectrum(c):
+    values, vectors = np.linalg.eigh(c)
+    order = np.argsort(values)[::-1]
+    values, vectors = values[order], vectors[:, order]
+    signs = np.sign(vectors[np.argmax(abs(vectors), axis=0), np.arange(len(values))])
+    return np.maximum(values, 0), vectors * signs
+
+
+def as_corr(c):
+    arr=np.asarray(c,dtype=float)
+    if arr.ndim!=2 or arr.shape[0]!=arr.shape[1] or not np.isfinite(arr).all():
+        raise ValueError("Matrice di covarianza non valida.")
+    if not np.allclose(arr,arr.T,atol=1e-12):
+        raise ValueError("La matrice non è simmetrica.")
+    d=np.sqrt(np.diag(arr))
+    if not np.isfinite(d).all() or (d&lt;=0).any():
+        raise ValueError("Varianza non positiva.")
+    out=arr/np.outer(d,d)
+    return pd.DataFrame(out,index=c.index,columns=c.columns) if isinstance(c,pd.DataFrame) else out
+
+
+def estimators(x):
+    """Daily simple returns in decimals; raw ddof=1, shrinkages sklearn convention."""
+    z=x.to_numpy(dtype=float)
+    n,k=z.shape
+    if n&lt;=k or not np.isfinite(z).all():raise ValueError("Panel incompleto o insufficiente.")
+    raw=np.cov(z,rowvar=False,ddof=1)
+    r=as_corr(raw)
+    level,vec=np.linalg.eigh(r)
+    cap=(1+np.sqrt(k/n))**2
+    low=level&lt;=cap
+    if low.any(): level[low]=level[low].mean()
+    rd=as_corr((vec*level)@vec.T)
+    new,v=np.linalg.eigh(rd)
+    rt=as_corr(rd-new[-1]*np.outer(v[:,-1],v[:,-1])+1e-6*np.eye(k))
+    scales=np.sqrt(np.diag(raw))
+    sd=np.outer(scales,scales)
+    lw=LedoitWolf().fit(z)
+    oas=OAS().fit(z)
+    mats={"Raw":raw,"LW":lw.covariance_,"OAS":oas.covariance_,
+          "Diag50":.5*(raw+np.diag(np.diag(raw))),"RMT":rd*sd,"RMT-DT":rt*sd}
+    for name,c in mats.items():
+        eig=np.linalg.eigvalsh(c)
+        if eig[0]&lt;-1e-12: raise ValueError(f"{name}: matrice non PSD.")
+    return {k:pd.DataFrame(c,index=x.columns,columns=x.columns) for k,c in mats.items()}, {"LW":lw.shrinkage_,"OAS":oas.shrinkage_}
+
+
+RES = "RMT residua"
+
+
+DT = "RMT-DT normalizzata"
+
+
+def matrices(x):
+    base, alpha = estimators(x)
+    raw = base["Raw"]
+    d = np.sqrt(np.diag(raw))
+    raw_mle = raw * (len(x) - 1) / len(x)
+    mats = {"Raw": raw, "Raw (n)": raw_mle}
+    mats.update({f"{name} scala grezza (n)": base[name] for name in ("LW", "OAS")})
+    z = x / d
+    for name, cl in (("LW", LedoitWolf), ("OAS", OAS)):
+        fit = cl().fit(z)
+        alpha[f"{name} correlazione"] = fit.shrinkage_
+        # Unit-variance target: use correlation geometry but preserve standalone ddof=1.
+        corr = (1 - fit.shrinkage_) * as_corr(raw) + fit.shrinkage_ * np.eye(len(d))
+        mats[f"{name} correlazione"] = corr * np.outer(d, d)
+        alpha[f"{name} scala grezza (n)"] = alpha.pop(name)
+    mats.update({k: base[k] for k in ("Diag50", "RMT")})
+    val, vec = spectrum(as_corr(base["RMT"]))
+    v = d * vec[:, 0]
+    mats[RES] = base["RMT"] - val[0] * np.outer(v, v)
+    mats[DT] = base["RMT-DT"]
+    return mats, alpha
+
+
+def annual_portfolio(c, weights, a=252):
+    """Weights indexed by ticker; c is daily covariance in decimal units."""
+    w=weights.reindex(c.index).to_numpy(dtype=float)
+    if not np.isfinite(w).all() or abs(w.sum()-1)&gt;1e-10:raise ValueError("Pesi mancanti o budget non unitario.")
+    cov=np.asarray(c)
+    v=a*cov@w
+    sigma=np.sqrt(w@v)
+    if sigma&lt;=0:raise ValueError("Volatilità nulla.")
+    rc=w*v/sigma
+    np.testing.assert_allclose(rc.sum(),sigma,atol=1e-12)
+    return sigma,pd.Series(rc,index=c.index,name="Contributo a volatilità"),float(w@np.sqrt(a*np.diag(cov))/sigma)
+
+
+SCOPE = {DT: "residual_correlation", RES: "residual"}
+
+
+def effective_rank(c):
+    eig=np.maximum(np.linalg.eigvalsh(c),0)
+    p=eig[eig&gt;0]/eig.sum()
+    return np.exp(-np.dot(p,np.log(p)))
+
+
+def diagnostics(mats, w, alpha):
+    raw = mats["Raw"]
+    ans = []
+    for name, c in mats.items():
+        cor = as_corr(c)
+        s, _, dr = annual_portfolio(c, w)
+        ans.append({"Motore": name, "Scope": SCOPE.get(name, "total"),
+                    "σ annuale o diagnostica (%)": s * 100,
+                    "Varianza ann. / Raw": s**2 / annual_portfolio(raw, w)[0]**2,
+                    "DR o diagnostico": dr, "Cond. Σ": np.linalg.cond(c),
+                    "Cond. C": np.linalg.cond(cor), "ER Σ": effective_rank(c),
+                    "ER C": effective_rank(cor), "λ min Σ ×10⁶": 1e6 * np.linalg.eigvalsh(c).min(),
+                    "Trace Σ ×10⁶": 1e6 * np.trace(c),
+                    "Frobenius Σ vs Raw ×10⁶": 1e6 * np.linalg.norm(c - raw),
+                    "α (%)": 100 * alpha.get(name, np.nan)})
+    return pd.DataFrame(ans).set_index("Motore")
+
+
+def pca(c, w):
+    d = np.sqrt(np.diag(c))
+    r = as_corr(c)
+    val_c, vec_c = spectrum(r)
+    val_s, vec_s = spectrum(c)
+    we = w.reindex(c.index).to_numpy()
+    contr_c = val_c * (vec_c.T @ (d * we)) ** 2
+    contr_s = val_s * (vec_s.T @ we) ** 2
+    np.testing.assert_allclose(contr_c.sum(), contr_s.sum(), atol=1e-14)
+    ids = [f"PC{i+1}" for i in range(len(d))]
+    return pd.DataFrame({"Scree C": 100 * val_c / val_c.sum(),
+                         "Scree Σ": 100 * val_s / val_s.sum(),
+                         "Rischio C": 100 * contr_c / contr_c.sum(),
+                         "Rischio Σ": 100 * contr_s / contr_s.sum()}, index=ids), pd.DataFrame(
+                vec_c * np.sqrt(val_c), index=c.index, columns=ids)
+
+
+def time_test(r, w, train=756, test=126):
+    """Fixed weights, trailing window, disjoint test folds, no future refit."""
+    rows, angles = [], []
+    w = w.reindex(r.columns)
+    prior = None
+    for origin in range(train, len(r)-test+1, test):
+        a, b = r.iloc[origin-train:origin], r.iloc[origin:origin+test]
+        mats, _ = matrices(a)
+        _, basis = spectrum(as_corr(mats["Raw"]))
+        if prior is not None:
+            angles.append([a.index[-1], *np.rad2deg(subspace_angles(prior, basis[:, :3]))])
+        prior = basis[:, :3]
+        errors = (b - a.mean()).to_numpy()
+        fixed = errors @ w.to_numpy()
+        rv = np.mean(fixed**2)
+        for name, cov in mats.items():
+            if SCOPE.get(name, "total") != "total":
+                continue
+            v = float(w @ cov @ w)
+            chol = np.linalg.cholesky(cov)
+            whitened = np.linalg.solve(chol, errors.T)
+            rows.append([a.index[-1], b.index[0], b.index[-1], name,
+                         np.sqrt(v / rv), np.log(v)+rv/v,
+                         2*np.log(np.diag(chol)).sum()+np.mean((whitened**2).sum(axis=0))])
+    cols = ["TRAIN fino", "TEST inizio", "TEST fine", "Motore",
+            "Forecast / realizzato", "QLIKE", "Loss matriciale"]
+    return pd.DataFrame(rows, columns=cols), pd.DataFrame(angles, columns=[
+        "TRAIN fino", "Angolo massimo (°)", "Angolo intermedio (°)", "Angolo minimo (°)"])
+
+
+def mp_edge_table(x, lengths=(63, 126, 252, 756, 4902), draws=199, seed=184):
+    """Independently circular-shift series: destroys date alignment, preserves own paths."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for n in lengths:
+        if n &gt; len(x):
+            continue
+        a = x.iloc[-n:].to_numpy()
+        d = a.shape[1]
+        null = []
+        for j in range(draws):
+            offsets = rng.integers(0, n, size=d)
+            shifted = a[(np.arange(n)[:,None]+offsets) % n, np.arange(d)]
+            null.append(np.linalg.eigvalsh(np.corrcoef(shifted, rowvar=False))[-1])
+        rows.append([n, d/n, (1-np.sqrt(d/n))**2, (1+np.sqrt(d/n))**2,
+                     np.linalg.eigvalsh(np.corrcoef(a, rowvar=False))[-1],
+                     np.quantile(null,.95)])
+    return pd.DataFrame(rows, columns=["Sedute", "d/n", "MP min", "MP max",
+                                       "λ max osservata", "λ max surrogate · P95"]).set_index("Sedute")
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch2-fase-vi" class="level2" data-number="2.21">
 <h2 data-number="2.21" class="anchored" data-anchor-id="sec-ch2-fase-vi"><span class="header-section-number">2.21</span> Fase VI · Densità marginali e congiunte: forma e dinamica</h2>
@@ -19527,6 +20763,253 @@ Figura&nbsp;2.4
 <p>Le colonne radiali contano superamenti a 95% e 99%, usando <span class="math inline">\(\chi^2_2\)</span> per la normale e la <span class="math inline">\(F_{2,\nu}\)</span> opportunamente riscalata per la t: sono distanze dal centro in <strong>qualsiasi direzione</strong>, anche favorevole. Il quantile 5% della <strong>proiezione 50/50 dei log</strong> separa la coda sinistra direzionale; non è il rendimento semplice di un portafoglio ribilanciato. I risultati sono calcolati sulle sedute originali; sul sito restano solo aggregati e parametri. Il confronto non dimostra quale densità sia stabile nel prossimo regime.</p>
 <p>Riferimenti: <a href="https://www.nber.org/papers/t0215">Diebold, Gunther e Tay (1998), PIT predittivo</a>, <a href="https://doi.org/10.1198/016214506000001437">Gneiting e Raftery (2007), scoring rules</a>, <a href="https://doi.org/10.18637/jss.v090.i12">Jordan, Krüger e Lerch (2019), CRPS parametrico e score multivariati</a>.</p>
 </section>
+
+<aside id="ricetta-python-02-densita-condizionate" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-02-densita-condizionate-titolo"><p id="ricetta-python-02-densita-condizionate-titolo" class="mb-1"><strong>Ricetta Python · Densità predittive statiche ed EWMA</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Densità predittive statiche ed EWMA
+# logs: DataFrame T×N di log-rendimenti giornalieri in decimali, sedute complete e ordinate; fraction separa TRAIN e TEST.
+# Per joint_evaluation imposta le coppie in PAIRS e il riferimento di volatilità (SPY nel testo). Per ewma_forecasts x e center hanno le stesse unità.
+# Chiamate: marginal_evaluation(logs), joint_evaluation(logs).
+
+from scipy import optimize, special, stats
+import numpy as np
+import pandas as pd
+
+
+
+def ewma_forecasts(x, center, persistence=.94, seed_size=63):
+    """Output at row t is computed before reading row t."""
+    x = np.asarray(x,dtype=float)
+    if x.ndim != 2 or not (2 &lt;= seed_size &lt; len(x) and 0 &lt; persistence &lt; 1):
+        raise ValueError("Invalid EWMA dimensions, warm-up, or memory")
+    a = x-center
+    state = a[:seed_size].T @ a[:seed_size] / seed_size
+    forecasts = np.full((len(x), *state.shape),np.nan)
+    for t in range(seed_size,len(x)):
+        forecasts[t] = state
+        state = persistence*state + (1.-persistence)*np.outer(a[t],a[t])
+    return forecasts
+
+
+def t_logdensity(distance2, logdet, dim, nu):
+    """Student density expressed using predictive covariance (not scale)."""
+    return (special.gammaln((nu+dim)/2)-special.gammaln(nu/2)
+            -.5*(dim*np.log(np.pi*(nu-2))+logdet)
+            -.5*(nu+dim)*np.log1p(distance2/(nu-2)))
+
+
+def student_df(distance2, dim):
+    """Fit shape only; the fixed TRAIN mean and covariance are shared by all arms."""
+    lo,hi=2.05,150.
+    f=lambda z:-float(np.mean(t_logdensity(distance2,0.,dim,z)))
+    opt=optimize.minimize_scalar(f,bounds=(lo,hi),method="bounded")
+    if not opt.success:
+        raise RuntimeError("Student t profile did not converge")
+    v=min([opt.x,lo,hi],key=f)
+    return float(v),bool(abs(v-lo)&lt;1e-3 or abs(v-hi)&lt;1e-3)
+
+
+def marginal_crps(x, mu, sigma, nu=None):
+    """Exact CRPS in the units of X=100 log return."""
+    if nu is None:
+        z=(x-mu)/sigma
+        return sigma*(z*(2*stats.norm.cdf(z)-1)+2*stats.norm.pdf(z)-1/np.sqrt(np.pi))
+    scale=sigma*np.sqrt((nu-2)/nu)
+    z=(x-mu)/scale
+    c=np.exp(special.betaln(.5,nu-.5)-2*special.betaln(.5,nu/2))
+    return scale*(z*(2*stats.t.cdf(z,nu)-1)
+                  +2*stats.t.pdf(z,nu)*(nu+z*z)/(nu-1)-2*np.sqrt(nu)/(nu-1)*c)
+
+
+def _prepared(logs, fraction, persistence, seed_size):
+    if not isinstance(logs.index,pd.DatetimeIndex) or not logs.index.is_monotonic_increasing \
+            or not logs.index.is_unique or not logs.columns.is_unique or not .0&lt;fraction&lt;1.:
+        raise ValueError("Complete aligned time panel and fraction in (0,1) required")
+    x=100*logs.to_numpy(dtype=float)
+    n=int(fraction*len(x))
+    if n&lt;=seed_size+25 or len(x)-n&lt;=30 or not np.isfinite(x).all():
+        raise ValueError("Insufficient finite TRAIN or TEST observations")
+    mu=x[:n].mean(axis=0)
+    if np.any(x[:n].std(axis=0)&lt;=0):
+        raise ValueError("Training returns must have positive sample variance")
+    return x,n,mu,ewma_forecasts(x,mu,persistence,seed_size)
+
+
+LEFT = np.array([.01,.05])
+
+
+MARGINAL_MODES = ("Statica", "EWMA σ")
+
+
+SHAPES = ("Normale", "Student t")
+
+
+DENSITIES = tuple((m,s) for m in MARGINAL_MODES for s in SHAPES)
+
+
+def _values(x, minimum=4):
+    a = np.asarray(x, dtype=float)
+    if a.ndim != 1 or len(a) &lt; minimum or not np.isfinite(a).all():
+        raise ValueError(f"Expected at least {minimum} finite scalar observations")
+    return a
+
+
+def long_run_variance(x, lag):
+    """Bartlett HAC long-run variance; autocovariances use denominator n."""
+    a = _values(x, 2)
+    if not isinstance(lag, (int, np.integer)) or not 0 &lt;= lag &lt; len(a):
+        raise ValueError("Lag must be an integer in [0,n)")
+    z = a-a.mean()
+    res = z@z/len(a)
+    for k in range(1,lag+1):
+        res += 2*(1-k/(lag+1))*(z[k:]@z[:-k]/len(a))
+    if res &lt; -1e-14:
+        raise ArithmeticError("Bartlett long-run variance below numerical tolerance")
+    return max(0.,float(res))
+
+
+def marginal_evaluation(logs, fraction=.75, persistence=.94, seed_size=63, lag=21):
+    x,n,mu,omega=_prepared(logs,fraction,persistence,seed_size)
+    train,test=x[:n],x[n:]
+    sd=train.std(axis=0,ddof=0)
+    dynamic_sd=np.sqrt(np.diagonal(omega[n:],axis1=1,axis2=2))
+    size=len(test)
+    rows,bins=[],{}
+    for i,name in enumerate(logs.columns):
+        y=test[:,i]
+        nu,edge=student_df(((train[:,i]-mu[i])/sd[i])**2,1)
+        baseline=stats.norm.logpdf(y,mu[i],sd[i])
+        fixed_cut=np.quantile(train[:,i],LEFT)
+        fixed_hits=y[:,None]&lt;fixed_cut
+        for method,shape in DENSITIES:
+            sigma=np.full(size,sd[i]) if method=="Statica" else dynamic_sd[:,i]
+            scale=sigma if shape=="Normale" else sigma*np.sqrt((nu-2)/nu)
+            z=(y-mu[i])/scale
+            dist=stats.norm if shape=="Normale" else stats.t(nu)
+            score=dist.logpdf(z)-np.log(scale)
+            pit=dist.cdf(z)
+            d=score-baseline
+            se=np.sqrt(long_run_variance(d,lag)/size)
+            q=mu[i]+scale[:,None]*dist.ppf(LEFT)
+            err=y[:,None]-q
+            losses=err*(LEFT-(err&lt;0))
+            count=(err&lt;0).sum(axis=0)
+            h,_=np.histogram(pit,np.linspace(0,1,11))
+            bins[name,method,shape]=100*h/size
+            center_pit=pd.Series(pit-.5)
+            event_p=dist.cdf((fixed_cut-mu[i])/scale[:,None])
+            brier=(fixed_hits-event_p)**2
+            rows.append((name,method,shape,nu if shape=="Student t" else np.nan,
+                         edge if shape=="Student t" else False,score.mean(),d.mean(),
+                         d.mean()-1.96*se,d.mean()+1.96*se,
+                         marginal_crps(y,mu[i],sigma,nu if shape=="Student t" else None).mean(),
+                         *count,*(100*count/size),*losses.mean(axis=0),*brier.mean(axis=0),
+                         center_pit.autocorr(),(center_pit**2).autocorr(),
+                         q[:,0].mean(),q[:,1].mean(),sigma.mean()))
+    out=pd.DataFrame(rows,columns=["ETF","Dinamica","Forma","ν TRAIN","Stima al bordo",
+        "Log-score","Δ vs normale statica","Δ HAC inf.","Δ HAC sup.","CRPS",
+        "Viol. 1% N","Viol. 5% N","Viol. 1% %","Viol. 5% %","Pinball 1%","Pinball 5%",
+        "Brier soglia Q01 TRAIN","Brier soglia Q05 TRAIN","ACF(1) PIT","ACF(1) (PIT−½)²","Soglia 1% media",
+        "Soglia 5% media","Sigma media"]).set_index(["ETF","Dinamica","Forma"])
+    sanity=[]
+    for name in ("BIL","VNQ"):
+        if name not in logs:
+            continue
+        i=logs.columns.get_loc(name)
+        for label,subset in (("TRAIN",train),("TEST",test)):
+            y=subset[:,i]
+            sanity.append((name,label,len(y),y.mean(),y.std(ddof=1),
+                           100*np.mean(y&lt;0),*np.quantile(y,[.01,.05]),y.min()))
+    san=pd.DataFrame(sanity,columns=["ETF","Campione","N","Media (×100)","Dev. st. (×100)",
+        "Negativi %","Q01 empirico","Q05 empirico","Minimo"]).set_index(["ETF","Campione"])
+    meta=(logs.index[0],logs.index[n-1],logs.index[n],logs.index[-1],n,size)
+    return out,bins,san,meta
+
+
+PAIRS = (("SPY", "QQQ"), ("SPY", "TLT"))
+
+
+def shrink_pair(c, amount):
+    diag=np.diagonal(c,axis1=-2,axis2=-1)
+    return (1-amount)*c+amount*diag[...,None,:]*np.eye(c.shape[-1])
+
+
+def standardized_joint_scores(y, mu, chol, scale, uniforms, nu=None):
+    """QMC approximations of energy and variogram(1/2), using common random numbers."""
+    u=np.clip(uniforms,np.finfo(float).eps,1.-np.finfo(float).eps)
+    z1,z2=stats.norm.ppf(u[:,:2]),stats.norm.ppf(u[:,3:5])
+    if nu is not None:
+        z1=z1*np.sqrt((nu-2)/stats.chi2.ppf(u[:,2],nu))[:,None]
+        z2=z2*np.sqrt((nu-2)/stats.chi2.ppf(u[:,5],nu))[:,None]
+    a=np.einsum("tdj,kj-&gt;tkd",chol,z1)
+    b=np.einsum("tdj,kj-&gt;tkd",chol,z2)
+    res=(y-mu)/scale
+    a,b=a/scale,b/scale
+    es=np.linalg.norm(a-res[:,None,:],axis=-1).mean(axis=1)-.5*np.linalg.norm(a-b,axis=-1).mean(axis=1)
+    obs=np.sqrt(np.abs(res[:,0]-res[:,1]))
+    pred=np.sqrt(np.abs(a[:,:,0]-a[:,:,1])).mean(axis=1)
+    return es,(obs-pred)**2
+
+
+def joint_evaluation(logs, fraction=.75, persistence=.94, seed_size=63, shrink=.10, qmc_power=8):
+    if not 0&lt;shrink&lt;1:
+        raise ValueError("Choose positive diagonal shrinkage below one")
+    x,n,mean,omega=_prepared(logs,fraction,persistence,seed_size)
+    draws=stats.qmc.Sobol(d=6,scramble=True,seed=2206).random_base2(int(qmc_power))
+    spy=logs.columns.get_loc("SPY")
+    threshold=np.percentile(np.sqrt(omega[seed_size:n,spy,spy]),75)
+    high=np.sqrt(omega[n:,spy,spy])&gt;=threshold
+    if not 0&lt;high.sum()&lt;len(high):
+        raise ValueError("Both previsible volatility regimes are needed in TEST")
+    rows, regimes, radial = [],[],{}
+    for a,b in PAIRS:
+        ix=[logs.columns.get_loc(a),logs.columns.get_loc(b)]
+        lab=f"{a}–{b}"
+        mu=mean[ix]
+        train,test=x[:n,ix],x[n:,ix]
+        base=train-mu
+        ref=base.T@base/n
+        fixed=shrink_pair(ref,shrink)
+        std=np.sqrt(np.diag(fixed))
+        corr=fixed/np.outer(std,std)
+        train_inv=np.linalg.cholesky(fixed)
+        train_d2=(np.linalg.solve(train_inv,base.T)**2).sum(axis=0)
+        nu,edge=student_df(train_d2,2)
+        dyn=omega[n:][:,ix,:][:,:,ix]
+        s=np.sqrt(np.diagonal(dyn,axis1=1,axis2=2))
+        scale_only=corr*s[:,:,None]*s[:,None,:]
+        for mode,c in (("Statica",np.broadcast_to(fixed,(len(test),2,2))),
+                       ("EWMA solo scale",scale_only),("EWMA Σ",shrink_pair(dyn,shrink))):
+            chol=np.linalg.cholesky(c)
+            logdet=2*np.log(np.diagonal(chol,axis1=1,axis2=2)).sum(axis=1)
+            y=test-mu
+            d2=(np.linalg.solve(chol,y[:,:,None])[:,:,0]**2).sum(axis=1)
+            rho=c[:,0,1]/np.sqrt(c[:,0,0]*c[:,1,1])
+            fixed_proj=test.mean(axis=1)
+            proj_mean=mu.mean()
+            proj_sigma=np.sqrt(c.sum(axis=(1,2)))/2
+            for shape in SHAPES:
+                if shape=="Normale":
+                    score=-.5*(2*np.log(2*np.pi)+logdet+d2)
+                    u=stats.chi2.cdf(d2,2)
+                    pred_tail=proj_mean+stats.norm.ppf(.05)*proj_sigma
+                    es,vs=standardized_joint_scores(test,mu,chol,std,draws)
+                else:
+                    score=t_logdensity(d2,logdet,2,nu)
+                    u=stats.f.cdf(d2*nu/(nu-2)/2,2,nu)
+                    pred_tail=proj_mean+stats.t.ppf(.05,nu)*proj_sigma*np.sqrt((nu-2)/nu)
+                    es,vs=standardized_joint_scores(test,mu,chol,std,draws,nu)
+                rows.append((lab,mode,shape,nu if shape=="Student t" else np.nan,
+                             edge if shape=="Student t" else False,len(test),score.mean(),es.mean(),vs.mean(),
+                             int(np.sum(u&gt;.95)),int(np.sum(u&gt;.99)),int(np.sum(fixed_proj&lt;pred_tail))))
+                radial[lab,mode,shape]=100*np.histogram(u,np.linspace(0,1,11))[0]/len(u)
+                for label,mask in (("Vol. elevata",high),("Vol. non elevata",~high)):
+                    regimes.append((lab,label,mode,shape,int(mask.sum()),score[mask].mean(),rho[mask].mean()))
+    d=pd.DataFrame(rows,columns=["Coppia","Dinamica","Forma","ν TRAIN","Stima al bordo","N TEST",
+           "Log-score 2D","Energy score","Variogram score","Radiale &gt;95% N","Radiale &gt;99% N",
+           "Proiezione 50/50 &lt;Q05 N"]).set_index(["Coppia","Dinamica","Forma"])
+    reg=pd.DataFrame(regimes,columns=["Coppia","Regime","Dinamica","Forma","N TEST",
+                                    "Log-score 2D","Correlazione modello media"])
+    return d,reg,radial,float(threshold)
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch2-fase-vii" class="level2" data-number="2.22">
 <h2 data-number="2.22" class="anchored" data-anchor-id="sec-ch2-fase-vii"><span class="header-section-number">2.22</span> Fase VII · Copule e osservatorio delle quattro code</h2>
@@ -22378,6 +23861,393 @@ Figura&nbsp;2.4
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-02-copule-code" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-02-copule-code-titolo"><p id="ricetta-python-02-copule-code-titolo" class="mb-1"><strong>Ricetta Python · Copule, densità e quattro quadranti</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Copule, densità e quattro quadranti
+# pair: T×2 rendimenti della stessa scala, in ordine cronologico per il bootstrap. u,v: percentili tra 0 e 1.
+# tau: Kendall, non Pearson. Controllare il dominio della famiglia e passare nu&gt;2 per la t della lezione.
+# Chiamate: rank_quad_counts(pair), rank_quad_bootstrap(pair), theoretical_quadrants(tau,nu), probability_grid(...).
+
+from functools import lru_cache
+from scipy import integrate, optimize, special, stats
+import numpy as np
+import pandas as pd
+
+
+
+@lru_cache(maxsize=3)
+def _gauss_nodes(order):
+    from numpy.polynomial.legendre import leggauss
+    x, w = leggauss(order)
+    return (x + 1) / 2, w / 2
+
+
+@lru_cache(maxsize=32)
+def frank_theta(tau):
+    """Bivariate Frank's signed parameter from Kendall tau via the Debye integral."""
+    if not np.isfinite(tau) or abs(tau) &gt;= 1:
+        raise ValueError("τ deve appartenere a (−1,1).")
+    if abs(tau) &lt; 1e-10:
+        return 0.
+
+    def frank_tau(theta):
+        if theta &lt; 1e-3:
+            return theta / 9 - theta**3 / 900
+        # z/expm1(z) is represented via exp(-z) to avoid overflow.
+        debye = integrate.quad(lambda z: z * np.exp(-z) / -np.expm1(-z),
+                               0., theta, epsabs=1e-10)[0] / theta
+        return 1 + 4 * (debye - 1) / theta
+
+    hi = 4.
+    while frank_tau(hi) &lt; abs(tau):
+        hi *= 2.
+    theta = optimize.brentq(lambda z: frank_tau(z) - abs(tau), 1e-12, hi, xtol=1e-11)
+    return float(np.copysign(theta, tau))
+
+
+def _frank_positive(u, v, theta):
+    if theta &lt;= 1e-8:
+        return u * v
+    # Stable log of (A + B - AB - T)/(1-T); A=e^-θu, B=e^-θv, T=e^-θ.
+    la, lb = -theta * u, -theta * v
+    lognum = np.logaddexp(la + np.log(-np.expm1(lb)),
+                          lb + np.log(-np.expm1(-theta * (1-v))))
+    return -(lognum - np.log(-np.expm1(-theta))) / theta
+
+
+def copula_cdf(family, u, v, tau, nu, rotation=0):
+    """Bivariate CDF on the closed square; rotations by explicit coordinate reflections."""
+    u, v = np.broadcast_arrays(np.asarray(u, dtype=float), np.asarray(v, dtype=float))
+    if (not np.isfinite(tau) or abs(tau) &gt;= 1 or not np.isfinite(nu) or nu &lt;= 0
+            or np.any(~np.isfinite(u) | ~np.isfinite(v) | (u &lt; 0) | (v &lt; 0) | (u &gt; 1) | (v &gt; 1))):
+        raise ValueError("Coordinate o parametri copula non validi.")
+    if rotation == 90:
+        return np.maximum(v - copula_cdf(family, 1-u, v, tau, nu), 0.)
+    if rotation == 180:
+        return np.maximum(u + v - 1 + copula_cdf(family, 1-u, 1-v, tau, nu), 0.)
+    if rotation == 270:
+        return np.maximum(u - copula_cdf(family, u, 1-v, tau, nu), 0.)
+    if rotation != 0:
+        raise ValueError("Rotazione non supportata.")
+    if family in ("Clayton", "Gumbel") and tau &lt; 0:
+        raise ValueError("Per tau negativo usare rotazioni esplicite.")
+    out = np.zeros(u.shape)
+    out = np.where(u == 1, v, out)
+    out = np.where(v == 1, u, out)
+    interior = (u &gt; 0) &amp; (v &gt; 0) &amp; (u &lt; 1) &amp; (v &lt; 1)
+    a, b = u[interior], v[interior]
+    if family in ("Gaussiana", "Student t"):
+        if len(a):
+            # Deterministic one-dimensional quadrature of the conditional law.
+            # Exchangeability lets us integrate over the smaller marginal interval.
+            low, upper = np.minimum(a, b), np.maximum(a, b)
+            rho = np.sin(np.pi * tau / 2)
+            nodes, weights = _gauss_nodes(160)
+            grid = low[:, None] * nodes
+            scale = np.sqrt(1 - rho**2)
+            if family == "Gaussiana":
+                h = (stats.norm.ppf(upper)[:, None] - rho * stats.norm.ppf(grid)) / scale
+                y = low * (stats.norm.cdf(h) @ weights)
+            else:
+                z = stats.t.ppf(grid, df=nu)
+                h = ((stats.t.ppf(upper, df=nu)[:, None] - rho * z)
+                     / (scale * np.sqrt((nu + z**2) / (nu + 1))))
+                y = low * (stats.t.cdf(h, df=nu+1) @ weights)
+        else:
+            y = a
+    elif family == "Indipendenza" or tau == 0.:
+        y = a * b
+    elif family == "Clayton":
+        t = 2 * tau / (1 - tau)
+        lx = np.logaddexp(-t * np.log(a), -t * np.log(b))
+        y = np.exp(-(lx + np.log1p(-np.exp(-lx))) / t)
+    elif family == "Gumbel":
+        t = 1 / (1 - tau)
+        z = np.logaddexp(t * np.log(-np.log(a)), t * np.log(-np.log(b))) / t
+        y = np.exp(-np.exp(z))
+    elif family == "Frank":
+        theta = frank_theta(tau)
+        y = _frank_positive(a, b, theta) if theta &gt; 0 else b - _frank_positive(1-a, b, -theta)
+    else:
+        raise KeyError(family)
+    out[interior] = np.clip(y, np.maximum(0., a + b - 1), np.minimum(a, b))
+    return out
+
+
+def rectangle_probability(family, bounds, tau, nu, rotation=0):
+    a, b, c, d = bounds
+    if not 0 &lt;= a &lt;= b &lt;= 1 or not 0 &lt;= c &lt;= d &lt;= 1:
+        raise ValueError("Rettangolo non valido.")
+    y = copula_cdf(family, [b, a, b, a], [d, d, c, c], tau, nu, rotation=rotation)
+    p = float(y @ np.array([1., -1., -1., 1.]))
+    if p &lt; -2e-6:
+        raise ArithmeticError("Massa rettangolare negativa: controllare la quadratura.")
+    return max(0., p)
+
+
+FAMILIES=("Gaussiana","Student t","Clayton","Gumbel")
+
+
+def parameters(tau=.5,nu=4):
+    if not 0&lt;tau&lt;1 or nu&lt;=0:
+        raise ValueError("Il confronto non ruotato richiede 0&lt;tau&lt;1 e nu&gt;0.")
+    return {"tau":tau,"rho":np.sin(np.pi*tau/2),"nu":nu,
+            "clayton":2*tau/(1-tau),"gumbel":1/(1-tau)}
+
+
+def copula_logpdf(name,u,v,tau=.5,nu=4):
+    par=parameters(tau,nu)
+    u,v=np.broadcast_arrays(np.asarray(u,dtype=float),np.asarray(v,dtype=float))
+    if not np.all((u&gt;0)&amp;(u&lt;1)&amp;(v&gt;0)&amp;(v&lt;1)):raise ValueError("Usare coordinate in (0,1).")
+    rho=par["rho"]
+    if name=="Gaussiana":
+        a,b=stats.norm.ppf(u),stats.norm.ppf(v)
+        return -.5*np.log1p(-rho*rho)+(2*rho*a*b-rho*rho*(a*a+b*b))/(2*(1-rho*rho))
+    if name=="Student t":
+        a,b=stats.t.ppf(u,nu),stats.t.ppf(v,nu)
+        z=(a*a-2*rho*a*b+b*b)/(1-rho*rho)
+        joint=(special.gammaln((nu+2)/2)-special.gammaln(nu/2)
+               -np.log(nu*np.pi)-.5*np.log1p(-rho*rho)
+               -.5*(nu+2)*np.log1p(z/nu))
+        return joint-stats.t.logpdf(a,nu)-stats.t.logpdf(b,nu)
+    if name=="Clayton":
+        t=par["clayton"]
+        lu,lv=np.log(u),np.log(v)
+        loga=np.logaddexp(-t*lu,-t*lv)
+        loga=loga+np.log1p(-np.exp(-loga))
+        return np.log1p(t)-(t+1)*(lu+lv)-(2+1/t)*loga
+    if name=="Gumbel":
+        t=par["gumbel"]
+        lu,lv=np.log(u),np.log(v)
+        x,y=np.log(-lu),np.log(-lv)
+        a=np.logaddexp(t*x,t*y)
+        z=np.exp(a/t)
+        return -z-lu-lv+(t-1)*(x+y)+(2/t-2)*a+np.log1p((t-1)/z)
+    raise KeyError(name)
+
+
+def render_region_mass(tau, nu, edge=.005):
+    """Mass in the display square from CDF and numerical density integration."""
+    if not 0 &lt; edge &lt; .5:
+        raise ValueError("Bordo non valido.")
+    records = []
+    for family in FAMILIES:
+        target = rectangle_probability(family, (edge, 1-edge, edge, 1-edge), tau, nu)
+        integrations = []
+        for order in (80, 160):
+            nodes, weights = _gauss_nodes(order)
+            u = edge + (1-2*edge) * nodes
+            c = np.exp(copula_logpdf(family, u[:, None], u[None, :], tau, nu))
+            integrations.append(float(weights @ c @ weights * (1-2*edge)**2))
+        records.append([family, 100*target, 100*(1-target), 100*integrations[0], 100*integrations[1],
+                        100*(integrations[1]-target)])
+    return pd.DataFrame(records, columns=["Copula", "Massa CDF (%)", "Fuori griglia (%)",
+                                         "Integr. densità 80² (%)", "Integr. densità 160² (%)",
+                                         "Scarto 160² vs CDF (pp)"]).set_index("Copula")
+
+
+def probability_grid(family, tau, nu, cells=20):
+    """CDF grid and corresponding cell masses, on the full square [0,1]²."""
+    if not isinstance(cells, int) or not 2 &lt;= cells &lt;= 40:
+        raise ValueError("Numero celle non valido.")
+    edges = np.linspace(0, 1, cells+1)
+    u, v = np.meshgrid(edges, edges)
+    cdf = copula_cdf(family, u, v, tau, nu)
+    mass = np.diff(np.diff(cdf, axis=0), axis=1)
+    if mass.min() &lt; -2e-6 or not np.isclose(mass.sum(), 1, atol=1e-12):
+        raise ArithmeticError("Massa della griglia non riconciliata.")
+    return edges, cdf, np.maximum(mass, 0.)
+
+
+def _thresholds(q):
+    q = np.asarray(q, dtype=float)
+    if q.ndim != 1 or len(q) == 0 or np.any((q &lt;= 0.) | (q &gt;= .5) | ~np.isfinite(q)):
+        raise ValueError("Soglie richieste nell’intervallo (0, 0,5).")
+    if len(np.unique(q)) != len(q):
+        raise ValueError("Le soglie devono essere distinte.")
+    return q
+
+
+QUADRANTS = ("LL", "UU", "LU", "UL")
+
+
+def quadrant_probabilities(family, threshold, tau, nu, rotation=0):
+    q = float(_thresholds([threshold])[0])
+    if family in FAMILIES[:2] and rotation == 0:
+        # Exact symmetry identities avoid subtracting two almost equal
+        # CDF values for discordant high-positive-dependence tail events.
+        a = float(copula_cdf(family, q, q, tau, nu))
+        b = float(copula_cdf(family, q, q, -tau, nu))
+        return dict(zip(QUADRANTS, (a, a, b, b)))
+    segments = {"L": (0., q), "U": (1-q, 1.)}
+    return {k: rectangle_probability(family, segments[k[0]] + segments[k[1]], tau, nu, rotation)
+            for k in QUADRANTS}
+
+
+def tail_limits(family, tau, nu, rotation=0):
+    lo = hi = lu = ul = 0.
+    if family == "Student t":
+        rho = np.sin(np.pi * tau / 2)
+        lo = hi = 2 * stats.t.cdf(-np.sqrt((nu+1) * (1-rho)/(1+rho)), df=nu+1)
+        lu = ul = 2 * stats.t.cdf(-np.sqrt((nu+1) * (1+rho)/(1-rho)), df=nu+1)
+    if family == "Clayton" and tau &gt; 0:
+        lo = 2 ** (-(1-tau)/(2*tau))
+    if family == "Gumbel" and tau &gt; 0:
+        hi = 2 - 2 ** (1-tau)
+    base = dict(zip(QUADRANTS, (lo, hi, lu, ul)))
+    mapping = {0: QUADRANTS, 90: ("UL", "LU", "UU", "LL"),
+               180: ("UU", "LL", "UL", "LU"), 270: ("LU", "UL", "LL", "UU")}
+    return {k: base[old] for k, old in zip(QUADRANTS, mapping[rotation])}
+
+
+THEORY = (
+    ("Indipendenza", "Indipendenza", 0),
+    ("Gaussiana", "Gaussiana", 0),
+    ("Student t", "Student t", 0),
+    ("Clayton", "Clayton", 0),
+    ("Gumbel", "Gumbel", 0),
+    ("Frank", "Frank", 0),
+    ("Clayton survival", "Clayton", 180),
+    ("Clayton 90°", "Clayton", 90),
+    ("Clayton 270°", "Clayton", 270),
+)
+
+
+THRESHOLDS = (.01, .025, .05, .10, .20)
+
+
+def theoretical_quadrants(tau, nu, thresholds=THRESHOLDS):
+    records, limits = [], []
+    for name, family, rotation in THEORY:
+        signed_tau = 0. if family == "Indipendenza" else -tau if rotation in (90, 270) else tau
+        limits.append([name, signed_tau, *tail_limits(family, tau, nu, rotation).values()])
+        for q in _thresholds(thresholds):
+            joint = quadrant_probabilities(family, q, tau, nu, rotation)
+            records.extend([name, 100*q, k, 100*p, 100*p/q] for k, p in joint.items())
+    table = pd.DataFrame(records, columns=["Copula", "q (%)", "Coda", "P modello (%)", "χ modello (%)"])
+    return table, pd.DataFrame(limits, columns=["Copula", "τ teorico", "λLL", "λUU", "λLU", "λUL"]).set_index("Copula")
+
+
+def rank_quad_counts(x, thresholds=THRESHOLDS):
+    """Empirical rank/(n+1), midranks, lower &lt;=q and upper &gt;1−q."""
+    x = np.asarray(x, dtype=float)
+    q = _thresholds(thresholds)
+    if x.ndim != 2 or x.shape[1] != 2 or len(x) &lt; 2 or not np.isfinite(x).all():
+        raise ValueError("Campione bivariato non valido.")
+    u, v = (stats.rankdata(x, axis=0, method="average") / (len(x) + 1)).T
+    ul, vl = u[:, None] &lt;= q, v[:, None] &lt;= q
+    uu, vu = u[:, None] &gt; 1 - q, v[:, None] &gt; 1 - q
+    condition = np.column_stack([ul.sum(axis=0), uu.sum(axis=0), ul.sum(axis=0), uu.sum(axis=0)])
+    joint = np.column_stack([(ul &amp; vl).sum(axis=0), (uu &amp; vu).sum(axis=0),
+                             (ul &amp; vu).sum(axis=0), (uu &amp; vl).sum(axis=0)])
+    return condition, joint
+
+
+def _values(pair):
+    if (not isinstance(pair, pd.DataFrame) or pair.shape[1] != 2 or len(pair) &lt; 2
+            or not pair.index.is_unique or not pair.index.is_monotonic_increasing
+            or not pair.columns.is_unique):
+        raise ValueError("Servono due serie allineate senza duplicati o disordine temporale.")
+    x = pair.to_numpy(dtype=float)
+    if not np.isfinite(x).all():
+        raise ValueError("Valori mancanti: non tagliare le due serie separatamente.")
+    return x
+
+
+def _conditional(condition, joint):
+    return np.divide(joint, condition, out=np.full(joint.shape, np.nan, dtype=float), where=condition &gt; 0)
+
+
+def rank_quad_bootstrap(pair, thresholds=THRESHOLDS, block=20, reps=599, seed=121226):
+    """Circular paired blocks; recalculate both marginal ranks in every draw."""
+    x = _values(pair)
+    q = _thresholds(thresholds)
+    n = len(x)
+    if not isinstance(block, int) or not 1 &lt;= block &lt;= n or reps &lt; 99:
+        raise ValueError("Blocchi o numero di repliche non validi.")
+    rng = np.random.default_rng(seed)
+    point_c, point_j = rank_quad_counts(x, q)
+    ratio = _conditional(point_c, point_j)
+    chi_boot = np.empty((reps, len(q), len(QUADRANTS)))
+    joint_boot = np.empty_like(chi_boot)
+    for k in range(reps):
+        start = rng.integers(0, n, size=(n + block - 1) // block)
+        idx = ((start[:, None] + np.arange(block)) % n).ravel()[:n]
+        nd, nj = rank_quad_counts(x[idx], q)
+        chi_boot[k] = _conditional(nd, nj)
+        joint_boot[k] = nj / n
+    records = []
+    for iq, threshold in enumerate(q):
+        for ic, quadrant in enumerate(QUADRANTS):
+            xj = chi_boot[:, iq, ic]
+            good = xj[np.isfinite(xj)]
+            low, high = (np.quantile(good, [.025, .975]) if len(good) &gt;= .9 * reps else [np.nan, np.nan])
+            jlo, jhi = np.quantile(joint_boot[:, iq, ic], [.025, .975])
+            nc, nj = point_c[iq, ic], point_j[iq, ic]
+            records.append([100 * threshold, quadrant, n, nc, nj, 100 * ratio[iq, ic], 100 * low,
+                            100 * high, 100 * nj / n, 100 * jlo, 100 * jhi, len(good),
+                            "Scarsa" if nc &lt; 20 or nj &lt; 5 else "—"])
+    return pd.DataFrame(records, columns=[
+        "q (%)", "Coda", "Sedute", "N X", "N X,Y", "χ empirica (%)",
+        "χ 2,5% (%)", "χ 97,5% (%)", "P congiunta (%)",
+        "P 2,5% (%)", "P 97,5% (%)", "Repliche χ valide", "Numerosità",
+    ]).set_index(["q (%)", "Coda"])
+
+
+def rolling_rank_quadrants(pair, thresholds=THRESHOLDS, window=756, step=63):
+    """Historical diagnostics sampled every step sessions, never future PIT."""
+    x = _values(pair)
+    q = _thresholds(thresholds)
+    if not 2 &lt;= window &lt;= len(x) or step &lt; 1:
+        raise ValueError("Finestra o passo rolling non validi.")
+    indices = sorted(set(range(window, len(x) + 1, step)) | {len(x)})
+    rows = []
+    for end in indices:
+        condition, joint = rank_quad_counts(x[end-window:end], q)
+        ratio = _conditional(condition, joint)
+        for i, t in enumerate(q):
+            for j, k in enumerate(QUADRANTS):
+                rows.append([pair.index[end-1], 100 * t, k, condition[i, j], joint[i, j],
+                             100 * ratio[i, j], 100 * joint[i, j] / window])
+    return pd.DataFrame(rows, columns=[
+        "Data", "q (%)", "Coda", "N X", "N X,Y", "χ empirica (%)", "P congiunta (%)",
+    ])
+
+
+def simulate_copula(name,n,tau=.5,nu=4,seed=2401):
+    """Simulate open-square uniforms from one of the four positive-dependence families."""
+    p=parameters(tau,nu)
+    rng=np.random.default_rng(seed)
+    rho=p["rho"]
+    clip=lambda a:np.clip(a,1e-14,1-1e-14)
+    if name in FAMILIES[:2]:
+        z=rng.standard_normal((n,2))
+        z[:,1]=rho*z[:,0]+np.sqrt(1-rho*rho)*z[:,1]
+        if name=="Gaussiana": return clip(stats.norm.cdf(z))
+        return clip(stats.t.cdf(z*np.sqrt(nu/rng.chisquare(nu,n))[:,None],nu))
+    u,s=clip(rng.uniform(size=(2,n)))
+    if name=="Clayton":
+        t=p["clayton"]
+        w=np.exp(-np.logaddexp(0,-t*np.log(u)+np.log(np.expm1(-t/(1+t)*np.log(s))))/t)
+        return np.column_stack((u,clip(w)))
+    if name=="Gumbel":
+        # Invert the conditional CDF partial C(u,v)/partial u by vector bisection.
+        t=p["gumbel"]
+        lu=np.log(u)
+        x=np.log(-lu)
+        slo,shi=np.zeros(n),np.ones(n)
+        log_s=np.log(s)
+        for _ in range(43):
+            v=(slo+shi)/2
+            y=np.log(-np.log(v))
+            a=np.logaddexp(t*x,t*y)
+            log_partial=-np.exp(a/t)+(1/t-1)*a+(t-1)*x-lu
+            below=log_partial&lt;log_s
+            slo=np.where(below,v,slo)
+            shi=np.where(below,shi,v)
+        w=(slo+shi)/2
+        return np.column_stack((u,clip(w)))
+    raise KeyError(name)
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch2-fase-viii" class="level2" data-number="2.23">
 <h2 data-number="2.23" class="anchored" data-anchor-id="sec-ch2-fase-viii"><span class="header-section-number">2.23</span> Fase VIII · Stima delle copule e verifica fuori campione</h2>
@@ -32965,6 +34835,376 @@ Figura&nbsp;2.4
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-02-copule-verifica" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-02-copule-verifica-titolo"><p id="ricetta-python-02-copule-verifica-titolo" class="mb-1"><strong>Ricetta Python · Stima, confronto e verifica temporale delle copule</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Stima, confronto e verifica temporale delle copule
+# pair: DataFrame cronologico di 2 log-rendimenti giornalieri in decimali, stesse sedute, senza celle mancanti.
+# train e refit sono lunghezze in sedute; power produce 2**power nodi Sobol per il portafoglio.
+# Chiamate: validate(pair), filtered_score(pair), fixed_tau_experiment(train_log).
+
+from dataclasses import dataclass
+from functools import lru_cache
+from scipy import integrate, optimize, special, stats
+import numpy as np
+import pandas as pd
+
+
+
+def train_pits(training, testing):
+    """TRAIN average ranks / (n+1), predictive smoothed empirical steps, common clipping."""
+    training, testing = np.asarray(training), np.asarray(testing)
+    n = len(training)
+    if n &lt; 20 or training.shape[1:] != (2,) or testing.shape[1:] != (2,):
+        raise ValueError("Occorrono due colonne comuni e almeno 20 sedute TRAIN.")
+    if not np.isfinite(training).all() or not np.isfinite(testing).all():
+        raise ValueError("Rendimenti non finiti.")
+    fit = stats.rankdata(training, method="average", axis=0)/(n+1)
+    ordered = np.sort(training, axis=0)
+    pred, support = [], []
+    for i, t in enumerate(testing.T):
+        lo = ordered[:, i].searchsorted(t, side="left")
+        hi = ordered[:, i].searchsorted(t, side="right")
+        # At ties exactly the TRAIN midrank, between points a half-step.
+        pred.append(np.clip((.5 + .5*(lo+hi))/(n+1), 1/(n+1), n/(n+1)))
+        support.append((t &lt; ordered[0,i]) | (t &gt; ordered[-1,i]))
+    return fit, np.column_stack(pred), np.column_stack(support)
+
+
+def _scalar(fun, lower, upper):
+    fit=optimize.minimize_scalar(fun, bounds=(lower,upper), method="bounded",
+                                 options={"xatol":1e-5, "maxiter":100})
+    candidates=[(fit.x,fit.fun),(lower,fun(lower)),(upper,fun(upper))]
+    x,value=min(candidates,key=lambda item:item[1] if np.isfinite(item[1]) else np.inf)
+    return float(x),float(value),bool(fit.success and np.isfinite(value)),bool(x==lower),bool(x==upper)
+
+
+@dataclass(frozen=True)
+class Fit:
+    family: str
+    theta: float = 0.
+    nu: float = np.nan
+    flip: tuple = (False, False)
+    ok: bool = True
+    lower_bound: bool = False
+    upper_bound: bool = False
+
+
+def _ell_logpdf(a, b, rho, nu=np.nan):
+    d = 1-rho*rho
+    if np.isnan(nu):
+        return -.5*np.log(d) + (2*rho*a*b-rho*rho*(a*a+b*b))/(2*d)
+    z = (a*a-2*rho*a*b+b*b)/d
+    return (special.gammaln((nu+2)/2)+special.gammaln(nu/2)-2*special.gammaln((nu+1)/2)
+            -.5*np.log(d)-.5*(nu+2)*np.log1p(z/nu)
+            +.5*(nu+1)*(np.log1p(a*a/nu)+np.log1p(b*b/nu)))
+
+
+BENCHMARK = "τ comune · Student-t"
+
+
+MODES = ((False, False), (True, True), (False, True), (True, False))
+
+
+def _oriented(model, u, v):
+    return 1-u if model.flip[0] else u, 1-v if model.flip[1] else v
+
+
+def log_density(model, u, v):
+    u, v = _oriented(model, np.asarray(u), np.asarray(v))
+    k, f = model.theta, model.family
+    if f == "Indipendenza":
+        return np.zeros_like(u+v)
+    if f == "Gaussiana":
+        return _ell_logpdf(special.ndtri(u), special.ndtri(v), k)
+    if f == "Student-t":
+        return _ell_logpdf(special.stdtrit(model.nu,u), special.stdtrit(model.nu,v), k, model.nu)
+    if f == "Frank":
+        a, d = -np.expm1(-k*u), -np.expm1(-k)
+        den=np.exp(-k*u)*(-np.expm1(-k*(1-u))) + a*np.exp(-k*v)
+        return np.log(k*d)-k*(u+v)-2*np.log(den)
+    lu, lv = np.log(u), np.log(v)
+    if f == "Clayton":
+        la = np.logaddexp(-k*lu,-k*lv)
+        la += np.log1p(-np.exp(-la))
+        return np.log1p(k)-(k+1)*(lu+lv)-(2+1/k)*la
+    if f == "Gumbel":
+        x, y = np.log(-lu), np.log(-lv)
+        a = np.logaddexp(k*x,k*y)
+        z = np.exp(a/k)
+        return -z-lu-lv+(k-1)*(x+y)+(2/k-2)*a+np.log1p((k-1)/z)
+    raise ValueError(f)
+
+
+NU_GRID = (2.1, 3., 4., 6., 8., 12., 20., 35., 60.)
+
+
+def fit_models(pit, nu_grid=NU_GRID):
+    """Each family estimated independently on TRAIN; τ-common t is an explicit benchmark."""
+    u,v = np.asarray(pit).T
+    tau = stats.kendalltau(u,v).statistic
+    if not np.isfinite(tau):
+        raise ValueError("Marginale costante; Kendall τ non definito.")
+    a,b=special.ndtri(u),special.ndtri(v)
+    rho,_,ok,lo,hi = _scalar(lambda x:-_ell_logpdf(a,b,x).sum(),-.995,.995)
+    models={"Indipendenza": Fit("Indipendenza"),"Gaussiana":Fit("Gaussiana",rho,ok=ok,lower_bound=lo,upper_bound=hi)}
+    tau_rho = float(np.clip(np.sin(np.pi*tau/2),-.995,.995))
+    prof=[]
+    for df in nu_grid:
+        a,b=special.stdtrit(df,u),special.stdtrit(df,v)
+        rho,val,ok,lo,hi=_scalar(lambda x:-_ell_logpdf(a,b,x,df).sum(),-.995,.995)
+        prof.append((df,rho,-val,float(_ell_logpdf(a,b,tau_rho,df).sum()),ok,lo,hi))
+    profile=pd.DataFrame(prof,columns=["ν","ρ","PLL","PLL τ comune","OK","ρ limite inf.","ρ limite sup."]).set_index("ν")
+    for label,metric in [("Student-t","PLL"),(BENCHMARK,"PLL τ comune")]:
+        pool=profile[profile.OK] if label=="Student-t" else profile
+        if pool.empty:
+            pool=profile
+        df=float(pool[metric].idxmax())
+        row=profile.loc[df]
+        models[label]=Fit("Student-t",row.ρ if label=="Student-t" else tau_rho,df,
+                          ok=bool(row.OK) if label=="Student-t" else True,
+                          lower_bound=df==min(nu_grid),upper_bound=df==max(nu_grid))
+    for f, bounds in [("Clayton",(.0001,30.)),("Gumbel",(1.0001,30.)),("Frank",(.0001,30.))]:
+        candidates=[]
+        for flip in MODES if f!="Frank" else (MODES[0],MODES[2]):
+            x,val,ok,lo,hi=_scalar(lambda x:-log_density(Fit(f,x,flip=flip),u,v).sum(),*bounds)
+            candidates.append((val,Fit(f,x,flip=flip,ok=ok,lower_bound=lo,upper_bound=hi)))
+        ok=[x for x in candidates if x[1].ok]
+        models[f]=min(ok or candidates,key=lambda item:item[0])[1]
+    return models,float(tau),profile
+
+
+def conditional_v(model, u, v):
+    """Rosenblatt h(u,v)=∂C(u,v)/∂u and orientation transformations."""
+    x,y = _oriented(model, np.asarray(u),np.asarray(v))
+    k, f = model.theta, model.family
+    if f == "Indipendenza":
+        return np.asarray(v)
+    if f == "Gaussiana":
+        z = (special.ndtri(y)-k*special.ndtri(x))/np.sqrt(1-k*k)
+        h = special.ndtr(z)
+    elif f == "Student-t":
+        df=model.nu
+        a,b = special.stdtrit(df,x), special.stdtrit(df,y)
+        h = special.stdtr(df+1,(b-k*a)/np.sqrt((df+a*a)*(1-k*k)/(df+1)))
+    elif f == "Frank":
+        a,b = -np.expm1(-k*x),-np.expm1(-k*y)
+        den=np.exp(-k*x)*(-np.expm1(-k*(1-x))) + a*np.exp(-k*y)
+        h = np.exp(-k*x)*b/den
+    elif f == "Clayton":
+        lx,ly = np.log(x),np.log(y)
+        la=np.logaddexp(-k*lx,-k*ly)
+        la += np.log1p(-np.exp(-la))
+        h=np.exp(-(1+1/k)*la-(k+1)*lx)
+    elif f == "Gumbel":
+        lx,ly=np.log(x),np.log(y)
+        a=np.logaddexp(k*np.log(-lx),k*np.log(-ly))
+        h=np.exp(-np.exp(a/k)+(1/k-1)*a+(k-1)*np.log(-lx)-lx)
+    else:
+        raise ValueError(f)
+    return np.clip(1-h if model.flip[1] else h, 0, 1)
+
+
+_TINY = 1e-12
+
+
+@lru_cache(maxsize=4096)
+def corner(model, q, first_high, second_high):
+    """Finite-threshold corner probability from the copula (not tail limit)."""
+    if model.family=="Indipendenza":
+        return q*q
+    a,b=(1-q,1.) if first_high else (0.,q)
+    v=(1-q) if second_high else q
+    def fun(u):
+        h=float(conditional_v(model,np.clip(u,_TINY,1-_TINY),v))
+        return 1-h if second_high else h
+    return np.clip(integrate.quad(fun,a,b,epsabs=1e-8,limit=60)[0],0,q)
+
+
+@lru_cache(maxsize=8)
+def _qmc_grid(m):
+    return stats.qmc.Sobol(d=2,scramble=True,seed=391).random_base2(m).T
+
+
+def portfolio_forecast(model, train_log, power=11, level=.95):
+    """Real TRAIN marginal quantiles with one shared reproducible Sobol design."""
+    u,p=_qmc_grid(power)
+    lo,hi=np.zeros_like(u),np.ones_like(u)
+    for _ in range(25):
+        mid=(lo+hi)/2
+        below=conditional_v(model,u,mid)&lt;p
+        lo=np.where(below,mid,lo)
+        hi=np.where(below,hi,mid)
+    v=(lo+hi)/2
+    loss=-.5*np.expm1(np.quantile(train_log[:,0],u))-.5*np.expm1(np.quantile(train_log[:,1],v))
+    var=np.quantile(loss,level)
+    es=var+np.maximum(loss-var,0).mean()/(1-level)
+    return var,es
+
+
+FAMILIES = ("Indipendenza", "Gaussiana", "Student-t", "Clayton", "Gumbel", "Frank")
+
+
+def _mean_ci(a, block=20, reps=499, seed=1183):
+    """Circular block CI on a full aligned loss-differential sequence (conditional on fitted models)."""
+    a=np.asarray(a,float)
+    if len(a)&lt;2*block:
+        return np.nan,np.nan
+    rng=np.random.default_rng(seed)
+    n=len(a)
+    k=(n+block-1)//block
+    starts=rng.integers(n,size=(reps,k))
+    pos=((starts[:,:,None]+np.arange(block))%n).reshape(reps,-1)[:,:n]
+    return tuple(np.nanquantile(np.mean(a[pos],axis=1),[.025,.975]))
+
+
+def _rosenblatt_metrics(u,h):
+    """Diagnostics, not an IID p-value: both uniformity and residual dependence."""
+    target=(np.arange(len(u))+.5)/len(u)
+    k=lambda x: float(np.mean((np.sort(x)-target)**2))
+    spatial=stats.spearmanr(u,h).statistic
+    lag=stats.spearmanr(h[:-1],h[1:]).statistic
+    lag_sq=stats.spearmanr(abs(h[:-1]-.5),abs(h[1:]-.5)).statistic
+    return [k(u),k(h),spatial,lag,lag_sq]
+
+
+def validate(pair, train=756, refit=252, power=11, nu_grid=NU_GRID):
+    """Rolling estimation; TEST block never determines parameters nor pseudo-observations."""
+    if (not isinstance(pair.index,pd.DatetimeIndex) or not pair.index.is_monotonic_increasing
+            or not pair.index.is_unique or pair.shape[1]!=2 or not (20&lt;=train&lt;len(pair))
+            or refit&lt;1):
+        raise ValueError("Finestra e serie temporale non valide.")
+    x=pair.to_numpy(float)
+    names=[*FAMILIES,BENCHMARK]
+    stats_rows=[]; params=[]; profiles=[]; tails=[]; support=[]; reliability=[]
+    oos={k:[] for k in names}
+    oos_loss=-np.expm1(x[train:]).mean(axis=1)
+    for start in range(train,len(x),refit):
+        end=min(start+refit,len(x))
+        original=x[start-train:start]
+        past,pred,overflow=train_pits(original,x[start:end])
+        models,tau,profile=fit_models(past,nu_grid)
+        stamp=pair.index[start].strftime("%Y-%m-%d")
+        profiles.append(profile.assign(Origine=stamp))
+        u,v=pred.T
+        support.append(overflow)
+        for label in names:
+            m=models[label]
+            rot=("00" if not any(m.flip) else "11" if all(m.flip) else "01" if m.flip[1] else "10")
+            params.append((stamp,label,pair.index[start-1].strftime("%Y-%m-%d"),len(u),tau,
+                           m.theta if label!="Indipendenza" else np.nan,m.nu,rot,m.ok,
+                           m.lower_bound,m.upper_bound))
+            log=log_density(m,u,v)
+            h=conditional_v(m,u,v)
+            var,es=portfolio_forecast(m,original,power)
+            oos[label].append(np.column_stack((log,u,h,np.full(len(u),var),np.full(len(u),es))))
+            for q in (.05,.10):
+                for code,ah,bh in [("LL",False,False),("UU",True,True),("LU",False,True),("UL",True,False)]:
+                    a=u&gt;=1-q if ah else u&lt;=q
+                    b=v&gt;=1-q if bh else v&lt;=q
+                    y=(a&amp;b).astype(float); p=corner(m,q,ah,bh)
+                    reliability.append((label,q,code,len(u),y.sum(),p))
+                    tails.append((label,q,code,len(u),int(a.sum()),y.sum(),p*len(u),
+                                  (p/q)*a.sum(),((p-y)**2).sum()))
+    results={k:np.concatenate(v) for k,v in oos.items()}
+    for label in names:
+        log,u,h,var,es=results[label].T
+        diff=log-results["Gaussiana"][:,0]
+        lo,hi=_mean_ci(diff)
+        lo10,hi10=_mean_ci(diff,block=10)
+        lo40,hi40=_mean_ci(diff,block=40)
+        percentile=.95
+        error=oos_loss-var
+        pin=np.maximum(percentile*error,(percentile-1)*error)
+        # Homogeneous FZ0 via negative ES for return, equivalent to positive loss ES.
+        valid=es&gt;0
+        fz=np.log(es[valid])+var[valid]/es[valid]+np.maximum(error[valid],0)/(.05*es[valid])-1
+        stats_rows.append([label,len(log),log.mean(),diff.mean(),lo,hi,lo10,hi10,lo40,hi40,*_rosenblatt_metrics(u,h),
+                           int((error&gt;0).sum()),100*float((error&gt;0).mean()),
+                           100*pin.mean(),fz.mean() if valid.all() else np.nan])
+    results=pd.DataFrame(stats_rows,columns=["Modello","N TEST","Log-score medio","Δ vs Gaussiana",
+        "Δ IC20 inf.","Δ IC20 sup.","Δ IC10 inf.","Δ IC10 sup.","Δ IC40 inf.","Δ IC40 sup.",
+        "CvM U₁ / n","CvM h / n","Spearman(U₁,h)","Spearman h lag 1","Spearman |h−0,5| lag 1",
+        "Violazioni VaR","Violazioni VaR (%)","Pinball VaR (pp)","FZ0 VaR/ES"]).set_index("Modello")
+    param=pd.DataFrame(params,columns=["Origine TEST","Modello","Fine TRAIN","N TEST","τ TRAIN",
+                                      "Parametro","ν","Flip","OK","Lim. inf.","Lim. sup."])
+    tail=pd.DataFrame(tails,columns=["Modello","q","Coda","N","N condizionante",
+          "Eventi","Attesi congiunti","Attesi condizionati","Brier"]).groupby(["Modello","q","Coda"]).sum()
+    tail["Congiunta osservata (%)"]=100*tail.Eventi/tail.N
+    tail["Congiunta prevista (%)"]=100*tail["Attesi congiunti"]/tail.N
+    tail["χ osservata (%)"]=100*tail.Eventi/tail["N condizionante"].replace(0,np.nan)
+    tail["χ prevista (%)"]=100*tail["Attesi condizionati"]/tail["N condizionante"].replace(0,np.nan)
+    tail["Brier"]=tail.Brier/tail.N
+    details=pd.concat(profiles).reset_index().set_index(["Origine","ν"])
+    cal=pd.DataFrame(reliability,columns=["Modello","q","Coda","N","Eventi","p"])
+    cal["Classe p congiunta (%)"]=pd.cut(100*cal.p, [0,.25,.5,1,2,5,10,100],
+                                            include_lowest=True)
+    cal["Attesi"]=cal.N*cal.p
+    cal=cal.groupby(["Modello","q","Coda","Classe p congiunta (%)"],observed=True)[["N","Eventi","Attesi"]].sum()
+    cal["Osservata (%)"]=100*cal.Eventi/cal.N
+    cal["Prevista (%)"]=100*cal.Attesi/cal.N
+    return results, param, tail, details, np.concatenate(support).sum(axis=0), cal
+
+
+def fixed_tau_experiment(train_log, power=11):
+    """Match TRAIN τ and fixed empirical marginals; predeclare asymmetric corners."""
+    fit, _, _=train_pits(train_log,train_log[:0])
+    models,tau,_=fit_models(fit)
+    a=abs(tau)
+    if a&gt;=.95:
+        raise ValueError("τ troppo vicino alla dipendenza perfetta per il confronto controllato.")
+    neg=tau&lt;0
+    rho=float(np.sin(np.pi*tau/2))
+    t=Fit("Student-t",rho,models[BENCHMARK].nu)
+    norm=Fit("Gaussiana",rho)
+    mode1,mode2=((False,True),(True,False)) if neg else ((False,False),(True,True))
+    c=2*a/(1-a)
+    g=1/(1-a)
+    def frank_tau(k):
+        integral=integrate.quad(lambda x: x/np.expm1(x) if x else 1,0,k,epsabs=1e-8)[0]
+        return 1-4/k+4*integral/k**2
+    f=optimize.brentq(lambda k:frank_tau(k)-a,.0001,200.) if a &gt; 1e-4 else None
+    all_models=[("Gaussiana",norm),("Student-t (ν a τ comune)",t)]
+    if a&gt;1e-4:
+        all_models.extend([("Clayton 1", Fit("Clayton",c,flip=mode1)),
+                           ("Clayton 2", Fit("Clayton",c,flip=mode2)),
+                           ("Gumbel 1", Fit("Gumbel",g,flip=mode1)),
+                           ("Gumbel 2", Fit("Gumbel",g,flip=mode2)),
+                           ("Frank",Fit("Frank",f,flip=mode1))])
+    rows=[]
+    for label,m in all_models:
+        var,es=portfolio_forecast(m,train_log,power)
+        corners=[100*corner(m,.05,first,second)/.05 for first,second in MODES]
+        rows.append((label,tau,m.theta,m.nu,"".join(str(int(v)) for v in m.flip),
+                     100*var,100*es,*corners))
+    return pd.DataFrame(rows,columns=["Modello","τ comune","Parametro","ν","Flip","VaR 95% (%)",
+                "ES 95% (%)","χ LL (%)","χ UU (%)","χ LU (%)","χ UL (%)"]).set_index("Modello")
+
+
+def filtered_score(pair, train=756, refit=252, decay=.94):
+    """Sensitivity on lag-scaled log returns with identical TEST origins (score only)."""
+    if not 0&lt;decay&lt;1 or train&lt;25 or len(pair)&lt;=train:
+        raise ValueError("Campione o decadimento EWMA non valido.")
+    scale=(pair**2).ewm(alpha=1-decay,adjust=False,min_periods=21).mean().shift()**.5
+    with np.errstate(divide="ignore",invalid="ignore"):
+        data=(pair/scale).to_numpy(float)
+    names=[*FAMILIES,BENCHMARK]
+    oos={k:[] for k in names}
+    for start in range(train,len(pair),refit):
+        end=min(start+refit,len(pair))
+        x=data[start-train:start]
+        x=x[np.isfinite(x).all(axis=1)]
+        x_pit,y_pit,_=train_pits(x,data[start:end])
+        models,_,_=fit_models(x_pit)
+        for label in names:
+            oos[label].append(log_density(models[label],*y_pit.T))
+    oos={k:np.concatenate(v) for k,v in oos.items()}
+    rows=[]
+    for label,a in oos.items():
+        d=a-oos["Gaussiana"]
+        lo,hi=_mean_ci(d)
+        rows.append((label,len(a),a.mean(),d.mean(),lo,hi))
+    return pd.DataFrame(rows,columns=["Modello","N TEST","Log-score medio","Δ vs Gaussiana",
+                                      "Δ IC20 inf.","Δ IC20 sup."]).set_index("Modello")
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch2-fase-ix" class="level2" data-number="2.24">
 <h2 data-number="2.24" class="anchored" data-anchor-id="sec-ch2-fase-ix"><span class="header-section-number">2.24</span> Fase IX · Scenari congiunti e rischio a pesi fissi</h2>
@@ -33947,6 +36187,275 @@ Figura&nbsp;2.4
 </div>
 <p>Nel <a href="../capitoli/03-portafoglio-rendimento-rischio.html#sec-portafoglio">Capitolo 3</a> queste perdite entrano nel rischio aggregato; nel <a href="../capitoli/04-media-varianza-allocatori.html#sec-allocatori-media-varianza">Capitolo 4</a> gli stessi scenari equiprobabili potrebbero alimentare MinCVaR. Un’estensione robusta confronterebbe l’ES peggiore fra famiglie ammissibili sullo stesso mandato e valuterebbe fuori campione rischio totale, concentrazione, stabilità e turnover. Qui non ottimizziamo né trasformiamo il modello più flessibile in un segnale di portafoglio.</p>
 </section>
+
+<aside id="ricetta-python-02-scenari-congiunti" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-02-scenari-congiunti-titolo"><p id="ricetta-python-02-scenari-congiunti-titolo" class="mb-1"><strong>Ricetta Python · Scenari congiunti e rischio a pesi invariati</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Scenari congiunti e rischio a pesi invariati
+# x, a, b: DataFrame T×N di rendimenti semplici giornalieri decimali, allineate internamente e con stessi asset/ordine.
+# w: vettore N; weights: dizionario nome_portafoglio → vettore N. names: famiglie (es. HIST, GAUSS, STUDENT). Specifica seed, n e coppie da analizzare.
+# Chiamate: compare(x,weights,names), bootstrap_estimation(x,w), counterfactual(a,b,w). Le simulazioni non sono dati osservati.
+
+from scipy import optimize, special, stats
+import numpy as np
+import pandas as pd
+
+
+
+def empirical_inverse(x, u):
+    """Generalized inverse of the TRAIN empirical CDF (no extrapolation)."""
+    x = np.asarray(x, dtype=float)
+    u = np.asarray(u, dtype=float)
+    if (x.ndim != 2 or not len(x) or u.ndim != 2 or x.shape[1] != u.shape[1]
+            or not np.isfinite(x).all() or (x &lt;= -1).any()
+            or not np.isfinite(u).all() or (u &lt; 0).any() or (u &gt; 1).any()):
+        raise ValueError("Marginali semplici finite &gt; −100% e uniformi in [0,1] richieste.")
+    j = np.clip(np.ceil(len(x) * u).astype(int) - 1, 0, len(x)-1)
+    return np.sort(x, axis=0)[j, np.arange(x.shape[1])]
+
+
+def loss_tail(loss, alpha):
+    """VaR generalized quantile and ES fractional tail mass, equally weighted."""
+    y = np.sort(np.asarray(loss, dtype=float))
+    if y.ndim != 1 or not len(y) or not np.isfinite(y).all() or not 0 &lt; alpha &lt; 1:
+        raise ValueError("Perdite finite/monodimensionali e livello in (0,1) richiesti.")
+    n = len(y)
+    m = (1-alpha) * n
+    if np.isclose(m, round(m), rtol=0, atol=1e-10) and round(m) &gt;= 1:
+        m = float(round(m))
+    full = int(np.floor(m))
+    partial = m-full
+    var = y[max(0, n-full-1)]
+    es = ((y[-full:].sum() if full else 0.) + partial*var) / m
+    return var, es
+
+
+def elliptical(corr, n, seed, nu=None):
+    rng = np.random.default_rng(seed)
+    z = rng.standard_normal((n,len(corr))) @ np.linalg.cholesky(corr).T
+    if nu is None:
+        return special.ndtr(z)
+    return special.stdtr(nu,z*np.sqrt(nu/rng.chisquare(nu,n))[:,None])
+
+
+def latent_corr(x):
+    """Kendall-to-elliptical mapping, SPD if needed by clipping and renormalizing."""
+    tau = x.corr(method="kendall").to_numpy()
+    a = np.sin(np.pi*tau/2)
+    if not np.isfinite(a).all() or not np.allclose(a, a.T) or not np.allclose(np.diag(a),1):
+        raise ValueError("Concordanze non finite, non simmetriche o diagonale non unitaria.")
+    val, vec = np.linalg.eigh(a)
+    out = a.copy()
+    floor = 1e-7
+    if val[0] &lt; floor:
+        out = (vec * np.maximum(val, floor)) @ vec.T
+        out /= np.sqrt(np.outer(np.diag(out), np.diag(out)))
+    np.linalg.cholesky(out)
+    tau_out = 2/np.pi*np.arcsin(np.clip(out, -1, 1))
+    return out, {"λ min prima": val[0], "λ min dopo": np.linalg.eigvalsh(out)[0],
+                 "Correzione Frobenius": np.linalg.norm(out-a),
+                 "Massimo |Δτ|": np.max(abs(tau_out-tau)),
+                 "Err. diagonale max": np.max(abs(np.diag(out)-1)),
+                 "Err. simmetria max": np.max(abs(out-out.T))}
+
+
+def parameters(tau=.5,nu=4):
+    if not 0&lt;tau&lt;1 or nu&lt;=0:
+        raise ValueError("Il confronto non ruotato richiede 0&lt;tau&lt;1 e nu&gt;0.")
+    return {"tau":tau,"rho":np.sin(np.pi*tau/2),"nu":nu,
+            "clayton":2*tau/(1-tau),"gumbel":1/(1-tau)}
+
+
+def copula_logpdf(name,u,v,tau=.5,nu=4):
+    par=parameters(tau,nu)
+    u,v=np.broadcast_arrays(np.asarray(u,dtype=float),np.asarray(v,dtype=float))
+    if not np.all((u&gt;0)&amp;(u&lt;1)&amp;(v&gt;0)&amp;(v&lt;1)):raise ValueError("Usare coordinate in (0,1).")
+    rho=par["rho"]
+    if name=="Gaussiana":
+        a,b=stats.norm.ppf(u),stats.norm.ppf(v)
+        return -.5*np.log1p(-rho*rho)+(2*rho*a*b-rho*rho*(a*a+b*b))/(2*(1-rho*rho))
+    if name=="Student t":
+        a,b=stats.t.ppf(u,nu),stats.t.ppf(v,nu)
+        z=(a*a-2*rho*a*b+b*b)/(1-rho*rho)
+        joint=(special.gammaln((nu+2)/2)-special.gammaln(nu/2)
+               -np.log(nu*np.pi)-.5*np.log1p(-rho*rho)
+               -.5*(nu+2)*np.log1p(z/nu))
+        return joint-stats.t.logpdf(a,nu)-stats.t.logpdf(b,nu)
+    if name=="Clayton":
+        t=par["clayton"]
+        lu,lv=np.log(u),np.log(v)
+        loga=np.logaddexp(-t*lu,-t*lv)
+        loga=loga+np.log1p(-np.exp(-loga))
+        return np.log1p(t)-(t+1)*(lu+lv)-(2+1/t)*loga
+    if name=="Gumbel":
+        t=par["gumbel"]
+        lu,lv=np.log(u),np.log(v)
+        x,y=np.log(-lu),np.log(-lv)
+        a=np.logaddexp(t*x,t*y)
+        z=np.exp(a/t)
+        return -z-lu-lv+(t-1)*(x+y)+(2/t-2)*a+np.log1p((t-1)/z)
+    raise KeyError(name)
+
+
+STUDENT = "Student t"
+
+
+def pair_nu(x, tau):
+    u = (x.rank(method="average")/(len(x)+1)).to_numpy()
+    if tau &lt; 0:
+        u[:,1] = 1-u[:,1]
+    fit = optimize.minimize_scalar(
+        lambda nu: -np.mean(copula_logpdf(STUDENT, u[:,0], u[:,1], max(abs(tau),1e-10), nu)),
+        bounds=(2.05,100), method="bounded")
+    if not fit.success:
+        raise ValueError("Stima ν non convergente.")
+    return float(fit.x)
+
+
+GAUSS = "Gaussiana"
+
+
+FAMILIES=("Gaussiana","Student t","Clayton","Gumbel")
+
+
+def simulate_copula(name,n,tau=.5,nu=4,seed=2401):
+    """Simulate open-square uniforms from one of the four positive-dependence families."""
+    p=parameters(tau,nu)
+    rng=np.random.default_rng(seed)
+    rho=p["rho"]
+    clip=lambda a:np.clip(a,1e-14,1-1e-14)
+    if name in FAMILIES[:2]:
+        z=rng.standard_normal((n,2))
+        z[:,1]=rho*z[:,0]+np.sqrt(1-rho*rho)*z[:,1]
+        if name=="Gaussiana": return clip(stats.norm.cdf(z))
+        return clip(stats.t.cdf(z*np.sqrt(nu/rng.chisquare(nu,n))[:,None],nu))
+    u,s=clip(rng.uniform(size=(2,n)))
+    if name=="Clayton":
+        t=p["clayton"]
+        w=np.exp(-np.logaddexp(0,-t*np.log(u)+np.log(np.expm1(-t/(1+t)*np.log(s))))/t)
+        return np.column_stack((u,clip(w)))
+    if name=="Gumbel":
+        # Invert the conditional CDF partial C(u,v)/partial u by vector bisection.
+        t=p["gumbel"]
+        lu=np.log(u)
+        x=np.log(-lu)
+        slo,shi=np.zeros(n),np.ones(n)
+        log_s=np.log(s)
+        for _ in range(43):
+            v=(slo+shi)/2
+            y=np.log(-np.log(v))
+            a=np.logaddexp(t*x,t*y)
+            log_partial=-np.exp(a/t)+(1/t-1)*a+(t-1)*x-lu
+            below=log_partial&lt;log_s
+            slo=np.where(below,v,slo)
+            shi=np.where(below,shi,v)
+        w=(slo+shi)/2
+        return np.column_stack((u,clip(w)))
+    raise KeyError(name)
+
+
+def pair_uniform(family, tau, n, seed, nu=4.):
+    rho = np.sin(np.pi*tau/2)
+    corr = np.array([[1.,rho],[rho,1.]])
+    if family in (GAUSS, STUDENT):
+        return elliptical(corr,n,seed,nu if family==STUDENT else None)
+    if abs(tau) &lt; 1e-10:
+        return np.random.default_rng(seed).random((n,2))
+    u = simulate_copula(family,n,abs(tau),nu,seed)
+    if tau &lt; 0:
+        u[:,1] = 1-u[:,1]
+    return u
+
+
+ALPHAS = (.95, .975, .99)
+
+
+def scenario_stats(x, w):
+    p = x @ np.asarray(w)
+    loss = -p
+    ans = {"Media (%)": 100*p.mean(), "Vol. (%)": 100*p.std(ddof=0)}
+    for a,l in zip(ALPHAS,("95","97,5","99")):
+        v,e = loss_tail(loss,a)
+        ans[f"VaR {l} (%)"],ans[f"ES {l} (%)"] = 100*v,100*e
+    return ans | {f"P(L&gt;{lim}%) (%)":100*(loss&gt;lim/100).mean() for lim in (2,4)}
+
+
+def quadrant_stats(x, scenarios, joints):
+    low, high = (empirical_inverse(x,np.full((1,x.shape[1]),a))[0] for a in (.05,.95))
+    ans = {}
+    for label,i,j in joints:
+        pairs = (("↓↓",scenarios[:,i]&lt;=low[i],scenarios[:,j]&lt;=low[j]),
+                 ("↓↑",scenarios[:,i]&lt;=low[i],scenarios[:,j]&gt;high[j]),
+                 ("↑↓",scenarios[:,i]&gt;high[i],scenarios[:,j]&lt;=low[j]),
+                 ("↑↑",scenarios[:,i]&gt;high[i],scenarios[:,j]&gt;high[j]))
+        for side,a,b in pairs:
+            ans[f"{label} {side} (%)"] = 100*np.mean(a&amp;b)
+    return ans
+
+
+HIST = "Bootstrap righe"
+
+
+SEEDS = (2401, 3473, 4787, 5963)
+
+
+def compare(x, weights, names, n=100_000, seeds=SEEDS, tau=None, nu=None, joints=()):
+    """Report base seed and cross-seed SD / spread, not a parameter CI."""
+    mats = x.to_numpy(dtype=float)
+    corr, diag = latent_corr(x)
+    out, tails, mc = [], [], []
+    for family in names:
+        for i,seed in enumerate(seeds):
+            if family == HIST:
+                idx = np.random.default_rng(seed).integers(len(x),size=n)
+                s = mats[idx]
+            else:
+                u = (pair_uniform(family,tau,n,seed,nu) if tau is not None
+                     else elliptical(corr,n,seed,nu if family==STUDENT else None))
+                s = empirical_inverse(mats,u)
+            for book,w in weights.items():
+                base = {"Portafoglio":book,"Modello":family}
+                measures = scenario_stats(s,w)
+                mc.append(base | {"Seme":seed,"VaR 99":measures["VaR 99 (%)"],"ES 99":measures["ES 99 (%)"]})
+                if i == 0:
+                    out.append(base | measures)
+            if i == 0:
+                tails.append({"Modello":family} | quadrant_stats(mats,s,joints))
+    key = ["Portafoglio","Modello"]
+    variability = pd.DataFrame(mc).groupby(key,sort=False).agg(
+        **{"SD VaR99 (pp)":("VaR 99","std"),"SD ES99 (pp)":("ES 99","std"),
+           "Min ES99 (%)":("ES 99","min"),"Max ES99 (%)":("ES 99","max")})
+    return pd.DataFrame(out).set_index(key),pd.DataFrame(tails).set_index("Modello"),variability,diag
+
+
+def counterfactual(a,b,w,n=100_000,seed=2401):
+    """Two TRAIN subperiods, Gaussian dependence and empirical margins, common normals."""
+    strengths = [f.corr(method="kendall").iloc[0,1] for f in (a,b)]
+    uniforms = [pair_uniform(GAUSS,t,n,seed) for t in strengths]
+    risk = [[np.array(loss_tail(-(empirical_inverse(x,u) @ w),alpha)) * 100
+             for u in uniforms for alpha in (.95,.99)] for x in (a,b)]
+    risk = np.asarray(risk).reshape(2,2,4)
+    aa, ab, ba, bb = risk[0,0], risk[0,1], risk[1,0], risk[1,1]
+    d_c = .5*(ab-aa+bb-ba)
+    d_f = .5*(ba-aa+bb-ab)
+    np.testing.assert_allclose(d_c+d_f,bb-aa,atol=1e-12)
+    return pd.DataFrame([aa,ab,ba,bb,d_c,d_f,bb-aa],
+                        index=["F_A, C_A","F_A, C_B","F_B, C_A","F_B, C_B",
+                               "Δ dipendenza","Δ marginali","Δ totale"],
+                        columns=["VaR95","ES95","VaR99","ES99"]), strengths
+
+
+def bootstrap_estimation(x,w,block=10,reps=60,n=12000,seed=404):
+    """TRAIN dependence/parameter/refit sensitivity, common Gaussian Monte Carlo uniforms."""
+    rng = np.random.default_rng(seed)
+    m=len(x)
+    idx = ((rng.integers(m,size=(reps,int(np.ceil(m/block)),1))+np.arange(block))%m).reshape(reps,-1)[:,:m]
+    rr=[]
+    for take in idx:
+        sample = x.iloc[take]
+        tau = sample.corr(method="kendall").iloc[0,1]
+        sim = empirical_inverse(sample,pair_uniform(GAUSS,tau,n,seed))
+        rr.append((tau,100*loss_tail(-(sim @ w),.99)[1]))
+    return pd.DataFrame(np.quantile(rr,[.025,.5,.975],axis=0),index=["P2,5","Mediana","P97,5"],
+                        columns=["τ ristimato","ES99 (%)"])
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch2-fase-x" class="level2" data-number="2.25">
 <h2 data-number="2.25" class="anchored" data-anchor-id="sec-ch2-fase-x"><span class="header-section-number">2.25</span> Fase X · Raccordo tra capitoli e riproducibilità</h2>

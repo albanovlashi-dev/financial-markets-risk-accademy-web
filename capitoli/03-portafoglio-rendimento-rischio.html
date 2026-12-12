@@ -342,6 +342,8 @@ window.Quarto = {
 
 
 </header>
+<aside id="ricette-python" class="book-python-index callout callout-style-simple callout-note"><div class="callout-body-container callout-body"><p><strong>Riproduci le analisi in Python.</strong> Apri «Mostra il codice Python», copia il blocco nel tuo ambiente e passa i tuoi dati alle funzioni. I commenti indicano forma, unità e ordine degli input. Non servono i moduli interni che generano i grafici del libro. Il sito rimane in sola lettura; con input diversi cambiano i risultati.</p><details><summary>Indice delle ricette Python</summary><ul><li><a href="#ricetta-python-03-rendimenti">Rendimento, capitalizzazione e attribuzione di P&amp;L</a></li><li><a href="#ricetta-python-03-stato">Stato, NAV e covarianza disponibile alla data</a></li><li><a href="#ricetta-python-03-ribilanciamento">Regole di ribilanciamento, turnover e costi</a></li><li><a href="#ricetta-python-03-covarianza">Varianza con segno, tracking error e finestre</a></li><li><a href="#ricetta-python-03-eulero">Contributi Euler e shock finanziati</a></li><li><a href="#ricetta-python-03-correlazioni">Derivate, stress e ammissibilità della correlazione</a></li><li><a href="#ricetta-python-03-shapley">Influenza delle osservazioni e ponte Shapley</a></li><li><a href="#ricetta-python-03-osservatorio">Osservatorio: pesi, contributi e shock incrociati</a></li><li><a href="#ricetta-python-03-code">VaR, Expected Shortfall e rischio downside</a></li><li><a href="#ricetta-python-03-drawdown">Drawdown, recupero e confronto a date comuni</a></li><li><a href="#ricetta-python-03-contabilita">Flussi esterni, XIRR e decomposizione valutaria</a></li><li><a href="#ricetta-python-03-model-risk">Bootstrap, rolling e verifica fuori campione</a></li></ul><p>Pacchetti pubblici usati nel capitolo (ciascun blocco importa solo quelli necessari): exchange-calendars, numpy, pandas, scikit-learn, scipy.</p><p>Edizione 20261212-23.</p></details></div></aside>
+
 
 
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
@@ -468,6 +470,170 @@ R_{p,t}=\sum_i w_{i,t-1}R_{i,t}=w_{t-1}^{\top}R_t.
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-03-rendimenti" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-03-rendimenti-titolo"><p id="ricetta-python-03-rendimenti-titolo" class="mb-1"><strong>Ricetta Python · Rendimento, capitalizzazione e attribuzione di P&amp;L</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT DA FORNIRE
+# asset_returns (T×N): DataFrame di rendimenti semplici per seduta in decimali, indice date univoco e ordinato.
+# weights (N): Series di pesi iniziali, stessi ticker, long-only e somma 1.
+# opening_nav/initial_nav: capitale iniziale positivo; policy: giornaliero, mensile o buy-and-hold.
+# Usare one_period_attribution(asset_returns.iloc[0], weights, opening_nav) o
+# link_attribution(asset_returns, weights, policy, initial_nav); contributors() dà la riconciliazione.
+
+import numpy as np
+import pandas as pd
+from dataclasses import dataclass
+
+def validate(r, w):
+    if (r.empty or not r.columns.is_unique or not r.index.is_unique or
+            not r.index.is_monotonic_increasing or not np.isfinite(r.to_numpy()).all()
+            or (r &lt;= -1).any().any()):
+        raise ValueError("Pannello di rendimenti non valido.")
+    if not w.index.is_unique or set(w.index) != set(r.columns):
+        raise ValueError("I pesi devono corrispondere esattamente ai ticker.")
+    w = w.reindex(r.columns).astype(float)
+    if not np.isfinite(w).all() or (w&lt;0).any() or not np.isclose(w.sum(),1,atol=1e-12,rtol=0):
+        raise ValueError("Usare pesi long-only con somma unitaria.")
+    return w
+
+
+def portfolio_path(r, weights, policy):
+    """First row invested at target. Rebalance before the first session of each month."""
+    w=validate(r,weights).to_numpy()
+    if policy not in {"giornaliero","mensile","buy-and-hold"}:
+        raise ValueError("Politica di ribilanciamento sconosciuta.")
+    ret=r.to_numpy()
+    month=r.index.to_period("M")
+    before=np.empty_like(ret)
+    after=np.empty_like(ret)
+    path=np.empty(len(r))
+    live=w.copy()
+    for i,x in enumerate(ret):
+        if policy=="giornaliero" or (policy=="mensile" and i&gt;0 and month[i]!=month[i-1]):
+            live=w.copy()
+        before[i]=live
+        path[i]=live@x
+        live=live*(1+x)/(1+path[i])
+        after[i]=live
+    np.testing.assert_allclose(before.sum(axis=1),1,atol=1e-12)
+    np.testing.assert_allclose(after.sum(axis=1),1,atol=1e-12)
+    np.testing.assert_allclose((before*ret).sum(axis=1),path,atol=1e-12)
+    return (pd.Series(path,index=r.index,name=policy),
+            pd.DataFrame(before,index=r.index,columns=r.columns),
+            pd.DataFrame(after,index=r.index,columns=r.columns))
+
+
+@dataclass(frozen=True)
+class Attribution:
+    policy: str
+    initial_nav: float
+    returns: pd.Series
+    before: pd.DataFrame
+    daily_ctr: pd.DataFrame
+    nav_end: pd.Series
+    pnl: pd.DataFrame
+    ctr_common_base: pd.DataFrame
+
+    @property
+    def cumulative_return(self):
+        return float(self.nav_end.iloc[-1]/self.initial_nav-1.)
+
+    @property
+    def total_pnl(self):
+        return float(self.nav_end.iloc[-1]-self.initial_nav)
+
+    def contributors(self):
+        nominal=self.daily_ctr.sum()
+        linked=self.ctr_common_base.sum()
+        pnl=self.pnl.sum()
+        out=pd.DataFrame({"Somma CTR locali (pp)":100*nominal,
+                          "CTR su base iniziale (pp)":100*linked,
+                          "Differenza (pp)":100*(linked-nominal),
+                          "P&amp;L (USD)":pnl})
+        return pd.concat([out,out.sum().to_frame("Totale").T])
+
+    def groups(self, frequency="M"):
+        """Aggregate dollar P&amp;L without resetting the denominator."""
+        pnl=self.pnl.groupby(self.pnl.index.to_period(frequency)).sum()
+        link=self.ctr_common_base.groupby(self.pnl.index.to_period(frequency)).sum()
+        np.testing.assert_allclose(pnl/self.initial_nav,link,atol=2e-13)
+        np.testing.assert_allclose(link.sum(axis=0),self.ctr_common_base.sum(axis=0),atol=2e-13)
+        return pnl,link
+
+
+def _positive_nav(value):
+    inv=float(value)
+    if not np.isfinite(inv) or inv&lt;=0:
+        raise ValueError("Il capitale iniziale deve essere strettamente positivo e finito.")
+    return inv
+
+
+def one_period_attribution(asset_returns, weights, opening_nav):
+    """Single interval without an internal rebalance, trade cost or external flow."""
+    if not isinstance(asset_returns,pd.Series):
+        raise ValueError("I rendimenti devono avere un indice ticker univoco.")
+    frame=asset_returns.to_frame().T
+    nav=_positive_nav(opening_nav)
+    w=validate(frame,weights)
+    x=asset_returns.astype(float)
+    ctr=w*x
+    pnl=nav*ctr
+    total=float(w@x)
+    np.testing.assert_allclose(ctr.sum(),total,atol=2e-14)
+    np.testing.assert_allclose(pnl.sum(),nav*total,rtol=2e-13,atol=2e-12)
+    return pd.DataFrame({"Peso iniziale (%)":100*w,"Semplice (%)":100*x,
+                         "Log (×100)":100*np.log1p(x),"CTR (pp)":100*ctr,"P&amp;L (USD)":pnl})
+
+
+def link_attribution(asset_returns, weights, policy, initial_nav=100_000., external_flows=None):
+    """Zero-flow portfolio attribution on starting NAV. Rebalances are self-financed."""
+    nav0=_positive_nav(initial_nav)
+    if not isinstance(asset_returns.index,pd.DatetimeIndex):
+        raise ValueError("Occorre un calendario univoco e ordinato di sedute.")
+    if external_flows is not None:
+        if (not isinstance(external_flows,pd.Series)
+                or not external_flows.index.equals(asset_returns.index)
+                or not np.isfinite(external_flows.to_numpy(dtype=float)).all()
+                or (external_flows.to_numpy(dtype=float)!=0).any()):
+            raise ValueError("Questo laboratorio tratta soltanto flussi esterni esattamente nulli.")
+    r,w_before,_=portfolio_path(asset_returns,weights,policy)
+    ctr=w_before*asset_returns
+    np.testing.assert_allclose(ctr.sum(axis=1),r,atol=2e-14)   # T05
+
+    expected_nav=nav0*np.exp(np.log1p(r).cumsum())
+    nav_end=nav0*(1+r).cumprod()
+    if not np.isfinite(nav_end).all() or (nav_end&lt;=0).any():
+        raise ValueError("NAV non finito o non positivo.")
+    np.testing.assert_allclose(nav_end,expected_nav,rtol=2e-12,atol=2e-12)  # T06
+    nav_open=nav_end.shift(1,fill_value=nav0)
+    pnl=ctr.mul(nav_open,axis=0)
+    linked=pnl/nav0
+    np.testing.assert_allclose(pnl.sum(axis=1),nav_end-nav_open,rtol=2e-10,atol=1e-10)
+    np.testing.assert_allclose(linked.to_numpy().sum(),nav_end.iloc[-1]/nav0-1.,
+                               rtol=2e-12,atol=2e-13)  # T08
+    if policy=="buy-and-hold":
+        asset_growth=np.expm1(np.log1p(asset_returns).sum())
+        independent=weights.reindex(asset_returns.columns)*asset_growth
+        np.testing.assert_allclose(linked.sum(axis=0),independent,rtol=2e-12,atol=2e-13)  # T07
+    return Attribution(policy,nav0,r,w_before,ctr,nav_end,pnl,linked)
+
+
+def translation_check(returns, weights, ticker="SPY", annual_shift=.01, annualizer=252):
+    """Re-estimate on translated observations with fixed weights; no change to the original panel."""
+    w=validate(returns,weights)
+    if len(returns)&lt;2 or ticker not in returns or annualizer&lt;=0 or not np.isfinite(annual_shift):
+        raise ValueError("Campione o traslazione non validi.")
+    translated=returns.copy()
+    translated[ticker]=returns[ticker]+annual_shift/annualizer
+    validate(translated,w)
+    cov,cov_after=annualizer*returns.cov(),annualizer*translated.cov()
+    np.testing.assert_allclose(cov,cov_after,rtol=2e-13,atol=2e-13)  # T22
+    before,after=(annualizer*100*float(w@a.mean()) for a in (returns,translated))
+    vol0,vol1=(100*float(np.sqrt(max(w@c@w,0.))) for c in (cov,cov_after))
+    np.testing.assert_allclose(after-before,100*w[ticker]*annual_shift,atol=2e-13)
+    return pd.Series({"Media arit. ann. prima (%)":before,"Media arit. ann. dopo (%)":after,
+                      "Δ della media (pp)":after-before,"Vol. ann. prima (%)":vol0,
+                      "Vol. ann. dopo (%)":vol1,
+                      "Δ max assoluta cov. ann. (decimale²)":np.abs(cov-cov_after).to_numpy().max()})
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-portafoglio-ribilanciamento" class="level2" data-number="3.3">
 <h2 data-number="3.3" class="anchored" data-anchor-id="sec-portafoglio-ribilanciamento"><span class="header-section-number">3.3</span> 3. Pesi target, pesi effettivi e ribilanciamento</h2>
@@ -517,6 +683,186 @@ w_{i,t}^{\mathrm{dopo}}=
 </div>
 </div>
 <p>I grafici mostrano soltanto l’ultima seduta disponibile di ogni mese. Il peso a fine seduta può differire dal 50% anche nel caso giornaliero, perché il ripristino avviene <strong>prima</strong> della variazione. I percorsi isolano l’effetto contabile delle quantità tenute o riallineate; non sono strategie proposte. Il confronto non include turnover e costi.</p>
+
+<aside id="ricetta-python-03-ribilanciamento" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-03-ribilanciamento-titolo"><p id="ricetta-python-03-ribilanciamento-titolo" class="mb-1"><strong>Ricetta Python · Regole di ribilanciamento, turnover e costi</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT DA FORNIRE
+# returns (T×N): DataFrame di rendimenti semplici decimali, calendario comune ordinato.
+# target (N): Series non negativa con somma 1, stessi ticker; origin è la chiusura precedente.
+# cost_bp: commissione in punti base applicata ad acquisti più vendite, non al turnover a una via.
+# path(..., policy, band, cost_bp, timing) restituisce NAV, peso detenuto, peso a fine seduta e P&amp;L.
+# timing = prior_close (operazione alla chiusura precedente) oppure next_close (chiusura della seduta).
+# compare(returns, target, origin) calcola il prospetto per tutte le regole e i costi della griglia.
+
+from dataclasses import dataclass
+import numpy as np
+import pandas as pd
+from scipy.optimize import brentq
+
+RULES = {"Buy and hold": ("hold", 0), "Giornaliero": ("daily", 0),
+         "Mensile": ("monthly", 0), "Trimestrale": ("quarterly", 0),
+         "Annuale": ("annual", 0), "Banda ±2 pp": ("band", .02),
+         "Banda ±5 pp": ("band", .05)}
+
+
+@dataclass
+class Path:
+    ledger: pd.DataFrame
+    held_weights: pd.DataFrame
+    close_weights: pd.DataFrame
+    contributions: pd.DataFrame
+    initial_nav: float
+    origin: pd.Timestamp
+
+
+def self_finance(positions, target, rate):
+    """Solve N'=sum(H)-rate*||N'w-H||_1; volume is purchases PLUS sales."""
+    h=np.asarray(positions,dtype=float)
+    w=np.asarray(target,dtype=float)
+    if (h.ndim!=1 or h.shape!=w.shape or not np.isfinite(h).all()
+        or not np.isfinite(w).all() or (h&lt;0).any() or (w&lt;0).any() or h.sum()&lt;=0
+        or not np.isclose(w.sum(),1.,rtol=0,atol=1e-10)
+        or not np.isfinite(rate) or not 0&lt;=rate&lt;1):
+        raise ValueError("Occorrono posizioni long-only, pesi in budget e costo ∈ [0,1).")
+    total=h.sum()
+    return _solve(h,w,rate,total)
+
+
+def _solve(h,w,rate,total):
+    fractions=h/total
+    if rate==0:
+        q=1.
+    else:
+        q=brentq(lambda q: q+rate*np.abs(q*w-fractions).sum()-1,0.,1.,
+                 xtol=2e-15,rtol=1e-15)
+    target=total*q*w
+    buy=np.maximum(target-h,0).sum()
+    sell=np.maximum(h-target,0).sum()
+    fee=rate*(buy+sell)
+    return target,fee,buy,sell
+
+
+def path(returns, target, origin, policy="hold", band=0., cost_bp=0.,
+         timing="prior_close", initial_nav=100.):
+    """One row per closed session; prior close convention or signal plus next-close execution."""
+    if (not isinstance(returns.index,pd.DatetimeIndex) or not len(returns)
+        or not returns.index.is_monotonic_increasing or not returns.index.is_unique
+        or returns.columns.has_duplicates or target.index.has_duplicates
+        or set(returns.columns)!=set(target.index)):
+        raise ValueError("Calendario ordinato e target esattamente sullo stesso universo richiesti.")
+    origin=pd.Timestamp(origin)
+    x=returns.to_numpy(float)
+    w=target.reindex(returns.columns).to_numpy(float)
+    initial_nav=float(initial_nav)
+    rate=cost_bp/1e4
+    if (not np.isfinite(x).all() or (x&lt;=-1).any() or not np.isfinite(w).all()
+        or (w&lt;0).any() or not np.isclose(w.sum(),1.,rtol=0,atol=1e-10)
+        or origin&gt;=returns.index[0] or not np.isfinite(initial_nav) or initial_nav&lt;=0
+        or not np.isfinite(rate) or not 0&lt;=rate&lt;1 or policy not in {p[0] for p in RULES.values()}
+        or (policy=="band" and not 0&lt;band&lt;1)
+        or timing not in ("prior_close","next_close")):
+        raise ValueError("Dati, politica, costo o convenzione non validi.")
+    h=initial_nav*w.copy()
+    prior=origin
+    records=[]; holdings=[]; closes=[]; contributions=[]
+    max_abs=lambda ww: np.max(np.abs(ww-w))
+    for ix,(date,ret) in enumerate(zip(returns.index,x)):
+        start=h.sum()
+        w_start=h/start
+        signal=ix&gt;0 and (
+            policy=="daily" or (policy=="monthly" and (date.year,date.month)!=(prior.year,prior.month))
+            or (policy=="quarterly" and (date.year,date.quarter)!=(prior.year,prior.quarter))
+            or (policy=="annual" and date.year!=prior.year)
+            or (policy=="band" and max_abs(w_start)&gt;band))
+        fee=buy=sell=0.
+        trade_base=np.nan
+        if signal and timing=="prior_close":
+            trade_base=start
+            h,fee,buy,sell=_solve(h,w,rate,start)
+        h_market=h
+        start_market=h_market.sum()
+        held=h_market/start_market
+        dollar=h_market*ret
+        h=h_market+dollar
+        market_close=h.sum()
+        drift=max_abs(h/market_close)
+        if signal and timing=="next_close":
+            trade_base=market_close
+            h,fee,buy,sell=_solve(h,w,rate,market_close)
+        close=h.sum()
+        trades=(buy+sell)&gt;1e-12*start
+        gross_turn=0. if not signal else (buy+sell)/trade_base
+        records.append((prior,prior if signal and timing=="prior_close" else date if signal else pd.NaT,
+            signal,trades,start,start_market,market_close,close,dollar.sum(),fee,close-start,
+            (close-start)/start,held@ret,buy,sell,gross_turn/2,gross_turn,drift))
+        holdings.append(held); closes.append(h/close); contributions.append(dollar/start)
+        prior=date
+    ledger=pd.DataFrame(records,index=returns.index, columns=["Informazione limite","Data esecuzione",
+        "Segnale","Trade","NAV iniziale","NAV investito","NAV post-mercato","NAV finale","P&amp;L mercato",
+        "Costo","P&amp;L netto","R netto","R mercato (base investita)","Acquisti","Vendite",
+        "Turnover una via","Volume lordo","Deriva post-mercato"])
+    frames=[pd.DataFrame(a,index=returns.index,columns=returns.columns)
+            for a in (holdings,closes,contributions)]
+    if not (np.allclose(ledger["P&amp;L mercato"]-ledger.Costo,ledger["P&amp;L netto"],atol=1e-10)
+            and np.allclose(frames[2].sum(axis=1)-ledger.Costo/ledger["NAV iniziale"],
+                            ledger["R netto"],atol=1e-10)
+            and np.allclose(ledger.Vendite-ledger.Acquisti,ledger.Costo,atol=1e-10)):
+        raise ArithmeticError("Riconciliazione autofinanziata non soddisfatta.")
+    return Path(ledger,*frames,initial_nav,origin)
+
+
+def metrics(p):
+    d=p.ledger
+    nav=np.r_[p.initial_nav,d["NAV finale"]]
+    dd=1-nav/np.maximum.accumulate(nav)
+    years=(d.index[-1]-p.origin).days/365.2425
+    rr=d["R netto"]
+    losses=np.sort(-rr.to_numpy())[::-1]
+    mass=.05*len(losses)
+    n=int(np.floor(mass))
+    es=(losses[:n].sum()+(mass-n)*losses[n])/mass
+    return {"Capitale finale":nav[-1], "CAGR (%)":100*((nav[-1]/nav[0])**(1/years)-1),
+            "Vol. ann. (%)":100*np.sqrt(252)*rr.std(), "VaR95 1g (%)":100*losses[int(np.ceil(mass))-1],
+            "ES95 1g (%)":100*es, "MDD (%)":100*dd.max(),
+            "Trade":int(d.Trade.sum()), "Turnover 1 via ann. (%)":100*d["Turnover una via"].sum()/years,
+            "Volume lordo ann. (%)":100*d["Volume lordo"].sum()/years,
+            "Volume lordo (unità da 100)":d.Acquisti.sum()+d.Vendite.sum(),
+            "Deriva massima post-mercato (pp)":100*d["Deriva post-mercato"].max(),
+            "Commissioni pagate (unità da 100)":d.Costo.sum()}
+
+
+def compare(returns,w,origin,timing="prior_close",cost_grid=(0,5,10,25)):
+    paths,rows={},[]
+    for label,(policy,band) in RULES.items():
+        by_cost={}
+        for cost in sorted(set(cost_grid)|{0}):
+            p=path(returns,w,origin,policy,band,cost,timing)
+            paths[label,cost]=p
+            by_cost[cost]=metrics(p)
+        base=by_cost[0]
+        for cost,item in by_cost.items():
+            rows.append({"Regola":label,"Costo (pb su lordo)":cost,**item,
+                         "Δ CAGR vs lordo (pp)":item["CAGR (%)"]-base["CAGR (%)"],
+                         "Δ capitale vs lordo":item["Capitale finale"]-base["Capitale finale"]})
+    return pd.DataFrame(rows).set_index(["Regola","Costo (pb su lordo)"]),paths
+
+
+def aggregate_paths(paths):
+    """Publication-safe derived series: log capital, turnover and fees aggregated by year."""
+    result={}
+    for label,p in paths.items():
+        d=p.ledger
+        grouped=d.groupby(d.index.year)
+        # A first-session-of-January trade executed at the prior close belongs
+        # to December for turnover/fees, even though its return is booked in January.
+        executions=d.loc[d["Trade"]]
+        trade_year=pd.DatetimeIndex(executions["Data esecuzione"]).year
+        annual=executions.groupby(trade_year)[["Turnover una via","Costo"]].sum()
+        years=grouped.size().index
+        result[label]=pd.DataFrame({"Capitale":grouped["NAV finale"].last(),
+            "Turnover (% dei NAV alle esecuzioni)":100*annual["Turnover una via"].reindex(years,fill_value=0),
+            "Commissioni (unità da 100)":annual.Costo.reindex(years,fill_value=0),
+            "Deriva massima (pp)":100*grouped["Deriva post-mercato"].max()})
+    return result
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-portafoglio-rischio" class="level2" data-number="3.4">
 <h2 data-number="3.4" class="anchored" data-anchor-id="sec-portafoglio-rischio"><span class="header-section-number">3.4</span> 4. Il rischio: entra la covarianza</h2>
@@ -664,6 +1010,147 @@ MRC_i=\frac{\partial\sigma_p(w)}{\partial w_i}
 </tr>
 </tbody>
 </table>
+
+<aside id="ricetta-python-03-eulero" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-03-eulero-titolo"><p id="ricetta-python-03-eulero-titolo" class="mb-1"><strong>Ricetta Python · Contributi Euler e shock finanziati</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT DA FORNIRE
+# cov (N×N): DataFrame di covarianza annualizzata, ticker in righe e colonne; w (N): Series long-only.
+# family: Series o mapping ticker → famiglia; recipient e donor sono ticker esistenti.
+# delta (N): Series di variazioni di peso in decimali, somma zero. Usare funded_direction per la direzione
+# e scalarla prima di shock(cov, w, delta); weight_geometry(cov, w) restituisce derivate locali.
+# pair_curve(cov) richiede due asset. euler_volatility consente anche esposizioni non normalizzate.
+
+import numpy as np
+import pandas as pd
+
+def euler_volatility(cov, exposures):
+    """Annualized covariance + exposures, not necessarily normalized to 1."""
+    if (not cov.index.is_unique or not cov.columns.is_unique or not exposures.index.is_unique
+        or set(cov.index)!=set(cov.columns) or set(exposures.index)!=set(cov.columns)):
+        raise ValueError("Matrice ed esposizioni devono avere gli stessi ticker univoci.")
+    x=exposures.reindex(cov.index).astype(float)
+    c=cov.loc[x.index,x.index].astype(float)
+    m=c.to_numpy()
+    if not np.isfinite(m).all() or not np.isfinite(x).all() or not np.allclose(m,m.T,atol=1e-12):
+        raise ValueError("Covarianza o esposizioni non valide.")
+    k=c@x
+    q=float(x@k)
+    if q&lt;=0:
+        raise ValueError("Gradiente della volatilità non definito a volatilità nulla.")
+    s=np.sqrt(q)
+    mrc=k/s
+    rc=x*mrc
+    np.testing.assert_allclose(rc.sum(),s,atol=1e-12)
+    return s,mrc,rc
+
+
+def _inputs(cov, w):
+    if (not cov.index.is_unique or not cov.columns.is_unique or not w.index.is_unique
+            or set(cov.index) != set(cov.columns) or set(w.index) != set(cov.index)):
+        raise ValueError("Identità dei ticker non allineate.")
+    z = cov.loc[w.index,w.index].to_numpy(dtype=float)
+    a = w.to_numpy(dtype=float)
+    if not np.isfinite(z).all() or not np.isfinite(a).all():
+        raise ValueError("Covarianza e pesi devono essere finiti.")
+    scale = np.linalg.norm(z,ord=2)
+    tol = 1e-12*scale
+    if not np.allclose(z,z.T,rtol=0,atol=tol) or np.linalg.eigvalsh(z).min() &lt; -tol:
+        raise ValueError("Serve una covarianza simmetrica PSD.")
+    return z,a,scale
+
+
+def weight_geometry(cov,w):
+    """Annualized covariance in decimal². Near-null gradient and Hessian are not published."""
+    c,a,scale=_inputs(cov,w)
+    ca=c@a
+    var=max(0.,float(a @ ca))
+    sigma=np.sqrt(var)
+    if var&lt;=1e-12*scale*(a@a):
+        raise ValueError("Rischio nullo o quasi nullo: marginali e curvatura non affidabili.")
+    g=ca/sigma
+    h=(c-np.outer(g,g))/sigma
+    rc=a*g
+    np.testing.assert_allclose(rc.sum(),sigma,atol=1e-12)
+    return sigma,pd.Series(g,index=w.index),pd.DataFrame(h,index=w.index,columns=w.index)
+
+
+def funded_direction(w, recipient, donor=None):
+    """Transfer to recipient; when donor is unspecified, all other assets fund pro rata."""
+    if (not w.index.is_unique or not np.isfinite(w).all() or (w&lt;0).any()
+            or not np.isclose(w.sum(),1.,rtol=0,atol=1e-12)):
+        raise ValueError("Occorrono pesi long-only e budget unitario.")
+    if recipient not in w or (donor is not None and (donor not in w or donor==recipient)):
+        raise ValueError("Destinatario o donatore non valido.")
+    d=pd.Series(0.,index=w.index)
+    d.loc[recipient]=1.
+    if donor is not None:
+        d.loc[donor]=-1.
+    else:
+        rem=w.drop(recipient)
+        if rem.sum()&lt;=1e-12:
+            raise ValueError("Nessuna disponibilità dagli altri ETF.")
+        d.loc[rem.index]=-rem/rem.sum()
+    return d
+
+
+def shock(cov,w,delta,cap=1.):
+    """Exact funded change and its two Taylor approximations; invalid trades are rejected."""
+    if not delta.index.is_unique or set(w.index)!=set(delta.index):
+        raise ValueError("Variazione non allineata ai ticker.")
+    if (not np.isfinite(cap) or not 0&lt;cap&lt;=1 or not np.isfinite(w).all()
+            or (w&lt;0).any() or (w&gt;cap+1e-12).any()
+            or not np.isclose(w.sum(),1.,rtol=0,atol=1e-12)):
+        raise ValueError("Pesi iniziali incompatibili con cap, long-only o budget.")
+    delta=delta.reindex(w.index)
+    target=w+delta
+    if (not np.isfinite(delta).all() or abs(delta.sum())&gt;1e-12 or
+            (target&lt;-1e-12).any() or (target&gt;cap+1e-12).any()):
+        raise ValueError("Shock non ammissibile: budget, disponibilità o cap.")
+    s0,g,h=weight_geometry(cov,w)
+    var_linear=2*float(w @ cov @ delta)
+    var_quad=float(delta @ cov @ delta)
+    s1=np.sqrt(max(0.,float(target @ cov @ target)))
+    first=float(g @ delta)
+    second=first+.5*float(delta @ h @ delta)
+    np.testing.assert_allclose(s1*s1-s0*s0,var_linear+var_quad,atol=1e-12)
+    return {"Δ esatto (pb)":1e4*(s1-s0),"Δ lineare (pb)":1e4*first,
+            "Δ 2° ordine (pb)":1e4*second,"Errore lineare (pb)":1e4*(first-(s1-s0)),
+            "Errore 2° ordine (pb)":1e4*(second-(s1-s0)),
+            "Δ var. lineare (%²)":1e4*var_linear,"Δ var. quadratico (%²)":1e4*var_quad}
+
+
+def attribution(cov,w,family):
+    """Euler volatility and variance contributions in decimal units converted for display; families disjoint."""
+    s,g,_=weight_geometry(cov,w)
+    rc=w*g
+    tbl=pd.DataFrame({"Peso (%)":100*w,"Marginale (pb / +1 pp)":100*g,
+                      "Euler vol. (pp)":100*rc,"Quota rischio (%)":100*rc/s,
+                      "Euler var. (%²)":1e4*s*rc})
+    tbl["Famiglia"]=pd.Series(family).reindex(w.index)
+    if tbl["Famiglia"].isna().any():
+        raise ValueError("Manca una famiglia.")
+    groups=tbl.drop(columns="Marginale (pb / +1 pp)").groupby("Famiglia",sort=False).sum()
+    return tbl,groups
+
+
+def pair_curve(cov,sizes=101):
+    """Each point a feasible two-ETF mix; null risk yields missing derivatives."""
+    a,b=cov.index
+    d=pd.Series([1.,-1.],index=[a,b])
+    rows=[]
+    for x in np.linspace(0,1,sizes):
+        w=pd.Series([x,1-x],index=[a,b])
+        vol=np.sqrt(max(0.,float(w @ cov @ w)))
+        try:
+            _,g,h=weight_geometry(cov,w)
+            row=[100*x,100*vol,100*(g@d),float(d@h@d),100*x*g[a],100*(1-x)*g[b]]
+        except ValueError as exc:
+            if "quasi nullo" not in str(exc):
+                raise
+            row=[100*x,100*vol,*([np.nan]*4)]
+        rows.append(row)
+    return pd.DataFrame(rows,columns=["Peso primo ETF (%)","Volatilità (%)",
+                                      "Marginale finanziato (pb / +1 pp)","Curvatura (pb / pp²)",
+                                      f"Euler {a} (pp)",f"Euler {b} (pp)"])
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="euler-quando-la-somma-dei-contributi-restituisce-il-totale" class="level3" data-number="3.4.4">
 <h3 data-number="3.4.4" class="anchored" data-anchor-id="euler-quando-la-somma-dei-contributi-restituisce-il-totale"><span class="header-section-number">3.4.4</span> Euler: quando la somma dei contributi restituisce il totale</h3>
@@ -1446,6 +1933,270 @@ Nota
 </div>
 </div>
 <p><strong>Esercizio empirico.</strong> Nel grafico, prova a leggere i due estremi della curva e il punto 50/50. Perché la differenza tra volatilità ponderata e volatilità effettiva non è attribuibile ai soli pesi? Nella tabella a 15 ETF, quali posizioni contribuiscono di più o di meno al rischio pur avendo la stessa quota di capitale? Per approfondire la dipendenza non lineare, torna alle <a href="../capitoli/02-laboratorio-15-etf.html#sec-lab-copule">copule del Capitolo 2</a>.</p>
+
+<aside id="ricetta-python-03-code" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-03-code-titolo"><p id="ricetta-python-03-code-titolo" class="mb-1"><strong>Ricetta Python · VaR, Expected Shortfall e rischio downside</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT DA FORNIRE
+# returns (T×N): DataFrame di rendimenti semplici decimali; weights (N): Series long-only.
+# asset_loss e position_loss (T×N): perdite con segno positivo, colonne e date identiche; position_loss
+# include il peso detenuto prima del movimento (per pesi fissi: position_loss = -returns * weights).
+# alpha è la confidenza (0,95 = 95%); pair è una coppia di ticker del pannello.
+# Per simulazioni a fini di modello, usare solo TRAIN in controlled_tail_scenarios; i risultati
+# delle copule non sono osservazioni di mercato.
+
+import numpy as np
+import pandas as pd
+from scipy import optimize, special, stats
+from scipy import stats
+
+def validate(r, w):
+    if (r.empty or not r.columns.is_unique or not r.index.is_unique or
+            not r.index.is_monotonic_increasing or not np.isfinite(r.to_numpy()).all()
+            or (r &lt;= -1).any().any()):
+        raise ValueError("Pannello di rendimenti non valido.")
+    if not w.index.is_unique or set(w.index) != set(r.columns):
+        raise ValueError("I pesi devono corrispondere esattamente ai ticker.")
+    w = w.reindex(r.columns).astype(float)
+    if not np.isfinite(w).all() or (w&lt;0).any() or not np.isclose(w.sum(),1,atol=1e-12,rtol=0):
+        raise ValueError("Usare pesi long-only con somma unitaria.")
+    return w
+
+
+def portfolio_path(r, weights, policy):
+    """First row invested at target. Rebalance before the first session of each month."""
+    w=validate(r,weights).to_numpy()
+    if policy not in {"giornaliero","mensile","buy-and-hold"}:
+        raise ValueError("Politica di ribilanciamento sconosciuta.")
+    ret=r.to_numpy()
+    month=r.index.to_period("M")
+    before=np.empty_like(ret)
+    after=np.empty_like(ret)
+    path=np.empty(len(r))
+    live=w.copy()
+    for i,x in enumerate(ret):
+        if policy=="giornaliero" or (policy=="mensile" and i&gt;0 and month[i]!=month[i-1]):
+            live=w.copy()
+        before[i]=live
+        path[i]=live@x
+        live=live*(1+x)/(1+path[i])
+        after[i]=live
+    np.testing.assert_allclose(before.sum(axis=1),1,atol=1e-12)
+    np.testing.assert_allclose(after.sum(axis=1),1,atol=1e-12)
+    np.testing.assert_allclose((before*ret).sum(axis=1),path,atol=1e-12)
+    return (pd.Series(path,index=r.index,name=policy),
+            pd.DataFrame(before,index=r.index,columns=r.columns),
+            pd.DataFrame(after,index=r.index,columns=r.columns))
+
+
+GAUSS = "Gaussiana"
+
+
+STUDENT = "Student t"
+
+
+def empirical_inverse(x, u):
+    """Generalized inverse of the TRAIN empirical CDF (no extrapolation)."""
+    x = np.asarray(x, dtype=float)
+    u = np.asarray(u, dtype=float)
+    if (x.ndim != 2 or not len(x) or u.ndim != 2 or x.shape[1] != u.shape[1]
+            or not np.isfinite(x).all() or (x &lt;= -1).any()
+            or not np.isfinite(u).all() or (u &lt; 0).any() or (u &gt; 1).any()):
+        raise ValueError("Marginali semplici finite &gt; −100% e uniformi in [0,1] richieste.")
+    j = np.clip(np.ceil(len(x) * u).astype(int) - 1, 0, len(x)-1)
+    return np.sort(x, axis=0)[j, np.arange(x.shape[1])]
+
+
+def loss_tail(loss, alpha):
+    """VaR generalized quantile and ES fractional tail mass, equally weighted."""
+    y = np.sort(np.asarray(loss, dtype=float))
+    if y.ndim != 1 or not len(y) or not np.isfinite(y).all() or not 0 &lt; alpha &lt; 1:
+        raise ValueError("Perdite finite/monodimensionali e livello in (0,1) richiesti.")
+    n = len(y)
+    m = (1-alpha) * n
+    if np.isclose(m, round(m), rtol=0, atol=1e-10) and round(m) &gt;= 1:
+        m = float(round(m))
+    full = int(np.floor(m))
+    partial = m-full
+    var = y[max(0, n-full-1)]
+    es = ((y[-full:].sum() if full else 0.) + partial*var) / m
+    return var, es
+
+
+def latent_corr(x):
+    """Kendall-to-elliptical mapping, SPD if needed by clipping and renormalizing."""
+    tau = x.corr(method="kendall").to_numpy()
+    a = np.sin(np.pi*tau/2)
+    if not np.isfinite(a).all() or not np.allclose(a, a.T) or not np.allclose(np.diag(a),1):
+        raise ValueError("Concordanze non finite, non simmetriche o diagonale non unitaria.")
+    val, vec = np.linalg.eigh(a)
+    out = a.copy()
+    floor = 1e-7
+    if val[0] &lt; floor:
+        out = (vec * np.maximum(val, floor)) @ vec.T
+        out /= np.sqrt(np.outer(np.diag(out), np.diag(out)))
+    np.linalg.cholesky(out)
+    tau_out = 2/np.pi*np.arcsin(np.clip(out, -1, 1))
+    return out, {"λ min prima": val[0], "λ min dopo": np.linalg.eigvalsh(out)[0],
+                 "Correzione Frobenius": np.linalg.norm(out-a),
+                 "Massimo |Δτ|": np.max(abs(tau_out-tau)),
+                 "Err. diagonale max": np.max(abs(np.diag(out)-1)),
+                 "Err. simmetria max": np.max(abs(out-out.T))}
+
+
+def elliptical(corr, n, seed, nu=None):
+    rng = np.random.default_rng(seed)
+    z = rng.standard_normal((n,len(corr))) @ np.linalg.cholesky(corr).T
+    if nu is None:
+        return special.ndtr(z)
+    return special.stdtr(nu,z*np.sqrt(nu/rng.chisquare(nu,n))[:,None])
+
+
+LEVELS = (.95,.99)
+
+
+SEEDS = (2401,3473,4787,5963)
+
+
+def symmetric_tail_weights(loss, alpha):
+    """Empirical tail measure with identical weight for exact ties at the VaR."""
+    x = np.asarray(loss,dtype=float)
+    if x.ndim != 1 or len(x) == 0 or not np.isfinite(x).all() or not 0 &lt; alpha &lt; 1:
+        raise ValueError("Perdite finite e livello di confidenza in (0,1) richiesti.")
+    n=len(x)
+    mass=n*(1-alpha)
+    if 1 &lt;= round(mass) &lt; n and abs(mass-round(mass)) &lt;= 1e-10:
+        mass=float(round(mass))
+    k=max(0,min(n-1,n-int(np.floor(mass))-1))
+    v=float(np.partition(x,k)[k])
+    above, ties = x&gt;v, x==v
+    take=(mass-above.sum())/ties.sum()
+    if not -1e-12 &lt;= take &lt;= 1.+1e-12:
+        raise ArithmeticError("Massa frazionaria fuori dominio.")
+    take=float(np.clip(take,0.,1.))
+    q=(above+take*ties)/mass
+    np.testing.assert_allclose(q.sum(),1.,atol=2e-13)
+    return v,q,float(mass),take
+
+
+def es_contributions(asset_loss, position_loss, alpha):
+    """MES from the common tail; CES from per-scenario position losses."""
+    if (not asset_loss.index.equals(position_loss.index)
+            or not asset_loss.columns.equals(position_loss.columns)
+            or not np.isfinite(asset_loss.to_numpy(dtype=float)).all()
+            or not np.isfinite(position_loss.to_numpy(dtype=float)).all()):
+        raise ValueError("Perdite per asset/posizione non allineate o non finite.")
+    l=position_loss.sum(axis=1)
+    var,q,m,f = symmetric_tail_weights(l,alpha)
+    s=l.to_numpy()
+    es=float(q@s)
+    ces=pd.Series(q@position_loss.to_numpy(),index=position_loss.columns)
+    mes=pd.Series(q@asset_loss.to_numpy(),index=asset_loss.columns)
+    np.testing.assert_allclose(ces.sum(),es,rtol=3e-13,atol=2e-13)
+    np.testing.assert_allclose([var,es],loss_tail(s,alpha),rtol=3e-13,atol=2e-13)
+    if es &lt; var-1e-12:
+        raise ArithmeticError("ES inferiore al VaR.")
+    return {"var":var,"es":es,"mes":mes,"ces":ces,"mass":m,"fraction_each_tie":f}
+
+
+def downside_zero(returns, weights):
+    """Zero-target downside deviation, with Euler contribution at fixed weights."""
+    w=validate(returns,weights)
+    x=returns.to_numpy(dtype=float)
+    p=x@w.to_numpy()
+    bad=np.minimum(p,0.)
+    sigma=float(np.sqrt(np.mean(bad**2)))
+    if sigma &lt;= 0.:
+        grad=pd.Series(np.nan,index=w.index)
+        ratio=np.nan
+    else:
+        grad=pd.Series(x.T@bad/(len(x)*sigma),index=w.index)
+        np.testing.assert_allclose((w*grad).sum(),sigma,atol=2e-13)
+        ratio=float(np.mean(p)/sigma)
+    return sigma,grad,w*grad,ratio
+
+
+def historical_tails(all_returns, pair):
+    """Observed multiday policies, retaining actual predictable initial weights per row."""
+    two=all_returns.loc[:,list(pair)]
+    ew=pd.Series(1/len(all_returns.columns),index=all_returns.columns)
+    w=pd.Series(.5,index=two.columns)
+    cases=[(f"{'–'.join(pair)} · {label}",two,w,policy)
+           for label,policy in (("buy and hold","buy-and-hold"),("mensile","mensile"),
+                                ("giornaliero","giornaliero"))]
+    cases.append(("Equiponderato · giornaliero",all_returns,ew,"giornaliero"))
+    rows,contrib,down=[],[],[]
+    for name,panel,weights,policy in cases:
+        r,before,_=portfolio_path(panel,weights,policy)
+        pnl=-(before*panel)
+        np.testing.assert_allclose(pnl.sum(axis=1),-r,atol=2e-13)
+        for a in LEVELS:
+            k=es_contributions(-panel,pnl,a)
+            rows.append((name,int(a*100),len(panel),k["mass"],100*k["var"],100*k["es"],
+                         k["es"]/k["var"] if k["var"]&gt;0 else np.nan))
+            for ticker in panel:
+                contrib.append((name,int(a*100),ticker,100*k["mes"][ticker],100*k["ces"][ticker]))
+        if policy=="giornaliero":
+            s,g,c,ratio=downside_zero(panel,weights)
+            for ticker in panel:
+                down.append((name,ticker,100*s,ratio,100*g[ticker],100*c[ticker]))
+    kt=pd.DataFrame(rows,columns=["Portafoglio","Confidenza %","N","Massa in osservazioni",
+                "VaR 1g %","ES 1g %","ES/VaR"]).set_index(["Portafoglio","Confidenza %"])
+    c=pd.DataFrame(contrib,columns=["Portafoglio","Confidenza %","ETF","MES %","CES pp"]
+                    ).set_index(["Portafoglio","Confidenza %","ETF"])
+    d=pd.DataFrame(down,columns=["Portafoglio","ETF","SD₀ 1g %","Sortino 1g MAR=0",
+            "Marginale SD₀ %","Contributo SD₀ pp"]).set_index(["Portafoglio","ETF"])
+    return kt,c,d
+
+
+def controlled_tail_scenarios(train, pair, draws=45_000, seeds=SEEDS, nu=4.):
+    """Identical empirical marginals and latent correlation; Gaussian vs Student copula."""
+    if len(seeds)&lt;2 or draws&lt;100 or not 2. &lt; nu &lt; np.inf:
+        raise ValueError("Servono almeno 100 scenari e due semi, con ν&gt;2.")
+    corr,diagnostics=latent_corr(train)
+    x=train.to_numpy(dtype=float)
+    i,j=(train.columns.get_loc(k) for k in pair)
+    label = "–".join(pair) + " 50/50"
+    weights={label:np.zeros(x.shape[1]),"Equiponderato":np.full(x.shape[1],1/x.shape[1])}
+    weights[label][[i,j]]=.5
+    k05=empirical_inverse(x,np.full((1,x.shape[1]),.05))[0]
+    meta={"Kendall coppia stima":train.iloc[:,i].corr(train.iloc[:,j],method="kendall"),
+          "Kendall latente coppia":2/np.pi*np.arcsin(corr[i,j]),**diagnostics}
+    scored,contrib=[],[]
+    for model in ("Storico calibrazione",GAUSS,STUDENT):
+        configs=((None,x),) if model=="Storico calibrazione" else (
+            (seed,empirical_inverse(x,elliptical(corr,draws,seed,nu if model==STUDENT else None)))
+            for seed in seeds)
+        for seed,sample in configs:
+            data=pd.DataFrame(sample,columns=train.columns)
+            co=(sample[:,i]&lt;=k05[i])&amp;(sample[:,j]&lt;=k05[j])
+            empirical_tau=stats.kendalltau(sample[:,i],sample[:,j]).statistic
+            empirical_rho=np.corrcoef(sample[:,i],sample[:,j])[0,1]
+            for name,w in weights.items():
+                p=sample@w
+                vals=[name,model,seed,len(p),empirical_tau,empirical_rho,
+                      100*p.std(ddof=1),stats.skew(p,bias=False),100*np.mean(-p&gt;.02),
+                      100*co.mean(),100*(-p[co]).mean() if co.any() else np.nan]
+                for a in LEVELS:
+                    score=es_contributions(-data,-data*w,a)
+                    vals.extend((100*score["var"],100*score["es"]))
+                    for ticker in train.columns:
+                        if w[train.columns.get_loc(ticker)]&gt;0:
+                            contrib.append((name,model,seed,int(100*a),ticker,
+                                            100*score["ces"][ticker]))
+                scored.append(vals)
+    full=pd.DataFrame(scored,columns=["Portafoglio","Modello","Seme","N",
+                "Kendall coppia","Pearson coppia","Vol. 1g %","Skewness","P(L&gt;2%) %",
+                "P(co-perdita Q05) %","Perdita media nei Q05 congiunti %","VaR95 %","ES95 %","VaR99 %","ES99 %"])
+    tail=pd.DataFrame(contrib,columns=["Portafoglio","Modello","Seme","Confidenza %","ETF","CES pp"])
+    # Primary display is the first paired seed, not a pooled pseudo-history.
+    rank=full.Seme.isna() | (full.Seme==seeds[0])
+    rank_tail=tail.Seme.isna() | (tail.Seme==seeds[0])
+    remote=full.loc[~full.Seme.isna()].pivot(index=["Portafoglio","Seme"],columns="Modello",values="ES99 %")
+    delta=(remote[STUDENT]-remote[GAUSS]).rename("Δ ES99 t−gauss pp")
+    spreads=delta.groupby(level="Portafoglio").agg(["mean","std","min","max"])
+    repeats=full.loc[~full.Seme.isna()].groupby(["Portafoglio","Modello"])["ES99 %"].agg(["std","min","max"])
+    return (full.loc[rank].drop(columns="Seme").set_index(["Portafoglio","Modello"]),
+            tail.loc[rank_tail].drop(columns="Seme").set_index(["Portafoglio","Modello","Confidenza %","ETF"]),
+            repeats,spreads,meta)
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-drawdown-recupero" class="level2" data-number="3.6">
 <h2 data-number="3.6" class="anchored" data-anchor-id="sec-drawdown-recupero"><span class="header-section-number">3.6</span> 6. Drawdown: quanto perdi, per quanto tempo e da quale livello?</h2>
@@ -1944,6 +2695,157 @@ H_t=\max_{s\le t} V_s,\qquad D_t=\frac{V_t}{H_t}-1\le 0,\qquad
 </div>
 <p>La profondità massima osservata dipende dalla data iniziale, dal cutoff, dalla valuta e dalla frequenza di valutazione: si può perdere un minimo intramensile usando soltanto fine mese e un minimo intraday usando solo chiusure. Non si annualizza il max drawdown e non si sommano i drawdown dei titoli: prima si ricostruisce il capitale del portafoglio, poi se ne calcola il massimo corrente.</p>
 </section>
+
+<aside id="ricetta-python-03-drawdown" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-03-drawdown-titolo"><p id="ricetta-python-03-drawdown-titolo" class="mb-1"><strong>Ricetta Python · Drawdown, recupero e confronto a date comuni</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT DA FORNIRE
+# wealth (T+1): Series di NAV positivi, inclusa la chiusura base; date ordinate e univoche.
+# returns (T): Series di rendimenti semplici; observation_wealth(returns, base_date) pone la base a 100.
+# asset_wealth (T+1×N): DataFrame di livelli per titolo, con identica base 100 di partenza.
+# weights (N): Series di pesi iniziali, stessi ticker; reference: ticker che detta l’orologio comune.
+# path_diagnostics(wealth) restituisce DD, rischio di percorso ed episodi; observed_recovery caratterizza un episodio.
+
+from dataclasses import dataclass
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+@dataclass(frozen=True)
+class Episode:
+    peak: int
+    trough: int
+    end: int
+    recovered: bool
+    depth: float
+
+    @property
+    def descent(self):
+        return self.trough - self.peak
+
+    @property
+    def recovery(self):
+        return self.end - self.trough if self.recovered else None
+
+    @property
+    def span(self):
+        return self.end - self.peak
+
+
+def drawdowns(wealth):
+    """Last touch of peak starts episode; first touch or crossing ends it.
+    Earliest tied trough; open episodes end at sample cutoff without recovery.
+    """
+    x = wealth.to_numpy(dtype=float)
+    if (len(x) == 0 or not wealth.index.is_monotonic_increasing
+            or not wealth.index.is_unique or not np.isfinite(x).all() or (x &lt;= 0).any()):
+        raise ValueError("Expected finite positive wealth with sorted unique index.")
+    h = np.maximum.accumulate(x)
+    dd = pd.Series(x/h-1, index=wealth.index)
+    peak, trough, episodes = 0, None, []
+    for i in range(1,len(x)):
+        if x[i] &gt;= x[peak]:
+            if trough is not None:
+                episodes.append(Episode(peak,trough,i,True,-float(dd.iloc[trough])))
+            peak,trough = i,None
+        elif trough is None or x[i] &lt; x[trough]:
+            trough = i
+    if trough is not None:
+        episodes.append(Episode(peak,trough,len(x)-1,False,-float(dd.iloc[trough])))
+    return dd,episodes
+
+
+def annualized_change(start, end, calendar_days):
+    """Equivalent annual rate, using 365.2425 calendar days per year."""
+    if calendar_days &lt;= 0:
+        return np.nan
+    return float(np.expm1(np.log(end/start)*365.2425/calendar_days))
+
+
+def symmetric_tail_weights(loss, alpha):
+    """Empirical tail measure with identical weight for exact ties at the VaR."""
+    x = np.asarray(loss,dtype=float)
+    if x.ndim != 1 or len(x) == 0 or not np.isfinite(x).all() or not 0 &lt; alpha &lt; 1:
+        raise ValueError("Perdite finite e livello di confidenza in (0,1) richiesti.")
+    n=len(x)
+    mass=n*(1-alpha)
+    if 1 &lt;= round(mass) &lt; n and abs(mass-round(mass)) &lt;= 1e-10:
+        mass=float(round(mass))
+    k=max(0,min(n-1,n-int(np.floor(mass))-1))
+    v=float(np.partition(x,k)[k])
+    above, ties = x&gt;v, x==v
+    take=(mass-above.sum())/ties.sum()
+    if not -1e-12 &lt;= take &lt;= 1.+1e-12:
+        raise ArithmeticError("Massa frazionaria fuori dominio.")
+    take=float(np.clip(take,0.,1.))
+    q=(above+take*ties)/mass
+    np.testing.assert_allclose(q.sum(),1.,atol=2e-13)
+    return v,q,float(mass),take
+
+
+def observation_wealth(returns, base_date):
+    if returns.empty or base_date &gt;= returns.index[0] or not np.isfinite(returns).all() or (returns&lt;=-1).any():
+        raise ValueError("Capitale positivo e base distinta precedente al primo rendimento richiesti.")
+    return pd.concat([pd.Series(100.,index=[base_date]),100*(1+returns).cumprod()])
+
+
+def path_diagnostics(wealth, alpha=.95):
+    """Daily relative drawdowns, deepest and current episodes, no-episode-safe."""
+    dd,events=drawdowns(wealth)
+    if len(dd)&lt;2:
+        raise ValueError("Servono almeno un capitale iniziale e una chiusura.")
+    v=dd.iloc[1:].to_numpy()
+    _,q,_,_=symmetric_tail_weights(-v,alpha)
+    closed=[e for e in events if e.recovered]
+    return ({"MDD %":-100*v.min(),"DD al cutoff %":100*v[-1],
+             "Ulcer Index %":100*np.sqrt(np.mean(v**2)),f"CDaR relativo {100*alpha:g} %":100*(q@(-v)),
+             "Sedute underwater %":100*np.mean(v&lt;0),"Episodi chiusi":len(closed),
+             "Mediana durata chiusi (sedute)":np.median([e.span for e in closed]) if closed else np.nan,
+             "Mediana durata chiusi (giorni)":np.median([(wealth.index[e.end]-wealth.index[e.peak]).days
+                                                          for e in closed]) if closed else np.nan},
+            max(events,key=lambda e:e.depth,default=None),
+            events[-1] if events and not events[-1].recovered else None)
+
+
+def observed_recovery(wealth, event):
+    """Recoveries are only timed if closed; the partial rebound is always observed."""
+    if event is None:
+        return {"Stato":"Nessun episodio per questa selezione"}
+    start,trough,end=wealth.index[[event.peak,event.trough,event.end]]
+    peak,bottom,close=wealth.iloc[[event.peak,event.trough,event.end]].to_numpy()
+    return {"Stato":"Chiuso" if event.recovered else "Aperto · censurato",
+            "Picco":start.date().isoformat(),"Minimo osservato":trough.date().isoformat(),
+            "Recupero/cutoff":end.date().isoformat(),"Profondità %":100*event.depth,
+            "Rialzo dal minimo al picco %":100*(peak/bottom-1),
+            "Rimbalzo fino a recupero/cutoff %":100*(close/bottom-1),
+            "Rialzo residuo al picco %":100*max(peak/close-1.,0.),
+            "Durata osservata (sedute)":event.span,"Durata osservata (giorni)":(end-start).days,
+            "Recupero completo (sedute)":event.recovery if event.recovered else np.nan,
+            "Recupero completo (giorni)":(end-trough).days if event.recovered else np.nan}
+
+
+def event_cross_clock(asset_wealth, weights, episode, reference):
+    """Stesse date dell’episodio di riferimento; ripristino o deriva del capitale."""
+    if episode is None:
+        return pd.DataFrame()
+    if not weights.index.is_unique or not asset_wealth.columns.is_unique or reference not in asset_wealth:
+        raise ValueError("Ticker duplicati o riferimento assente.")
+    if set(weights.index)!=set(asset_wealth) or not np.isfinite(weights).all() or (weights &lt; 0).any() or not np.isclose(weights.sum(),1.):
+        raise ValueError("Pesi long-only allineati richiesti.")
+    if not np.isfinite(asset_wealth.to_numpy()).all() or (asset_wealth &lt;= 0).any().any():
+        raise ValueError("Livelli positivi e finiti richiesti.")
+    if not np.allclose(asset_wealth.iloc[0],asset_wealth.iloc[0,0]):
+        raise ValueError("Tutte le colonne devono partire dallo stesso livello base.")
+    levels = asset_wealth.iloc[[episode.peak,episode.trough,episode.end]]
+    rel = levels / levels.iloc[0]
+    q = levels @ weights
+    drift = levels.iloc[0] * weights / q.iloc[0]
+    original, reset = "Composizione originaria", "Pesi ripristinati al picco"
+    out = pd.concat([rel,(q/q.iloc[0]).rename(original),(rel@weights).rename(reset)],axis=1).T
+    out.columns = [f"{label} · {d:%d/%m/%Y}" for label,d in zip(("Picco","Minimo","Recupero/cutoff"),levels.index)]
+    out *= 100
+    out.insert(0,"Peso del riferimento al picco (%)",
+               [100*float(k==reference) for k in rel]+[100*drift[reference],100*weights[reference]])
+    np.testing.assert_allclose(q/q.iloc[0], rel@drift,atol=2e-13)
+    return out
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-contabilita-portafoglio" class="level2" data-number="3.7">
 <h2 data-number="3.7" class="anchored" data-anchor-id="sec-contabilita-portafoglio"><span class="header-section-number">3.7</span> 7. Le altre riconciliazioni da fare prima di parlare di gestione</h2>
@@ -2012,6 +2914,76 @@ Nota
 <p><strong>Quadro minimo.</strong> Prima dei modelli, un rendiconto deve dire quanto capitale c’è, da dove viene la variazione, quale parte è P&amp;L, e quanto del picco è ancora da recuperare. Affiancare <strong>livello del capitale, perdita percentuale, date e durata</strong> evita di scambiare percentuali con basi diverse per movimenti di uguale entità o durata.</p>
 </div>
 </div>
+
+<aside id="ricetta-python-03-contabilita" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-03-contabilita-titolo"><p id="ricetta-python-03-contabilita-titolo" class="mb-1"><strong>Ricetta Python · Flussi esterni, XIRR e decomposizione valutaria</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT DA FORNIRE
+# nav (T+1): Series di NAV positivi, con date ordinate e univoche, in valuta di conto.
+# flows (T): Series di flussi esterni firmati, sulle date finali nav.index[1:].
+# Un versamento è positivo. Specificare se precede o segue il movimento di mercato.
+# Per flussi intermedi fornire NAV e flussi suddivisi alle rispettive valorizzazioni.
+# Per XIRR: cashflows (T): Series datata, negativa per investimenti dell’utente
+# e positiva per incassi e liquidazione finale. rate_bounds: estremi decimali.
+# local_returns, fx_returns: Series/DataFrame allineati di rendimenti semplici decimali;
+# cambio espresso in unità di valuta di conto per unità locale. Nessuna copertura.
+
+import numpy as np
+import pandas as pd
+from scipy.optimize import brentq
+
+
+def time_weighted(nav, flows, timing="fine"):
+    """Quota e rendimento concatenato con i flussi al confine del periodo."""
+    if (not isinstance(nav.index, pd.DatetimeIndex) or len(nav) &lt; 2
+            or not nav.index.is_monotonic_increasing or not nav.index.is_unique
+            or not flows.index.equals(nav.index[1:]) or not np.isfinite(np.r_[nav, flows]).all()
+            or (nav &lt;= 0).any()):
+        raise ValueError("NAV e flussi non allineati o non validi.")
+    a, b, f = nav.to_numpy()[:-1], nav.to_numpy()[1:], flows.to_numpy()
+    if timing == "fine":
+        gross_num, gross_den = b-f, a
+    elif timing == "inizio":
+        gross_num, gross_den = b, a+f
+    else:
+        raise ValueError("timing deve essere 'inizio' o 'fine'.")
+    if min(gross_num.min(), gross_den.min()) &lt;= 0:
+        raise ValueError("I NAV rettificati devono essere strettamente positivi.")
+    gross = pd.Series(gross_num/gross_den,index=flows.index)
+    quota = pd.concat([pd.Series(1., index=nav.index[:1]),gross.cumprod()])
+    return gross-1, quota, float(quota.iloc[-1]-1)
+
+
+def xirr(cashflows, rate_bounds=(-0.999, 10.)):
+    """XIRR annuo Actual/365, limitato a un solo cambio di segno dei flussi."""
+    if (not isinstance(cashflows.index,pd.DatetimeIndex) or cashflows.index.hasnans
+        or not cashflows.index.is_unique or not cashflows.index.is_monotonic_increasing
+        or not np.isfinite(cashflows).all() or len(cashflows)&lt;2):
+        raise ValueError("Servono flussi finiti con date ordinate e univoche.")
+    f = cashflows.to_numpy(dtype=float)
+    signs = np.sign(f[f!=0])
+    if len(signs)&lt;2 or np.count_nonzero(np.diff(signs))!=1:
+        raise ValueError("XIRR assente o potenzialmente multiplo: serve un solo cambio di segno.")
+    t = (cashflows.index-cashflows.index[0]).days.to_numpy(dtype=float)/365.
+    a,b = rate_bounds
+    if not np.isfinite([a,b]).all() or not -1&lt;a&lt;b:
+        raise ValueError("Intervallo dei tassi non valido.")
+    npv = lambda r: float(f@np.exp(-t*np.log1p(r)))
+    if npv(a)*npv(b)&gt;0:
+        raise ValueError("Gli estremi non racchiudono la radice; specificare un intervallo coerente.")
+    return float(brentq(npv,a,b))
+
+
+def unhedged_currency_return(local_returns, fx_returns):
+    """Scomposizione locale, cambio e interazione del rendimento non coperto."""
+    if (type(local_returns) is not type(fx_returns)
+            or not local_returns.index.equals(fx_returns.index)
+            or (isinstance(local_returns,pd.DataFrame) and not local_returns.columns.equals(fx_returns.columns))
+            or not np.isfinite(np.asarray(local_returns)).all()
+            or not np.isfinite(np.asarray(fx_returns)).all()
+            or (np.asarray(local_returns)&lt;=-1).any() or (np.asarray(fx_returns)&lt;=-1).any()):
+        raise ValueError("Rendimenti finiti e allineati, maggiori di −100%, richiesti.")
+    interazione=local_returns*fx_returns
+    return {"rendimento":local_returns+fx_returns+interazione,
+            "locale":local_returns,"cambio":fx_returns,"interazione":interazione}
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch3-audit" class="level2" data-number="3.8">
 <h2 data-number="3.8" class="anchored" data-anchor-id="sec-ch3-audit"><span class="header-section-number">3.8</span> Verifiche dell’audit del Capitolo 3</h2>
@@ -2334,6 +3306,138 @@ V_t=\sum_i q_{i,t}P_{i,t}X_{i,t}+C_t+A_t-L_t,
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-03-stato" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-03-stato-titolo"><p id="ricetta-python-03-stato-titolo" class="mb-1"><strong>Ricetta Python · Stato, NAV e covarianza disponibile alla data</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT DA FORNIRE
+# quantity, price, fx (N): Series per ticker nell’ordine della posizione. fx = USD per unità locale.
+# cash, receivables, liabilities: valori in USD alla stessa chiusura.
+# pre_values e returns, target facoltativo (N): Series allineate; rendimenti e pesi in decimali.
+# returns per fit_sample_spec (T×N): DataFrame di rendimenti semplici USD; before = prima seduta valutata.
+# session_calendar: sedute XNYS, includendo la chiusura precedente alla prima osservazione.
+# Usare position_values per il NAV, close_transition per le posizioni, fit_sample_spec e covariance_risk per il rischio.
+
+from dataclasses import dataclass
+import exchange_calendars as xc
+import numpy as np
+import pandas as pd
+
+PER_YEAR = 252
+
+
+TOTAL = "totale"
+
+
+def session_calendar(first, last):
+    return xc.get_calendar("XNYS", start=first, end=last).sessions_in_range(first,last).tz_localize(None)
+
+
+def validate_calendar(returns, sessions):
+    """Require one return per final session, plus its prior close."""
+    if (not isinstance(sessions,pd.DatetimeIndex) or len(sessions) &lt; 3
+        or not sessions.is_unique or not sessions.is_monotonic_increasing
+        or returns.empty or not returns.index.equals(sessions[1:]) or returns.columns.has_duplicates
+        or not np.isfinite(returns.to_numpy()).all() or (returns &lt;= -1).any().any()):
+        raise ValueError("Pannello non completo, date o rendimenti semplici non validi.")
+    return returns
+
+
+def position_values(quantity, price, fx, *, cash=0., receivables=0., liabilities=0.):
+    """Economic valuation; do not combine adjusted prices and repeated income."""
+    if not quantity.index.equals(price.index) or not quantity.index.equals(fx.index) or not quantity.index.is_unique:
+        raise ValueError("Dimensioni, etichette o ordine delle posizioni non allineati.")
+    inputs = np.r_[quantity, price, fx, cash, receivables, liabilities]
+    if (not len(quantity) or not np.isfinite(inputs).all() or (price &lt;= 0).any()
+         or (fx &lt;= 0).any() or receivables &lt; 0 or liabilities &lt; 0):
+        raise ValueError("Valori di bilancio non validi.")
+    securities = quantity * price * fx
+    nav = float(securities.sum() + cash + receivables - liabilities)
+    if nav &lt;= 0:
+        raise ValueError("Il capitale netto deve essere positivo.")
+    return nav, securities
+
+
+def close_transition(pre_values, returns, target=None):
+    """Self-financing no-cost transition: pre-trade → post-trade → post-market."""
+    n = len(pre_values)
+    if (not n or not pre_values.index.is_unique or not pre_values.index.equals(returns.index)
+        or not np.isfinite(np.r_[pre_values,returns]).all() or (pre_values&lt;0).any()
+        or pre_values.sum() &lt;= 0 or (returns&lt;=-1).any()):
+        raise ValueError("Posizioni long-only e rendimenti non allineati o non validi.")
+    nav0 = float(pre_values.sum())
+    pre = pre_values/nav0
+    if target is not None and (not target.index.equals(pre.index) or not np.isfinite(target).all()
+                               or (target&lt;0).any() or not np.isclose(target.sum(),1,atol=1e-12,rtol=0)):
+        raise ValueError("Il target deve essere long-only, allineato e con somma unitaria.")
+    post = pre.copy() if target is None else target.copy()
+    traded = post*nav0
+    market = traded*(1+returns)
+    nav1 = float(market.sum())
+    after = market/nav1
+    pnl = market-traded
+    np.testing.assert_allclose(nav1/nav0-1, post@returns, atol=1e-12)
+    np.testing.assert_allclose(pnl.sum(),nav1-nav0,atol=1e-12)
+    view = pd.DataFrame({
+        "Valore pre-trade (USD)": pre_values, "Peso pre-trade (%)": 100*pre,
+        "Valore post-trade (USD)": traded, "Peso post-trade (%)": 100*post,
+        "Valore post-mercato (USD)": market, "Peso post-mercato (%)": 100*after,
+        "Δ da scambi (pp)": 100*(post-pre), "Δ da mercato (pp)": 100*(after-post),
+        "P&amp;L di mercato (USD)": pnl,
+    })
+    return view, {"Capitale iniziale (USD)": nav0, "Capitale finale (USD)": nav1,
+                  "P&amp;L (USD)": float(pnl.sum()), "Rendimento (%)": 100*(nav1/nav0-1),
+                  "Turnover one-way (%)": 50*(post-pre).abs().sum()}
+
+
+@dataclass(frozen=True)
+class CovarianceSpec:
+    frame: pd.DataFrame
+    estimation_end: pd.Timestamp
+    estimator: str
+    role: str = TOTAL
+    currency: str = "USD"
+    frequency: str = "seduta"
+    return_kind: str = "semplice"
+    unit: str = "decimale²"
+
+
+def fit_sample_spec(returns, before):
+    """Only sample dates strictly before the first realized session."""
+    if (returns.empty or not returns.index.is_unique or not returns.index.is_monotonic_increasing
+        or returns.columns.has_duplicates or not np.isfinite(returns.to_numpy()).all()
+        or (returns &lt;= -1).any().any()):
+        raise ValueError("Rendimenti non validi per la stima.")
+    training = returns.loc[returns.index &lt; pd.Timestamp(before)]
+    if len(training) &lt; 2:
+        raise ValueError("Finestra di stima insufficiente.")
+    return CovarianceSpec(training.cov(ddof=1), training.index[-1], "Campionaria Raw, ddof=1")
+
+
+def covariance_risk(spec, weights, evaluation_session):
+    """Only an aligned total covariance can produce standalone portfolio vol."""
+    if (spec.role != TOTAL or spec.currency != "USD" or spec.frequency != "seduta"
+        or spec.return_kind != "semplice" or spec.unit != "decimale²"):
+        raise ValueError("Serve covarianza totale USD di semplici giornalieri, in decimali quadrati.")
+    if (pd.isna(spec.estimation_end) or pd.isna(evaluation_session)
+        or pd.Timestamp(spec.estimation_end) &gt;= pd.Timestamp(evaluation_session)):
+        raise ValueError("Data di stima non anteriore alla seduta valutata.")
+    if (not len(weights) or not weights.index.is_unique or not spec.frame.index.equals(weights.index)
+        or not spec.frame.columns.equals(weights.index)
+        or not np.isfinite(weights).all() or (weights &lt; 0).any()
+        or not np.isclose(weights.sum(),1,atol=1e-12,rtol=0)):
+        raise ValueError("Dimensioni, etichette, ordine o pesi non conformi.")
+    c = spec.frame.to_numpy(dtype=float)
+    if not np.isfinite(c).all():
+        raise ValueError("Covarianza con elementi non finiti.")
+    scale = max(float(np.max(np.abs(c))), np.finfo(float).tiny)
+    tol = 1e-10 * scale
+    if np.max(np.abs(c-c.T)) &gt; tol:
+        raise ValueError("Covarianza non simmetrica.")
+    if np.linalg.eigvalsh((c+c.T)/2).min() &lt; -tol:
+        raise ValueError("Covarianza non semidefinita positiva (PSD).")
+    v = float(weights @ c @ weights)
+    if v &lt; -tol:
+        raise ValueError("Varianza di portafoglio negativa.")
+    return float(np.sqrt(max(v,0)*PER_YEAR))
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch3-fase-ii" class="level2" data-number="3.10">
 <h2 data-number="3.10" class="anchored" data-anchor-id="sec-ch3-fase-ii"><span class="header-section-number">3.10</span> Fase II · Rendimento, P&amp;L e attribuzione esatta</h2>
@@ -4765,6 +5869,275 @@ N'=N-k\sum_i |N'w_i-H_i|,\qquad H_i'=N'w_i.
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-03-covarianza" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-03-covarianza-titolo"><p id="ricetta-python-03-covarianza-titolo" class="mb-1"><strong>Ricetta Python · Varianza con segno, tracking error e finestre</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT DA FORNIRE
+# returns (T×N): DataFrame di rendimenti semplici per seduta in decimali, date ordinate.
+# weights, a, b (N): Series di pesi long-only in decimali, somma 1; cov (N×N): covarianza annua.
+# signed_variance(cov, weights) dà la matrice Q e i rischi; portfolio_pair_metrics(cov, a, b) dà il confronto.
+# variance_bridge usa un mapping con chiavi “Intero storico” e “Ultime 756 sedute”.
+# conditional_snapshot(returns, date) usa soltanto righe anteriori alla data; dai rendimenti del
+# percorso usare compound_horizon_study(daily) per i prodotti a orizzonte e il confronto con la radice del tempo.
+
+import numpy as np
+import pandas as pd
+
+def validate(r, w):
+    if (r.empty or not r.columns.is_unique or not r.index.is_unique or
+            not r.index.is_monotonic_increasing or not np.isfinite(r.to_numpy()).all()
+            or (r &lt;= -1).any().any()):
+        raise ValueError("Pannello di rendimenti non valido.")
+    if not w.index.is_unique or set(w.index) != set(r.columns):
+        raise ValueError("I pesi devono corrispondere esattamente ai ticker.")
+    w = w.reindex(r.columns).astype(float)
+    if not np.isfinite(w).all() or (w&lt;0).any() or not np.isclose(w.sum(),1,atol=1e-12,rtol=0):
+        raise ValueError("Usare pesi long-only con somma unitaria.")
+    return w
+
+
+def portfolio_path(r, weights, policy):
+    """First row invested at target. Rebalance before the first session of each month."""
+    w=validate(r,weights).to_numpy()
+    if policy not in {"giornaliero","mensile","buy-and-hold"}:
+        raise ValueError("Politica di ribilanciamento sconosciuta.")
+    ret=r.to_numpy()
+    month=r.index.to_period("M")
+    before=np.empty_like(ret)
+    after=np.empty_like(ret)
+    path=np.empty(len(r))
+    live=w.copy()
+    for i,x in enumerate(ret):
+        if policy=="giornaliero" or (policy=="mensile" and i&gt;0 and month[i]!=month[i-1]):
+            live=w.copy()
+        before[i]=live
+        path[i]=live@x
+        live=live*(1+x)/(1+path[i])
+        after[i]=live
+    np.testing.assert_allclose(before.sum(axis=1),1,atol=1e-12)
+    np.testing.assert_allclose(after.sum(axis=1),1,atol=1e-12)
+    np.testing.assert_allclose((before*ret).sum(axis=1),path,atol=1e-12)
+    return (pd.Series(path,index=r.index,name=policy),
+            pd.DataFrame(before,index=r.index,columns=r.columns),
+            pd.DataFrame(after,index=r.index,columns=r.columns))
+
+
+def variance_attribution(r, weights, a=252):
+    """Volatility and Euler contributions using a * daily sample covariance."""
+    w=validate(r,weights)
+    if len(r)&lt;2 or a&lt;=0:
+        raise ValueError("Servono almeno due osservazioni e un fattore positivo.")
+    cov=r.cov()*a
+    marginal_var=cov@w
+    var=float(w@marginal_var)
+    sigma=np.sqrt(max(var,0))
+    total=(r@w).std(ddof=1)*np.sqrt(a)
+    np.testing.assert_allclose(sigma,total,atol=1e-12)
+    diagonal=w*w*np.diag(cov)
+    rc=w*marginal_var/sigma if sigma&gt;0 else w*np.nan
+    if sigma&gt;0:
+        np.testing.assert_allclose(rc.sum(),sigma,atol=1e-12)
+    return sigma, cov, diagonal, var-diagonal.sum(), rc
+
+
+YEAR = 252
+
+
+def _labeled_cov(cov, weights):
+    if (not cov.index.is_unique or not cov.columns.is_unique or not weights.index.is_unique
+            or set(cov.index) != set(cov.columns) or set(cov.index) != set(weights.index)):
+        raise ValueError("Matrice e pesi richiedono gli stessi ticker univoci.")
+    names = cov.index
+    c = cov.loc[names, names].to_numpy(dtype=float)
+    w = weights.reindex(names).to_numpy(dtype=float)
+    if (not np.isfinite(c).all() or not np.isfinite(w).all() or np.any(w &lt; 0.)
+            or not np.isclose(w.sum(), 1., atol=1e-12, rtol=0.)
+            or not np.allclose(c, c.T, atol=1e-12, rtol=0.)):
+        raise ValueError("Matrice e pesi long-only non validi.")
+    if np.linalg.eigvalsh(c).min() &lt; -1e-12:
+        raise ValueError("Matrice di covarianza non semidefinita positiva.")
+    return names, c, w
+
+
+def signed_variance(cov, weights):
+    """Annual covariance × normalized capital weights; Q is an allocation of VARIANCE."""
+    names, c, w = _labeled_cov(cov, weights)
+    if np.diag(c).min() &lt; -1e-12:
+        raise ValueError("Varianza standalone negativa.")
+    Q = c * np.outer(w, w)
+    sig = float(np.sqrt(max(w @ c @ w, 0.)))
+    var = sig**2
+    own = float(np.trace(Q))
+    cross = float(2 * np.triu(Q, k=1).sum())
+    np.testing.assert_allclose(own + cross, var, atol=1e-12, rtol=1e-12)
+    np.testing.assert_allclose(Q.sum(axis=1), w * (c @ w), atol=1e-12)
+    avg_vol = float(w @ np.sqrt(np.maximum(np.diag(c), 0.)))
+    # Decline ratios/derivatives also in the near-zero numerical regime.
+    tol = max(1e-12, 1e-7 * avg_vol)
+    dr = avg_vol / sig if sig &gt; tol else np.nan
+    cov_to_p = pd.Series(c @ w, index=names, name="Covarianza con portafoglio")
+    return dict(vol=sig, var=var, diagonal=own, cross=cross, mean_vol=avg_vol, dr=dr,
+                tolerance=tol, Q=pd.DataFrame(Q, index=names, columns=names), cov_to_p=cov_to_p)
+
+
+def portfolio_pair_metrics(cov, a, b):
+    """Absolute vols, covariance, correlation and benchmark-relative tracking error."""
+    names, c, u = _labeled_cov(cov, a)
+    _, _, v = _labeled_cov(cov, b)
+    qa, qb, cab = float(u @ c @ u), float(v @ c @ v), float(u @ c @ v)
+    sa, sb = np.sqrt(max(qa, 0.)), np.sqrt(max(qb, 0.))
+    scale = np.sqrt(np.maximum(np.diag(c), 0.))
+    defined = sa &gt; max(1e-12, 1e-7 * (u @ scale)) and sb &gt; max(1e-12, 1e-7 * (v @ scale))
+    diff = u - v
+    relative_var = float(diff @ c @ diff)
+    np.testing.assert_allclose(relative_var, qa + qb - 2 * cab, atol=1e-12)
+    return dict(vol_a=sa, vol_b=sb, cov=cab, corr=np.clip(cab / (sa*sb), -1, 1) if defined else np.nan,
+                te=np.sqrt(max(relative_var, 0.)), vol_gap=abs(sa-sb))
+
+
+def standardized_moments(series):
+    """Sample plug-in moments using denominator n, not bias-corrected statistics."""
+    x = np.asarray(series, dtype=float)
+    if x.ndim != 1 or len(x) &lt; 2 or not np.isfinite(x).all():
+        raise ValueError("Serie non valida.")
+    z = x - x.mean()
+    m2 = np.mean(z**2)
+    if np.ptp(x) &lt;= 1e-12:
+        return np.nan, np.nan
+    s = z / np.sqrt(m2)
+    return float(np.mean(s**3)), float(np.mean(s**4) - 3.)
+
+
+def fixed_study(returns, weights):
+    validate(returns, weights)
+    months = {"Intero storico":returns, "Ultime 756 sedute":returns.tail(756)}
+    summary, matrices, Q, assets, examples = [], {}, {}, [], []
+    for period, frame in months.items():
+        fixed = frame @ weights.reindex(frame.columns)
+        c = YEAR * frame.cov(ddof=1)
+        res = signed_variance(c, weights)
+        np.testing.assert_allclose(res["vol"], np.sqrt(YEAR)*fixed.std(ddof=1), atol=1e-12)
+        skew, exkurt = standardized_moments(fixed)
+        ticker_m = np.asarray([standardized_moments(frame[k]) for k in frame])
+        approx = weights.reindex(frame.columns).to_numpy() @ ticker_m
+        summary.append([period, frame.index[0].date().isoformat(), frame.index[-1].date().isoformat(),
+                        len(frame), 100*YEAR*fixed.mean(), 100*res["vol"], 100*res["mean_vol"],
+                        res["dr"], 10_000*res["diagonal"], 10_000*res["cross"], 10_000*res["var"],
+                        skew, exkurt, *approx])
+        matrices[period], Q[period] = c, 10_000*res["Q"]
+        assets.append(pd.DataFrame({"Sola (vol. %)":100*np.sqrt(np.diag(c)),
+                                    "Cov. con p. (pp²)":10_000*res["cov_to_p"],
+                                    "Σ riga Q (pp²)":10_000*res["Q"].sum(axis=1)}))
+        ref = pd.Series({k: float(k == "SPY") for k in frame.columns})
+        if "SPY" in frame:
+            m = portfolio_pair_metrics(c, weights, ref)
+            examples.append([period, 100*m["vol_b"], 10_000*m["cov"], m["corr"],
+                             100*m["te"], 100*m["vol_gap"]])
+    summary = pd.DataFrame(summary, columns=["Finestra", "Dal", "Al", "N", "Media aritm. ann. (%)",
+         "Vol. fissa ann. (%)", "Media vol. singole (%)", "DR", "Diagonale (pp²)", "Incrociati (pp²)",
+         "Totale (pp²)", "Asimmetria p.", "Curtosi ecc. p.", "Media asimm. ETF", "Media curtosi ETF"]).set_index("Finestra")
+    examples = pd.DataFrame(examples, columns=["Finestra", "Vol. SPY (%)", "Cov. p.–SPY (pp²)",
+                            "Corr. p.–SPY", "TE vs SPY (%)", "|Δ vol.| (%)"]).set_index("Finestra")
+    return summary, matrices, Q, dict(zip(months, assets)), examples
+
+
+def variance_bridge(covs, weights):
+    """Cross the historical/recent standalone scales and correlations at fixed weights."""
+    historical, recent = covs["Intero storico"], covs["Ultime 756 sedute"]
+    names, c0, w = _labeled_cov(historical, weights)
+    _, c1, _ = _labeled_cov(recent.loc[names, names], weights)
+    s = [np.sqrt(np.diag(c)) for c in (c0, c1)]
+    if not all((v &gt; 0).all() for v in s):
+        raise ValueError("Correlazioni N/D con varianze standalone nulle.")
+    Corr = [c/np.outer(v,v) for c,v in zip((c0,c1), s)]
+    grid = np.empty((2,2))
+    for i, v in enumerate(s):
+        for j, C in enumerate(Corr):
+            grid[i,j] = np.sqrt(max(0., (w*v) @ C @ (w*v)))
+    a, b, c, d = grid.flat
+    a_to_c, b_to_d = c-a, d-b
+    a_to_b, c_to_d = b-a, d-c
+    ds = .5*(a_to_c+b_to_d)
+    drho = .5*(a_to_b+c_to_d)
+    np.testing.assert_allclose(ds+drho, d-a, atol=1e-12)
+    return (pd.DataFrame(100*grid, index=["Volatilità storiche","Volatilità recenti"],
+                         columns=["Correlazioni storiche","Correlazioni recenti"]),
+            pd.Series(100*np.array([ds,drho,d-a]), index=["Volatilità individuali","Correlazioni","Variazione totale"],
+                      name="Effetto sulla SD (pp)"))
+
+
+def min_two_assets(cov):
+    c = np.asarray(cov, dtype=float)
+    if c.shape != (2,2) or not np.allclose(c,c.T) or np.linalg.eigvalsh(c).min() &lt; -1e-12:
+        raise ValueError("Covarianza 2×2 non valida.")
+    denom = float(c[0,0]+c[1,1]-2*c[0,1])
+    if denom &lt;= max(1e-15, 1e-10*np.trace(c)):
+        return np.nan  # identical centered payoffs; the optimizer is not identified
+    return float(np.clip((c[1,1]-c[0,1])/denom,0.,1.))
+
+
+def conditional_snapshot(returns, date, decay=.94, length=756):
+    """Covariance snapshot for date=t; uses only rows before t and no conditional backtest."""
+    if not 0 &lt; decay &lt; 1:
+        raise ValueError("Il decadimento EWMA deve essere in (0,1).")
+    available = returns.loc[returns.index &lt; date].tail(length)
+    if len(available) &lt; 2 or not np.isfinite(available.to_numpy()).all():
+        raise ValueError("Storia disponibile insufficiente.")
+    alpha = decay**np.arange(len(available)-1,-1,-1,dtype=float)
+    alpha /= alpha.sum()
+    x = available.to_numpy()
+    z = x - alpha @ x
+    c = (z * alpha[:,None]).T @ z
+    return pd.DataFrame(c*YEAR,index=returns.columns,columns=returns.columns), available.index[-1]
+
+
+def path_risk_study(returns, weights):
+    """Volatility from the path; fixed/current and conditional estimates are separate."""
+    dates = {"Intero storico":returns.index, "Ultime 756 sedute":returns.tail(756).index}
+    t = returns.index[-1]
+    conditional, available = conditional_snapshot(returns,t)
+    rows = []
+    for policy in ("giornaliero","mensile","buy-and-hold"):
+        path, before, _ = portfolio_path(returns,weights,policy)
+        w_before_t = before.loc[t]
+        c = signed_variance(conditional,w_before_t)["vol"]
+        for label, idx in dates.items():
+            realized = np.sqrt(YEAR)*path.loc[idx].std(ddof=1)
+            freeze_current = signed_variance(YEAR*returns.loc[idx].cov(),w_before_t)["vol"]
+            target = signed_variance(YEAR*returns.loc[idx].cov(),weights)["vol"]
+            rows.append([label,policy,len(idx),100*realized,100*target,100*freeze_current,100*c])
+    return (pd.DataFrame(rows,columns=["Finestra", "Regola", "N", "Percorso osservato (%)",
+                  "Target fisso ex post (%)", "Pesi pre-t congelati ex post (%)",
+                  "Snapshot EWMA pre-t (%)"]).set_index(["Finestra","Regola"]), available, t)
+
+
+def compound_horizon_study(daily, horizons=(1,5,21), reps=399, seed=12134):
+    """Risk per h-session gross product; paired-date block bootstrap of descriptive SD."""
+    x = np.asarray(daily,dtype=float)
+    if (x.ndim != 1 or not np.isfinite(x).all() or np.any(x&lt;=-1) or not len(horizons)
+            or any(not isinstance(h, int) or h&lt;1 for h in horizons) or reps &lt; 99):
+        raise ValueError("Rendimenti o orizzonti non validi.")
+    hmax = max(horizons)
+    if len(x)-hmax+1 &lt; max(20,2*hmax):
+        raise ValueError("Campione troppo corto per il confronto.")
+    prefix = np.r_[0.,np.log1p(x).cumsum()]
+    ends = np.arange(hmax,len(prefix))
+    base = x[hmax-1:].std(ddof=1)
+    rng = np.random.default_rng(seed)
+    rows = []
+    for h in horizons:
+        obs = np.expm1(prefix[ends]-prefix[ends-h])
+        disj = obs[::-h]
+        count = len(obs)
+        block = max(20,2*h)
+        draws = np.empty(reps)
+        for k in range(reps):
+            starts = rng.integers(0,count,size=(count+block-1)//block)
+            idx = ((starts[:,None]+np.arange(block))%count).ravel()[:count]
+            draws[k] = obs[idx].std(ddof=1)
+        rows.append([h,count,len(disj),block,100*obs.std(ddof=1),100*disj.std(ddof=1),
+                     100*np.sqrt(h)*base,*(100*np.quantile(draws,[.025,.975]))])
+    return pd.DataFrame(rows,columns=["Sedute","N sovrapp.","N disgiunte","Blocco",
+                "SD composta (%)","SD disgiunta (%)","Riferimento √h (%)","SD inf. (%)","SD sup. (%)"]).set_index("Sedute")
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch3-fase-v" class="level2" data-number="3.13">
 <h2 data-number="3.13" class="anchored" data-anchor-id="sec-ch3-fase-v"><span class="header-section-number">3.13</span> Fase V · Contributi Euler e variazioni di peso</h2>
@@ -6226,6 +7599,247 @@ s_i\frac{\partial\sigma_p}{\partial s_i}=RC_i,
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-03-correlazioni" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-03-correlazioni-titolo"><p id="ricetta-python-03-correlazioni-titolo" class="mb-1"><strong>Ricetta Python · Derivate, stress e ammissibilità della correlazione</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT DA FORNIRE
+# returns (T×N): DataFrame di rendimenti semplici decimali; w (N): Series di pesi con somma 1.
+# scales (N) e corr (N×N): volatilità annualizzate decimali e matrice di correlazione con ticker.
+# a, b: ticker; delta: variazione assoluta di correlazione; alpha: intensità tra 0 e 1.
+# Usare scales_corr(returns), local_derivatives(w, scales, corr), feasible_pair_interval(corr, a, b),
+# isolated_pair_shock(corr, a, b, delta) e portfolio_risk; non correggere uno shock inammissibile.
+# Per le superfici passare due asset e i rispettivi pesi.
+
+import numpy as np
+import pandas as pd
+
+def checked_correlation(c):
+    """Validate labels, symmetry, unit diagonal and PSD; never project an invalid input."""
+    if (not isinstance(c, pd.DataFrame) or not c.index.is_unique or not c.columns.is_unique
+            or set(c.index) != set(c.columns) or len(c) &lt; 2):
+        raise ValueError("Matrice di correlazione e ticker non validi.")
+    a = c.loc[c.index,c.index].to_numpy(dtype=float)
+    if (not np.isfinite(a).all() or not np.allclose(a,a.T,atol=1e-12,rtol=0.)
+            or not np.allclose(np.diag(a),1.,atol=1e-12,rtol=0.)
+            or abs(a).max()&gt;1+1e-12 or np.linalg.eigvalsh(a).min() &lt; -1e-10):
+        raise ValueError("La matrice di correlazione deve avere diagonale unitaria ed essere PSD.")
+    return pd.DataFrame(a,index=c.index,columns=c.index)
+
+
+def scales_corr(returns, sessions=252):
+    if (not isinstance(returns,pd.DataFrame) or not returns.index.is_unique
+            or not returns.index.is_monotonic_increasing or not returns.columns.is_unique
+            or not np.isfinite(returns.to_numpy()).all() or len(returns)&lt;2):
+        raise ValueError("Pannello di rendimenti non valido.")
+    cov = sessions * returns.cov(ddof=1)
+    s = np.sqrt(pd.Series(np.diag(cov),index=cov.index))
+    if (s&lt;=0).any() or not np.isfinite(s).all():
+        raise ValueError("Correlazioni N/D con varianze standalone nulle o non finite.")
+    return s, checked_correlation(cov.div(s,axis=0).div(s,axis=1))
+
+
+def portfolio_risk(w, scales, corr):
+    c = checked_correlation(corr)
+    if (not w.index.is_unique or not scales.index.is_unique or set(w.index)!=set(c.index)
+            or set(scales.index)!=set(c.index)):
+        raise ValueError("Allineare ticker di pesi, scale e correlazioni.")
+    w, s = w.loc[c.index].astype(float), scales.loc[c.index].astype(float)
+    if (not np.isfinite(w).all() or not np.isfinite(s).all() or (w&lt;0).any()
+            or (s&lt;=0).any() or not np.isclose(w.sum(),1.,atol=1e-12,rtol=0.)):
+        raise ValueError("Pesi long-only, bilancio unitario e scale positive richiesti.")
+    x = s*w
+    cx = c@x
+    q = float(x@cx)
+    if q &lt; -1e-10 * max(float(x@x),1e-15):
+        raise ValueError("Varianza negativa, non un residuo numerico.")
+    sigma = float(np.sqrt(max(q,0.)))
+    return sigma, x, cx
+
+
+def local_derivatives(w, scales, corr):
+    """Partial derivatives of sigma in decimals; rho moves both symmetric cells."""
+    sigma, x, cx = portfolio_risk(w,scales,corr)
+    cutoff = max(1e-12,1e-7*float(x.sum()))
+    if sigma &lt;= cutoff:
+        raise ValueError("Gradiente e quote di rischio N/D vicino a volatilità nulla.")
+    grad_s = w*cx/sigma
+    elasticities = (scales/sigma)*grad_s
+    np.testing.assert_allclose(elasticities,x*cx/sigma**2,atol=1e-12)
+    np.testing.assert_allclose(elasticities.sum(),1.,atol=1e-12)
+    pair = {(a,b):float(x[a]*x[b]/sigma) for i,a in enumerate(x.index)
+            for b in x.index[i+1:]}
+    return sigma,grad_s,elasticities,pair
+
+
+def feasible_pair_interval(corr, a, b):
+    """Exact Schur interval with fixed other entries, using the PSD complement pseudoinverse."""
+    c = checked_correlation(corr)
+    if a==b or a not in c or b not in c:
+        raise ValueError("La coppia deve contenere due ticker distinti presenti.")
+    others = [k for k in c if k not in (a,b)]
+    if not others:
+        return -1.,1.,0
+    M = c.loc[others,others].to_numpy()
+    P = c.loc[others,[a,b]].to_numpy()
+    eig, U = np.linalg.eigh(M)
+    tol = max(1e-12,float(eig.max())*len(M)*np.finfo(float).eps*16)
+    active = eig&gt;tol
+    coords = U.T@P
+    if np.max(np.abs(coords[~active]),initial=0.) &gt; 1e-9:
+        raise ValueError("Le colonne della coppia non appartengono all’immagine del complemento PSD.")
+    with_inv = coords[active]/np.sqrt(eig[active,None])
+    explained = with_inv.T@with_inv
+    residual = 1.-np.diag(explained)
+    if np.min(residual)&lt;-1e-9:
+        raise ValueError("Varianza di Schur negativa: base incoerente.")
+    center = explained[0,1]
+    radius = np.sqrt(np.prod(np.maximum(residual,0)))
+    lower, upper = max(-1.,center-radius),min(1.,center+radius)
+    if lower&gt;upper+1e-10 or not (lower-1e-9&lt;=c.at[a,b]&lt;=upper+1e-9):
+        raise ValueError("Intervallo di Schur incoerente con la correlazione di base.")
+    return float(lower),float(upper),int(active.sum())
+
+
+def isolated_pair_shock(corr, a, b, delta):
+    """An isolated pair shock is either applied as requested or rejected."""
+    if not np.isfinite(delta):
+        raise ValueError("Shock non finito.")
+    lower,upper,_ = feasible_pair_interval(corr,a,b)
+    c = checked_correlation(corr)
+    level = float(c.at[a,b]+delta)
+    if level&lt;lower-1e-10 or level&gt;upper+1e-10:
+        raise ValueError("Shock di coppia fuori intervallo PSD: nessuna riparazione automatica.")
+    c.at[a,b] = c.at[b,a] = level
+    return checked_correlation(c)
+
+
+def convex_correlation(base, target, alpha):
+    """Convex mix of two correlations; singular PSD is allowed."""
+    c, t = checked_correlation(base),checked_correlation(target)
+    if set(c.index)!=set(t.index) or not np.isfinite(alpha) or not 0&lt;=alpha&lt;=1:
+        raise ValueError("Target o intensità dello scenario non valido.")
+    return checked_correlation((1-alpha)*c+alpha*t.loc[c.index,c.index])
+
+
+def block_vol_se(returns, block=20, reps=399, seed=121626):
+    """Descriptive standard error of annualized standalone SD via joint block bootstrap."""
+    x = returns.to_numpy(dtype=float)
+    n = len(x)
+    if not 2 &lt;= block &lt;= n or reps &lt; 99 or not np.isfinite(x).all():
+        raise ValueError("Pannello o bootstrap non valido.")
+    rng = np.random.default_rng(seed)
+    vols = np.empty((reps,x.shape[1]))
+    for k in range(reps):
+        start = rng.integers(0,n,size=(n+block-1)//block)
+        idx = ((start[:,None]+np.arange(block))%n).ravel()[:n]
+        vols[k] = np.sqrt(252)*x[idx].std(axis=0,ddof=1)
+    return pd.Series(vols.std(axis=0,ddof=1),index=returns.columns)
+
+
+def local_shocks(returns,w):
+    s,c = scales_corr(returns)
+    sigma,g,e,pairs = local_derivatives(w,s,c)
+    se = block_vol_se(returns)
+    rows = []
+    for k in s.index:
+        for label,step in (("+1 pp",.01),("+10% relativo",.10*s[k]),("+1 SE blocchi",se[k])):
+            s1 = s.copy()
+            s1[k] += step
+            exact = portfolio_risk(w,s1,c)[0]-sigma
+            rows.append([k,label,100*step,100*e[k],10_000*g[k]*step,10_000*exact,10_000*(exact-g[k]*step)])
+    uniform = portfolio_risk(w,s*1.10,c)[0]-sigma
+    np.testing.assert_allclose(uniform,.10*sigma,atol=1e-12)
+    rows.append(["Tutti","+10% uniforme",np.nan,100.,1000*sigma,10_000*uniform,10_000*(uniform-.10*sigma)])
+    pair_rows = []
+    for (a,b),g_rho in pairs.items():
+        try:
+            alternative = isolated_pair_shock(c,a,b,.10)
+        except ValueError as ex:
+            if "fuori intervallo" not in str(ex):
+                raise
+            pair_rows.append([f"{a} / {b}",c.at[a,b],np.nan,np.nan,np.nan,"N/D · PSD"])
+            continue
+        risk = portfolio_risk(w,s,alternative)[0]
+        np.testing.assert_allclose(risk**2-sigma**2,2*w[a]*w[b]*s[a]*s[b]*.10,atol=1e-12)
+        pair_rows.append([f"{a} / {b}",c.at[a,b],1000*g_rho,10_000*(risk-sigma),
+                          10_000*(risk-sigma-.10*g_rho),"Ammissibile"])
+    return (pd.DataFrame(rows,columns=["ETF","Shock","Δ vol. standalone (pp)","Elasticità (%)","Lineare (pb)",
+                                      "Esatto (pb)","Residuo (pb)"]).set_index(["ETF","Shock"]),
+            pd.DataFrame(pair_rows,columns=["Coppia","ρ base","Lineare (pb)","Esatto (pb)",
+                                           "Residuo (pb)","Esito"]).set_index("Coppia"))
+
+
+def psd_study(full, pairs, recent=756):
+    """Selected actual 15-ETF pair and convex paths; weights and scales held fixed."""
+    names = full.columns
+    w = pd.Series(1/len(names),index=names)
+    _, historical = scales_corr(full)
+    scales, base = scales_corr(full.tail(recent))
+    tests = []
+    for a,b in pairs:
+        lower,upper,rank = feasible_pair_interval(base,a,b)
+        rho = float(base.at[a,b])
+        # Include a deliberately invalid request, even if +/-0.10 both work.
+        for name,delta in (("−0,10",-.10),("+0,10",.10),("Bordo alto",upper-rho),
+                           ("Oltre il bordo",upper-rho+.02)):
+            requested = base.copy()
+            requested.at[a,b] = requested.at[b,a] = rho + delta
+            eig = np.linalg.eigvalsh(requested).min()
+            try:
+                c = isolated_pair_shock(base,a,b,delta)
+                sig = 100*portfolio_risk(w,scales,c)[0]
+                out = "Ammissibile"
+            except ValueError as ex:
+                if "fuori intervallo" not in str(ex):
+                    raise
+                sig = np.nan
+                out = "Rifiutato · PSD"
+            tests.append([f"{a} / {b}",name,rho,lower,upper,rank,rho+delta,eig,sig,out])
+    paths = []
+    end = {"I (incorrelazione)":pd.DataFrame(np.eye(len(names)),index=names,columns=names),
+           "11ᵀ (comovimento)":pd.DataFrame(1.,index=names,columns=names),
+           "Correlazione storica":historical}
+    for path,target in end.items():
+        for alpha in (0.,.25,.50,.75,1.):
+            c = convex_correlation(base,target,alpha)
+            eig = np.linalg.eigvalsh(c)
+            v = portfolio_risk(w,scales,c)[0]
+            paths.append([path,alpha,eig.min(),int(np.sum(eig&gt;1e-10)),100*v])
+    return (pd.DataFrame(tests,columns=["Coppia","Shock","ρ base","Limite inf.","Limite sup.","Rango B",
+                                       "ρ richiesto","λ min richiesta","SD EW (%)","Esito"]).set_index(["Coppia","Shock"]),
+            pd.DataFrame(paths,columns=["Verso","α","λ min","Rango","SD EW (%)"]).set_index(["Verso","α"]))
+
+
+def two_asset_surfaces(returns, weights):
+    """Two absolute-volatility surfaces and the exact fixed-weight base marker."""
+    s,c = scales_corr(returns)
+    if len(s) != 2 or set(s.index) != set(weights.index):
+        raise ValueError("Servono due asset e pesi allineati.")
+    p = float(weights.loc[s.index[0]])
+    rho = float(c.iloc[0,1])
+    s1,s2 = s.to_numpy()
+    w = np.linspace(0,1,51)
+    rho_axis = np.linspace(-1.,1.,51)
+    s_axis = np.linspace(.035,.31,51)
+    risk = lambda a,b,r: np.sqrt(np.maximum(a*a+b*b+2*r*a*b,0.)) # analytically PSD
+    z_w = 100*risk(s1*w[None,:],s2*(1-w[None,:]),rho_axis[:,None])
+    z_s = 100*risk(p*s_axis[None,:],(1-p)*s_axis[:,None],rho)
+    actual = 100*portfolio_risk(weights,s,c)[0]
+    np.testing.assert_allclose(actual,100*risk(p*s1,(1-p)*s2,rho),atol=1e-12)
+    return dict(w=100*w,rho=rho_axis,s=100*s_axis,z_w=z_w,z_s=z_s,
+                point_w=(100*p,rho,actual),point_s=(100*s1,100*s2,actual))
+
+
+def two_asset_stress(returns):
+    s,c = scales_corr(returns)
+    base_rho = float(c.iloc[0,1])
+    rows = []
+    for p in (.4,.5,.6):
+        w = pd.Series([p,1-p],index=s.index)
+        risk = lambda rho,d: 100*portfolio_risk(w,s*d,pd.DataFrame(
+                [[1.,rho],[rho,1.]],index=s.index,columns=s.index))[0]
+        rows.append([100*p,*(risk(rho,1.) for rho in (-.5,0.,base_rho,.5)),risk(.5,1.25)])
+    return pd.DataFrame(rows,columns=["Peso primo asset (%)","ρ −0,50","ρ 0","ρ base","ρ +0,50",
+                                     "ρ +0,50 · vol. ×1,25"]).set_index("Peso primo asset (%)")
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch3-fase-vii" class="level2" data-number="3.15">
 <h2 data-number="3.15" class="anchored" data-anchor-id="sec-ch3-fase-vii"><span class="header-section-number">3.15</span> Fase VII · Sensibilità ai rendimenti e ponte del rischio</h2>
@@ -6661,6 +8275,176 @@ s_i\frac{\partial\sigma_p}{\partial s_i}=RC_i,
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-03-shapley" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-03-shapley-titolo"><p id="ricetta-python-03-shapley-titolo" class="mb-1"><strong>Ricetta Python · Influenza delle osservazioni e ponte Shapley</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT DA FORNIRE
+# simple (T×N): DataFrame di rendimenti semplici giornalieri; weights (N): Series nello stesso ordine.
+# date e asset identificano una riga e una colonna; h è lo shock in unità decimali (1 pp = 0,01).
+# cov_daily (N×N): covarianza giornaliera; latest (N): nuova osservazione con gli stessi ticker.
+# observation_shock/influence calcolano l’effetto campionario; realized_channels separa i canali della nuova seduta.
+# Per il ponte costruire base/end con observed_blocks o RiskBlocks(pesi, vol annue, correlazione),
+# poi passare entrambi a shapley_bridge e finite_variance_terms.
+
+from dataclasses import dataclass
+from itertools import permutations, product
+import numpy as np
+import pandas as pd
+
+YEAR = 252
+
+
+DRIVERS = ("Pesi", "Volatilità", "Correlazione")
+
+
+def observation_shock(simple, weights, date, asset, h):
+    """Fixed weights: replace exactly one observed asset return, then re-fit variance."""
+    if (not simple.columns.equals(weights.index) or not simple.index.is_unique or
+        len(simple) &lt; 3 or not np.isfinite(simple.to_numpy()).all() or
+        not np.isfinite(weights).all() or date not in simple.index or asset not in weights.index
+        or not np.isfinite(h) or simple.loc[date,asset]+h &lt;= -1):
+        raise ValueError("Pannello, pesi od osservazione non validi.")
+    p = simple @ weights
+    n = len(p)
+    centered = p.loc[date] - p.mean()
+    variance = YEAR*p.var(ddof=1)
+    if variance &lt;= 0:
+        raise ValueError("Derivata non definita a volatilità nulla.")
+    vol = np.sqrt(variance)
+    d = weights[asset]*h
+    linear = YEAR/(n-1)*d*centered/vol
+    d_variance = YEAR/(n-1)*(2*d*centered + d*d*(1-1/n))
+    exact = d_variance/(np.sqrt(variance+d_variance)+vol)
+    changed = p.copy()
+    changed.loc[date] += d
+    np.testing.assert_allclose(np.sqrt(YEAR)*changed.std(ddof=1)-vol,exact,atol=1e-12)
+    return float(p.loc[date]), float(linear), float(exact)
+
+
+def influence(simple, weights, asset):
+    """Analytic sensitivity and exact leave-one-out change at fixed exposures."""
+    if not simple.columns.equals(weights.index) or len(simple) &lt; 3:
+        raise ValueError("Pesi non allineati o campione insufficiente.")
+    p = simple @ weights
+    n = len(p)
+    z = p-p.mean()
+    sse = (z*z).sum()
+    vol = np.sqrt(YEAR*sse/(n-1))
+    if vol &lt;= 0:
+        raise ValueError("Derivata non definita a volatilità nulla.")
+    loo = np.sqrt(YEAR*np.maximum(sse-n/(n-1)*z*z,0)/(n-2))-vol
+    slope = YEAR*weights[asset]*z/((n-1)*vol)
+    return pd.DataFrame({"Semplice p":p, "Derivata":slope, "Δ vol LOO":loo})
+
+
+@dataclass(frozen=True)
+class RiskBlocks:
+    weights: pd.Series
+    vols: pd.Series
+    corr: pd.DataFrame
+
+
+def portfolio_vol(state):
+    """Reject invalid hybrid counterfactuals instead of repairing them silently."""
+    w, s, c = state.weights, state.vols, state.corr
+    if (not len(w) or not w.index.is_unique or not w.index.equals(s.index)
+        or not c.index.equals(w.index) or not c.columns.equals(w.index)
+        or not np.isfinite(np.r_[w,s,c.to_numpy().ravel()]).all()
+        or (s&lt;=0).any() or (w&lt;0).any() or not np.isclose(w.sum(),1,atol=1e-12,rtol=0)):
+        raise ValueError("Pesi, volatilità o coordinate dell’ibrido non ammissibili.")
+    C = c.to_numpy(dtype=float)
+    if (not np.allclose(C,C.T,atol=1e-12,rtol=0)
+        or not np.allclose(np.diag(C),1.,atol=1e-12,rtol=0)
+        or np.linalg.eigvalsh((C+C.T)/2).min() &lt; -1e-12):
+        raise ValueError("Correlazione ibrida non è simmetrica, unitaria e PSD.")
+    exposure = w.to_numpy()*s.to_numpy()
+    risk = exposure @ C @ exposure
+    if risk &lt; -1e-12*np.dot(exposure,exposure):
+        raise ValueError("Varianza ibrida negativa.")
+    return float(np.sqrt(max(risk,0.)))
+
+
+def observed_blocks(simple, weights):
+    if (not simple.columns.equals(weights.index) or len(simple)&lt;2
+        or not np.isfinite(simple.to_numpy()).all()):
+        raise ValueError("Campione storico non allineato.")
+    return RiskBlocks(weights, np.sqrt(YEAR)*simple.std(ddof=1), simple.corr())
+
+
+def shapley_bridge(base, end):
+    """Use all eight hybrids and average the marginal effect over six orders."""
+    before = (base.weights,base.vols,base.corr)
+    after = (end.weights,end.vols,end.corr)
+    if not base.weights.index.equals(end.weights.index):
+        raise ValueError("Il bridge richiede stessi ticker e ordine.")
+    values = {}
+    for mask in product((False,True),repeat=3):
+        values[mask] = portfolio_vol(RiskBlocks(*(after[k] if mask[k] else before[k] for k in range(3))))
+    effects = np.zeros(3)
+    for order in permutations(range(3)):
+        mask = [False]*3
+        for k in order:
+            previous=values[tuple(mask)]
+            mask[k]=True
+            effects[k]+=values[tuple(mask)]-previous
+    effects/=6
+    v0,v1=values[(False,)*3],values[(True,)*3]
+    np.testing.assert_allclose(effects.sum(),v1-v0,atol=1e-12)
+    return v0, v1, pd.Series(effects,index=DRIVERS), values
+
+
+def finite_variance_terms(base,end):
+    """Five exact terms in the endpoint variance change; no causal label."""
+    vol0,vol1=portfolio_vol(base),portfolio_vol(end)
+    w0,w1=base.weights.to_numpy(),end.weights.to_numpy()
+    s0,s1=base.vols.to_numpy(),end.vols.to_numpy()
+    C0=s0[:,None]*base.corr.to_numpy()*s0[None,:]
+    C1=s1[:,None]*end.corr.to_numpy()*s1[None,:]
+    d,E=w1-w0,C1-C0
+    values=pd.Series([2*w0@C0@d, d@C0@d, w0@E@w0, 2*w0@E@d, d@E@d],
+        index=["Pesi lineari","Pesi quadratici","Matrice a pesi base","Interazione lineare","Interazione quadratica"])
+    np.testing.assert_allclose(values.sum(),vol1**2-vol0**2,atol=1e-12)
+    return values, values/(vol0+vol1) if vol0+vol1&gt;0 else values*np.nan
+
+
+def realized_channels(weights, cov_daily, latest, decay=.94):
+    """One realized observation: drift vs zero-mean EWMA covariance update."""
+    if (not weights.index.equals(latest.index) or not cov_daily.index.equals(weights.index)
+        or not cov_daily.columns.equals(weights.index) or not 0 &lt; decay &lt; 1
+        or not np.isfinite(np.r_[weights,latest,cov_daily.to_numpy().ravel()]).all()
+        or (weights &lt; 0).any() or not np.isclose(weights.sum(),1,atol=1e-12,rtol=0)
+        or (latest&lt;=-1).any()):
+        raise ValueError("Input EWMA o pesi non allineati/non validi.")
+    drift = weights*(1+latest)/(1+weights@latest)
+    # Zero conditional mean is deliberately imposed only for the updated
+    # innovation, with the prior matrix initialized from the TRAIN sample.
+    C0 = cov_daily.to_numpy()
+    scale = max(float(np.max(np.abs(C0))),np.finfo(float).tiny)
+    if np.max(np.abs(C0-C0.T))&gt;1e-10*scale or np.linalg.eigvalsh((C0+C0.T)/2).min()&lt;-1e-10*scale:
+        raise ValueError("Matrice iniziale EWMA non simmetrica o non PSD.")
+    C1 = decay*C0+(1-decay)*np.outer(latest,latest)
+    v = lambda w,c: float(np.sqrt(YEAR*(w@c@w)))
+    v00,v10,v01,v11 = v(weights,C0),v(drift,C0),v(weights,C1),v(drift,C1)
+    channels = pd.Series([.5*((v10-v00)+(v11-v01)),.5*((v01-v00)+(v11-v10))],
+                        index=["Deriva dei pesi","Aggiornamento EWMA"])
+    np.testing.assert_allclose(channels.sum(),v11-v00,atol=1e-12)
+    # Sensitivity of after-market risk with covariance held fixed.
+    grad = YEAR*C0@drift/v10 if v10&gt;0 else np.full(len(weights),np.nan)
+    derivative = weights*(grad-v10)/(1+weights@latest)
+    return drift, (v00,v10,v01,v11), channels, derivative
+
+
+def benchmark_grid(vols, observed_correlation):
+    """Exact SPY–TLT levels for unmodified vols and joint-vol stress."""
+    rows = []
+    for x in (.4,.5,.6):
+        w = pd.Series([x,1-x],index=vols.index)
+        row=[]
+        for rho, mult in [(-.5,1.),(0.,1.),(observed_correlation,1.),(.5,1.),(.5,1.25)]:
+            c=pd.DataFrame([[1,rho],[rho,1]],index=w.index,columns=w.index)
+            row.append(100*portfolio_vol(RiskBlocks(w,vols*mult,c)))
+        rows.append(row)
+    return pd.DataFrame(rows,index=pd.Index(["40%","50%","60%"],name="Peso primo asset"),
+                        columns=["ρ = −0,50","ρ = 0","ρ recente","ρ = +0,50","ρ = +0,50 · vol × 1,25"])
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch3-fase-viii" class="level2" data-number="3.16">
 <h2 data-number="3.16" class="anchored" data-anchor-id="sec-ch3-fase-viii"><span class="header-section-number">3.16</span> Fase VIII · Sensitivity Observatory sui 15 ETF</h2>
@@ -7558,6 +9342,211 @@ s_i\frac{\partial\sigma_p}{\partial s_i}=RC_i,
 </div>
 </div>
 </section>
+
+<aside id="ricetta-python-03-osservatorio" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-03-osservatorio-titolo"><p id="ricetta-python-03-osservatorio-titolo" class="mb-1"><strong>Ricetta Python · Osservatorio: pesi, contributi e shock incrociati</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT DA FORNIRE
+# sample (T×N): DataFrame di rendimenti semplici decimali, stesse sedute; w (N): Series di pesi long-only.
+# families: mapping ticker → famiglia; cov (N×N): covarianza totale annua (non RMT-DT residua).
+# h: spostamento in decimali di peso; corr_shock: variazione assoluta della correlazione.
+# run_observatory(sample, w, families, ...) confronta i motori su finestre esplicite; 
+# analyze(sample, cov, w, families) ricostruisce le tabelle per un singolo stato.
+
+import numpy as np
+import pandas as pd
+from sklearn.covariance import LedoitWolf, OAS
+
+def as_corr(c):
+    arr=np.asarray(c,dtype=float)
+    if arr.ndim!=2 or arr.shape[0]!=arr.shape[1] or not np.isfinite(arr).all():
+        raise ValueError("Matrice di covarianza non valida.")
+    if not np.allclose(arr,arr.T,atol=1e-12):
+        raise ValueError("La matrice non è simmetrica.")
+    d=np.sqrt(np.diag(arr))
+    if not np.isfinite(d).all() or (d&lt;=0).any():
+        raise ValueError("Varianza non positiva.")
+    out=arr/np.outer(d,d)
+    return pd.DataFrame(out,index=c.index,columns=c.columns) if isinstance(c,pd.DataFrame) else out
+
+
+def estimators(x):
+    """Daily simple returns in decimals; raw ddof=1, shrinkages sklearn convention."""
+    z=x.to_numpy(dtype=float)
+    n,k=z.shape
+    if n&lt;=k or not np.isfinite(z).all():raise ValueError("Panel incompleto o insufficiente.")
+    raw=np.cov(z,rowvar=False,ddof=1)
+    r=as_corr(raw)
+    level,vec=np.linalg.eigh(r)
+    cap=(1+np.sqrt(k/n))**2
+    low=level&lt;=cap
+    if low.any(): level[low]=level[low].mean()
+    rd=as_corr((vec*level)@vec.T)
+    new,v=np.linalg.eigh(rd)
+    rt=as_corr(rd-new[-1]*np.outer(v[:,-1],v[:,-1])+1e-6*np.eye(k))
+    scales=np.sqrt(np.diag(raw))
+    sd=np.outer(scales,scales)
+    lw=LedoitWolf().fit(z)
+    oas=OAS().fit(z)
+    mats={"Raw":raw,"LW":lw.covariance_,"OAS":oas.covariance_,
+          "Diag50":.5*(raw+np.diag(np.diag(raw))),"RMT":rd*sd,"RMT-DT":rt*sd}
+    for name,c in mats.items():
+        eig=np.linalg.eigvalsh(c)
+        if eig[0]&lt;-1e-12: raise ValueError(f"{name}: matrice non PSD.")
+    return {k:pd.DataFrame(c,index=x.columns,columns=x.columns) for k,c in mats.items()}, {"LW":lw.shrinkage_,"OAS":oas.shrinkage_}
+
+
+ENGINES = ("Raw", "LW", "OAS", "Diag50", "RMT")
+
+
+H = .01
+
+
+CORR_SHOCK = .10
+
+
+def es_contributions(sample, w, alpha=.95):
+    """Empirical historical ES; share boundary mass equally among all tied scenarios."""
+    losses = -sample.loc[:, w.index].to_numpy(dtype=float)
+    p = losses @ w.to_numpy(dtype=float)
+    n = len(p)
+    if n == 0 or not 0 &lt; alpha &lt; 1 or not np.isfinite(losses).all() or not np.isfinite(p).all():
+        raise ValueError("Campione o livello di coda non valido.")
+    m = (1-alpha)*n
+    k = min(n - 1, max(0, int(np.ceil(m-1e-12))-1))
+    v = np.partition(p, n-1-k)[n-1-k]
+    above = p &gt; v
+    ties = p == v
+    a = above.astype(float)
+    a[ties] = (m-above.sum())/ties.sum()
+    rc = (a @ losses)*w/m
+    es = float(a @ p/m)
+    np.testing.assert_allclose(rc.sum(),es,atol=1e-12)
+    return es,rc
+
+
+def variance_risks(c, w):
+    c = c.loc[w.index,w.index]
+    a = w.to_numpy(dtype=float)
+    z = c.to_numpy(dtype=float)
+    if (not np.isfinite(z).all() or not np.isfinite(a).all() or (a&lt;0).any()
+            or not np.isclose(a.sum(),1,rtol=0,atol=1e-12)):
+        raise ValueError("Occorrono dati finiti e pesi long-only con budget unitario.")
+    scale = np.linalg.norm(z,ord=2)
+    if not np.allclose(z,z.T,rtol=0,atol=1e-12*scale) or np.linalg.eigvalsh(z).min()&lt;-1e-12*scale:
+        raise ValueError("La covarianza deve essere simmetrica e PSD.")
+    x = z @ a
+    v = a @ x
+    if v&lt;=1e-12*scale*(a@a) or (np.diag(z)&lt;=0).any():
+        raise ValueError("Rischio nullo, quasi nullo o volatilità individuale nulla.")
+    s = np.sqrt(v)
+    g = x/s
+    rc = a*g
+    np.testing.assert_allclose(rc.sum(),s,atol=1e-12)
+    return z,a,s,g,rc
+
+
+def transfer_matrices(z, a, s, g, h=H, cap=1.):
+    """Rows buy; columns fund. Modifies budget by zero. No clipping / renormalization."""
+    if not 0&lt;h&lt;=1 or not 0&lt;cap&lt;=1 or (a&gt;cap+1e-12).any():
+        raise ValueError("Passo o cap incompatibile con i pesi di partenza.")
+    v_linear = h*(g[:,None]-g[None,:])
+    v = s*s + 2*s*v_linear + h*h*(np.diag(z)[:,None]+np.diag(z)[None,:]-2*z)
+    v_exact = np.sqrt(np.maximum(0,v))-s
+    ok = (a[:,None]+h&lt;=cap+1e-12) &amp; (a[None,:]&gt;=h-1e-12)
+    np.fill_diagonal(ok,True)
+    np.fill_diagonal(v_exact,0.)
+    return np.where(ok, v_exact*1e4,np.nan),np.where(ok,v_linear*1e4,np.nan)
+
+
+def corr_matrices(z, a, s, shock=CORR_SHOCK):
+    """Pairwise symmetric correlation stresses with all other pair coefficients fixed."""
+    if not 0&lt;shock&lt;=2:
+        raise ValueError("Shock di correlazione in (0,2] richiesto.")
+    sd = np.sqrt(np.diag(z))
+    c = as_corr(z)
+    results = []
+    for d in (shock,-shock):
+        m = np.full_like(c,np.nan)
+        np.fill_diagonal(m,0.)
+        for i,j in zip(*np.triu_indices(len(c),k=1)):
+            target = c[i,j]+d
+            if abs(target)&gt;1+1e-12:
+                continue
+            cnew = c.copy()
+            cnew[i,j] = cnew[j,i] = np.clip(target,-1,1)
+            if np.linalg.eigvalsh(cnew)[0]&lt;-1e-10:
+                continue
+            v = s*s+2*d*a[i]*a[j]*sd[i]*sd[j]
+            m[i,j] = m[j,i] = (np.sqrt(max(0,v))-s)*1e4
+        results.append(m)
+    return results
+
+
+def _pro_rata(z,a,s,h=H,cap=1.):
+    rows = []
+    for i in range(len(a)):
+        if a[i]&gt;=1-1e-12:
+            rows.append([np.nan,np.nan])
+            continue
+        d = -a/(1-a[i])
+        d[i]=1.
+        results=[]
+        for h_signed in (h,-h):
+            new = a+h_signed*d
+            results.append((np.sqrt(max(0,new@z@new))-s)*1e4
+                           if (new&gt;=-1e-12).all() and (new&lt;=cap+1e-12).all() else np.nan)
+        rows.append(results)
+    return np.asarray(rows)
+
+
+def analyze(sample, cov, w, families, h=H, corr_shock=CORR_SHOCK, tail=None):
+    """Single state: sample, ordered weights, annual total covariance and shocks."""
+    z,a,s,g,rc = variance_risks(cov,w)
+    if list(sample.columns) != list(w.index):
+        raise ValueError("Il campione e i pesi devono avere lo stesso ordine.")
+    sr = np.sqrt(np.diag(z))
+    p_corr = g/sr
+    absolute = abs(rc)/abs(rc).sum()
+    shock_plus,shock_minus = _pro_rata(z,a,s,h).T
+    es,ces = es_contributions(sample,w) if tail is None else tail
+    fam = pd.Series({k:families[k] for k in w.index})
+    per = pd.DataFrame({"Famiglia":fam,"Peso (%)":100*a,"Media aritm. ann. (%)":25200*sample.mean(),
+                        "Vol. standalone ann. (%)":100*sr,"Corr. port.":p_corr,
+                        "VC var. (%²)":1e4*s*rc,"MRC (pb/+1 pp)":100*g,
+                        "RC vol. (pp)":100*rc,"RC netto (%)":100*rc/s,
+                        "dσp/dσi":a*p_corr,"Elasticità σi":rc/s,
+                        "CES95 giorn. (pp)":100*ces,
+                        "+1 pp prop. (pb)":shock_plus,"−1 pp prop. (pb)":shock_minus},index=w.index)
+    family = (per.assign(**{"RC assoluto (%)":100*absolute})
+              .groupby("Famiglia",sort=False)[["Peso (%)","RC netto (%)","RC assoluto (%)"]].sum())
+    agg = {"Vol. ann. (%)":100*s,"ES95 giorn. (%)":100*es,"Capitale (%)":100*a.sum(),
+           "RC netto (%)":100*rc.sum()/s,"RC positivo (%)":100*rc[rc&gt;0].sum()/s,
+           "RC negativo (%)":100*rc[rc&lt;0].sum()/s,
+           "Top 4 quota netta (%)":100*np.sort(rc)[-4:].sum()/s,
+           "N eff. capitale":1/(a@a),"N eff. RC assoluti":1/(absolute@absolute)}
+    moves = transfer_matrices(z,a,s,g,h)
+    cor = corr_matrices(z,a,s,corr_shock)
+    return per,family,agg,moves,cor
+
+
+def run_observatory(sample, w, families, windows=(None, 756, 252), h=H, corr_shock=CORR_SHOCK):
+    if not sample.index.is_unique or not sample.index.is_monotonic_increasing:
+        raise ValueError("Sedute duplicate o fuori ordine.")
+    if set(w.index) != set(sample.columns):
+        raise ValueError("Pesi e campione devono condividere l’universo.")
+    w = w.reindex(sample.columns)
+    states, residual = {}, {}
+    for n in windows:
+        x = sample if n is None else sample.tail(n)
+        if n is not None and len(x) &lt; n:
+            raise ValueError(f"Storia insufficiente ({n} sedute richieste).")
+        mats, shrinkage = estimators(x)
+        tail = es_contributions(x, w)
+        for engine in ENGINES:
+            states[n, engine] = analyze(x, 252*mats[engine], w, families, h, corr_shock, tail)
+        c = as_corr(mats["RMT-DT"])
+        residual[n] = {"lambda_min": np.linalg.eigvalsh(c)[0],
+                       "condition_number": np.linalg.cond(c), "shrinkage": shrinkage}
+    return states, residual
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 <section id="sec-ch3-fase-ix" class="level2" data-number="3.17">
 <h2 data-number="3.17" class="anchored" data-anchor-id="sec-ch3-fase-ix"><span class="header-section-number">3.17</span> Fase IX · Perdite di coda, contributi e rischio di percorso</h2>
@@ -15419,6 +17408,250 @@ s_i\frac{\partial\sigma_p}{\partial s_i}=RC_i,
 
 
 </section>
+
+<aside id="ricetta-python-03-model-risk" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-03-model-risk-titolo"><p id="ricetta-python-03-model-risk-titolo" class="mb-1"><strong>Ricetta Python · Bootstrap, rolling e verifica fuori campione</strong></p><details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># INPUT DA FORNIRE
+# frame (T×N): DataFrame di rendimenti semplici decimali su date ordinate, ticker comuni.
+# mandates: mapping nome → Series di pesi long-only, somma 1; titoli assenti nel mandato valgono zero.
+# windows/blocks e coppie train/test: numeri di sedute; cutoffs: mapping istantanea → data quotata.
+# bootstrap_fixed e rolling_intervals restituiscono intervalli; walk_forward restituisce score e date dei fold.
+# Il holdback riserva il segmento finale: i dati TEST non possono entrare nella stima del proprio fold.
+
+import numpy as np
+import pandas as pd
+from scipy.stats import norm
+from sklearn.covariance import LedoitWolf, OAS
+
+WINDOWS=(63,126,252,756)
+
+
+SPECS=((756,21),(252,21),(504,21),(756,63))
+
+
+MODELS=("Raw / normale","LW / normale","OAS / normale","EWMA / normale","Raw / empirico")
+
+
+def _aligned(frame, mandates):
+    if (not isinstance(frame.index,pd.DatetimeIndex) or not frame.index.is_unique
+        or not frame.index.is_monotonic_increasing or frame.columns.has_duplicates
+        or not len(frame)):
+        raise ValueError("È richiesto un calendario ordinato e comune.")
+    x=frame.to_numpy(float)
+    cols=[]
+    for name,w in mandates.items():
+        if w.index.has_duplicates or not set(w.index).issubset(frame.columns):
+            raise ValueError(f"{name}: pesi disallineati.")
+        ww=w.reindex(frame.columns,fill_value=0.).to_numpy(float)
+        if not np.isfinite(ww).all() or (ww&lt;0).any() or abs(ww.sum()-1)&gt;1e-10:
+            raise ValueError(f"{name}: occorrono pesi finiti, long-only e in budget.")
+        cols.append(ww)
+    if not np.isfinite(x).all() or not cols:
+        raise ValueError("Pannello non finito o mandati assenti.")
+    return x,np.array(cols).T
+
+
+def _tail(losses, alpha=.05):
+    x=np.sort(np.asarray(losses),axis=-1)[...,::-1]
+    mass=alpha*x.shape[-1]
+    whole=int(np.floor(mass))
+    return x[...,int(np.ceil(mass))-1],(x[...,:whole].sum(axis=-1)+(mass-whole)*x[...,whole])/mass
+
+
+def _fixed_stats(z,w):
+    """z: draws×sessions×assets; output one array per mandate (draws×metrics)."""
+    n=z.shape[-2]
+    c=z-z.mean(axis=-2,keepdims=True)
+    s=np.sqrt(np.sum(c*c,axis=-2)/(n-1))
+    proj=c@w
+    vol=np.sqrt(np.sum(proj**2,axis=-2)/(n-1))
+    sw=c.swapaxes(-1,-2)@proj/(n-1)
+    results=[]
+    for j in range(w.shape[1]):
+        d=vol[:,j]
+        den=np.where(d&gt;1e-14,d,np.nan)
+        rc=w[:,j]*sw[...,j]/den[:,None]
+        rc_pc=rc/den[:,None]
+        dr=(s@w[:,j])/den
+        rp=z@w[:,j]
+        _,es=_tail(-rp)
+        dh=100*np.sqrt(252)
+        results.append(np.column_stack((dh*d,dr,100*es,25200*rp.mean(axis=1),
+                                       dh*rc,100*rc_pc)))
+    return results
+
+
+def _resample_idx(n, block, draws, rng):
+    starts=rng.integers(n,size=(draws,(n+block-1)//block))
+    return ((starts[:,:,None]+np.arange(block))%n).reshape(draws,-1)[:,:n]
+
+
+def bootstrap_fixed(frame,mandates,windows=WINDOWS,blocks=(5,10,20),draws=399,seed=774):
+    """Joint circular block percentile intervals on explicit snapshot windows."""
+    x,w=_aligned(frame,mandates)
+    labels=list(mandates)
+    dates=[]
+    rows=[]
+    for n in windows:
+        if n&gt;len(x) or max(blocks)&gt;=n or min(blocks)&lt;2 or draws&lt;20:
+            raise ValueError("Finestra o blocchi non validi.")
+        fit=x[-n:]
+        observed=_fixed_stats(fit[None,:,:],w)
+        dates.append((n,frame.index[-n].date(),frame.index[-1].date()))
+        for b in blocks:
+            idx=_resample_idx(n,b,draws,np.random.default_rng(seed+n+997*b))
+            distributions=_fixed_stats(fit[idx],w)
+            for name,j,raw in zip(labels,range(len(labels)),distributions):
+                active=np.flatnonzero(w[:,j])
+                sel=[0,1,2,3,*[4+k for k in active],*[4+len(frame.columns)+k for k in active]]
+                keys=["Vol. ann. (%)","DR","ES95 1g (%)","Rend. medio aritm. ann. (%)",
+                      *[f"RC {frame.columns[k]} (pp)" for k in active],
+                      *[f"RC {frame.columns[k]} (%)" for k in active]]
+                for metric,k in zip(keys,sel):
+                    lo,hi=np.nanquantile(raw[:,k],[.025,.975])
+                    rows.append((n,b,name,metric,observed[j][0,k],lo,hi))
+            if len(labels)==2:
+                for k,metric in [(0,"Δ vol. ann. (pp)"),(2,"Δ ES95 1g (pp)"),(3,"Δ rendimento medio aritm. ann. (pp)")]:
+                    d=distributions[0][:,k]-distributions[1][:,k]
+                    lo,hi=np.nanquantile(d,[.025,.975])
+                    rows.append((n,b,f"{labels[0]} meno {labels[1]}",metric,
+                                 observed[0][0,k]-observed[1][0,k],lo,hi))
+    return (pd.DataFrame(rows,columns=["Sedute","Blocco","Mandato","Metrica","Stima","IC inf.","IC sup."])
+            .set_index(["Sedute","Blocco","Mandato","Metrica"]),
+            pd.DataFrame(dates,columns=["Sedute","Prima seduta","Ultima seduta"]).set_index("Sedute"))
+
+
+def rolling_intervals(frame,mandates,windows=WINDOWS,block=10,draws=199,seed=332):
+    """Internal latest complete window at each quarter; publish only window summaries."""
+    x,w=_aligned(frame,mandates)
+    dates=frame.index.to_series().groupby(frame.index.to_period("Q")).last()
+    rows=[]
+    for q,date in dates.items():
+        end=frame.index.get_loc(date)+1
+        for n in windows:
+            if end&lt;n:
+                continue
+            z=x[end-n:end]
+            i=_resample_idx(n,block,draws,np.random.default_rng(seed+n+997*end))
+            vals=(z@w)
+            vol=100*np.sqrt(252)*vals.std(axis=0,ddof=1)
+            lo,hi=np.quantile(100*np.sqrt(252)*vals[i].std(axis=1,ddof=1),[.025,.975],axis=0)
+            for j,name in enumerate(mandates):
+                rows.append((str(q),n,name,vol[j],lo[j],hi[j]))
+    return pd.DataFrame(rows,columns=["Trimestre","Sedute","Mandato","Vol. ann. (%)","IC inf.","IC sup."])
+
+
+def _models(x):
+    center=x.mean(axis=0)
+    z=x-center
+    cov=z.T@z/(len(z)-1)
+    # Shrinkage estimates use their native 1/n normalization; disclose the convention.
+    q=.94**np.arange(len(z)-1,-1,-1)
+    q/=q.sum()
+    return (center, (cov,LedoitWolf().fit(x).covariance_, OAS().fit(x).covariance_,
+                     (z*q[:,None]).T@z, cov))
+
+
+def _spec_origins(n,train,test,holdback):
+    boundary=n-holdback
+    for name,start,end in (("Pre-finale",train,boundary),("Blocco finale",boundary,n)):
+        for t in range(start,end-test+1,test):
+            yield name,t
+
+
+def _one_fold(x,w,a,b,h):
+    """Fit on x[a:b] only. Each row makes a frozen one-day VaR/ES forecast for x[b:b+h]."""
+    train=x[a:b]
+    center,mats=_models(train)
+    observed=x[b:b+h]@w
+    p_mu=center@w
+    proxy=((observed-p_mu)**2).mean(axis=0)
+    loss=-observed
+    obs_tail=_tail(-(train@w).T)
+    gaussian_c=np.array([norm.ppf(.95),norm.pdf(norm.ppf(.95))/.05])
+    for m,cov in zip(MODELS,mats):
+        c=cov@w
+        v=np.sum(w*c,axis=0)
+        if (v&lt;=0).any():
+            raise ValueError("Varianza di mandato non positiva.")
+        qlike=proxy/v-np.log(np.maximum(proxy/v,np.finfo(float).tiny))-1
+        q,es=(-p_mu+gaussian_c[0]*np.sqrt(v),-p_mu+gaussian_c[1]*np.sqrt(v)) if m!=MODELS[-1] else obs_tail
+        exceed=loss&gt;q
+        err=loss-q
+        pin=np.maximum(.95*err,-.05*err)
+        with np.errstate(divide="ignore",invalid="ignore"):
+            fz=np.log(es)+q/es+np.maximum(err,0)/(.05*es)-1
+        yield m,v,proxy,qlike,exceed.sum(axis=0),np.where(exceed,loss,0.).sum(axis=0),(
+            exceed*es).sum(axis=0),pin.sum(axis=0),fz.sum(axis=0),w*c/v
+
+
+def walk_forward(frame,mandates,specs=SPECS,holdback=252):
+    """Aggregation by spec and predesignated holdback; returns forecast lineage per fold."""
+    x,w=_aligned(frame,mandates)
+    if holdback&lt;1 or holdback&gt;=len(frame)-max(t for t,_ in specs):
+        raise ValueError("TRAIN o blocco finale insufficiente.")
+    ends=[]
+    rows=[]
+    for train,test in specs:
+        if min(train,test)&lt;2 or holdback&lt;test:
+            raise ValueError("Finestra troppo corta.")
+        last={}
+        for segment,b in _spec_origins(len(x),train,test,holdback):
+            for m,var,proxy,qlike,k,loss,expected,pin,fz,rc in _one_fold(x,w,b-train,b,test):
+                for i,name in enumerate(mandates):
+                    key=(segment,m,name)
+                    prev=last.get(key)
+                    move=100*np.abs(rc[:,i]-prev).sum() if prev is not None else np.nan
+                    last[key]=rc[:,i]
+                    rows.append((train,test,segment,name,m,frame.index[b],frame.index[b+test-1],
+                        frame.index[b-train],frame.index[b-1],test,var[i],proxy[i],qlike[i],
+                        k[i],loss[i],expected[i],pin[i],fz[i],move))
+        ends.append((train,test,(len(x)-holdback-train)%test,holdback%test))
+    folds=pd.DataFrame(rows,columns=["TRAIN","TEST","Segmento","Mandato","Modello","Primo TEST",
+        "Ultimo TEST","Primo TRAIN","Ultimo TRAIN","N","Var. prevista","Proxy realizzata","QLIKE",
+        "Violazioni","Perdita nelle violazioni","ES nelle violazioni","Pinball somma","FZ0 somma",
+        "Δ RC quote L1 (pp)"])
+    specs_ix=["TRAIN","TEST","Segmento","Mandato","Modello"]
+    out=[]
+    for key,g in folds.groupby(specs_ix,sort=False):
+        n=g.N.sum()
+        breach=g.Violazioni.sum()
+        out.append((*key,len(g),n,g.QLIKE.mean(),g["Proxy realizzata"].sum()/g["Var. prevista"].sum(),
+             (252*10000*np.mean((g["Proxy realizzata"]-g["Var. prevista"])**2)**.5),
+             g["Δ RC quote L1 (pp)"].mean(),breach,100*breach/n,
+             100*g["Perdita nelle violazioni"].sum()/breach if breach else np.nan,
+             100*g["ES nelle violazioni"].sum()/breach if breach else np.nan,
+             100*g["Pinball somma"].sum()/n,g["FZ0 somma"].sum(min_count=len(g))/n))
+    metrics=pd.DataFrame(out,columns=[*specs_ix,"Blocchi","N TEST","QLIKE","Proxy/prev.",
+            "RMSE var. ann. (pp²)","Δ RC quote L1 (pp)","Violazioni","Violazioni (%)",
+            "Perdita nelle violazioni (%)","ES nelle violazioni (%)","Pinball VaR (pp)","FZ0"])
+    return metrics.set_index(specs_ix),folds,pd.DataFrame(ends,columns=["TRAIN","TEST","Coda pre-finale esclusa",
+                                       "Coda blocco finale esclusa"]).set_index(["TRAIN","TEST"])
+
+
+def quote_snapshot(frame,mandates,cutoffs,train=756):
+    """Fixed-mandate Euler quotes at explicit information cutoffs (not realized risks)."""
+    x,w=_aligned(frame,mandates)
+    rows=[]
+    for label,cutoff in cutoffs.items():
+        end=frame.index.get_loc(pd.Timestamp(cutoff))+1
+        if end&lt;train:
+            raise ValueError("TRAIN insufficiente al cutoff.")
+        _,mats=_models(x[end-train:end])
+        for model,cov in zip(MODELS[:-1],mats[:-1]):
+            z=cov@w
+            v=(w*z).sum(axis=0)
+            for j,name in enumerate(mandates):
+                vol=np.sqrt(v[j])
+                if vol&lt;=1e-14:
+                    continue
+                rc=w[:,j]*z[:,j]/vol
+                for k in np.flatnonzero(w[:,j]):
+                    rows.append((label,name,model,frame.columns[k],
+                        frame.index[end-train].date(),frame.index[end-1].date(),
+                        100*np.sqrt(252)*vol,100*np.sqrt(252)*rc[k],100*rc[k]/vol))
+    return pd.DataFrame(rows,columns=["Istantanea","Mandato","Modello","ETF","Primo TRAIN",
+                "Ultimo TRAIN","Vol. ann. (%)","RC vol. (pp)","Quota Euler (%)"]).set_index(
+                    ["Istantanea","Mandato","Modello","ETF"])
+</code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
 </section>
 
 </main> <!-- /main -->
