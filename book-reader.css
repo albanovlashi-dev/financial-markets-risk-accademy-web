@@ -19,3 +19,89 @@ main .cell-output-display {
   min-width: 0;
   max-width: 100%;
 }
+
+/* Standard grafici dell’edizione: titolo e controlli sopra, legenda nel flusso sotto. */
+main .book-chart, .book-chart {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: .85rem auto 1.4rem;
+}
+.book-chart .book-chart-plot, .book-chart .plot-container {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.book-chart .book-chart-title {
+  color: var(--bs-emphasis-color, #233652);
+  font-size: clamp(1rem, 2.4vw, 1.26rem);
+  font-weight: 600;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+  text-align: center;
+  margin: 0 0 .45rem;
+}
+.book-chart .book-chart-selectors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: .45rem .65rem;
+  margin: .15rem 0 .35rem;
+}
+.book-chart .book-chart-select {
+  width: auto;
+  max-width: 100%;
+  min-width: min(9rem,100%);
+  font-size: .9rem;
+  padding-top: .3rem;
+  padding-bottom: .3rem;
+  margin: 0;
+}
+.book-chart .book-chart-legend {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(var(--book-legend-cols,1), minmax(0,1fr));
+  justify-items: center;
+  align-items: stretch;
+  gap: .25rem .4rem;
+  width: 100%;
+  max-width: 58rem;
+  margin: .35rem auto 0;
+}
+.book-chart [hidden] {display:none!important}
+.book-chart-plot g.g-gtitle, .book-chart-plot g.legend, .book-chart-plot g[class^="legend2"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.book-chart .book-chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--bs-body-color,#263850);
+  background: transparent;
+  border: 0;
+  border-radius: .2rem;
+  font: inherit;
+  font-size: clamp(.72rem, 2vw, .88rem);
+  line-height: 1.2;
+  min-height: 1.75rem;
+  padding: .2rem .12rem;
+  text-align: left;
+}
+.book-chart .book-chart-legend-label { overflow-wrap: anywhere; min-width: 0; }
+.book-chart .book-chart-legend-item[aria-pressed="false"] { opacity:.62; }
+.book-chart .book-chart-legend-item:focus-visible { outline:2px solid currentColor; }
+.book-chart svg.book-chart-swatch { display:block;width:1.55rem;height:1.1rem;flex:0 0 1.55rem; }
+main figure img, main .cell-output-display img {
+  display:block;
+  margin-inline:auto;
+  max-width:100%;
+  height:auto;
+}
+main figure img, main .cell-output-display img { width:100%; }
+.book-chart[hidden] {display:none!important}

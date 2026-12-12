@@ -22,8 +22,8 @@ select,button{font:inherit;color:inherit} select{min-height:44px;background:whit
 button{cursor:pointer} .primary,.close{border-radius:8px;min-height:44px;padding:6px 12px;border:1px solid #95acca;background:white;font-weight:650}
 .primary{background:#123d61;color:white;border:0}
 button:focus-visible,select:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid #076bc1;outline-offset:2px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--muted)}
-.scale{width:min(320px,100%);margin:10px 0 7px}.ramp{height:11px;border-radius:3px;background:linear-gradient(90deg,#0d3975,#f7f6f1,#a5172d)}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;align-items:start;text-align:center;margin:14px auto 0;font-size:13px;color:var(--muted)}
+.scale{width:min(430px,100%);margin:10px auto 7px}.ramp{height:11px;border-radius:3px;background:linear-gradient(90deg,#0d3975,#f7f6f1,#a5172d)}
 .ticks{display:flex;justify-content:space-between;font-size:12px;color:#425870}
 .matrix-wrap{overflow:auto;max-height:min(67vh,680px);border:1px solid var(--line);border-radius:10px;overscroll-behavior:contain}
 .matrix{min-width:max-content;border-collapse:separate;border-spacing:0;font-size:12px;background:white}
@@ -72,12 +72,12 @@ dialog::backdrop{background:#112641bc}
  <label class="control">ETF Y<select id="ticker-y"></select></label>
  <button type="button" class="primary" id="open-pair">Apri coppia</button>
 </div>
-<div class="legend"><span><strong>Diagonale:</strong> distribuzioni singole</span><span><strong>Sopra:</strong> Pearson</span><span id="legend-lower"></span></div>
-<div class="scale" aria-label="Scala Pearson: da meno uno blu a più uno rosso"><div class="ramp"></div><div class="ticks" aria-hidden="true"><span>−1</span><span>−0,5</span><span>0</span><span>+0,5</span><span>+1</span></div></div>
 <p class="hint">Tocca un grafico per ingrandirlo. I coefficienti di Pearson sono semplice testo selezionabile. Su schermi piccoli, scorri la matrice oppure scegli la coppia nei menu. Nessun asterisco: qui mostriamo misure descrittive, non test di significatività.</p>
 <div class="matrix-wrap" tabindex="0" role="region" aria-label="Matrice scorrevole 15 per 15">
 <table class="matrix" id="matrix" aria-label="Distribuzioni e correlazioni giornaliere dei 15 ETF"></table>
 </div>
+<div class="legend"><span><strong>Diagonale:</strong> distribuzioni singole</span><span><strong>Sopra:</strong> Pearson</span><span id="legend-lower"></span></div>
+<div class="scale" aria-label="Scala Pearson: da meno uno blu a più uno rosso"><div class="ramp"></div><div class="ticks" aria-hidden="true"><span>−1</span><span>−0,5</span><span>0</span><span>+0,5</span><span>+1</span></div></div>
 <p class="foot" id="footer"></p>
 </section>
 </main>
