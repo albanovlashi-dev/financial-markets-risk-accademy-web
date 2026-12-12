@@ -847,9 +847,19 @@ ul.task-list li input[type="checkbox"] {
 <td>Nel laboratorio ricalcola la soglia VaR e ripete il tilt dal prior per una view sull’ES effettivo.</td>
 </tr>
 <tr class="odd">
+<td>M3-CP</td>
+<td>Extreme Views con piani di taglio</td>
+<td>Benchmark separato: minima divergenza KL su supporto finito con ES della perdita almeno pari al target. Il gap è la distanza tra limite primale superiore e duale inferiore.</td>
+</tr>
+<tr class="even">
 <td>M4</td>
 <td>Copula–Marginal Entropy Pooling</td>
 <td>Aggiorna le marginali, la copula o entrambe, nello spazio dei parametri ammessi.</td>
+</tr>
+<tr class="odd">
+<td>M4-MC</td>
+<td>Copula–Marginal con scala e copula</td>
+<td>Aggiornamento congiunto di marginali e dipendenza in sottospazi dichiarati, controllato su quadrature di audit separate.</td>
 </tr>
 <tr class="even">
 <td>M4Q</td>
@@ -1402,61 +1412,66 @@ ul.task-list li input[type="checkbox"] {
 <td>Convenzione di Pandas per raggruppare le sedute per settimana; non si aggiungono prezzi nei giorni senza negoziazione.</td>
 </tr>
 <tr class="even">
+<td>W₁ / W1</td>
+<td>Distanza di Wasserstein di ordine uno</td>
+<td>Distanza tra distribuzioni. Qui misura la differenza fra forme condizionate allo stesso intervallo centrale, normalizzata per la deviazione standard prior.</td>
+</tr>
+<tr class="odd">
 <td>XLE</td>
 <td>Ticker · energia USA</td>
 <td>ETF su azioni del settore energia dello S&amp;P 500, non sui futures petroliferi.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>XLF</td>
 <td>Ticker · finanziari USA</td>
 <td>ETF su azioni del settore finanziario dello S&amp;P 500, non sul credito obbligazionario.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>YTD</td>
 <td>Year to Date</td>
 <td>Da inizio anno all’ultima osservazione disponibile, utilizzando come base la chiusura di fine anno precedente quando disponibile.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>α</td>
 <td>Alpha attivo o livello di coda</td>
 <td>Nella gestione vs benchmark indica l’extra-rendimento aritmetico atteso. In VaR ed ES il simbolo può invece indicare il livello di confidenza, a seconda della formula.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>γ</td>
 <td>Avversione al rischio</td>
 <td>Parametro delle utilità e del criterio media–varianza. Non è direttamente confrontabile tra tutte le funzioni; in CRRA, γ = 1 restituisce l’utilità logaritmica.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>δ alloc</td>
 <td>Avversione al rischio della decisione</td>
 <td>Coefficiente della penalizzazione del rischio durante l’allocazione, dato l’input informativo.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>δ eq</td>
 <td>Avversione al rischio di equilibrio</td>
 <td>Coefficiente utilizzato per derivare i premi impliciti della policy.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>μ / σ / Σ / ρ</td>
 <td>Media / volatilità / covarianza / correlazione</td>
 <td>μ indica un rendimento medio o atteso; σ una deviazione standard; Σ la matrice delle covarianze; ρ la correlazione, compresa tra −1 e 1.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Π</td>
 <td>Premi impliciti</td>
 <td>Vettore dei rendimenti attesi in eccesso al tasso risk-free, impliciti nella policy.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Σ</td>
 <td>Covarianza dei rendimenti</td>
 <td>Covarianza condizionale dei rendimenti; distinta dalla covarianza della media.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>τ</td>
 <td>Scala del prior</td>
 <td>Moltiplicatore della covarianza condizionale che specifica l’incertezza della media prior.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Ω</td>
 <td>Covarianza degli errori delle view</td>
 <td>Incertezza dei segnali sulla media, distinta da quella dei futuri rendimenti.</td>
