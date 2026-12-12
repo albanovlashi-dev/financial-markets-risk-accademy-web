@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="it">
-<head>
+<head><link data-academy-brand rel="stylesheet" href="../academy-theme.css?v=3a39eb94a172"><link data-academy-brand rel="icon" type="image/svg+xml" href="../academy-mark.svg?v=eeb1bb55674d">
 <meta charset="utf-8">
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Matrice interattiva dei 15 ETF · Financial Markets &amp; Risk Accademy</title>
 <style>
 :root{color-scheme:light;--text:#142639;--muted:#415971;--blue:#15578a;--line:#d7e1eb;--paper:#fff;--ice:#f3f7fa;--cell:67px;--head:46px}
@@ -55,14 +55,14 @@ dialog::backdrop{background:#112641bc}
 }
 </style>
 </head>
-<body>
+<body class="academy-matrix">
 <main>
-<header>
+<header class="academy-matrix-heading">
  <a id="back" href="02-laboratorio-15-etf.html#sec-lab-multivariato">← Laboratorio dei 15 ETF</a>
- <div class="tag">Financial Markets &amp; Risk Accademy · Dati osservati</div>
+ <div class="tag"><img class="academy-brand-mark" src="../academy-mark.svg?v=eeb1bb55674d" alt="" aria-hidden="true" width="36" height="36">Financial Markets &amp; Risk Accademy · Dati osservati</div>
  <h1>Matrice interattiva dei 15 ETF</h1>
  <p class="subtitle">Correlazione di Pearson sui rendimenti semplici giornalieri calcolati sui prezzi rettificati Yahoo Finance, in USD. Nessun dato sintetico, nessuna imputazione.</p>
- <p class="meta">Albano Vlashi - Indipendent Quantitative Researcher</p>
+ <p class="meta">Albano Vlashi · Indipendent Quantitative Researcher</p>
  <p class="meta" id="sample"></p>
 </header>
 <section class="box" aria-label="Matrice di distribuzioni e correlazioni">

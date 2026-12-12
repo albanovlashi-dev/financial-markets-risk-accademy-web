@@ -1,0 +1,68 @@
+/* Accademy book identity; chart palettes and scientific data stay independent. */
+:root {
+  --academy-navy:#071d35;
+  --academy-blue:#123b61;
+  --academy-ink:#193555;
+  --academy-gold:#f1c775;
+  --academy-rule:#e5cc98;
+  --academy-serif: Georgia, "Times New Roman", serif;
+}
+body { color:#263750; background:#fff; }
+main.content h1, main.content h2 { color:var(--academy-ink); }
+main.content h2 { border-bottom-color:var(--academy-rule); }
+main.content a:not(.anchorjs-link):not(.nav-link):not(.academy-brand-mark) { color:#1e5281; }
+main.content a:not(.anchorjs-link):hover { color:#123b61; }
+#quarto-sidebar { border-right:1px solid #e1e9f1; background:linear-gradient(180deg,#f3f6fa,#fff 21rem); }
+#quarto-sidebar .academy-brand-name {
+  display:flex;align-items:center;gap:.55rem;color:var(--academy-navy);
+  font-family:var(--academy-serif);font-weight:bold;font-size:1.04rem;line-height:1.14;
+}
+.academy-brand-mark { width:2.25rem;height:2.25rem;flex:0 0 2.25rem;display:block; }
+#quarto-sidebar .sidebar-item-text { color:#2b4664; }
+#quarto-sidebar a.active .sidebar-item-text { color:#173d66; font-weight:700; }
+#quarto-sidebar a.active { box-shadow:inset 2px 0 #b78737;padding-left:.35rem; }
+#quarto-header .quarto-secondary-nav {
+  color:#fff;background:linear-gradient(110deg,#081d37,#133c62);
+  border-bottom:2px solid #d5ab60;
+}
+#quarto-header .quarto-secondary-nav a, #quarto-header .quarto-secondary-nav button,
+#quarto-header .quarto-secondary-nav .breadcrumb-item::before { color:#f4f8ff; }
+#quarto-header .quarto-secondary-nav :focus-visible { outline:2px solid var(--academy-gold);outline-offset:2px; }
+
+main #title-block-header.academy-cover {
+  position:relative;isolation:isolate;overflow:hidden;
+  box-sizing:border-box;min-height:clamp(268px,40vw,346px);
+  display:flex;align-items:flex-start;
+  margin:.25rem 0 1.8rem;padding:clamp(22px,4vw,47px) clamp(20px,4.2vw,45px) clamp(58px,10vw,112px);
+  color:#fff;border-radius:12px;border:1px solid #1f4469;border-bottom:3px solid #c3974d;
+  background:#06172d;
+}
+.academy-cover::before,.academy-cover::after {position:absolute;inset:0;content:"";z-index:-1;pointer-events:none;}
+.academy-cover::before {
+  background-image:url("academy-cover.webp?v=fa1ec7e02481");
+  background-position:center bottom;background-size:cover;background-repeat:no-repeat;
+}
+.academy-cover::after {
+  background:linear-gradient(87deg,rgba(5,20,39,.33),rgba(6,23,44,.12) 76%,transparent),
+             linear-gradient(180deg,rgba(5,19,37,.52),rgba(5,19,37,.36) 55%,transparent 100%);
+}
+.academy-cover .academy-cover-body { padding-left:clamp(13px,2.4vw,23px);border-left:3px solid var(--academy-gold);max-width:100%; }
+.academy-cover .academy-kicker { color:#ffdda0;font-size:.69rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:0 0 .45rem; }
+main .academy-cover h1.title {margin:0;color:#fff;font:700 clamp(1.82rem,4.1vw,3.55rem)/1.01 var(--academy-serif);letter-spacing:-.03em;text-wrap:balance;}
+.academy-cover .academy-amp { color:var(--academy-gold); }
+.academy-cover .academy-subtitle {font-size:clamp(.8rem,1.3vw,.98rem);line-height:1.4;color:#edf4fe;max-width:39ch;margin:.7rem 0 .8rem;text-wrap:pretty;}
+.academy-cover .academy-byline {font-size:clamp(.75rem,1.15vw,.91rem);line-height:1.42;margin:0;display:flex;flex-wrap:wrap;column-gap:.45em;row-gap:.14em;align-items:baseline;color:#fff;}
+.academy-cover .academy-byline .academy-role {color:#ffd992;}
+@media (max-width:520px) {
+ main #title-block-header.academy-cover{min-height:270px;padding:24px 16px 70px;border-radius:9px;}
+ .academy-cover::before{background-size:auto 100%;background-position:66% bottom;}
+ .academy-cover::after{background:linear-gradient(180deg,rgba(4,17,34,.76),rgba(4,17,34,.66) 63%,rgba(4,17,34,.08));}
+ main .academy-cover h1.title{text-wrap:initial;}
+}
+body.academy-matrix .academy-matrix-heading {
+  background:linear-gradient(135deg,#102f50,#071d35);color:white;
+  border-radius:12px;border-bottom:3px solid #c3974d;padding:16px clamp(14px,3vw,26px);
+}
+body.academy-matrix .academy-matrix-heading :is(a,.meta,.tag,.subtitle) {color:#ebf3fc}
+body.academy-matrix .academy-matrix-heading .tag {display:flex;align-items:center;gap:.55rem;color:#ffd992;}
+body.academy-matrix .academy-matrix-heading .academy-brand-mark {height:1.7rem;width:1.7rem;flex-basis:1.7rem;}
