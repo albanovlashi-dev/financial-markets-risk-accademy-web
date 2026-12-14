@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="it" xml:lang="it"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="Academy incremental HTML export; Quarto shell 1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Appendice A — Laboratorio di finanza comportamentale – Financial Markets &amp; Risk Accademy</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../capitoli/09-matrici-geometria-rischio.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-48bcd5b7815ebb29a80f372a9ad5b922.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nessun risultato",
+    "search-matching-documents-text": "documenti trovati",
+    "search-copy-link-title": "Copiare il link nella ricerca",
+    "search-hide-matches-text": "Nascondere i risultati aggiuntivi",
+    "search-more-match-text": "ci sono altri risultati in questo documento",
+    "search-more-matches-text": "ulteriori risultati in questo documento",
+    "search-clear-button-title": "Pulire",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancellare",
+    "search-submit-button-title": "Inviare",
+    "search-label": "Ricerca"
+  }
+}</script>
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../book-reader.css?v=26612e562957">
+<link rel="stylesheet" href="../book-editorial.css"><script defer src="../book-editorial.js?v=behavioral-2.0"></script>
+<link rel="stylesheet" href="../academy-theme.css?v=20261214-r2"></head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Vai al contenuto principale</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Barra degli strumenti">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Attiva/disattiva la barra laterale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Percorso"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../appendici/laboratorio-finanza-comportamentale.html">Appendice A — Laboratorio di finanza comportamentale</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Ricerca" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Sito web">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Financial Markets &amp; Risk Accademy</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Ricerca"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefazione</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/01-serie-storiche-rendimenti.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Serie storiche finanziarie e rendimenti</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/02-laboratorio-15-etf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Laboratorio: 15 ETF, un solo campione</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/03-portafoglio-rendimento-rischio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Il portafoglio: rendimenti, pesi e rischio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/04-media-varianza-allocatori.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Media–varianza: dalle preferenze ai pesi</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/05-markowitz-dualita-capm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Dal modello di Markowitz al CAPM: geometria, dualità e programmazione quadratica</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/06-black-litterman.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Black–Litterman: equilibrio, view e aggiornamento bayesiano</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/07-entropy-pooling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Entropy Pooling: dalle view bayesiane alle distribuzioni di scenario</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/08-capm-robo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Dal CAPM bayesiano al robo-advisor</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../capitoli/09-matrici-geometria-rischio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Matrici, geometria e rischio di portafoglio</span></span></a>
+  </div>
+</li>
+    <li class="sidebar-item"><div class="sidebar-item-container"><a href="../appendici/laboratorio-finanza-comportamentale.html" class="sidebar-item-text sidebar-link active" aria-current="page"><span class="menu-text"><span class="chapter-number">A</span> <span class="chapter-title">Laboratorio di finanza comportamentale</span></span></a></div></li></ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active"><h2 id="toc-title">Indice</h2><ul><li><a href="#obiettivi-e-istruzioni" id="toc-obiettivi-e-istruzioni" class="nav-link" data-scroll-target="#obiettivi-e-istruzioni">Obiettivi e istruzioni</a></li><li><a href="#sessione-interattiva" id="toc-sessione-interattiva" class="nav-link" data-scroll-target="#sessione-interattiva">Sessione interattiva</a></li><li><a href="#metodo-e-interpretazione" id="toc-metodo-e-interpretazione" class="nav-link" data-scroll-target="#metodo-e-interpretazione">Metodo e interpretazione</a><ul class="collapse"><li><a href="#v1-0-disegno-sperimentale" id="toc-v1-0-disegno-sperimentale" class="nav-link" data-scroll-target="#v1-0-disegno-sperimentale">V1.0 — Disegno sperimentale</a></li><li><a href="#v1-1-alfabetizzazione-finanziaria-e-tolleranza" id="toc-v1-1-alfabetizzazione-finanziaria-e-tolleranza" class="nav-link" data-scroll-target="#v1-1-alfabetizzazione-finanziaria-e-tolleranza">V1.1 — Alfabetizzazione finanziaria e tolleranza</a></li><li><a href="#v1-2-preferenze-sotto-rischio" id="toc-v1-2-preferenze-sotto-rischio" class="nav-link" data-scroll-target="#v1-2-preferenze-sotto-rischio">V1.2 — Preferenze sotto rischio</a></li><li><a href="#v1-3-prospect-theory-e-perdite" id="toc-v1-3-prospect-theory-e-perdite" class="nav-link" data-scroll-target="#v1-3-prospect-theory-e-perdite">V1.3 — Prospect Theory e perdite</a></li><li><a href="#v1-4-contrasti-comportamentali" id="toc-v1-4-contrasti-comportamentali" class="nav-link" data-scroll-target="#v1-4-contrasti-comportamentali">V1.4 — Contrasti comportamentali</a></li><li><a href="#v1-5-aggiornamento-bayesiano" id="toc-v1-5-aggiornamento-bayesiano" class="nav-link" data-scroll-target="#v1-5-aggiornamento-bayesiano">V1.5 — Aggiornamento bayesiano</a></li><li><a href="#v1-6-mercato-sintetico" id="toc-v1-6-mercato-sintetico" class="nav-link" data-scroll-target="#v1-6-mercato-sintetico">V1.6 — Mercato sintetico</a></li><li><a href="#v1-7-simulazione-dinamica" id="toc-v1-7-simulazione-dinamica" class="nav-link" data-scroll-target="#v1-7-simulazione-dinamica">V1.7 — Simulazione dinamica</a></li><li><a href="#v1-8-debiasing" id="toc-v1-8-debiasing" class="nav-link" data-scroll-target="#v1-8-debiasing">V1.8 — Debiasing</a></li><li><a href="#v1-9-observatory-e-attribuzione" id="toc-v1-9-observatory-e-attribuzione" class="nav-link" data-scroll-target="#v1-9-observatory-e-attribuzione">V1.9 — Observatory e attribuzione</a></li><li><a href="#v2-0-behavioral-portfolio-optimization" id="toc-v2-0-behavioral-portfolio-optimization" class="nav-link" data-scroll-target="#v2-0-behavioral-portfolio-optimization">V2.0 — Behavioral Portfolio Optimization</a></li></ul></li><li><a href="#riferimenti" id="toc-riferimenti" class="nav-link" data-scroll-target="#riferimenti">Riferimenti</a></li></ul></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block default"><div class="quarto-title"><h1 class="title">Appendice A — Laboratorio di finanza comportamentale</h1></div></header><p class="lede">Laboratorio sperimentale V2.0 · dati sintetici, capitale virtuale e decisioni individuali.</p><section id="obiettivi-e-istruzioni" class="level2"><h2 class="anchored" data-anchor-id="obiettivi-e-istruzioni">Obiettivi e istruzioni</h2>
+<p>Il laboratorio separa competenze, preferenze, capacità finanziaria, percezione e comportamento osservato. Tutti gli importi sono virtuali e i dati sono sintetici; non vi sono quotazioni reali né incentivi monetari. Nessuna risposta è trasmessa al server. Le risposte rimangono in memoria fino alla chiusura o ricarica della pagina; l'esportazione è volontaria. La sessione presenta una decisione alla volta e restituisce il feedback alla fine, per ridurre il priming. Non è un test psicometrico validato, una valutazione MiFID o una raccomandazione finanziaria.</p>
+<p><strong>Edizione 2.0:</strong> 12 quesiti finanziari, 8 domande di preferenza e casi ipotetici, 10 lotterie di rischio, 9 lotterie miste, 18 prove appaiate e 8 aggiornamenti probabilistici (65 decisioni). Seguono quattro prove iniziali, allocazione iniziale, dodici decisioni trimestrali con previsione e motivazione, due scelte sulla frequenza di monitoraggio, quattro prove parallele e ottimizzazione interattiva.</p>
+</section>
+<section id="sessione-interattiva" class="level2"><h2 class="anchored" data-anchor-id="sessione-interattiva">Sessione interattiva</h2>
+<link rel="stylesheet" href="../behavioral-lab/lab.css?v=2.0-7827638">
+<div id="behavioral-lab"><noscript>Per svolgere il laboratorio occorre abilitare JavaScript.</noscript></div>
+<script src="../behavioral-lab/market.js?v=2.0-7827638" defer></script>
+<script src="../behavioral-lab/lab.js?v=2.0-7827638" defer></script>
+</section>
+<section id="metodo-e-interpretazione" class="level2"><h2 class="anchored" data-anchor-id="metodo-e-interpretazione">Metodo e interpretazione</h2>
+<p>Leggere questa sezione dopo la sessione, per evitare di anticipare le risposte.</p>
+<section id="v1-0-disegno-sperimentale" class="level3"><h3 class="anchored" data-anchor-id="v1-0-disegno-sperimentale">V1.0 — Disegno sperimentale</h3>
+<p>Gli item sono originali e ispirati alla letteratura, non copie di strumenti validati. Il seme casuale è registrato nell'esportazione. Ordine delle domande di alfabetizzazione, delle alternative corrette/errate, dei blocchi appaiati e dei casi bayesiani è variato; le liste di prezzo sono presentate in ordine crescente per osservare i cambi di preferenza. Il feedback è differito. In un futuro studio controllato occorreranno più item per costrutto, campioni indipendenti, randomizzazione tra soggetti e verifica test-retest.</p>
+</section>
+<section id="v1-1-alfabetizzazione-finanziaria-e-tolleranza" class="level3"><h3 class="anchored" data-anchor-id="v1-1-alfabetizzazione-finanziaria-e-tolleranza">V1.1 — Alfabetizzazione finanziaria e tolleranza</h3>
+<p>Sia <span class="math inline">\(y_i\)</span> l'indicatore di correttezza e <span class="math inline">\(c_i\)</span> la probabilità soggettiva di correttezza. Sulle sole risposte con confidenza:</p>
+<p><span class="math display">\[K=\frac{1}{n}\sum_i y_i,\qquad OC=\frac{1}{n}\sum_i c_i-K,\qquad BS=\frac{1}{n}\sum_i(c_i-y_i)^2.\]</span></p>
+<p>La conoscenza complessiva conta tutte le domande, distinguendo «Non so» dalle risposte errate. Il divario di calibrazione positivo non identifica da solo un bias stabile. La capacità patrimoniale è illustrata con casi fittizi, non stimata per il lettore. Disponibilità, percezione, disagio e orizzonte restano separati; non viene calcolato un punteggio totale.</p>
+</section>
+<section id="v1-2-preferenze-sotto-rischio" class="level3"><h3 class="anchored" data-anchor-id="v1-2-preferenze-sotto-rischio">V1.2 — Preferenze sotto rischio</h3>
+<p>La lista di Holt–Laury usa due premi alti e bassi. Si confrontano le utilità attese con funzione CRRA sui premi positivi, senza ricchezza esterna:</p>
+<p><span class="math display">\[u(x)=\begin{cases}(x^{1-\rho}-1)/(1-\rho)&amp;\rho\ne1\\\log x&amp;\rho=1.\end{cases}\]</span></p>
+<p><span class="math display">\[\Delta(p,\rho)=p[u(200)-u(385)]+(1-p)[u(160)-u(10)].\]</span></p>
+<p>Per A occorre <span class="math inline">\(\Delta\ge0\)</span>, per B <span class="math inline">\(\Delta\le0\)</span>. Si intersecano le disuguaglianze su una griglia da −5 a 5 con passo 0,005; i bordi sono censurati. Violazioni di dominanza o passaggi multipli sono riportati senza forzare un coefficiente. L'intervallo dipende dal modello e dai premi virtuali.</p>
+</section>
+<section id="v1-3-prospect-theory-e-perdite" class="level3"><h3 class="anchored" data-anchor-id="v1-3-prospect-theory-e-perdite">V1.3 — Prospect Theory e perdite</h3>
+<p><span class="math display">\[v(x)=\begin{cases}x^\alpha&amp;x\ge0\\-\lambda(-x)^\beta&amp;x&lt;0.\end{cases}\]</span></p>
+<p>Per una lotteria equiprobabile <span class="math inline">\((G,-100)\)</span>, nel caso lineare e di pesi simmetrici, accettare richiede <span class="math inline">\(G\ge100\lambda\)</span>. L'intervallo fra ultimo rifiuto e prima accettazione è condizionato a queste ipotesi; estremi censurati e cambi multipli sono segnalati. La teoria cumulativa richiede esperimenti aggiuntivi per identificare separatamente curvatura, avversione alle perdite e ponderazione delle probabilità. Il coefficiente non è una diagnosi.</p>
+</section>
+<section id="v1-4-contrasti-comportamentali" class="level3"><h3 class="anchored" data-anchor-id="v1-4-contrasti-comportamentali">V1.4 — Contrasti comportamentali</h3>
+<p>Due framing equivalenti e coppie di ancoraggio, recency, influenza sociale, familiarità, diversificazione ingenua, ambiguità e valutazione dell'esito. Ogni contrasto usa la differenza B−A (o cambiamento di scelta), con condizioni economiche dichiarate. Le coppie non permettono inferenza causale individuale: apprendimento, memoria, incomprensioni e preferenze alternative possono spiegare i risultati. La preferenza per probabilità note non è di per sé irrazionale. Il simulatore misura turnover e una proxy del disposition effect; un confronto appaiato sulla frequenza di monitoraggio è incluso, con interpretazione descrittiva.</p>
+</section>
+<section id="v1-5-aggiornamento-bayesiano" class="level3"><h3 class="anchored" data-anchor-id="v1-5-aggiornamento-bayesiano">V1.5 — Aggiornamento bayesiano</h3>
+<p><span class="math display">\[P(H\mid E)=\frac{P(E\mid H)P(H)}{P(E\mid H)P(H)+P(E\mid\bar H)(1-P(H))}.\]</span></p>
+<p>Otto casi con prior e verosimiglianze assegnate, segnali favorevoli e sfavorevoli. Il confronto riporta errore firmato e assoluto; la deviazione può riflettere incomprensione, non necessariamente confirmation bias. Per distinguere trascuratezza del tasso di base e conservatorismo occorrono ulteriori manipolazioni sperimentali.</p>
+</section>
+<section id="v1-6-mercato-sintetico" class="level3"><h3 class="anchored" data-anchor-id="v1-6-mercato-sintetico">V1.6 — Mercato sintetico</h3>
+<p>Cinque asset fittizi, valuta unica, medie annuali base 7%, 6,5%, 8%, 2,5%, 3,5%; volatilità parametriche 18%, 20%, 26%, 2,5%, 7,5%. Due fattori gaussiani indipendenti e residui indipendenti generano correlazioni per prodotto scalare delle esposizioni. I rendimenti mensili sono lognormali, con deriva corretta per la varianza: nel regime base il rendimento semplice annuale atteso di ciascun asset coincide con il parametro. La covarianza annuale parametrica è un'approssimazione di primo ordine, distinta dalle stime empiriche annuali.</p>
+<p><span class="math inline">\(\Sigma=DRD,\quad \sigma_p^2=w^\top\Sigma w,\quad RC_i^\%=w_i(\Sigma w)_i/\sigma_p^2.\)</span></p>
+<p>I contributi possono essere negativi e sommano a uno. Numero effettivo di pesi: <span class="math inline">\(1/\sum_i w_i^2\)</span>.</p>
+</section>
+<section id="v1-7-simulazione-dinamica" class="level3"><h3 class="anchored" data-anchor-id="v1-7-simulazione-dinamica">V1.7 — Simulazione dinamica</h3>
+<p>Capitale virtuale 100.000 euro; 36 mesi e 12 decisioni trimestrali, long-only. Regimi didattici con shock di deriva e volatilità, non stima delle transizioni macroeconomiche. I rendimenti futuri non sono visualizzati prima della decisione; il seme esportato non è un meccanismo anti-manomissione. Si registrano allocazione, motivazione e probabilità prima di rivelare i rendimenti.</p>
+<p><span class="math inline">\(\tau_t=\tfrac12\sum_i |w_{i,t}-w^-_{i,t}|,\quad C_t=0.001V_t^-\tau_t.\)</span></p>
+<p>Costo proporzionale sul patrimonio prima del ribilanciamento, convenzione per turnover unilaterale. Primo acquisto gratuito. Benchmark sullo stesso percorso: politica iniziale ribilanciata, buy and hold iniziale, equiponderato ribilanciato. Volatilità mensile annualizzata con radice di 12. Il Brier delle dodici previsioni direzionali non consente stime robuste di calibrazione. La proxy di disposition effect conta riduzioni anche parziali del peso target per asset/trimestre rispetto al costo medio ponderato, escludendo le sole vendite per finanziare commissioni; non replica il conteggio fiscale di Odean. Prima riduzione azionaria rispetto al peso corrente confrontata con drawdown dichiarato senza inferenza causale.</p>
+</section>
+<section id="v1-8-debiasing" class="level3"><h3 class="anchored" data-anchor-id="v1-8-debiasing">V1.8 — Debiasing</h3>
+<p>Due viste della stessa serie sintetica, mensile e trimestrale, in ordine controbilanciato mediante seme. Stesso valore finale, orizzonte e opportunità di negoziazione; processo futuro dichiarato identico e indipendente dal passato. Si confrontano le quote azionarie dichiarate. Il contrasto è descrittivo: memoria, ordine e granularità informativa possono confondere l'effetto.</p>
+<p>Quattro prove prima del mercato e quattro forme parallele dopo coaching: recupero da perdita, duplicazione delle esposizioni, Bayes, processo versus esito. Nessuna risposta anticipata. Nessun gruppo di controllo, forme non calibrate; l'esperienza intermedia può influire.</p>
+</section>
+<section id="v1-9-observatory-e-attribuzione" class="level3"><h3 class="anchored" data-anchor-id="v1-9-observatory-e-attribuzione">V1.9 — Observatory e attribuzione</h3>
+<p>Metriche delle fasi precedenti, serie del patrimonio, drawdown, registro delle decisioni, costi, prove parallele. Indicando U il portafoglio netto, G la sua ombra lorda con identici target, P la politica iniziale lorda e B il buy and hold:</p>
+<p><span class="math inline">\(\frac{U_T-B_T}{V_0}=\frac{G_T-P_T}{V_0}+\frac{P_T-B_T}{V_0}+\frac{U_T-G_T}{V_0}.\)</span></p>
+<p>Differenze contabili controfattuali, non stime causali dei bias. Dati e risultati esportabili localmente; nessun punteggio totale di razionalità.</p>
+</section>
+<section id="v2-0-behavioral-portfolio-optimization" class="level3"><h3 class="anchored" data-anchor-id="v2-0-behavioral-portfolio-optimization">V2.0 — Behavioral Portfolio Optimization</h3>
+<p>Confronto tra portafoglio iniziale, equiponderato, minima varianza, minimo Expected Shortfall, media-varianza, massimo rapporto di diversificazione, approssimazione dei contributi uguali, utilità CRRA e teoria cumulativa del prospetto (CPT). Sette ottimizzatori su 126 candidati (passo 20%, cinque asset, somma uno); non ottimizzazione continua. 512 scenari annuali per la selezione, 5.000 indipendenti per la verifica; stessi scenari per tutti. Rendimenti annuali combinati con pesi iniziali, senza ribilanciamento o costi nel confronto statico. Parametri di preferenza illustrativi, non stimati dal profilo. Expected Shortfall con massa frazionaria al confine.</p>
+<p>Per rendimenti ordinati <span class="math inline">\(x_1\le\cdots\le x_n\)</span> e riferimento <span class="math inline">\(r_0\)</span>, <span class="math inline">\(h_\gamma(p)=p^\gamma/[p^\gamma+(1-p)^\gamma]^{1/\gamma}\)</span>:</p>
+<p><span class="math inline">\(\pi_i^- = h_{\gamma^-}(i/n)-h_{\gamma^-}((i-1)/n),\quad \pi_i^+ = h_{\gamma^+}((n-i+1)/n)-h_{\gamma^+}((n-i)/n).\)</span></p>
+<p>Si massimizza <span class="math inline">\(\sum_i\pi_i v(x_i-r_0)\)</span> usando il peso di coda appropriato al segno; risultato nullo al riferimento. Utilità lineare e ponderazione identità recuperano la media. Sensitività a <span class="math inline">\(\lambda\)</span> e mappa bidimensionale quota azionaria al variare congiunto di <span class="math inline">\(\lambda\)</span> e curvatura comune delle probabilità, con gli altri parametri e gli scenari invariati; discontinuità legate anche alla griglia. Nessuna raccomandazione.</p>
+<p><strong>Limiti:</strong> validazione psicometrica, studio controllato tra soggetti e ottimizzazione continua non inclusi; la validazione empirica e il collaudo visivo su dispositivi reali restano attività distinte dalla verifica numerica. Grafici SVG responsivi con legende attivabili e tabelle numeriche.</p>
+</section>
+</section>
+<section id="riferimenti" class="level2"><h2 class="anchored" data-anchor-id="riferimenti">Riferimenti</h2>
+<ul>
+<li>Kahneman, D. e Tversky, A. (1979). Prospect Theory: An Analysis of Decision under Risk. <em>Econometrica</em>, 47, 263–291. <a href="https://doi.org/10.2307/1914185">DOI</a>.</li>
+<li>Tversky, A. e Kahneman, D. (1974). Judgment under Uncertainty: Heuristics and Biases. <em>Science</em>, 185, 1124–1131. <a href="https://doi.org/10.1126/science.185.4157.1124">DOI</a>.</li>
+<li>Tversky, A. e Kahneman, D. (1981). The Framing of Decisions and the Psychology of Choice. <em>Science</em>, 211, 453–458. <a href="https://doi.org/10.1126/science.7455683">DOI</a>.</li>
+<li>Tversky, A. e Kahneman, D. (1992). Advances in Prospect Theory. <em>Journal of Risk and Uncertainty</em>, 5, 297–323. <a href="https://doi.org/10.1007/BF00122574">DOI</a>.</li>
+<li>Holt, C. A. e Laury, S. K. (2002). Risk Aversion and Incentive Effects. <em>American Economic Review</em>, 92, 1644–1655. <a href="https://doi.org/10.1257/000282802762024700">DOI</a>.</li>
+<li>Lusardi, A. e Mitchell, O. S. (2014). The Economic Importance of Financial Literacy. <em>Journal of Economic Literature</em>, 52, 5–44. <a href="https://doi.org/10.1257/jel.52.1.5">DOI</a>.</li>
+<li>Grable, J. E. e Lytton, R. H. (1999). Financial risk tolerance revisited. <em>Financial Services Review</em>, 8, 163–181. <a href="https://doi.org/10.1016/S1057-0810(99">DOI</a>00041-4).</li>
+<li>Moore, D. A. e Healy, P. J. (2008). The trouble with overconfidence. <em>Psychological Review</em>, 115, 502–517. <a href="https://doi.org/10.1037/0033-295X.115.2.502">DOI</a>.</li>
+<li>Benartzi, S. e Thaler, R. H. (2001). Naive Diversification Strategies in Defined Contribution Saving Plans. <em>American Economic Review</em>, 91, 79–98. <a href="https://doi.org/10.1257/aer.91.1.79">DOI</a>.</li>
+<li>Ellsberg, D. (1961). Risk, Ambiguity, and the Savage Axioms. <em>Quarterly Journal of Economics</em>, 75, 643–669. <a href="https://doi.org/10.2307/1884324">DOI</a>.</li>
+<li>Brier, G. W. (1950). Verification of forecasts expressed in terms of probability. <em>Monthly Weather Review</em>, 78, 1–3.</li>
+</ul>
+<ul>
+<li>Benartzi, S. e Thaler, R. H. (1995). Myopic Loss Aversion and the Equity Premium Puzzle. <em>Quarterly Journal of Economics</em>, 110, 73–92.</li>
+<li>Odean, T. (1998). Are Investors Reluctant to Realize Their Losses? <em>Journal of Finance</em>, 53, 1775–1798.</li>
+<li>Barber, B. M. e Odean, T. (2000). Trading Is Hazardous to Your Wealth. <em>Journal of Finance</em>, 55, 773–806.</li>
+</ul>
+</section></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiato!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiato!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Codice scorrevole","output":"Uscita scorrevole"};
+  </script>
+<nav class="page-navigation" aria-label="Pagina"><div class="nav-page nav-page-previous"><a href="../capitoli/09-matrici-geometria-rischio.html" class="pagination-link"><i class="bi bi-arrow-left-short"></i><span class="nav-page-text">9 Matrici, geometria e rischio di portafoglio</span></a></div><div class="nav-page nav-page-next"></div></nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

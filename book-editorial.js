@@ -27,6 +27,11 @@
         item.after(copy);
       }
     }
+    // Behavioral lab link for already published chapters.
+    if(side&&!one('a.sidebar-link[href*="laboratorio-finanza-comportamentale.html"]',side)){
+      const previous=one('a.sidebar-link[href*="09-matrici-geometria-rischio.html"]',side),item=previous?.closest('li.sidebar-item');
+      if(item){const li=make('li');li.className='sidebar-item';const div=make('div');div.className='sidebar-item-container';const a=make('a','A Laboratorio di finanza comportamentale');a.className='sidebar-item-text sidebar-link';a.href=previous.getAttribute('href').replace('capitoli/09-matrici-geometria-rischio.html','appendici/laboratorio-finanza-comportamentale.html');div.append(a);li.append(div);item.after(li);}
+    }
     const toc=one('#TOC > ul');if(!toc)return;
     const nav=make('div');nav.className='ae-reading-index';
     const action=make('button','In questa pagina');action.type='button';action.className='ae-mobile-toc';action.setAttribute('aria-haspopup','dialog');
