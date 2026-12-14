@@ -105,3 +105,12 @@ main figure img, main .cell-output-display img {
 }
 main figure img, main .cell-output-display img { width:100%; }
 .book-chart[hidden] {display:none!important}
+
+@font-face{font-family:AcademyRoman;src:url('lab9/fonts/lmroman10-regular.otf') format('opentype');font-display:swap}
+@font-face{font-family:AcademyRoman;src:url('lab9/fonts/lmroman10-bold.otf') format('opentype');font-weight:700;font-display:swap}
+@font-face{font-family:AcademyRoman;src:url('lab9/fonts/lmroman10-italic.otf') format('opentype');font-style:italic;font-display:swap}
+@font-face{font-family:AcademyRoman;src:url('lab9/fonts/lmroman10-bolditalic.otf') format('opentype');font-weight:700;font-style:italic;font-display:swap}
+html body,body main.content,body main.content :is(h1,h2,h3,h4,h5,h6,p,li,blockquote,table,th,td,caption,figcaption,label,summary),body :is(#quarto-sidebar,#TOC,.navbar-title,.quarto-title,.sidebar-title){font-family:AcademyRoman,'Latin Modern Roman',Georgia,serif!important}
+main.content p{line-height:1.55;max-width:76ch}main.content table{font-variant-numeric:tabular-nums}main.content :is(pre,.table-wrap,.cell-output-display){max-width:100%;overflow-x:auto}main.content details summary:focus-visible,main.content a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.empirical-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.5rem}.empirical-panels img{width:100%;height:auto}
+@media(max-width:600px){main.content p{text-align:start;hyphens:auto}main.content .book-chart-legend{grid-template-columns:repeat(2,minmax(0,1fr))}main.content .book-chart-legend-item{min-height:44px}main.content select{max-width:100%}}

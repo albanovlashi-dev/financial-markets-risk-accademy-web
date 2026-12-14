@@ -1222,13 +1222,15 @@ Mostra il codice Python
 </section>
 <section id="pca-operativa" class="level3" data-number="9.7.2">
 <h3 data-number="9.7.2" class="anchored" data-anchor-id="pca-operativa"><span class="header-section-number">9.7.2</span> Dallo spettro alla PCA e al rischio dei cinque ETF</h3>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="../lab9/spettro-pca.jpg" class="mp-illustration img-fluid figure-img"></p>
-<figcaption>Tre letture dello stesso esperimento illustrativo. Da sinistra, densità degli autovalori, profilo ordinato ed ellissi lungo le componenti estreme. Figura fornita per il manuale.</figcaption>
-</figure>
-</div>
-<p>Nel pannello sinistro la popolazione ha autovalori unitari. La stima campionaria li disperde. Il pannello centrale ordina le stesse radici dalla maggiore alla minore. Anche sotto isotropia si osserva quindi una prima componente apparentemente dominante. Nel pannello destro la proiezione sui due assi estremi trasforma il cerchio della popolazione in un’ellisse stimata. A livello geometrico fissato, i semiassi sono proporzionali a <span class="math inline">\(\sqrt{\lambda_j}\)</span>. Le osservazioni grigie appartengono all’illustrazione. Le elaborazioni seguenti utilizzano la matrice dei cinque ETF pubblicata in questo capitolo.</p>
+<figure aria-labelledby="pca-empirica"><div class="empirical-panels">
+<img src="../lab9/pca-panel-1.svg" alt="Cinque autovalori osservati e densità di Marchenko–Pastur sotto isotropia">
+<img src="../lab9/pca-panel-2.svg" alt="Autovalori ordinati e banda teorica">
+<img src="../lab9/pca-panel-3.svg" alt="756 sedute proiettate su PC1 e PC5 con ellisse a una deviazione standard">
+</div><figcaption id="pca-empirica">Spettro e geometria dei rendimenti giornalieri di SPY, SHY, IEF, EEM ed EFA. TRAIN dal 18 maggio 2023 al 22 maggio 2026.</figcaption></figure>
+<p>I cinque trattini individuano le radici della correlazione campionaria. La densità continua rappresenta il riferimento teorico per rendimenti standardizzati indipendenti. Con cinque ETF un istogramma empirico dipenderebbe fortemente dai bordi scelti. I primi due autovalori (2,683 e 1,700) superano il bordo superiore 1,169 e spiegano insieme l’87,65% della varianza standardizzata. Con così pochi strumenti, lo scarto dalla banda è un confronto descrittivo.</p>
+<p>Ogni punto del terzo pannello corrisponde a una seduta osservata. L’ellisse ha semiassi pari alle radici degli autovalori estremi, circa 1,64 e 0,38. Gli assi hanno la stessa scala. La maggiore dispersione lungo PC1 quantifica l’anisotropia del campione. L’ellisse descrive la covarianza e la sua copertura probabilistica resta indeterminata senza ipotesi distributive.</p>
+<p><a href="../lab9/train-pca.csv">Rendimenti delle 756 sedute (CSV)</a> · <a href="../lab9/spettro_empirico.py">Calcolo e grafici (Python)</a>. La matrice dei rendimenti archiviati differisce dalla tavola annualizzata del capitolo di meno di 0,00023 pp² per cella. I grafici usano i rendimenti.</p>
+
 <p>Per rendimenti centrati e standardizzati sul TRAIN, la PCA diagonalizza la correlazione <span class="math inline">\(C=V\Lambda V^\top\)</span>. Lo score della seduta <span class="math inline">\(t\)</span> è <span class="math inline">\(s_{tj}=v_j^\top z_t\)</span> e la sua varianza campionaria è <span class="math inline">\(\lambda_j\)</span>. La frazione di varianza spiegata vale <span class="math inline">\(\lambda_j/N\)</span>. La correlazione fra lo strumento <span class="math inline">\(i\)</span> e lo score <span class="math inline">\(j\)</span> vale <span class="math inline">\(v_{ij}\sqrt{\lambda_j}\)</span>. La mappa interattiva mostra i coefficienti degli autovettori <span class="math inline">\(v_{ij}\)</span>. Il segno è fissato rendendo positivo il coefficiente di modulo maggiore in ogni colonna.</p>
 <p>Per un portafoglio con pesi monetari <span class="math inline">\(w\)</span>, il passaggio dalle unità standardizzate alle unità di rendimento richiede <span class="math inline">\(D=\operatorname{diag}(\sigma_i)\)</span>. L’esposizione alla componente è <span class="math inline">\(b_j=v_j^\top Dw\)</span> e la quota di varianza di portafoglio è <span class="math display">\[
 h_j=\frac{\lambda_j b_j^2}{\sum_k\lambda_k b_k^2}.
