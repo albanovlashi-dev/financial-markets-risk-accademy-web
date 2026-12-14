@@ -127,3 +127,33 @@ main.content .reader-figure select {min-height:44px;width:auto;max-width:100%;wh
 main.content audio {width:min(100%,36rem);max-width:100%}
 @media(max-width:850px){main.content .empirical-panels{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){main.content .reader-figure label{display:block;max-width:100%}main.content .reader-figure select{display:block;width:100%;margin:.2rem 0 .45rem}main.content .chart{height:clamp(320px,78vw,440px)}}
+/* Lettura del manoscritto e controlli Quarto */
+body {--academy-serif:AcademyRoman,Georgia,serif;--bs-body-font-family:var(--academy-serif)}
+body :is(.sidebar-item-text,.quarto-secondary-nav,.book-chart-title,.book-chart-legend,main select,main button,main output,.ae-reading-index) {font-family:var(--academy-serif)!important}
+main.content .reader-figure {display:block;max-width:100%;min-width:0}
+main.content .reader-figure :is(label,select,.chart) {max-width:100%;min-width:0}
+main.content .reader-figure label {display:block;margin-block:.6rem}
+main.content .reader-figure select {display:block;width:100%;min-height:44px}
+main.content .empirical-panels {grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));align-items:center}
+.empirical-panels a {display:block}
+.empirical-panels a:last-child:nth-child(odd) {grid-column:1/-1;width:min(100%,29rem);justify-self:center}
+@media(min-width:768px) {
+ main.content section > p {text-align:justify;hyphens:auto}
+}
+@media(max-width:991px) {
+ #quarto-header .ae-reading-index {position:static;flex-shrink:0}
+ #quarto-header .quarto-btn-toggle {display:flex;align-items:center;flex-shrink:0;padding-inline:.35rem}
+ #quarto-header .container-fluid:has(.ae-reading-index) .quarto-page-breadcrumbs {display:none}
+ #quarto-header .ae-reading-index dialog :is(button,a) {color:#14395e}
+ #quarto-header .ae-reading-index dialog :is(button,a,summary) {min-height:44px}
+ #quarto-header .ae-reading-index dialog button {background:white;border:1px solid currentColor;border-radius:.25rem}
+ #quarto-header .ae-mobile-toc {font-size:.92rem;padding-inline:.48rem}
+ main.content :is(select,summary) {min-height:44px}
+}
+@media(max-width:360px) {
+ #quarto-header .ae-chap-label {display:none}
+}
+
+main.content .table-wrap.ae-scroll :is(th,td) {max-width: min(60vw,30rem);white-space:normal;overflow-wrap:break-word}
+main.content .table-wrap.ae-scroll col {width:auto!important}
+main.content .table-wrap.ae-scroll {margin-bottom:1.2rem}

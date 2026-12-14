@@ -266,6 +266,7 @@
         if(!state||!Array.isArray(data)) return native.apply(this,arguments);
         state.shell.hidden=false;
         const prepared=data.slice(), [next,menus]=normalized(state,prepared,layout);
+        next.font={...next.font,family:'AcademyRoman, Georgia, serif'};
         renderMenus(state,menus,P);
         const result=native.call(this,target,prepared,next,{...(config||{}),responsive:true,editable:false});
         Promise.resolve(result).then(()=>{

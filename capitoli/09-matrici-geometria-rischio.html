@@ -142,9 +142,8 @@ window.Quarto = {
 };
 </script>
 
-<link rel="stylesheet" href="../book-reader.css?v=20261214-r2">
-<link href="../book-editorial.css?v=ff5751c3b48b" rel="stylesheet">
-<script src="../book-editorial.js?v=20261214-r2" defer></script>
+<link rel="stylesheet" href="../book-reader.css?v=26612e562957">
+<link rel="stylesheet" href="../book-editorial.css"><script defer src="../book-editorial.js?v=d2bbe2b93bff"></script>
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Vai al contenuto principale</a>
@@ -309,13 +308,13 @@ window.Quarto = {
 </header>
 
 
-<link rel="stylesheet" href="../lab9/chapter.css"><link rel="stylesheet" href="../academy-theme.css?v=20261214-r2"><script src="../book-chart-layout.js"></script>
+<link rel="stylesheet" href="../lab9/chapter.css"><link rel="stylesheet" href="../academy-theme.css?v=20261214-r2"><script src="../book-chart-layout.js?v=17b80f4bfd3c"></script>
 <audio controls="" preload="none" aria-label="Ascolta il capitolo 9" src="../lab9/capitolo-9.mp3"></audio> <a href="../lab9/lettura.txt">Trascrizione della guida audio</a>
 <p class="lede">Cosa hanno in comune la stima del rischio, la forma della funzione obiettivo e la misura di uno shock? La covarianza fornisce la base comune. A invertirla, però, diventano dominanti proprio le direzioni meno disperse.</p>
 <section id="sec-ch9-mappa" class="level2" data-number="9.1">
 <h2 data-number="9.1" class="anchored" data-anchor-id="sec-ch9-mappa"><span class="header-section-number">9.1</span> Un’unica matrice, quattro domande</h2>
 <p>La covarianza descrive <strong>come si muovono insieme i rendimenti</strong>. La Jacobiana descrive <strong>come risponde un vettore di misure</strong> a una piccola variazione dei pesi. La Hessiana misura <strong>la curvatura di una funzione scalare</strong>: non esiste «la Hessiana del portafoglio» senza indicare la funzione. La distanza di Mahalanobis chiede invece <strong>quanto sia insolito uno shock nella geometria delle variazioni congiunte</strong>. Le prime tre domande possono partire dalla stessa covarianza; la quarta ne usa la metrica inversa.</p>
-<div class="table-wrap" role="region" aria-label="Mappa delle matrici" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Mappa delle matrici" tabindex="0">
 <table class="caption-top table">
 <caption>Mappa delle matrici</caption>
 <colgroup>
@@ -325,9 +324,9 @@ window.Quarto = {
 </colgroup>
 <thead>
 <tr class="header">
-<th data-quarto-table-cell-role="th">Oggetto</th>
-<th data-quarto-table-cell-role="th">Variabile</th>
-<th data-quarto-table-cell-role="th">Domanda nel processo</th>
+<th scope="col" data-quarto-table-cell-role="th">Oggetto</th>
+<th scope="col" data-quarto-table-cell-role="th">Variabile</th>
+<th scope="col" data-quarto-table-cell-role="th">Domanda nel processo</th>
 </tr>
 </thead>
 <tbody>
@@ -359,7 +358,7 @@ window.Quarto = {
 <section id="sec-ch9-covarianza" class="level2" data-number="9.2">
 <h2 data-number="9.2" class="anchored" data-anchor-id="sec-ch9-covarianza"><span class="header-section-number">9.2</span> Costruire e leggere la covarianza</h2>
 <p>Le serie osservate sono le chiusure rettificate Yahoo Finance in USD: SPY (azionario USA large cap), SHY (Treasury USA 1–3 anni), IEF (Treasury USA 7–10 anni), EEM (azioni emergenti) ed EFA (azioni sviluppate fuori da USA/Canada). Calcoliamo rendimenti semplici giornalieri e conserviamo solo righe con tutti e cinque i rendimenti validi; nessun riempimento, nessuna serie simulata. Usiamo l’intero periodo comune dei cinque ETF e congeliamo il confronto al 20 novembre 2026 per continuità con il manuale. Le matrici di rischio sono annualizzate con 252 sedute; gli shock Mahalanobis sono <strong>giornalieri</strong>, non annualizzati.</p>
-<div class="table-wrap" role="region" aria-label="Calendario comune, senza riempimento" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Calendario comune, senza riempimento" tabindex="0">
 
 <table class="caption-top table">
 <caption>Calendario comune, senza riempimento</caption>
@@ -444,7 +443,7 @@ Figura 9.1 · Matrici osservate sul TRAIN
 Le viste distinguono C⁻¹, in unità standardizzate, da S⁻¹, in pp⁻², prima e dopo il filtro. La precisione si legge con scale coerenti con la matrice di origine.
 </p>
 </figure>
-<div class="table-wrap" role="region" aria-label="Covarianza annua Raw · pp²" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Covarianza annua Raw · pp²" tabindex="0">
 
 <table class="caption-top table">
 <caption>Covarianza annua Raw · pp²</caption>
@@ -503,7 +502,7 @@ Le viste distinguono C⁻¹, in unità standardizzate, da S⁻¹, in pp⁻², pr
 </table>
 
 </div>
-<div class="table-wrap" role="region" aria-label="Dispersione degli ETF e rischio del portafoglio equiponderato" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Dispersione degli ETF e rischio del portafoglio equiponderato" tabindex="0">
 
 <table class="caption-top table">
 <caption>Dispersione degli ETF e rischio del portafoglio equiponderato</caption>
@@ -556,7 +555,7 @@ Le viste distinguono C⁻¹, in unità standardizzate, da S⁻¹, in pp⁻², pr
 <p><span class="math display">\[
 v(w)=\sum_i w_i^2\sigma_i^2+2\sum_{i&lt;j} w_i w_j\sigma_i\sigma_j\rho_{ij}
 \]</span></p>
-<div class="table-wrap" role="region" aria-label="Riconciliazione del rischio Equal Weight · TRAIN 756" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Riconciliazione del rischio Equal Weight · TRAIN 756" tabindex="0">
 <table class="caption-top table">
 <caption>Riconciliazione del rischio Equal Weight · TRAIN 756</caption>
 <thead>
@@ -640,7 +639,7 @@ Figura 9.2 · Le due Jacobiane e il ribilanciamento
 Le Jacobiane espongono unità di volatilità o varianza per peso unitario (100 pp).
 </p>
 </figure>
-<div class="table-wrap" role="region" aria-label="Ribilanciamento finanziato: variazioni di contributo" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Ribilanciamento finanziato: variazioni di contributo" tabindex="0">
 
 <table class="caption-top table">
 <caption>Ribilanciamento finanziato: variazioni di contributo</caption>
@@ -758,7 +757,7 @@ Figura 9.3 · Mezza varianza sulla sezione del simplesso
 EEM ed EFA al 20%. SHY assorbe la somma delle due variazioni.
 </p>
 </figure>
-<div class="table-wrap" role="region" aria-label="Curvatura e controllo di Taylor" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Curvatura e controllo di Taylor" tabindex="0">
 
 <table class="caption-top table">
 <caption>Curvatura e controllo di Taylor</caption>
@@ -793,7 +792,7 @@ EEM ed EFA al 20%. SHY assorbe la somma delle due variazioni.
 <h3 data-number="9.4.1" class="anchored" data-anchor-id="da-sensibilità-locale-a-ribilanciamento-finito"><span class="header-section-number">9.4.1</span> Da sensibilità locale a ribilanciamento finito</h3>
 <p>Una Hessiana non è una matrice di rischio universale: quella della mezza varianza è S, quella della varianza è 2S, quella della volatilità dipende da w. La Hessiana della volatilità annulla la direzione radiale w per omogeneità. Per un mandato fully invested, la curvatura utile è la restrizione al sottospazio di budget, con base ortonormale B. Un piccolo autovalore di BᵀSB indica una direzione quasi piatta ammissibile: può generare pesi instabili in risposta a piccoli errori di stima. Con vincoli attivi occorre restringere ulteriormente alle direzioni consentite.</p>
 <figure class="reader-figure figure" id="taylor-fig"><figcaption>Figura 9.3a · Ribilanciamento finanziato: rischio e contributi</figcaption><label for="taylor-select">Vista <select id="taylor-select"><option value="0">Volatilità esatta e Taylor</option><option value="1">Contributi al rischio</option></select></label><div id="taylor" class="chart" aria-label="Ribilanciamento finanziato: rischio e contributi"></div><p class="note">Da EW; −20…+20 pp di SPY finanziati da SHY (segno inverso per trasferimenti negativi). EEM, EFA e IEF restano al 20%. Le curve derivano dalla covarianza osservata, senza simulare rendimenti.</p></figure>
-<div class="table-wrap" role="region" aria-label="Taylor della volatilità · Δ peso SPY = +5 pp" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Taylor della volatilità · Δ peso SPY = +5 pp" tabindex="0">
 <table class="caption-top table">
 <caption>Taylor della volatilità · Δ peso SPY = +5 pp</caption>
 <thead>
@@ -853,7 +852,7 @@ Figura 9.4 · Stesse osservazioni, geometrie diverse
 Solo osservazioni TRAIN. I centroidi sono calcolati nella vista selezionata; le celle con una sola seduta non sono disegnate.
 </p>
 </figure>
-<div class="table-wrap" role="region" aria-label="Cinque shock TEST più lontani in Mahalanobis · centro e metrica fissi sul TRAIN" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Cinque shock TEST più lontani in Mahalanobis · centro e metrica fissi sul TRAIN" tabindex="0">
 
 <table class="caption-top table">
 <caption>Cinque shock TEST più lontani in Mahalanobis · centro e metrica fissi sul TRAIN</caption>
@@ -952,7 +951,7 @@ d_M^2=\sum_j(q_j^\top x)^2/\lambda_{d,j}=\|z\|_2^2
 <section id="sec-ch9-precisione" class="level2" data-number="9.6">
 <h2 data-number="9.6" class="anchored" data-anchor-id="sec-ch9-precisione"><span class="header-section-number">9.6</span> Precisione, sensibilità dell’ottimizzatore e rischio di stima</h2>
 <p>Se S = QΛQᵀ, il medesimo autovettore q<sub>j</sub> viene moltiplicato per λ<sub>j</sub> dalla covarianza, per 1/√λ<sub>j</sub> dal whitening simmetrico e per 1/λ<sub>j</sub> dalla precisione. La prima misura rischio, la seconda cambia coordinate, la terza pesa la distanza quadratica e compare nelle condizioni di ottimo. Non sono tre stimatori indipendenti.</p>
-<div class="table-wrap" role="region" aria-label="Operatori spettrali · matrice annua in pp²" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Operatori spettrali · matrice annua in pp²" tabindex="0">
 <table class="caption-top table">
 <caption>Operatori spettrali · matrice annua in pp²</caption>
 <thead>
@@ -1038,7 +1037,7 @@ Figura 9.5 · Modello nullo, autovalori osservati e autovalori filtrati
 Il rettangolo è il supporto teorico. I marker sulle due righe non rappresentano densità; la seconda riga mostra lo spettro finale dopo la rinormalizzazione.
 </p>
 </figure>
-<div class="table-wrap" role="region" aria-label="Soglie e condizionamento della correlazione" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Soglie e condizionamento della correlazione" tabindex="0">
 
 <table class="caption-top table">
 <caption>Soglie e condizionamento della correlazione</caption>
@@ -1138,7 +1137,7 @@ Mostra il codice Python
 <h3 data-number="9.7.1" class="anchored" data-anchor-id="perché-la-random-matrix-theory-entra-nella-portfolio-construction"><span class="header-section-number">9.7.1</span> Perché la Random Matrix Theory entra nella Portfolio Construction</h3>
 <p>Una matrice stimata da T osservazioni contiene N(N+1)/2 parametri di secondo momento. Anche quando le variabili sono indipendenti e la covarianza di popolazione è I, la covarianza campionaria non è identità: le fluttuazioni finite disperdono gli autovalori. La legge di Marčenko–Pastur descrive la distribuzione limite di questi autovalori nel modello nullo quando N e T crescono insieme mantenendo c = N/(T−1). All’aumentare di c la banda si allarga; per c → 0 si contrae attorno a 1. Per c &gt; 1 compaiono anche zeri strutturali. L’ipotesi nulla è un riferimento, non la descrizione completa di mercati con fattori, code spesse e clustering.</p>
 <p>La RMT è utile perché il rischio campionario basso lungo una direzione può essere un artefatto. L’ottimizzatore lo interpreta come opportunità di copertura, aumentando la posizione in quella direzione. La sequenza è: stima rumorosa → autovalore piccolo → grande inverso → grande esposizione/short → possibile errore di rischio realizzato. Il denoising mira a rendere meno instabile questa catena. Non stima la media e non garantisce rendimento superiore. La soluzione è una scelta bias-varianza: rinunciare a parte della precisione in sample per ridurre la varianza delle stime e dei pesi fuori campione.</p>
-<div class="table-wrap" role="region" aria-label="Diagnosi della banda MP · cinque ETF" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Diagnosi della banda MP · cinque ETF" tabindex="0">
 <table class="caption-top table">
 <caption>Diagnosi della banda MP · cinque ETF</caption>
 <thead>
@@ -1181,7 +1180,7 @@ Mostra il codice Python
 \]</span></p>
 <p>Il clipping preserva la traccia prima della rinormalizzazione; la ricostruzione finale preserva le volatilità individuali e la diagonale della correlazione. La rinormalizzazione modifica in generale gli autovalori. Un metodo alternativo è lo shrinkage verso I in correlazione (qui intensità didattica fissa del 25%, non stimata), che riduce tutte le correlazioni del 25% e conserva le varianze. Ledoit–Wolf sulla covarianza, già riportato nella tabella originale, può invece modificare anche le varianze individuali: su ETF a scale molto diverse è un effetto importante da isolare. Una variante de-toning sottrae il fattore dominante, ma il rischio del fattore va ripristinato nella valutazione totale se non esiste una copertura effettiva.</p>
 <figure class="reader-figure figure" id="rmtdiag-fig"><figcaption>Figura 9.5a · Come il filtro modifica spettro, correlazioni e decisioni</figcaption><label for="rmtdiag-select">Vista <select id="rmtdiag-select"><option value="0">Spettro correlazione Raw e filtri</option><option value="1">Differenza MP − Raw: correlazione</option><option value="2">GMV senza limiti di segno</option><option value="3">Contributi al rischio GMV con cap 35%</option></select></label><div id="rmtdiag" class="chart" aria-label="Come il filtro modifica spettro, correlazioni e decisioni"></div><p class="note">TRAIN 756; MP-Bulk coincide con Raw perché la banda è vuota. Lo shrinkage a 25% è un controfattuale deterministico sulla stessa matrice, non una serie sintetica.</p></figure>
-<div class="table-wrap" role="region" aria-label="Covarianza → precisione → rischio EW" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Covarianza → precisione → rischio EW" tabindex="0">
 <table class="caption-top table">
 <caption>Covarianza → precisione → rischio EW</caption>
 <thead>
@@ -1225,25 +1224,27 @@ Mostra il codice Python
 <section id="pca-operativa" class="level3" data-number="9.7.2">
 <h3 data-number="9.7.2" class="anchored" data-anchor-id="pca-operativa"><span class="header-section-number">9.7.2</span> Dallo spettro alla PCA e al rischio dei cinque ETF</h3>
 <figure aria-labelledby="pca-empirica"><div class="empirical-panels">
-<img loading="lazy" decoding="async" src="../lab9/pca-panel-1.svg" alt="Cinque autovalori osservati e densità di Marchenko–Pastur sotto isotropia">
-<img loading="lazy" decoding="async" src="../lab9/pca-panel-2.svg" alt="Autovalori ordinati e banda teorica">
-<img loading="lazy" decoding="async" src="../lab9/pca-panel-3.svg" alt="756 sedute proiettate su PC1 e PC5 con ellisse a una deviazione standard">
-</div><figcaption id="pca-empirica">Spettro e geometria dei rendimenti giornalieri di SPY, SHY, IEF, EEM ed EFA. TRAIN dal 18 maggio 2023 al 22 maggio 2026.</figcaption></figure>
+<a href="../lab9/pca-panel-1.svg"><img loading="lazy" decoding="async" src="../lab9/pca-panel-1.svg" alt="Cinque autovalori osservati e densità di Marchenko–Pastur sotto isotropia"></a>
+<a href="../lab9/pca-panel-2.svg"><img loading="lazy" decoding="async" src="../lab9/pca-panel-2.svg" alt="Autovalori ordinati e banda teorica"></a>
+<a href="../lab9/pca-panel-3.svg"><img loading="lazy" decoding="async" src="../lab9/pca-panel-3.svg" alt="756 sedute proiettate su PC1 e PC5 con ellisse a una deviazione standard"></a>
+</div><figcaption id="pca-empirica"><strong>Figura 9.5b</strong> · Spettro e geometria dei rendimenti giornalieri di SPY, SHY, IEF, EEM ed EFA. TRAIN dal 18 maggio 2023 al 22 maggio 2026. Seleziona un pannello per ingrandirlo.</figcaption></figure>
 <p>I cinque trattini individuano gli autovalori della correlazione campionaria. La densità continua rappresenta il riferimento teorico per rendimenti standardizzati indipendenti. Con cinque ETF un istogramma empirico dipenderebbe fortemente dai bordi scelti. I primi due autovalori (2,683 e 1,700) superano il bordo superiore 1,169 e spiegano insieme l’87,65% della varianza standardizzata. Con così pochi strumenti, lo scarto dalla banda è un confronto descrittivo.</p>
 <p>Ogni punto del terzo pannello corrisponde a una seduta osservata. L’ellisse ha semiassi pari alle radici degli autovalori estremi, circa 1,64 e 0,38. Gli assi hanno la stessa scala. La maggiore dispersione lungo PC1 quantifica l’anisotropia del campione. L’ellisse descrive la covarianza e la sua copertura probabilistica resta indeterminata senza ipotesi distributive.</p>
-<p><a href="../lab9/covarianza-train.csv">Covarianza TRAIN annualizzata (CSV)</a> · <a href="../lab9/spettro_empirico.py">Calcolo e grafici (Python)</a>. La matrice dei rendimenti archiviati differisce dalla tavola annualizzata del capitolo di meno di 0,00023 pp² per cella. I grafici usano i rendimenti giornalieri effettivi conservati nell’archivio privato; il CSV pubblico contiene soltanto la matrice aggregata.</p>
+<p><a href="../lab9/covarianza-train.csv">Covarianza TRAIN annualizzata (CSV)</a> · <a href="../lab9/spettro_empirico.py">Calcolo e grafici (Python)</a>. La matrice dei rendimenti archiviati differisce dalla tavola annualizzata del capitolo di meno di 0,00023 pp² per cella. I grafici usano i rendimenti giornalieri effettivi conservati nell’archivio privato. Il CSV pubblico contiene soltanto la matrice aggregata. La covarianza consente di ricostruire gli autovalori e l’ellisse. Per riprodurre le 756 proiezioni serve la serie giornaliera dei cinque ETF descritta nella <a href="#sec-ch9-covarianza">sezione 9.2</a>.</p>
 
 <p>Per rendimenti centrati e standardizzati sul TRAIN, la PCA diagonalizza la correlazione <span class="math inline">\(C=V\Lambda V^\top\)</span>. Lo score della seduta <span class="math inline">\(t\)</span> è <span class="math inline">\(s_{tj}=v_j^\top z_t\)</span> e la sua varianza campionaria è <span class="math inline">\(\lambda_j\)</span>. La frazione di varianza spiegata vale <span class="math inline">\(\lambda_j/N\)</span>. La correlazione fra lo strumento <span class="math inline">\(i\)</span> e lo score <span class="math inline">\(j\)</span> vale <span class="math inline">\(v_{ij}\sqrt{\lambda_j}\)</span>. La mappa interattiva mostra i coefficienti degli autovettori <span class="math inline">\(v_{ij}\)</span>. Il segno è fissato rendendo positivo il coefficiente di modulo maggiore in ogni colonna.</p>
 <p>Per un portafoglio con pesi monetari <span class="math inline">\(w\)</span>, il passaggio dalle unità standardizzate alle unità di rendimento richiede <span class="math inline">\(D=\operatorname{diag}(\sigma_i)\)</span>. L’esposizione alla componente è <span class="math inline">\(b_j=v_j^\top Dw\)</span> e la quota di varianza di portafoglio è <span class="math display">\[
 h_j=\frac{\lambda_j b_j^2}{\sum_k\lambda_k b_k^2}.
 \]</span> Una componente può spiegare molta varianza del sistema e contribuire poco al rischio di un portafoglio quasi ortogonale alla sua direzione. La tabella usa pesi del 20% per ciascun ETF.</p>
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Varianza delle componenti e rischio EW">
 <table class="caption-top table">
+<caption>Varianza standardizzata e quota di varianza del portafoglio equiponderato · 756 sedute</caption>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Componente</th>
-<th style="text-align: right;">Autovalore</th>
-<th style="text-align: right;">Varianza spiegata</th>
-<th style="text-align: right;">Rischio EW</th>
+<th scope="col" style="text-align: left;">Componente</th>
+<th scope="col" style="text-align: right;">Autovalore</th>
+<th scope="col" style="text-align: right;">Varianza spiegata</th>
+<th scope="col" style="text-align: right;">Quota di varianza EW</th>
 </tr>
 </thead>
 <tbody>
@@ -1278,8 +1279,8 @@ h_j=\frac{\lambda_j b_j^2}{\sum_k\lambda_k b_k^2}.
 <td style="text-align: right;">0,09%</td>
 </tr>
 </tbody>
-</table>
-<p>La prima componente spiega il 53.7% della dispersione standardizzata e il 96.7% della varianza del portafoglio equiponderato. Sul TRAIN di 756 sedute i primi due autovalori superano il bordo superiore 1,169 riportato nella tavola precedente. Il confronto usa il riferimento isotropo. Dipendenza temporale, volatilità variabile e dimensione ridotta del pannello limitano la classificazione segnale/rumore. Un controllo operativo consiste nello stimare gli assi esclusivamente sul TRAIN e proiettare i rendimenti TEST con centro e scale congelati. In presenza di autovalori vicini è più informativo confrontare i sottospazi tramite proiettori che confrontare i singoli segni dei coefficienti.</p>
+</table></div>
+<p>La prima componente spiega il 53,65% della dispersione standardizzata e il 96,72% della varianza del portafoglio equiponderato. Sul TRAIN di 756 sedute i primi due autovalori superano il bordo superiore 1,169 riportato nella tavola precedente. Il confronto usa il riferimento isotropo. Dipendenza temporale, volatilità variabile e dimensione ridotta del pannello limitano la classificazione segnale/rumore. Un controllo operativo consiste nello stimare gli assi esclusivamente sul TRAIN e proiettare i rendimenti TEST con centro e scale congelati. In presenza di autovalori vicini è più informativo confrontare i sottospazi tramite proiettori che confrontare i singoli segni dei coefficienti.</p>
 <figure class="reader-figure figure"><figcaption>Componenti principali della correlazione TRAIN</figcaption><label>Vista <select id="pca9-select"><option>Varianza e rischio EW</option><option>Coefficienti per ETF</option></select></label><div class="chart" id="pca9"></div></figure>
 <p><a href="../lab9/covarianza-train.csv">Scarica la covarianza TRAIN</a> e <a href="../lab9/pca.py">lo script di replica</a>. I risultati usano i valori della tavola a quattro decimali.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -1312,7 +1313,7 @@ h_j=\frac{\lambda_j b_j^2}{\sum_k\lambda_k b_k^2}.
 w_{GMV}=\frac{S^{-1}\mathbf 1}{\mathbf 1^\top S^{-1}\mathbf 1}.
 \]</span></p>
 <p>Questo non implica che l’allocatore long-only debba applicare l’inversa all’intero universo e azzerare i negativi. I vincoli cambiano l’insieme attivo; si risolve il problema quadratico con <span class="math inline">\(w_i\ge0\)</span>, verificando budget, ammissibilità e condizioni KKT. Nel codice a cinque asset si enumerano le 31 facce non vuote e si minimizza sulla migliore ammissibile; per dimensioni maggiori serve un solver quadratico, non l’enumerazione. La minima varianza non usa le medie. Per la <strong>sezione comune della frontiera</strong> usiamo invece medie campionarie aritmetiche annualizzate identiche per tutti i metodi, un obiettivo di rendimento uguale per tutti e rischio di confronto misurato con la stessa covarianza Raw. Una curva che non migliora su quel metro non è un difetto: è il costo dello scostamento dal criterio che Raw ottimizza nel campione.</p>
-<div class="table-wrap" role="region" aria-label="Minima varianza long-only · TRAIN di riferimento; leva lorda calcolata per il caso senza vincoli di segno" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Minima varianza long-only · TRAIN di riferimento; leva lorda calcolata per il caso senza vincoli di segno" tabindex="0">
 
 <table class="caption-top table">
 <caption>Minima varianza long-only · TRAIN di riferimento; leva lorda calcolata per il caso senza vincoli di segno</caption>
@@ -1467,7 +1468,7 @@ Mostra il codice Python
 <span id="cb6-78"><a href="#cb6-78" aria-hidden="true" tabindex="-1"></a></span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <p><strong>Verifica cronologica.</strong> Identiche origini per i tre stimatori, finestre 63/252/756 sedute, ribilanciamento ogni 21 sedute, pesi che derivano nel TEST, senza costi, leva o short. Ogni blocco di test segue il rispettivo TRAIN senza sovrapposizione con gli altri blocchi. Il turnover è metà della variazione assoluta rispetto ai pesi effettivi prima dello scambio, escludendo la prima entrata. L’errore di volatilità è la media assoluta fra previsione annualizzata e deviazione osservata nei blocchi: una volatilità osservata su soli 21 giorni è a sua volta rumorosa. Il CAGR è lordo; il criterio di scelta è il rischio, non il CAGR. Con un universo fissato ex post e un solo mercato temporale, i risultati sono evidenza storica limitata, non previsioni, test di significatività o indicazioni d’investimento.</p>
-<div class="table-wrap" role="region" aria-label="Replay fuori campione · 2006-04-17–2026-10-27" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="Replay fuori campione · 2006-04-17–2026-10-27" tabindex="0">
 
 <table class="caption-top table">
 <caption>Replay fuori campione · 2006-04-17–2026-10-27</caption>
@@ -1704,7 +1705,7 @@ Mostra il codice Python
 <section id="mandati-comparabili-frontiere-native-pesi-e-rischio-comune" class="level3" data-number="9.8.2">
 <h3 data-number="9.8.2" class="anchored" data-anchor-id="mandati-comparabili-frontiere-native-pesi-e-rischio-comune"><span class="header-section-number">9.8.2</span> Mandati comparabili: frontiere native, pesi e rischio comune</h3>
 <p>La tabella originale mostra che il GMV long-only libero di investire il 100% in SHY è quasi interamente monetario/Treasury breve. Il filtro può cambiare poco le decisioni perché il vincolo di segno impedisce le coperture short. Per isolare tale effetto ripetiamo la costruzione con cap 100%, 50% e 35% per ETF. Sono mandati di ricerca, non indicazioni di investimento. In ogni confronto manteniamo la stessa media aritmetica annualizzata del TRAIN e la stessa regione ammissibile.</p>
-<div class="table-wrap" role="region" aria-label="GMV vincolato · ricalcolo sulle matrici pubblicate" tabindex="0">
+<div class="table-wrap ae-scroll ae-sticky" role="region" aria-label="GMV vincolato · ricalcolo sulle matrici pubblicate" tabindex="0">
 <table class="caption-top table">
 <caption>GMV vincolato · ricalcolo sulle matrici pubblicate</caption>
 <thead>

@@ -53,7 +53,10 @@
     };
     action.onclick=show;close.onclick=()=>panel.close();panel.addEventListener('close',()=>action.focus({preventScroll:true}));
     panel.addEventListener('click',e=>{const a=e.target.closest('a');if(a){panel.close();const n=document.getElementById(getId(a));if(n)openAncestors(n);}});
-    nav.append(action,panel);document.body.append(nav);
+    nav.append(action,panel);
+    const search=one('#quarto-header .quarto-search-button');
+    if(search) search.before(nav);
+    else document.body.append(nav);
   }
   function glossary(){
     const input=one('#ae-glossary-query'), tbody=one('#acronimi-e-definizioni table tbody');if(!input||!tbody)return;
@@ -63,27 +66,26 @@
     input.addEventListener('input',update);update();if(new URLSearchParams(location.search).has('sigla')){input.value=new URLSearchParams(location.search).get('sigla');update();}
   }
   function tables(){
+    const targets=new Set();
+    document.fonts?.ready.then(()=>targets.forEach(measure));
     const ro=typeof ResizeObserver==='function'?new ResizeObserver(entries=>entries.forEach(({target})=>measure(target))):null;
     function measure(v){
-      if(!v.clientWidth)return;const wide=v.scrollWidth>v.clientWidth+3;
+      targets.add(v);if(!v.clientWidth)return;const wide=v.scrollWidth>v.clientWidth+3;
       v.tabIndex=wide?0:-1;
-      const status=v.parentElement.querySelector(':scope > .ae-scroll-hint');
-      if(status){status.hidden=!wide || v.scrollLeft+v.clientWidth+3>=v.scrollWidth;}
+      const status=v.classList.contains('table-wrap') ? v.previousElementSibling :
+        v.classList.contains('ae-scroll') && v.parentElement.querySelector(':scope > .ae-scroll-hint');
+      if(status?.classList?.contains("ae-scroll-hint")){status.hidden=!wide || v.scrollLeft+v.clientWidth+3>=v.scrollWidth;}
     }
-    // Chapter 9: wrap missing tables without changing numerical cells.
-    if(one('#sec-ch9-mappa')){
-      for(const table of all('main.content table')){
-        let wrap=table.closest('.table-wrap,.ae-scroll');
-        if(!wrap){wrap=make('div');wrap.className='table-wrap';table.before(wrap);wrap.append(table);}
-        wrap.classList.add('ae-scroll');
-        wrap.setAttribute('role','region');
-        if(!wrap.hasAttribute('aria-label'))wrap.setAttribute('aria-label',plain(table.caption)||'Tabella: scorrimento orizzontale');
+    for(const v of all('.ae-scroll')){
+      if(v.classList.contains('table-wrap')){
+        const hint=make('p','Scorri la tabella verso destra per leggere le altre colonne.');
+        hint.hidden=true;hint.className='ae-scroll-hint';v.before(hint);
       }
-    }
-    for(const v of all('.ae-scroll')){ro?.observe(v);const table=one('table',v);if(table)ro?.observe(table);
+      ro?.observe(v);
       v.addEventListener('scroll',()=>measure(v),{passive:true}); measure(v);}
     for(const t of all('main .math.display')){
-      t.setAttribute('aria-label','Formula matematica: scorrimento orizzontale se necessario');t.tabIndex=0;
+      t.setAttribute('aria-label','Formula matematica');
+      ro?.observe(t);measure(t);
     }
   }
   const graphMap=new WeakMap();
