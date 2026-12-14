@@ -171,7 +171,7 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
 
-    </ul>
+    <li class="sidebar-item"><div class="sidebar-item-container"><a href="capitoli/09-matrici-geometria-rischio.html" class="sidebar-item-text sidebar-link">9 Matrici, geometria e rischio di portafoglio</a></div></li></ul>
     </div>
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
@@ -205,7 +205,7 @@ ul.task-list li input[type="checkbox"] {
 <nav aria-label="Inizia a leggere" class="ae-home-actions"><a href="capitoli/01-serie-storiche-rendimenti.html">Inizia dal Capitolo 1</a><a href="#indice-ragionato">Riprendi dall’indice</a><a href="#acronimi-e-definizioni">Cerca una sigla nel glossario</a></nav><section id="prefazione" class="level1 unnumbered">
 <h1 class="unnumbered">Prefazione</h1>
 <p><strong>Financial Markets &amp; Risk Accademy</strong> è un manuale accademico di mercati finanziari quantitativi, costruzione di portafoglio e misurazione del rischio. È rivolto a studenti magistrali, dottorandi e ricercatori che conoscono probabilità, inferenza di base e algebra lineare. Ogni capitolo esplicita ipotesi e convenzioni, presenta un’applicazione riproducibile in Python e discute i limiti dell’interpretazione.</p>
-<section class="ae-home" id="indice-ragionato" aria-labelledby="ae-home-title"><h2 id="ae-home-title">Indice ragionato</h2><div class="ae-home-grid"><section><h3>Misurare rendimento e rischio</h3><ul><li><a href="capitoli/01-serie-storiche-rendimenti.html">1. Serie storiche</a></li><li><a href="capitoli/02-laboratorio-15-etf.html">2. Laboratorio multivariato</a></li><li><a href="capitoli/03-portafoglio-rendimento-rischio.html">3. Contabilità di portafoglio</a></li></ul></section><section><h3>Costruire il portafoglio</h3><ul><li><a href="capitoli/04-media-varianza-allocatori.html">4. Media–varianza e allocatori</a></li><li><a href="capitoli/05-markowitz-dualita-capm.html">5. Markowitz, dualità e CAPM</a></li></ul></section><section><h3>Incorporare informazione e stabilizzare i pesi</h3><ul><li><a href="capitoli/06-black-litterman.html">6. Black–Litterman</a></li><li><a href="capitoli/07-entropy-pooling.html">7. Entropy Pooling</a></li><li><a href="capitoli/08-capm-robo.html">8. CAPM bayesiano e robo-advisory</a></li></ul></section></div></section><section id="acronimi-e-definizioni" class="level2 unnumbered">
+<section class="ae-home" id="indice-ragionato" aria-labelledby="ae-home-title"><h2 id="ae-home-title">Indice ragionato</h2><div class="ae-home-grid"><section><h3>Misurare rendimento e rischio</h3><ul><li><a href="capitoli/01-serie-storiche-rendimenti.html">1. Serie storiche</a></li><li><a href="capitoli/02-laboratorio-15-etf.html">2. Laboratorio multivariato</a></li><li><a href="capitoli/03-portafoglio-rendimento-rischio.html">3. Contabilità di portafoglio</a></li></ul></section><section><h3>Costruire il portafoglio</h3><ul><li><a href="capitoli/04-media-varianza-allocatori.html">4. Media–varianza e allocatori</a></li><li><a href="capitoli/05-markowitz-dualita-capm.html">5. Markowitz, dualità e CAPM</a></li></ul></section><section><h3>Incorporare informazione e stabilizzare i pesi</h3><ul><li><a href="capitoli/06-black-litterman.html">6. Black–Litterman</a></li><li><a href="capitoli/07-entropy-pooling.html">7. Entropy Pooling</a></li><li><a href="capitoli/08-capm-robo.html">8. CAPM bayesiano e robo-advisory</a></li><li><a href="capitoli/09-matrici-geometria-rischio.html">9. Matrici e geometria del rischio</a></li></ul></section></div></section><section id="acronimi-e-definizioni" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="acronimi-e-definizioni">Acronimi e Definizioni</h2>
 <div class="ae-glossary"><label for="ae-glossary-query">Cerca una sigla o un nome</label><input id="ae-glossary-query" type="search" autocomplete="off" placeholder="Es. ES, HRP o SPY" aria-controls="ae-glossary-table"><output id="ae-glossary-count" aria-live="polite"></output></div><p>Le voci sono in ordine alfabetico. La tabella distingue le sigle tecniche, le principali convenzioni di lettura e i ticker dei 15 strumenti del laboratorio. Le definizioni seguono l’uso nel manuale: per esempio, la volatilità Raw e la volatilità residua RMT-DT non sono la stessa misura.</p>
 <div class="table-responsive" tabindex="0" role="region" aria-label="Tabella Acronimi e Definizioni">
@@ -643,7 +643,7 @@ ul.task-list li input[type="checkbox"] {
 <td>Ticker · oro</td>
 <td>Trust quotato con esposizione all’oro fisico; non distribuisce cedole del metallo.</td>
 </tr>
-<tr class="odd">
+<tr><th scope="row">GMV</th><td>Global Minimum Variance</td><td>Portafoglio a varianza minima con l’insieme di vincoli dichiarato. Con il solo budget non impone pesi non negativi.</td></tr><tr class="odd">
 <td>GMV / MinVar</td>
 <td>Global Minimum Variance / Minimum Variance</td>
 <td>Portafoglio che minimizza la varianza fra i pesi ammissibili. Se non c’è un obiettivo di rendimento, la media attesa non serve per trovare i pesi.</td>
@@ -1328,7 +1328,7 @@ ul.task-list li input[type="checkbox"] {
 <td>Total Expense Ratio</td>
 <td>Indicatore dei costi ricorrenti del fondo. Non va sottratto una seconda volta a un rendimento che già riflette quei costi.</td>
 </tr>
-<tr class="even">
+<tr><th scope="row">TEST</th><td>Campione di verifica</td><td>Dati non usati nella stima; nella verifica cronologica sono successivi al TRAIN.</td></tr><tr class="even">
 <td>Tilt</td>
 <td>Variazione dei pesi</td>
 <td>Peso di portafoglio dopo una variazione informativa meno peso del portafoglio di riferimento.</td>
@@ -1343,7 +1343,7 @@ ul.task-list li input[type="checkbox"] {
 <td>Ticker · Treasury USA oltre 20 anni</td>
 <td>ETF governativo USA a lunga scadenza, con alta sensibilità ai tassi.</td>
 </tr>
-<tr class="odd">
+<tr><th scope="row">TRAIN</th><td>Campione di stima</td><td>Dati usati per stimare o calibrare il modello prima della verifica.</td></tr><tr class="odd">
 <td>TRAIN / TEST</td>
 <td>Stima / verifica</td>
 <td>TRAIN è il campione usato per stimare; TEST è il blocco cronologico successivo per valutare. Non si scelgono parametri usando il TEST se lo si vuole mantenere indipendente dalla stima.</td>
@@ -1499,7 +1499,7 @@ ul.task-list li input[type="checkbox"] {
 <li><a href="./capitoli/06-black-litterman.html">Capitolo 6 · Black–Litterman: equilibrio, view e aggiornamento bayesiano</a></li>
 <li><a href="./capitoli/07-entropy-pooling.html">Capitolo 7 · Entropy Pooling: dalle view bayesiane alle distribuzioni di scenario</a></li>
 <li><a href="./capitoli/08-capm-robo.html">Capitolo 8 · Dal CAPM bayesiano al robo-advisor</a></li>
-<li><a href="capitoli/matrice-correlazioni-etf.html?edizione=20261211-12">Matrice · coefficienti selezionabili e grafici espandibili</a></li>
+<li><a href="capitoli/09-matrici-geometria-rischio.html">9. Matrici e geometria del rischio</a></li><li><a href="capitoli/matrice-correlazioni-etf.html?edizione=20261211-12">Matrice · coefficienti selezionabili e grafici espandibili</a></li>
 </ul>
 <p>Il sito è in sola lettura. I grafici consentono di esplorare statistiche e rappresentazioni aggregate; Python viene eseguito durante la preparazione del manuale, non nel browser del lettore.</p>
 
