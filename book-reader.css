@@ -114,3 +114,16 @@ html body,body main.content,body main.content :is(h1,h2,h3,h4,h5,h6,p,li,blockqu
 main.content p{line-height:1.55;max-width:76ch}main.content table{font-variant-numeric:tabular-nums}main.content :is(pre,.table-wrap,.cell-output-display){max-width:100%;overflow-x:auto}main.content details summary:focus-visible,main.content a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .empirical-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.5rem}.empirical-panels img{width:100%;height:auto}
 @media(max-width:600px){main.content p{text-align:start;hyphens:auto}main.content .book-chart-legend{grid-template-columns:repeat(2,minmax(0,1fr))}main.content .book-chart-legend-item{min-height:44px}main.content select{max-width:100%}}
+
+/* Chiusura audit 2026-12-14: font accademico, controlli accessibili e contenimento locale. */
+body :is(.academy-brand-name,.academy-cover,.academy-cover h1.title,.academy-matrix-heading,select,button,input,textarea) {font-family:AcademyRoman,"Latin Modern Roman",Georgia,serif}
+main.content :is(h1,h2,h3,h4,h5,h6,figcaption,summary) {overflow-wrap:anywhere}
+main.content :is(.reader-figure,.empirical-panels,.table-wrap,.chart) {min-inline-size:0;max-inline-size:100%}
+main.content .table-wrap {overflow-x:auto;overscroll-behavior-inline:contain}
+main.content .table-wrap table {display:table;min-width:100%;width:max-content;max-width:none;overflow:visible}
+main.content .empirical-panels {grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+main.content .empirical-panels img {width:100%;height:auto;max-width:100%}
+main.content .reader-figure select {min-height:44px;width:auto;max-width:100%;white-space:normal}
+main.content audio {width:min(100%,36rem);max-width:100%}
+@media(max-width:850px){main.content .empirical-panels{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){main.content .reader-figure label{display:block;max-width:100%}main.content .reader-figure select{display:block;width:100%;margin:.2rem 0 .45rem}main.content .chart{height:clamp(320px,78vw,440px)}}

@@ -14,6 +14,19 @@
     const toggle=one('#quarto-header .quarto-btn-toggle');
     if(toggle){toggle.setAttribute('aria-label','Capitoli');const txt=make('span','Capitoli');txt.className='ae-chap-label';toggle.append(txt);}
     const side=one('#quarto-sidebar');side?.addEventListener('hidden.bs.collapse',()=>toggle?.focus());
+    // Complete the sidebar of earlier published chapters without re-rendering their scientific body.
+    if(side&&!one('a.sidebar-link[href*="09-matrici-geometria-rischio.html"]',side)){
+      const previous=one('a.sidebar-link[href*="08-capm-robo.html"]',side);
+      const item=previous?.closest('li.sidebar-item');
+      if(item){
+        const copy=item.cloneNode(true),a=one('a.sidebar-link',copy);
+        a.href=previous.getAttribute('href').replace('08-capm-robo.html','09-matrici-geometria-rischio.html');
+        a.classList.remove('active');a.removeAttribute('aria-current');
+        one('.chapter-number',copy).textContent='9';
+        one('.chapter-title',copy).textContent='Matrici, geometria e rischio di portafoglio';
+        item.after(copy);
+      }
+    }
     const toc=one('#TOC > ul');if(!toc)return;
     const nav=make('div');nav.className='ae-reading-index';
     const action=make('button','In questa pagina');action.type='button';action.className='ae-mobile-toc';action.setAttribute('aria-haspopup','dialog');
@@ -56,6 +69,16 @@
       v.tabIndex=wide?0:-1;
       const status=v.parentElement.querySelector(':scope > .ae-scroll-hint');
       if(status){status.hidden=!wide || v.scrollLeft+v.clientWidth+3>=v.scrollWidth;}
+    }
+    // Chapter 9: wrap missing tables without changing numerical cells.
+    if(one('#sec-ch9-mappa')){
+      for(const table of all('main.content table')){
+        let wrap=table.closest('.table-wrap,.ae-scroll');
+        if(!wrap){wrap=make('div');wrap.className='table-wrap';table.before(wrap);wrap.append(table);}
+        wrap.classList.add('ae-scroll');
+        wrap.setAttribute('role','region');
+        if(!wrap.hasAttribute('aria-label'))wrap.setAttribute('aria-label',plain(table.caption)||'Tabella: scorrimento orizzontale');
+      }
     }
     for(const v of all('.ae-scroll')){ro?.observe(v);const table=one('table',v);if(table)ro?.observe(table);
       v.addEventListener('scroll',()=>measure(v),{passive:true}); measure(v);}

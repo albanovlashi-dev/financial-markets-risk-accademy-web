@@ -5,7 +5,7 @@
   --academy-ink:#193555;
   --academy-gold:#f1c775;
   --academy-rule:#e5cc98;
-  --academy-serif: Georgia, "Times New Roman", serif;
+  --academy-serif: AcademyRoman, "Latin Modern Roman", Georgia, "Times New Roman", serif;
 }
 body { color:#263750; background:#fff; }
 main.content h1, main.content h2 { color:var(--academy-ink); }

@@ -10,13 +10,14 @@ function make(id,o){
  const g=document.getElementById(id), select=document.getElementById(id+'-select');
  if(g.dataset.init)return;g.dataset.init='1';
  if(!window.Plotly){g.textContent='Grafico non disponibile. Le tabelle della sezione restano consultabili.';return;}
- const status=document.createElement('p');status.className='point';status.setAttribute('aria-live','polite');g.after(status);
+ const shared=!!document.querySelector('script[src*="book-editorial.js"]');
+ const status=document.createElement('p');status.className='point';status.setAttribute('aria-live','polite');if(!shared)g.after(status);
  async function draw(){
   const [name,tr,layout]=o[select?select.selectedIndex:0];const legends=tr.length;
   status.textContent='Seleziona un punto per leggere il valore.';
-  await Plotly.react(g,tr,{autosize:true,responsive:true,colorway:pal,margin:{l:small()?50:62,r:small()?14:24,t:18,b:legends>3?112:legends>1?95:75},paper_bgcolor:'#fff',plot_bgcolor:'#fff',font:{family:'system-ui',size:small()?11:13,color:'#193555'},hovermode:'closest',showlegend:legends>1,legend:{orientation:'h',x:.5,xanchor:'center',y:-.25,yanchor:'top',entrywidthmode:'fraction',entrywidth:legends===4?.5:legends>=5?.33:1/legends},...layout},
+  await Plotly.react(g,tr,{autosize:true,responsive:true,colorway:pal,margin:{l:small()?50:62,r:small()?14:24,t:18,b:legends>3?112:legends>1?95:75},paper_bgcolor:'#fff',plot_bgcolor:'#fff',font:{family:'AcademyRoman, Latin Modern Roman, Georgia, serif',size:small()?11:13,color:'#193555'},hovermode:'closest',showlegend:legends>1,legend:{orientation:'h',x:.5,xanchor:'center',y:-.25,yanchor:'top',entrywidthmode:'fraction',entrywidth:legends===4?.5:legends>=5?.33:1/legends},...layout},
   {responsive:true,displaylogo:false,scrollZoom:false,editable:false,modeBarButtonsToRemove:['select2d','lasso2d']});
-  if(!g.dataset.listen){g.dataset.listen='1';g.on('plotly_click',e=>{const p=e.points[0];if(p)status.textContent=(p.data.name?p.data.name+' · ':'')+'X '+label(p.x)+' · Y '+label(p.y)+(p.z!==undefined?' · Z '+label(p.z):'');});}
+  if(!shared&&!g.dataset.listen){g.dataset.listen='1';g.on('plotly_click',e=>{const p=e.points[0];if(p)status.textContent=(p.data.name?p.data.name+' · ':'')+'X '+label(p.x)+' · Y '+label(p.y)+(p.z!==undefined?' · Z '+label(p.z):'');});}
  }
  if(select)select.addEventListener('change',draw);draw();
 }

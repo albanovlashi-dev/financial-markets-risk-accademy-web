@@ -142,7 +142,9 @@ window.Quarto = {
 };
 </script>
 
-<link rel="stylesheet" href="../book-reader.css">
+<link rel="stylesheet" href="../book-reader.css?v=20261214-r2">
+<link href="../book-editorial.css?v=ff5751c3b48b" rel="stylesheet">
+<script src="../book-editorial.js?v=20261214-r2" defer></script>
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Vai al contenuto principale</a>
@@ -307,7 +309,7 @@ window.Quarto = {
 </header>
 
 
-<link rel="stylesheet" href="../lab9/chapter.css"><link rel="stylesheet" href="../academy-theme.css"><script src="../book-chart-layout.js"></script>
+<link rel="stylesheet" href="../lab9/chapter.css"><link rel="stylesheet" href="../academy-theme.css?v=20261214-r2"><script src="../book-chart-layout.js"></script>
 <audio controls="" preload="none" aria-label="Ascolta il capitolo 9" src="../lab9/capitolo-9.mp3"></audio> <a href="../lab9/lettura.txt">Trascrizione della guida audio</a>
 <p class="lede">Cosa hanno in comune la stima del rischio, la forma della funzione obiettivo e la misura di uno shock? La covarianza fornisce la base comune. A invertirla, però, diventano dominanti proprio le direzioni meno disperse.</p>
 <section id="sec-ch9-mappa" class="level2" data-number="9.1">
@@ -1223,13 +1225,13 @@ Mostra il codice Python
 <section id="pca-operativa" class="level3" data-number="9.7.2">
 <h3 data-number="9.7.2" class="anchored" data-anchor-id="pca-operativa"><span class="header-section-number">9.7.2</span> Dallo spettro alla PCA e al rischio dei cinque ETF</h3>
 <figure aria-labelledby="pca-empirica"><div class="empirical-panels">
-<img src="../lab9/pca-panel-1.svg" alt="Cinque autovalori osservati e densità di Marchenko–Pastur sotto isotropia">
-<img src="../lab9/pca-panel-2.svg" alt="Autovalori ordinati e banda teorica">
-<img src="../lab9/pca-panel-3.svg" alt="756 sedute proiettate su PC1 e PC5 con ellisse a una deviazione standard">
+<img loading="lazy" decoding="async" src="../lab9/pca-panel-1.svg" alt="Cinque autovalori osservati e densità di Marchenko–Pastur sotto isotropia">
+<img loading="lazy" decoding="async" src="../lab9/pca-panel-2.svg" alt="Autovalori ordinati e banda teorica">
+<img loading="lazy" decoding="async" src="../lab9/pca-panel-3.svg" alt="756 sedute proiettate su PC1 e PC5 con ellisse a una deviazione standard">
 </div><figcaption id="pca-empirica">Spettro e geometria dei rendimenti giornalieri di SPY, SHY, IEF, EEM ed EFA. TRAIN dal 18 maggio 2023 al 22 maggio 2026.</figcaption></figure>
-<p>I cinque trattini individuano le radici della correlazione campionaria. La densità continua rappresenta il riferimento teorico per rendimenti standardizzati indipendenti. Con cinque ETF un istogramma empirico dipenderebbe fortemente dai bordi scelti. I primi due autovalori (2,683 e 1,700) superano il bordo superiore 1,169 e spiegano insieme l’87,65% della varianza standardizzata. Con così pochi strumenti, lo scarto dalla banda è un confronto descrittivo.</p>
+<p>I cinque trattini individuano gli autovalori della correlazione campionaria. La densità continua rappresenta il riferimento teorico per rendimenti standardizzati indipendenti. Con cinque ETF un istogramma empirico dipenderebbe fortemente dai bordi scelti. I primi due autovalori (2,683 e 1,700) superano il bordo superiore 1,169 e spiegano insieme l’87,65% della varianza standardizzata. Con così pochi strumenti, lo scarto dalla banda è un confronto descrittivo.</p>
 <p>Ogni punto del terzo pannello corrisponde a una seduta osservata. L’ellisse ha semiassi pari alle radici degli autovalori estremi, circa 1,64 e 0,38. Gli assi hanno la stessa scala. La maggiore dispersione lungo PC1 quantifica l’anisotropia del campione. L’ellisse descrive la covarianza e la sua copertura probabilistica resta indeterminata senza ipotesi distributive.</p>
-<p><a href="../lab9/train-pca.csv">Rendimenti delle 756 sedute (CSV)</a> · <a href="../lab9/spettro_empirico.py">Calcolo e grafici (Python)</a>. La matrice dei rendimenti archiviati differisce dalla tavola annualizzata del capitolo di meno di 0,00023 pp² per cella. I grafici usano i rendimenti.</p>
+<p><a href="../lab9/covarianza-train.csv">Covarianza TRAIN annualizzata (CSV)</a> · <a href="../lab9/spettro_empirico.py">Calcolo e grafici (Python)</a>. La matrice dei rendimenti archiviati differisce dalla tavola annualizzata del capitolo di meno di 0,00023 pp² per cella. I grafici usano i rendimenti giornalieri effettivi conservati nell’archivio privato; il CSV pubblico contiene soltanto la matrice aggregata.</p>
 
 <p>Per rendimenti centrati e standardizzati sul TRAIN, la PCA diagonalizza la correlazione <span class="math inline">\(C=V\Lambda V^\top\)</span>. Lo score della seduta <span class="math inline">\(t\)</span> è <span class="math inline">\(s_{tj}=v_j^\top z_t\)</span> e la sua varianza campionaria è <span class="math inline">\(\lambda_j\)</span>. La frazione di varianza spiegata vale <span class="math inline">\(\lambda_j/N\)</span>. La correlazione fra lo strumento <span class="math inline">\(i\)</span> e lo score <span class="math inline">\(j\)</span> vale <span class="math inline">\(v_{ij}\sqrt{\lambda_j}\)</span>. La mappa interattiva mostra i coefficienti degli autovettori <span class="math inline">\(v_{ij}\)</span>. Il segno è fissato rendendo positivo il coefficiente di modulo maggiore in ogni colonna.</p>
 <p>Per un portafoglio con pesi monetari <span class="math inline">\(w\)</span>, il passaggio dalle unità standardizzate alle unità di rendimento richiede <span class="math inline">\(D=\operatorname{diag}(\sigma_i)\)</span>. L’esposizione alla componente è <span class="math inline">\(b_j=v_j^\top Dw\)</span> e la quota di varianza di portafoglio è <span class="math display">\[
@@ -1918,7 +1920,7 @@ Mostra il codice Python
 <li><a href="https://doi.org/10.1016/S0047-259X(03)00096-4">Ledoit e Wolf (2004), A well-conditioned estimator for large-dimensional covariance matrices</a>. Riferimento dello shrinkage lineare. La <a href="https://www.ledoit.net/Goldilocks_RFS_2017.pdf">variante non lineare</a> è distinta e non è stata stimata nel replay di questo capitolo.</li>
 <li>Si ricollega a <a href="02-laboratorio-15-etf.html#sec-lab-covarianza-portafoglio">Capitolo 2: stimatori di covarianza</a>, <a href="03-portafoglio-rendimento-rischio.html#ae-ch3-euler">Capitolo 3: attribuzione di Euler</a> e <a href="05-markowitz-dualita-capm.html#sec-ch5-fase-iii">Capitolo 5: frontiere e condizioni KKT</a>.</li>
 </ul>
-<script src="../plotly-4.1.1.min.js"></script><script src="../lab9/figure.js"></script>
+<script src="../plotly-4.1.1.min.js"></script><script src="../lab9/figure.js?v=20261214-r2"></script>
 
 
 </section>
