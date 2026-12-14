@@ -1,0 +1,85 @@
+/* Editorial reader layer: only wide objects scroll, never the entire book. */
+html {scroll-padding-top:5.5rem}
+main.content,.page-columns > *,main :is(section,.cell,.cell-output-display,.ra8grid,.ra8grid>div,.ra8box) {min-inline-size:0}
+main.content > :is(p,blockquote), main.content section > :is(p,blockquote) {max-inline-size:78ch}
+main.content :is(h1,h2,h3,h4,label,summary) {overflow-wrap:anywhere}
+main.content :is(img,iframe,canvas,select,input) {max-inline-size:100%}
+main.content :is(.cell,.cell-output,.cell-output-display,.ra8graph,.ra8grid,.ra8box) {max-inline-size:100%}
+main.content svg:not(.main-svg) {max-inline-size:100%}
+main.content :is(pre,.math.display) {overflow-x:auto;max-inline-size:100%}
+main.content .math.display {padding-block:.12rem}
+main.content mjx-container[display=true] {margin-inline:0!important}
+main .ae-scroll {max-inline-size:100%;overflow:auto;overscroll-behavior-inline:contain;position:relative}
+main .ae-scroll table {width:max-content;min-width:100%;max-width:none;display:table;overflow:visible;margin:0;font-variant-numeric:tabular-nums}
+main .ae-scroll.ae-sticky table :is(thead,tbody) tr>:first-child {
+  position:sticky;inset-inline-start:0;z-index:1;background:#f2f6fa;color:#193555;
+  max-width:min(42vw,14rem);white-space:normal;overflow-wrap:anywhere;
+  border-inline-end:1px solid #dce5ef
+}
+main table caption {caption-side:top;color:#304963;font-weight:650;font-size:.95rem;line-height:1.35;padding:.55rem .5rem;max-width:min(65ch,calc(100vw - 4rem))}
+main .ae-table {margin:1rem 0 1.5rem;min-inline-size:0;max-inline-size:100%}
+main .ae-table details[open] > summary {margin-bottom:.5rem}
+main .ae-table-brief :is(th,td) {padding:.45rem .4rem}
+main .ae-table-brief {width:100%;font-size:.92rem;font-variant-numeric:tabular-nums;margin:0}
+main .ae-table-actions {display:flex;flex-wrap:wrap;gap:.45rem .85rem;margin:.5rem 0;font-size:.83rem}
+main .ae-scroll-hint {margin:.3rem 0 .1rem;color:#3a5369;font-size:.82rem}
+main .ae-card {border:1px solid #d7e3ef;border-inline-start:3px solid #ad7d34;border-radius:.42rem;padding:.75rem .95rem;margin:1rem 0 1.25rem;background:#f5f8fc;max-inline-size:76ch}
+main .ae-card :last-child {margin-bottom:0}
+.ae-card ul {padding-inline-start:1.25rem}
+.ae-home {margin-bottom:1.5rem}
+.ae-home-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.ae-home-grid section {background:#f4f7fb;padding:.8rem;border:1px solid #d9e3ed;border-radius:.5rem}
+.ae-home-grid h3 {font-size:1.03rem;margin:.15rem 0 .45rem;border:0}
+.ae-home-grid ul {padding-inline-start:1.25rem;margin:0}
+.ae-home-actions {display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin:0 0 .75rem}
+.ae-glossary input {display:block;width:min(100%,32ch);min-height:44px;margin:.25rem 0 .35rem;padding:.4rem;border:1px solid #8a9eaf;border-radius:.35rem}
+.ae-glossary output,.ae-point,.ae-plot-stage {display:block;color:#2c4660;font-size:.9rem}
+.ae-point {padding:.42rem .5rem;min-height:2em;border-block-start:1px solid #e1e9f1;margin:.35rem 0}
+.ae-plot-stage {min-height:5rem;background:#f5f8fc;border:1px solid #e0e9f2;border-radius:.4rem;padding:.75rem;margin:.75rem 0}
+.ae-plot-stage button {display:block;margin:.5rem 0 0}
+.ae-legend-actions {display:flex;justify-content:center;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}
+.ae-legend-actions button,.ae-plot-stage button {background:#f2f6fa;border:1px solid #90a5ba;border-radius:.3rem;color:#173b60;padding:.3rem .6rem;min-height:38px;font:inherit}
+.ae-reading-index {display:none}
+.ae-reading-index dialog {color:#193555;width:min(92vw,32rem);max-height:80vh;overflow:auto;padding:1rem;border:1px solid #7d92ac;border-radius:.5rem}
+.ae-reading-index dialog::backdrop {background:#061a35a8}
+.ae-reading-index dialog a {display:block;padding:.42rem .28rem}
+.ae-reading-index dialog summary {min-height:34px;padding:.3rem}
+.ae-reading-index .ae-mobile-toc {appearance:none;background:#173b60;color:#fff;border:1px solid #284d6f;border-radius:.3rem;min-height:44px;padding:.35rem .7rem}
+.ae-reading-index [aria-current=location] {font-weight:bold;background:#e8f0f9}
+.ae-ch8-select {display:none}
+main [hidden],.ae-ch8-select[hidden] {display:none!important}
+:focus-visible {outline:2px solid #1e6696;outline-offset:3px}
+@media (max-width:991px) {
+  .ae-reading-index {display:block;position:fixed;z-index:1025;inset:auto .55rem .75rem auto}
+  main.content {padding-bottom:4rem}
+  #quarto-header .quarto-btn-toggle {width:auto;min-width:44px;min-height:44px}
+  .ae-chap-label {padding-inline-start:.35rem}
+}
+@media (max-width:640px) {
+  main #title-block-header.academy-cover {min-height:0;padding:16px 13px 22px;margin-bottom:.75rem}
+  .ae-home-grid {grid-template-columns:1fr}
+  main.content .ra8grid {grid-template-columns:minmax(0,1fr)!important}
+  main.content .ra8box {width:100%}
+  main.content .ra8box :is(label, select,input) {min-width:0;max-width:100%}
+  .ae-ch8-select {display:block;margin:.5rem 0}
+  .book-chart .book-chart-legend.ae-labels-long {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .book-chart .book-chart-legend-item {min-height:44px;padding:.3rem .15rem}
+  .book-chart-plot:not(.ae-3d) .svg-container {touch-action:pan-y}
+}
+@media (min-width:992px) { .ae-chap-label {display:none} }
+main.content .book-chart-plot, main.content .ra8graph {contain:inline-size;overflow-x:clip}
+main.content :is(.table-responsive,.callout,.tab-content,.tab-pane) {min-inline-size:0;max-inline-size:100%}
+/* Contain calendar panels and notebook output below 360 px without clipping tables. */
+@media (max-width:360px) {
+ main.content :is(.callout-body-container,.callout-body,.cell-output-display,fieldset) {max-inline-size:100%; min-inline-size:0;overflow-wrap:anywhere}
+ main.content :is(.callout,.tab-pane) {contain:inline-size}
+}
+.ae-point-picker {padding:.25rem .4rem;font-size:.88rem;margin:.25rem 0 .45rem}
+.ae-point-picker label {display:inline-flex;flex-wrap:wrap;gap:.3rem;align-items:center;margin:.2rem .65rem .2rem 0}
+.ae-point-picker :is(select,input) {min-height:40px;max-width:min(100%,36ch)}
+.ae-table tr.ae-episode-selected > * { box-shadow:inset 0 -2px 0 #255d8a; }
+.page-navigation :is(.nav-page,.pagination-link,.nav-page-text) {min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+@media (max-width:520px) {
+  .page-navigation {display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;max-width:100%}
+  .page-navigation .nav-page {width:100%;flex:auto}
+}
