@@ -368,7 +368,10 @@ Nota
 </blockquote>
 <section id="una-serie-storica-non-è-una-lista-di-numeri" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="una-serie-storica-non-è-una-lista-di-numeri"><span class="header-section-number">1.1</span> Una serie storica non è una lista di numeri</h2>
-<p>Una serie storica associa a ogni osservazione un istante e un ordine. Indichiamo con <span class="math inline">\(P_t\)</span> il prezzo di chiusura rettificato di SPY in USD (<em>Adj Close</em>). Le rettifiche del fornitore tengono conto di frazionamenti e distribuzioni; il prezzo rettificato non coincide necessariamente con il prezzo di negoziazione. Il primo prezzo è il riferimento iniziale, non un rendimento.</p>
+<p>Una serie storica finanziaria è un insieme ordinato di osservazioni, ciascuna associata a una specifica data di rilevazione. L’ordinamento temporale costituisce una proprietà essenziale dei dati, poiché consente di analizzare l’evoluzione dei prezzi e di misurarne le variazioni tra osservazioni successive.</p>
+<p>Consideriamo la serie dei prezzi giornalieri dell’ETF SPY, espressi in dollari statunitensi (USD) e ottenuti da Yahoo Finance. Indichiamo con <span class="math inline">\(P_t\)</span> il prezzo di chiusura rettificato (Adjusted Close) relativo alla seduta di negoziazione <span class="math inline">\(t\)</span>.</p>
+<p>Il prezzo rettificato incorpora gli aggiustamenti applicati dal fornitore per tenere conto di eventi quali frazionamenti azionari (stock splits) e distribuzioni di dividendi. La rettifica favorisce la confrontabilità dei valori nel tempo, ma implica che il prezzo così ottenuto possa differire dal prezzo di chiusura effettivamente osservato sul mercato.</p>
+<p>È fondamentale distinguere il livello del prezzo dalla sua variazione: <span class="math inline">\(P_t\)</span> rappresenta un valore monetario, non un rendimento. In particolare, la prima osservazione della serie costituisce il riferimento iniziale per le successive elaborazioni, mentre il calcolo del primo rendimento richiede la disponibilità di almeno due osservazioni temporalmente ordinate.</p>
 <section id="python-yahoo-finance-dal-primo-prezzo-disponibile" class="level3" data-number="1.1.1">
 <h3 data-number="1.1.1" class="anchored" data-anchor-id="python-yahoo-finance-dal-primo-prezzo-disponibile"><span class="header-section-number">1.1.1</span> Python: Yahoo Finance, dal primo prezzo disponibile</h3>
 <p>In Python l’acquisizione passa da <code>yfinance.download(..., auto_adjust=False)</code> alla colonna <code>Adj Close</code>. Fissiamo il termine dell’edizione e verifichiamo il calendario delle sedute; non riempiamo i mancanti. Le sezioni successive riutilizzano la stessa serie. Nei grafici di livello normalizziamo il primo prezzo a 100 per separare la crescita dalla scala in dollari.</p>
@@ -425,8 +428,8 @@ Nota
 </section>
 <section id="sec-ch1-fase-i" class="level3" data-number="1.1.2">
 <h3 data-number="1.1.2" class="anchored" data-anchor-id="sec-ch1-fase-i"><span class="header-section-number">1.1.2</span> Provenienza e qualità del calendario</h3>
-<p>Prima di calcolare le statistiche controlliamo l’identità della serie, il cutoff e tutte le sedute del calendario XNYS. Una festività programmata non è un dato mancante; una chiusura anticipata valida conta come seduta. Se manca un prezzo, <strong>non</strong> lo riempiamo e <strong>non</strong> facciamo passare un rendimento su più sedute per giornaliero: la distanza fra i due prezzi viene misurata in <strong>sedute attese</strong>, non in giorni di calendario. L’impronta SHA-256 identifica la copia, non certifica l’esattezza economica delle rettifiche del fornitore.</p>
-<p>Per considerare un mese completo servono <strong>tutte le chiusure previste nel mese e la chiusura dell’ultima seduta precedente</strong>. Il 29 gennaio 1993 è solo il prezzo di base, ma è esattamente il prezzo che serve per il primo rendimento di febbraio. La vecchia scelta per posizione escludeva febbraio per errore. Dicembre 2026 resta parziale al 10 dicembre.</p>
+<p>Prima di calcolare le statistiche controlliamo l’identità della serie, il cutoff e tutte le sedute del calendario XNYS. Una festività programmata non è un dato mancante; una chiusura anticipata valida conta come seduta. Se manca un prezzo, <strong>non</strong> lo riempiamo e <strong>non</strong> facciamo passare un rendimento su più sedute per giornaliero: la distanza fra i due prezzi viene misurata in <strong>sedute attese</strong>, non in giorni di calendario.</p>
+<p>Per considerare un mese completo servono <strong>tutte le chiusure previste nel mese e la chiusura dell’ultima seduta precedente</strong>. Il 29 gennaio 1993 è solo il prezzo di base, ma è esattamente il prezzo che serve per il primo rendimento di febbraio. Dicembre 2026 resta parziale al 10 dicembre.</p>
 <details class="code-fold"><summary>Mostra il codice Python</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> observed_intervals(prices, sessions):</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Distinguish changes across one scheduled session from a price gap."""</span></span>
@@ -494,7 +497,7 @@ Nota
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>c1_periods <span class="op">=</span> {freq:period_audit(p,freq) <span class="cf">for</span> freq <span class="kw">in</span> (<span class="st">"W-FRI"</span>,<span class="st">"M"</span>,<span class="st">"Y"</span>)}</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>c1_months <span class="op">=</span> c1_periods[<span class="st">"M"</span>]</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>c1_complete_months <span class="op">=</span> c1_months.loc[c1_months[<span class="st">"is_complete"</span>]]</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>c1_table(pd.Series(c1_manifest,name<span class="op">=</span><span class="st">"Esito"</span>).to_frame(),<span class="st">"Scheda di provenienza e controlli SPY"</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>c1_table(pd.Series({k: v for k, v in c1_manifest.items() if not k.startswith(&quot;SHA-&quot;)}, name=&quot;Esito&quot;).to_frame(), &quot;Scheda di provenienza e controlli SPY&quot;)</span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>c1_counts<span class="op">=</span>[]</span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c1_label,c1_key <span class="kw">in</span> ((<span class="st">"Settimane"</span>,<span class="st">"W-FRI"</span>),(<span class="st">"Mesi"</span>,<span class="st">"M"</span>),(<span class="st">"Anni"</span>,<span class="st">"Y"</span>)):</span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    c1_f <span class="op">=</span> c1_periods[c1_key]</span>
@@ -508,10 +511,7 @@ Nota
 <span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>            <span class="st">"has_previous_period_close"</span>,<span class="st">"status"</span>]].rename(columns<span class="op">=</span>{</span>
 <span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>            <span class="st">"n_expected_sessions"</span>:<span class="st">"Sedute attese"</span>,<span class="st">"n_observed_sessions"</span>:<span class="st">"Sedute osservate"</span>,</span>
 <span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>            <span class="st">"has_previous_period_close"</span>:<span class="st">"Chiusura antecedente disponibile"</span>,<span class="st">"status"</span>:<span class="st">"Esito"</span>}),</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>         <span class="st">"Mesi non ammessi alle statistiche mensili"</span>,<span class="dv">0</span>)</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>display(Markdown(<span class="ss">f"**Correzione verificata:** </span><span class="sc">{</span><span class="bu">len</span>(c1_complete_months)<span class="sc">}</span><span class="ss"> mesi completi da febbraio 1993 "</span></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"a novembre 2026; il filtro esplicito sostituisce la selezione posizionale. "</span></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"Le statistiche giornaliere non cambiano."</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>         <span class="st">"Mesi non ammessi alle statistiche mensili"</span>,<span class="dv">0</span>)</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div class="table-responsive" tabindex="0" role="region" aria-label="Scheda di provenienza e controlli SPY">
@@ -550,14 +550,6 @@ Nota
 <tr class="odd">
 <th data-quarto-table-cell-role="th" scope="row">Versione libreria di acquisizione</th>
 <td>1.8.0</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th" scope="row">SHA-256 del file dell’edizione</th>
-<td>590203a0dc38a2eecfc6d83bc3cd524c9320f120ba621b4198aba5a2fc22d1f1</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th" scope="row">SHA-256 della serie normalizzata</th>
-<td>e5b5fd7a66009570b4dae75aced3dadc3383742c83374790a1bc2846cc079f1e</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th" scope="row">Chiusure attese / osservate</th>
@@ -672,11 +664,7 @@ Nota
 </table>
 </div><div class="ae-table-actions"><a href="#ae-t1-sec-ch1-fase-i-3">Link alla tabella</a></div></div></div>
 </div>
-<div class="cell-output cell-output-display cell-output-markdown">
-<p><strong>Correzione verificata:</strong> 406 mesi completi da febbraio 1993 a novembre 2026; il filtro esplicito sostituisce la selezione posizionale. Le statistiche giornaliere non cambiano.</p>
 </div>
-</div>
-<p>La scheda dichiara data di acquisizione e impronte disponibili per l’edizione verificata. Non fornisce un orario di download che non è stato registrato. Le discontinuità legate a frazionamenti o distribuzioni richiedono un controllo distinto: il rapporto fra due prezzi rettificati può essere aritmeticamente valido anche se il flusso economico sottostante è stato rappresentato male. Per vedere che cosa misura quel rapporto, il passo successivo è <a href="#sec-ch1-fase-ii">distinguere prezzi e flussi</a>.</p>
 
 <aside id="ricetta-python-01-calendario-rendimenti" class="book-python-recipe" data-book-recipe="true" aria-labelledby="ricetta-python-01-calendario-rendimenti-titolo"><p id="ricetta-python-01-calendario-rendimenti-titolo" class="mb-1"><strong>Ricetta Python · Da prezzi e calendario ai rendimenti</strong></p><details class="code-fold"><summary aria-label="Mostra il codice Python · Da prezzi e calendario ai rendimenti">Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"># Da prezzi e calendario ai rendimenti
 # Inserisci prices: Series di Adj Close positivi nella stessa valuta; date di seduta locali, uniche, senza fuso.
@@ -963,11 +951,47 @@ def analisi_prezzi(prices, sessions_per_year=252):
 </section>
 <section id="rendimento-semplice-un-confronto-moltiplicativo-fra-due-livelli" class="level2" data-number="1.2">
 <h2 data-number="1.2" class="anchored" data-anchor-id="rendimento-semplice-un-confronto-moltiplicativo-fra-due-livelli"><span class="header-section-number">1.2</span> Rendimento semplice: un confronto moltiplicativo fra due livelli</h2>
-<aside class="ae-card"><p><strong>Un capitale da 100, tre scritture dello stesso percorso</strong></p><p>Se il capitale va da 100 a 110 e poi a 99, i due rendimenti semplici sono +10% e −10%. Componendo: 1,10 × 0,90 = 0,99, quindi −1%. Sommando i logaritmi: ln(1,10) + ln(0,90) = ln(0,99). Il controvalore finale è lo stesso; non abbiamo sommato percentuali calcolate su basi diverse.</p></aside><p>Il rendimento semplice <span class="math inline">\(R_t\)</span> è la variazione del valore divisa per il valore <strong>iniziale</strong>. Il <strong>rendimento lordo uniperiodale</strong> (o fattore di crescita) è <span class="math inline">\(G_t=1+R_t=P_t/P_{t-1}\)</span>. Il <strong>rendimento semplice netto</strong> <span class="math inline">\(R_t\)</span> si ottiene sottraendo 1: qui “netto” non significa dopo costi o imposte. Usiamo decimali nei calcoli e percentuali per leggere i risultati.</p>
+<aside class="ae-card"><p><strong>Un capitale da 100, tre scritture dello stesso percorso</strong></p><p>Se il capitale va da 100 a 110 e poi a 99, i due rendimenti semplici sono +10% e −10%. Componendo: 1,10 × 0,90 = 0,99, quindi −1%. Sommando i logaritmi: ln(1,10) + ln(0,90) = ln(0,99). Il controvalore finale è lo stesso; non abbiamo sommato percentuali calcolate su basi diverse.</p></aside><p>Il prezzo di un’attività finanziaria ne esprime il valore in un determinato istante, mentre il rendimento misura la variazione relativa di tale valore tra due osservazioni successive. Il rendimento consente quindi di esprimere la variazione del prezzo in termini proporzionali, indipendentemente dal suo livello iniziale.</p>
+<p>Consideriamo due prezzi consecutivi, <span class="math inline">\(P_{t-1}\)</span> e <span class="math inline">\(P_t\)</span>, con <span class="math inline">\(P_{t-1}&gt;0\)</span>. Il <strong>rendimento semplice uniperiodale</strong>, indicato con <span class="math inline">\(R_t\)</span>, è definito come il rapporto tra la variazione del prezzo e il prezzo iniziale:</p>
 <p><span class="math display">\[
-R_t=\frac{P_t-P_{t-1}}{P_{t-1}}=\frac{P_t}{P_{t-1}}-1.
+\boxed{R_t = \frac{P_t-P_{t-1}}{P_{t-1}} = \frac{P_t}{P_{t-1}}-1}
 \]</span></p>
-<p>Il rendimento inverso è <span class="math inline">\(-R/(1+R)\)</span>, non <span class="math inline">\(-R\)</span>: il denominatore cambia. Per esempio, +50% e poi −50% fanno −25%; per recuperare una perdita del 50% serve +100%.</p>
+<p>Il rendimento è una grandezza adimensionale: assume valori positivi quando il prezzo aumenta, negativi quando diminuisce e nulli quando rimane invariato.</p>
+<p>Al rendimento semplice è associato il <strong>rendimento lordo uniperiodale</strong>, o <em>fattore di crescita</em>, indicato con <span class="math inline">\(G_t\)</span>:</p>
+<p><span class="math display">\[
+\boxed{G_t = 1+R_t = \frac{P_t}{P_{t-1}}}
+\]</span></p>
+<p>Il fattore di crescita esprime il valore finale in rapporto a quello iniziale. Un valore <span class="math inline">\(G_t&gt;1\)</span> indica un incremento del prezzo, mentre <span class="math inline">\(0&lt;G_t&lt;1\)</span> indica una diminuzione.</p>
+<p>La distinzione tra rendimento lordo e rendimento netto è puramente algebrica:</p>
+<p><span class="math display">\[
+R_t = G_t-1
+\]</span></p>
+<p>In questo contesto, <strong>il termine «netto» indica esclusivamente la sottrazione dell’unità dal fattore di crescita</strong> e non implica alcuna deduzione di commissioni, costi di transazione o imposte.</p>
+<p>Nei calcoli quantitativi i rendimenti sono generalmente espressi in forma decimale, mentre la rappresentazione percentuale è utilizzata per facilitarne l’interpretazione. Ad esempio, un rendimento pari a <span class="math inline">\(R_t=0{,}05\)</span> corrisponde a un incremento del <span class="math inline">\(5\%\)</span> e a un fattore di crescita <span class="math inline">\(G_t=1{,}05\)</span>.</p>
+<h3 class="unnumbered unlisted" id="asimmetria-variazioni-percentuali">L’asimmetria delle variazioni percentuali</h3>
+<p>Una proprietà fondamentale dei rendimenti semplici è che <strong>una variazione percentuale positiva e una negativa di pari ampiezza non si compensano</strong>.</p>
+<p>Questa asimmetria deriva dal fatto che ogni rendimento è calcolato rispetto al valore iniziale del periodo considerato. Quando il prezzo cambia, cambia anche la base sulla quale viene calcolata la variazione successiva.</p>
+<p>Consideriamo un’attività il cui valore iniziale sia pari a <span class="math inline">\(100\)</span>. Un rendimento del <span class="math inline">\(+50\%\)</span> porta il valore a <span class="math inline">\(150\)</span>. Una successiva diminuzione del <span class="math inline">\(50\%\)</span>, calcolata sul nuovo valore, lo riduce a <span class="math inline">\(75\)</span>.</p>
+<p>Il rendimento complessivo è pertanto:</p>
+<p><span class="math display">\[
+R_{\mathrm{tot}} = (1+0{,}50)(1-0{,}50)-1 = -0{,}25
+\]</span></p>
+<p>Le due variazioni, pur avendo uguale ampiezza in valore assoluto, producono una perdita complessiva del <span class="math inline">\(25\%\)</span>.</p>
+<p>Più in generale, dato un rendimento iniziale <span class="math inline">\(R&gt;-1\)</span>, il rendimento <span class="math inline">\(R_{\mathrm{rec}}\)</span> necessario per riportare il valore al livello di partenza deve soddisfare la relazione:</p>
+<p><span class="math display">\[
+(1+R)(1+R_{\mathrm{rec}})=1
+\]</span></p>
+<p>Da cui si ottiene:</p>
+<p><span class="math display">\[
+\boxed{R_{\mathrm{rec}}=-\frac{R}{1+R}}
+\]</span></p>
+<p>Il rendimento necessario per recuperare una variazione precedente non è quindi semplicemente <span class="math inline">\(-R\)</span>, poiché il valore di riferimento è cambiato.</p>
+<p>Ad esempio, dopo una perdita del <span class="math inline">\(50\%\)</span>, il rendimento necessario per tornare al valore iniziale è:</p>
+<p><span class="math display">\[
+R_{\mathrm{rec}}=-\frac{-0{,}50}{1-0{,}50}=1=100\%
+\]</span></p>
+<p><strong>Una perdita del <span class="math inline">\(50\%\)</span> richiede dunque un successivo guadagno del <span class="math inline">\(100\%\)</span> per essere interamente recuperata.</strong></p>
+<p>Questa proprietà evidenzia che i rendimenti semplici non sono additivi nel tempo: la variazione complessiva dipende dal prodotto dei fattori di crescita dei singoli periodi, non dalla somma dei rispettivi rendimenti.</p>
 <div id="c3905be5" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
@@ -982,11 +1006,100 @@ R_t=\frac{P_t-P_{t-1}}{P_{t-1}}=\frac{P_t}{P_{t-1}}-1.
 </div>
 <section id="sec-ch1-fase-ii" class="level3" data-number="1.2.1">
 <h3 data-number="1.2.1" class="anchored" data-anchor-id="sec-ch1-fase-ii"><span class="header-section-number">1.2.1</span> Dal prezzo al rendimento dell’investitore</h3>
-<p>La formula <span class="math inline">\(R_t\)</span> è la stessa; il significato economico cambia con ciò che mettiamo al numeratore e al denominatore. Prima di concatenare i fattori chiediamoci se includono i flussi generati dall’ETF, se sono nella valuta dell’investitore e se ci sono versamenti o prelievi. Per un investimento non levered con valore non negativo, il semplice può arrivare a −100%, mentre il log non è finito in quel punto. Il log non è appropriato con un prezzo negativo o una posizione derivata il cui valore iniziale è zero: prima bisogna definire la base economica, come capitale, margine o nozionale.</p>
+<p>La definizione matematica del rendimento semplice rimane invariata, ma la sua interpretazione economica dipende dalla natura delle grandezze utilizzate nel calcolo. In particolare, il rapporto tra valore finale e valore iniziale assume significati differenti a seconda che si considerino prezzi di mercato, prezzi rettificati oppure valori complessivi di un investimento comprensivi dei flussi distribuiti.</p>
+<p>Prima di procedere alla concatenazione dei rendimenti uniperiodali, è pertanto necessario verificare la coerenza economica della serie utilizzata. Occorre stabilire se i valori incorporino le distribuzioni effettuate dall’ETF, se siano espressi nella valuta di riferimento dell’investitore e se il capitale investito sia stato modificato da versamenti o prelievi esterni.</p>
+<p>Queste distinzioni sono essenziali: la concatenazione dei fattori di crescita è matematicamente corretta, ma la sua interpretazione come rendimento cumulato di un investimento richiede che i fattori rappresentino variazioni economicamente omogenee e che gli eventuali flussi di capitale siano trattati secondo una metodologia coerente di misurazione della performance.</p>
+<p>Un’ulteriore distinzione riguarda il dominio di definizione dei rendimenti. Per un investimento non soggetto a leva finanziaria, con valore iniziale strettamente positivo e valore finale non negativo, il rendimento semplice soddisfa la condizione:</p>
+<p><span class="math display">\[
+\begin{gathered}
+R_t = \frac{P_t}{P_{t-1}}-1 \geq -1,\\
+P_{t-1}&gt;0,\quad P_t\geq 0.
+\end{gathered}
+\]</span></p>
+<p>Il limite inferiore, pari a <span class="math inline">\(-100\%\)</span>, corrisponde alla perdita integrale del valore iniziale dell’investimento.</p>
+<p>Il rendimento logaritmico, definito come</p>
+<p><span class="math display">\[
+r_t = \ln\left(\frac{P_t}{P_{t-1}}\right)=\ln(1+R_t),
+\]</span></p>
+<p>richiede invece che il rapporto tra valore finale e valore iniziale sia strettamente positivo. Nel caso di un investimento con valori non negativi, ciò implica <span class="math inline">\(P_{t-1}&gt;0\)</span> e <span class="math inline">\(P_t&gt;0\)</span>.</p>
+<p>Quando il rendimento semplice tende a <span class="math inline">\(-100\%\)</span>, il rendimento logaritmico diverge negativamente:</p>
+<p><span class="math display">\[
+\lim_{R_t\to -1^+}\ln(1+R_t)=-\infty.
+\]</span></p>
+<p>Di conseguenza, in corrispondenza di una perdita totale, il rendimento logaritmico non assume un valore reale finito.</p>
+<p>Particolare cautela è necessaria quando si analizzano strumenti derivati, posizioni con leva finanziaria o attività il cui valore può essere nullo o negativo. In tali circostanze, il rapporto tra valori consecutivi può risultare economicamente ambiguo, non definito oppure incompatibile con il dominio del logaritmo reale.</p>
+<p>La misurazione del rendimento richiede allora una definizione esplicita della base economica di riferimento, che può essere rappresentata, a seconda della strategia e dell’obiettivo dell’analisi, dal capitale effettivamente investito, dal capitale allocato, dal margine impegnato o dal valore nozionale della posizione.</p>
+<p><strong>La scelta della misura di rendimento non è quindi esclusivamente matematica, ma dipende dalla struttura economica dell’investimento e dalla grandezza rispetto alla quale si intende misurare la performance.</strong></p>
 <section id="solo-prezzo-distribuzioni-e-reinvestimento" class="level4" data-number="1.2.1.1">
 <h4 data-number="1.2.1.1" class="anchored" data-anchor-id="solo-prezzo-distribuzioni-e-reinvestimento"><span class="header-section-number">1.2.1.1</span> Solo prezzo, distribuzioni e reinvestimento</h4>
-<p>Con prezzi sulla stessa base per quota e una distribuzione <span class="math inline">\(D_t\)</span>, il <em>price return</em> è <span class="math inline">\(P_t/P_{t-1}-1\)</span>; il rendimento comprensivo della distribuzione è <span class="math inline">\((P_t+D_t)/P_{t-1}-1\)</span>. Per esempio, da 100 a 98 con distribuzione 3 significa −2% sul solo prezzo ma +1% con la distribuzione, prima dei costi dell’investitore. Su più sedute concatenare questi fattori equivale a reinvestire teoricamente alla chiusura dell’<strong>ex-date</strong>, senza imposte personali e senza costo di esecuzione. La disponibilità del contante nella pratica può arrivare alla <strong>data di pagamento</strong>, a un prezzo diverso.</p>
-<p>L’<em>Adj Close</em> è una serie rettificata dal fornitore: il suo rapporto è una proxy utile della crescita con distribuzioni, non un prezzo negoziabile né una certificazione del total return ufficiale del fondo. Il TER e gli altri oneri ricorrenti già riflessi nel valore del fondo <strong>non vanno sottratti due volte</strong>. Ritenute personali, commissioni, spread denaro-lettera e condizioni di reinvestimento possono invece ridurre il rendimento dell’investitore; il prezzo di mercato può discostarsi dal NAV.</p>
+<p>La variazione del prezzo di un’attività finanziaria non coincide necessariamente con il rendimento economico complessivo dell’investimento. Questa distinzione assume particolare rilevanza per gli ETF che distribuiscono periodicamente dividendi o altri proventi ai detentori delle quote.</p>
+<p>Consideriamo due prezzi consecutivi, <span class="math inline">\(P_{t-1}\)</span> e <span class="math inline">\(P_t\)</span>, espressi nella stessa valuta e riferiti alla medesima base per quota. In questa sezione <span class="math inline">\(P_t\)</span> indica il prezzo di mercato, non l’Adjusted Close. Supponiamo inoltre che nel periodo sia maturato il diritto a una distribuzione monetaria <span class="math inline">\(D_t\geq 0\)</span>, espressa per quota.</p>
+<p>Il <strong>rendimento di prezzo</strong> (<em>price return</em>) misura esclusivamente la variazione relativa della quotazione:</p>
+<p><span class="math display">\[
+\boxed{R_t^{P}=\frac{P_t-P_{t-1}}{P_{t-1}}=\frac{P_t}{P_{t-1}}-1}
+\]</span></p>
+<p>Questa misura non considera i flussi monetari distribuiti dall’ETF nel periodo.</p>
+<p>Il <strong>rendimento comprensivo delle distribuzioni</strong> considera invece sia la variazione del prezzo sia il valore della distribuzione attribuibile alla quota detenuta:</p>
+<p><span class="math display">\[
+\boxed{R_t^{TR}=\frac{P_t+D_t-P_{t-1}}{P_{t-1}}=\frac{P_t+D_t}{P_{t-1}}-1}
+\]</span></p>
+<p>La differenza tra le due misure è pari al rendimento della distribuzione rispetto al prezzo iniziale:</p>
+<p><span class="math display">\[
+R_t^{TR}-R_t^{P}=\frac{D_t}{P_{t-1}}.
+\]</span></p>
+<p>Il rendimento comprensivo delle distribuzioni rappresenta quindi la variazione del valore economico della posizione, prima degli eventuali oneri specifici dell’investitore.</p>
+<p><strong>Esempio numerico.</strong></p>
+<p>Supponiamo che il prezzo di una quota diminuisca da <span class="math inline">\(100\)</span> a <span class="math inline">\(98\)</span> e che, nello stesso periodo, maturi il diritto a una distribuzione di <span class="math inline">\(3\)</span> unità monetarie per quota.</p>
+<p>Il rendimento di prezzo risulta:</p>
+<p><span class="math display">\[
+R_t^{P}=\frac{98}{100}-1=-0{,}02=-2\%.
+\]</span></p>
+<p>Considerando anche la distribuzione, il rendimento complessivo diventa:</p>
+<p><span class="math display">\[
+R_t^{TR}=\frac{98+3}{100}-1=0{,}01=1\%.
+\]</span></p>
+<p>La diminuzione del prezzo del <span class="math inline">\(2\%\)</span> non rappresenta quindi una perdita economica complessiva dell’investimento: includendo la distribuzione di <span class="math inline">\(3\)</span>, il rendimento del periodo risulta positivo e pari all’<span class="math inline">\(1\%\)</span>, prima dei costi e delle imposte applicabili all’investitore.</p>
+<p><strong>Concatenazione dei rendimenti e reinvestimento.</strong></p>
+<p>Su più periodi, i rendimenti comprensivi delle distribuzioni possono essere concatenati attraverso i rispettivi fattori di crescita:</p>
+<p><span class="math display">\[
+\boxed{G_{1:T}^{TR}=\prod_{t=1}^{T}(1+R_t^{TR})=\prod_{t=1}^{T}\frac{P_t+D_t}{P_{t-1}}}
+\]</span></p>
+<p>Il rendimento cumulato corrispondente è:</p>
+<p><span class="math display">\[
+R_{1:T}^{TR}=G_{1:T}^{TR}-1.
+\]</span></p>
+<p>Quando le distribuzioni vengono reinvestite integralmente al prezzo <span class="math inline">\(P_t\)</span> alla fine del rispettivo periodo, la concatenazione descrive una strategia teorica di reinvestimento.</p>
+<p>Questa interpretazione presuppone l’assenza di imposte personali e costi di esecuzione, nonché la possibilità di acquistare quote frazionarie al prezzo utilizzato nel calcolo.</p>
+<p>Nel caso di rendimenti giornalieri, se <span class="math inline">\(D_t\)</span> è attribuita alla seduta di stacco (<em>ex-dividend date</em>), la convenzione equivale a ipotizzare il reinvestimento alla chiusura della medesima seduta.</p>
+<p>Si tratta tuttavia di un’ipotesi di calcolo, non necessariamente di una strategia direttamente replicabile dall’investitore.</p>
+<p>Nella pratica, il diritto alla distribuzione è attribuito alla seduta di stacco ai fini del calcolo, mentre la liquidità può diventare disponibile soltanto alla successiva data di pagamento (<em>payment date</em>).</p>
+<p>Il reinvestimento effettivo può quindi avvenire in un momento successivo e a un prezzo differente da quello utilizzato nella ricostruzione teorica dei rendimenti.</p>
+<p><strong>Interpretazione dei prezzi rettificati.</strong></p>
+<p>Nelle serie storiche di Yahoo Finance, il prezzo di chiusura rettificato (<em>Adjusted Close</em>) incorpora gli aggiustamenti applicati dal fornitore per tenere conto di frazionamenti azionari e distribuzioni.</p>
+<p>Indicando con <span class="math inline">\(P_t^{Adj}\)</span> il prezzo rettificato, il rendimento calcolato sulla serie è:</p>
+<p><span class="math display">\[
+\boxed{R_t^{Adj}=\frac{P_t^{Adj}}{P_{t-1}^{Adj}}-1}
+\]</span></p>
+<p>Questa misura costituisce un’approssimazione operativa utile per analizzare l’evoluzione del valore dell’investimento tenendo conto delle rettifiche per le distribuzioni.</p>
+<p>Occorre tuttavia distinguere il rendimento ottenuto dai prezzi rettificati dal <em>total return</em> ufficialmente pubblicato dall’emittente del fondo.</p>
+<p>Le due misure possono differire per le convenzioni di calcolo, le modalità di rettifica, i prezzi di riferimento e le ipotesi adottate per il reinvestimento.</p>
+<p>Inoltre, l’<em>Adjusted Close</em> non rappresenta necessariamente un prezzo effettivamente negoziabile, ma una grandezza storica ricostruita dal fornitore.</p>
+<p><strong>Costi e rendimento effettivo dell’investitore.</strong></p>
+<p>Un’ulteriore distinzione riguarda gli oneri sostenuti a livello del fondo e quelli direttamente imputabili all’investitore.</p>
+<p>Le spese operative ricorrenti del fondo, comprese quelle rappresentate dal <em>Total Expense Ratio</em> (TER), sono normalmente già riflesse nel valore patrimoniale netto (<em>Net Asset Value</em>, NAV).</p>
+<p>Quando tali oneri sono già incorporati nella serie di valutazione utilizzata, non devono essere sottratti nuovamente dal rendimento calcolato, per evitare una duplicazione dei costi.</p>
+<p>Il rendimento effettivamente realizzato dall’investitore può invece essere influenzato da ulteriori componenti, tra cui:</p>
+<ul>
+<li>ritenute fiscali e imposte personali;</li>
+<li>commissioni di negoziazione;</li>
+<li>differenziale denaro-lettera (<em>bid-ask spread</em>);</li>
+<li>tempi e prezzi effettivi di reinvestimento;</li>
+<li>eventuali costi di conversione valutaria.</li>
+</ul>
+<p>Occorre inoltre distinguere il prezzo di mercato dell’ETF dal suo valore patrimoniale netto per quota.</p>
+<p>Poiché le quote sono negoziate sul mercato secondario, il prezzo di scambio può risultare superiore o inferiore al NAV, generando rispettivamente un premio o uno sconto.</p>
+<p><strong>Il rendimento calcolato da una serie storica rettificata rappresenta pertanto una misura analitica della performance, non necessariamente il rendimento netto effettivamente conseguito da un investitore.</strong></p>
+<p>Una corretta analisi quantitativa richiede quindi di specificare la natura dei prezzi utilizzati, il trattamento delle distribuzioni, la valuta di riferimento e le convenzioni adottate per il reinvestimento.</p>
 <div id="d5834c51" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
@@ -1107,8 +1220,119 @@ R_t=\frac{P_t-P_{t-1}}{P_{t-1}}=\frac{P_t}{P_{t-1}}-1.
 </section>
 <section id="valuta-dal-usd-alleur-inflazione-dal-nominale-al-reale" class="level4" data-number="1.2.1.2">
 <h4 data-number="1.2.1.2" class="anchored" data-anchor-id="valuta-dal-usd-alleur-inflazione-dal-nominale-al-reale"><span class="header-section-number">1.2.1.2</span> Valuta: dal USD all’EUR; inflazione: dal nominale al reale</h4>
-<p>Definiamo <span class="math inline">\(S_t\)</span> come <strong>EUR per 1 USD</strong>. Un dollaro che si indebolisce compra meno euro: <span class="math inline">\(R^{FX}=S_t/S_{t-1}-1&lt;0\)</span>. Se la fonte fornisce <strong>USD per 1 EUR</strong>, prima invertiamo le quotazioni: il rendimento del reciproco non è semplicemente il negativo. Senza copertura, <span class="math inline">\(1+R^{EUR}=(1+R^{USD})(1+R^{FX})\)</span> e i log-rendimenti si sommano. La quotazione del fondo in EUR, da sola, non implica copertura valutaria. Il cambio va osservato a orari coerenti con la valorizzazione.</p>
-<p>Il rendimento reale è <span class="math inline">\((1+R^{nom})/(1+\pi)-1\)</span>, con inflazione dello <strong>stesso intervallo</strong> e indice dei prezzi coerente con il potere d’acquisto considerato. Per un investitore che spende in EUR, prima convertiamo in EUR, poi deflazioniamo con un indice in EUR pertinente al suo paniere. Ritardi di pubblicazione e revisioni contano in un’analisi svolta in tempo reale. Qui gli esempi sono ipotetici, non stime empiriche dell’inflazione o del cambio di SPY.</p>
+<p>Il rendimento di un investimento internazionale dipende non soltanto dalla variazione del valore dell’attività finanziaria, ma anche dall’evoluzione del tasso di cambio tra la valuta di denominazione dell’investimento e quella di riferimento dell’investitore.</p>
+<p>Consideriamo un investitore che misura il proprio patrimonio in euro (EUR) e detiene un’attività finanziaria il cui valore è espresso in dollari statunitensi (USD).</p>
+<p>Definiamo <span class="math inline">\(S_t\)</span> come il numero di euro necessari per acquistare un dollaro alla data <span class="math inline">\(t\)</span> (quotazione in <span class="math inline">\(\mathrm{EUR}/\mathrm{USD}\)</span>). Questa convenzione esprime il valore di un dollaro in termini di euro. Un aumento di <span class="math inline">\(S_t\)</span> indica un apprezzamento del dollaro rispetto all’euro, mentre una diminuzione indica un deprezzamento.</p>
+<p>Il rendimento valutario associato alla detenzione di un dollaro, misurato in euro, è definito come:</p>
+<p><span class="math display">\[
+\boxed{R_t^{FX}=\frac{S_t}{S_{t-1}}-1}
+\]</span></p>
+<p>Se il dollaro si deprezza rispetto all’euro, si verifica <span class="math inline">\(S_t&lt;S_{t-1}\)</span> e quindi <span class="math inline">\(R_t^{FX}&lt;0\)</span>.</p>
+<p><strong>Convenzione di quotazione del cambio.</strong></p>
+<p>È essenziale verificare la convenzione adottata dalla fonte dei dati.</p>
+<p>Se il tasso di cambio disponibile è espresso in dollari per un euro (<span class="math inline">\(\mathrm{USD}/\mathrm{EUR}\)</span>), indichiamolo con <span class="math inline">\(Q_t\)</span>. Le due quotazioni sono reciproche:</p>
+<p><span class="math display">\[
+S_t=\frac{1}{Q_t}.
+\]</span></p>
+<p>Il rendimento valutario espresso secondo la convenzione EUR per USD diventa:</p>
+<p><span class="math display">\[
+R_t^{FX}=\frac{Q_{t-1}}{Q_t}-1.
+\]</span></p>
+<p>Definendo il rendimento della quotazione originaria come</p>
+<p><span class="math display">\[
+R_t^Q=\frac{Q_t}{Q_{t-1}}-1,
+\]</span></p>
+<p>si ottiene:</p>
+<p><span class="math display">\[
+\boxed{R_t^{FX}=-\frac{R_t^Q}{1+R_t^Q}}
+\]</span></p>
+<p>Il rendimento del tasso di cambio reciproco non coincide quindi, in generale, con il semplice opposto del rendimento originario.</p>
+<p>Questa proprietà deriva dall’asimmetria dei rendimenti semplici precedentemente discussa.</p>
+<p><strong>Conversione del rendimento finanziario.</strong></p>
+<p>Indichiamo con <span class="math inline">\(P_t^{USD}\)</span> il valore dell’investimento espresso in dollari, supponendo che la serie utilizzata rappresenti una misura economicamente coerente del valore dell’investimento, comprensiva delle eventuali distribuzioni secondo una convenzione esplicita.</p>
+<p>Il corrispondente valore espresso in euro è:</p>
+<p><span class="math display">\[
+P_t^{EUR}=P_t^{USD}S_t.
+\]</span></p>
+<p>Il fattore di crescita in euro risulta:</p>
+<p><span class="math display">\[
+\frac{P_t^{EUR}}{P_{t-1}^{EUR}}=\frac{P_t^{USD}}{P_{t-1}^{USD}}\frac{S_t}{S_{t-1}}.
+\]</span></p>
+<p>Definendo <span class="math inline">\(R_t^{USD}\)</span> come il rendimento dell’investimento espresso in dollari, si ottiene la relazione fondamentale:</p>
+<p><span class="math display">\[
+\boxed{1+R_t^{EUR}=(1+R_t^{USD})(1+R_t^{FX})}
+\]</span></p>
+<p>Espandendo il prodotto:</p>
+<p><span class="math display">\[
+R_t^{EUR}=R_t^{USD}+R_t^{FX}+R_t^{USD}R_t^{FX}.
+\]</span></p>
+<p>Il rendimento in euro dipende quindi da tre componenti: il rendimento dell’attività espresso in dollari, la variazione del tasso di cambio e il termine di interazione tra i due rendimenti.</p>
+<p>Quest’ultimo non deve essere trascurato nel calcolo esatto dei rendimenti semplici.</p>
+<p>Per i rendimenti logaritmici, supponendo fattori di crescita strettamente positivi, la relazione diventa additiva:</p>
+<p><span class="math display">\[
+\boxed{r_t^{EUR}=r_t^{USD}+r_t^{FX}}
+\]</span></p>
+<p>dove:</p>
+<p><span class="math display">\[
+r_t^{USD}=\ln(1+R_t^{USD}),\qquad r_t^{FX}=\ln(1+R_t^{FX}).
+\]</span></p>
+<p>La conversione valutaria mostra quindi una proprietà dei rendimenti logaritmici: il logaritmo del prodotto dei fattori di crescita coincide con la somma dei rispettivi logaritmi.</p>
+<p><strong>Esposizione valutaria e copertura del rischio di cambio.</strong></p>
+<p>La valuta nella quale un ETF è negoziato non determina, di per sé, la presenza di una copertura valutaria.</p>
+<p>Un ETF acquistato su una sede di negoziazione in euro può mantenere un’esposizione economica a valute estere, in funzione delle attività sottostanti e delle eventuali strategie di copertura.</p>
+<p>È pertanto necessario distinguere la valuta di negoziazione, la valuta di riferimento del fondo e le valute alle quali è economicamente esposto il portafoglio.</p>
+<p>La relazione di conversione precedentemente derivata descrive il rendimento di un investimento espresso originariamente in USD e convertito in EUR, in assenza di una copertura valutaria separata.</p>
+<p>Nel caso di strumenti con copertura (<em>currency hedging</em>), il rendimento deve invece incorporare gli effetti economici e i costi della strategia di copertura adottata.</p>
+<p>La costruzione delle serie richiede, inoltre, coerenza temporale tra le osservazioni dei prezzi e quelle dei tassi di cambio.</p>
+<p>In particolare, le quotazioni valutarie devono essere riferite a orari compatibili con quelli utilizzati per la valorizzazione dell’attività finanziaria.</p>
+<p>L’utilizzo di osservazioni rilevate in momenti differenti può introdurre disallineamenti nella misurazione dei rendimenti giornalieri.</p>
+<h5 class="unnumbered unlisted" id="rendimento-nominale-e-reale">Rendimento nominale e rendimento reale</h5>
+<p>Il rendimento nominale misura la variazione del valore monetario dell’investimento, senza considerare l’evoluzione del livello generale dei prezzi.</p>
+<p>Per valutare la variazione del potere d’acquisto è invece necessario considerare il <strong>rendimento reale</strong>, che corregge il rendimento nominale per l’inflazione registrata nel medesimo intervallo temporale.</p>
+<p>Indichiamo con <span class="math inline">\(I_t\)</span> un indice dei prezzi al consumo coerente con l’area geografica e il paniere di riferimento dell’investitore.</p>
+<p>Il tasso di inflazione del periodo è definito come:</p>
+<p><span class="math display">\[
+\pi_t=\frac{I_t}{I_{t-1}}-1.
+\]</span></p>
+<p>Sia <span class="math inline">\(R_t^{nom}\)</span> il rendimento nominale dell’investimento, espresso nella medesima valuta alla quale si riferisce il potere d’acquisto considerato.</p>
+<p>Il rendimento reale è dato da:</p>
+<p><span class="math display">\[
+\boxed{1+R_t^{real}=\frac{1+R_t^{nom}}{1+\pi_t}}
+\]</span></p>
+<p>Equivalentemente:</p>
+<p><span class="math display">\[
+\boxed{R_t^{real}=\frac{1+R_t^{nom}}{1+\pi_t}-1}
+\]</span></p>
+<p>Questa relazione misura la crescita del valore dell’investimento in termini di potere d’acquisto, anziché in sole unità monetarie.</p>
+<p>Per variazioni sufficientemente contenute, è possibile utilizzare l’approssimazione:</p>
+<p><span class="math display">\[
+R_t^{real}\approx R_t^{nom}-\pi_t.
+\]</span></p>
+<p>Tale relazione è tuttavia un’approssimazione di primo ordine; il calcolo esatto richiede il rapporto tra i fattori di crescita nominale e dei prezzi.</p>
+<p><strong>Rendimento reale di un investimento internazionale.</strong></p>
+<p>Per un investitore che misura il proprio patrimonio e sostiene le proprie spese in euro, la sequenza economicamente coerente delle operazioni consiste nel convertire prima il rendimento dell’investimento in euro e successivamente correggerlo per l’inflazione pertinente.</p>
+<p>Indicando con <span class="math inline">\(\pi_t^{EUR}\)</span> il tasso di inflazione di riferimento dell’investitore, si ottiene:</p>
+<p><span class="math display">\[
+\boxed{1+R_t^{real,EUR}=\frac{(1+R_t^{USD})(1+R_t^{FX})}{1+\pi_t^{EUR}}}
+\]</span></p>
+<p>Pertanto:</p>
+<p><span class="math display">\[
+R_t^{real,EUR}=\frac{(1+R_t^{USD})(1+R_t^{FX})}{1+\pi_t^{EUR}}-1.
+\]</span></p>
+<p>In termini logaritmici, quando tutti i fattori di crescita sono positivi, la relazione assume la forma:</p>
+<p><span class="math display">\[
+\boxed{r_t^{real,EUR}=r_t^{USD}+r_t^{FX}-\ln(1+\pi_t^{EUR})}
+\]</span></p>
+<p>Questa formulazione distingue esplicitamente le tre componenti della performance reale: rendimento finanziario, variazione valutaria e inflazione.</p>
+<p><strong>Coerenza temporale e disponibilità dei dati.</strong></p>
+<p>La misurazione del rendimento reale richiede che il rendimento nominale e il tasso di inflazione si riferiscano allo stesso intervallo temporale.</p>
+<p>Occorre inoltre considerare la frequenza di rilevazione delle rispettive serie.</p>
+<p>I rendimenti finanziari possono essere osservati giornalmente, mentre gli indici dei prezzi al consumo sono generalmente pubblicati con frequenza mensile.</p>
+<p>L’analisi deve pertanto specificare le modalità di aggregazione dei rendimenti e di allineamento tra le osservazioni finanziarie e quelle relative all’inflazione.</p>
+<p>Nelle applicazioni condotte in tempo reale assumono particolare importanza anche i ritardi di pubblicazione e le eventuali revisioni dei dati macroeconomici.</p>
+<p>L’impiego retrospettivo di informazioni non disponibili alla data della decisione può infatti introdurre distorsioni nella valutazione delle strategie.</p>
+<p><strong>Il rendimento reale nella valuta dell’investitore costituisce una misura della variazione del potere d’acquisto associata all’investimento, distinta sia dal rendimento nominale nella valuta originaria sia dal rendimento nominale nella valuta di riferimento.</strong></p>
+<p>Gli esempi numerici eventualmente utilizzati in questa sezione hanno finalità esclusivamente illustrative e non rappresentano stime empiriche dell’inflazione o delle variazioni valutarie effettivamente associate a SPY.</p>
 <div id="f6fbb044" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
@@ -1155,7 +1379,80 @@ R_t=\frac{P_t-P_{t-1}}{P_{t-1}}=\frac{P_t}{P_{t-1}}-1.
 </section>
 <section id="twr-e-mwr-effetto-dei-versamenti" class="level4" data-number="1.2.1.3">
 <h4 data-number="1.2.1.3" class="anchored" data-anchor-id="twr-e-mwr-effetto-dei-versamenti"><span class="header-section-number">1.2.1.3</span> TWR e MWR: effetto dei versamenti</h4>
-<p>Il <strong>TWR</strong> concatena i rendimenti tra versamenti o prelievi: per ogni sottoperiodo divide il valore prima del flusso successivo per il valore dopo il precedente. Il <strong>MWR</strong> è il tasso interno di rendimento <strong>IRR</strong>, che uguaglia i flussi attualizzati ai valori investiti, e dipende da importi e date. È per periodo se le date sono equidistanti; con date irregolari si specifica una base annua e si usano le distanze effettive. Può non avere una radice economica o averne più di una. I dividendi originati dal portafoglio sono performance interna, non nuovi apporti dell’investitore: un eventuale prelievo esterno è un secondo evento.</p>
+<p>La misurazione della performance di un portafoglio richiede particolare attenzione quando, durante il periodo di osservazione, l’investitore effettua versamenti o prelievi.</p>
+<p>Questi flussi modificano il capitale investito senza rappresentare, di per sé, un risultato della gestione. Di conseguenza, la semplice variazione del valore del portafoglio non consente di distinguere il rendimento generato dagli investimenti dagli effetti delle movimentazioni di capitale.</p>
+<p>Due metodologie rispondono a esigenze differenti: il <strong>rendimento ponderato per il tempo</strong> (<em>Time-Weighted Return</em>, TWR) e il <strong>rendimento ponderato per il capitale</strong> (<em>Money-Weighted Return</em>, MWR).</p>
+<p>Il primo misura la performance del portafoglio neutralizzando gli effetti dei flussi esterni; il secondo misura il rendimento del capitale effettivamente investito, tenendo conto dell’importo e della collocazione temporale dei versamenti e dei prelievi.</p>
+<p><strong>Rendimento ponderato per il tempo (TWR).</strong></p>
+<p>Il TWR suddivide l’orizzonte di osservazione in sottoperiodi delimitati dai flussi monetari esterni e concatena geometricamente i rendimenti ottenuti.</p>
+<p>Indichiamo con <span class="math inline">\(V_j^{-}\)</span> il valore del portafoglio immediatamente prima del flusso esterno alla data <span class="math inline">\(j\)</span> e con <span class="math inline">\(V_j^{+}\)</span> il valore immediatamente successivo. Si includono l’inizio e la fine dell’orizzonte come date di valutazione, con flusso nullo se non avviene una movimentazione.</p>
+<p>Assumendo che il flusso <span class="math inline">\(F_j\)</span> sia positivo in caso di versamento e negativo in caso di prelievo, vale:</p>
+<p><span class="math display">\[
+V_j^{+}=V_j^{-}+F_j.
+\]</span></p>
+<p>Il rendimento del sottoperiodo compreso tra due successive date di valutazione è definito come:</p>
+<p><span class="math display">\[
+\boxed{R_j^{TWR}=\frac{V_j^{-}}{V_{j-1}^{+}}-1}
+\]</span></p>
+<p>Il numeratore rappresenta il valore del portafoglio prima del flusso che conclude il sottoperiodo, mentre il denominatore rappresenta il valore successivo al flusso che ne determina l’inizio.</p>
+<p>In questo modo, i versamenti e i prelievi non vengono interpretati come guadagni o perdite dell’investimento.</p>
+<p>Il rendimento ponderato per il tempo sull’intero orizzonte, composto da <span class="math inline">\(m\)</span> sottoperiodi, è:</p>
+<p><span class="math display">\[
+\boxed{R^{TWR}_{1:m}=\prod_{j=1}^{m}\left(1+R_j^{TWR}\right)-1}
+\]</span></p>
+<p>La concatenazione dei fattori di crescita consente di ricostruire la performance cumulata del portafoglio neutralizzando l’effetto diretto degli importi dei flussi esterni.</p>
+<p>Il TWR rappresenta pertanto una misura particolarmente appropriata quando l’obiettivo è valutare la performance di una strategia o di un gestore senza attribuirgli gli effetti delle decisioni di versamento e prelievo assunte dall’investitore.</p>
+<p>Il calcolo esatto richiede la disponibilità di valutazioni attendibili del portafoglio in corrispondenza dei flussi esterni considerati.</p>
+<p><strong>Rendimento ponderato per il capitale (MWR).</strong></p>
+<p>Il MWR adotta una prospettiva differente: considera esplicitamente gli importi dei flussi monetari e il tempo durante il quale il capitale rimane investito.</p>
+<p>La sua formulazione più comune è basata sul <strong>tasso interno di rendimento</strong> (<em>Internal Rate of Return</em>, IRR).</p>
+<p>Consideriamo una sequenza di flussi monetari <span class="math inline">\(CF_i\)</span>, associati alle date <span class="math inline">\(d_i\)</span>, con <span class="math inline">\(i=0,\ldots,n\)</span>.</p>
+<p>Adottiamo la prospettiva dell’investitore e la seguente convenzione dei segni:</p>
+<ul>
+<li><span class="math inline">\(CF_i&lt;0\)</span> per i versamenti di capitale nel portafoglio;</li>
+<li><span class="math inline">\(CF_i&gt;0\)</span> per i prelievi e le somme ricevute dall’investitore;</li>
+<li>il valore residuo del portafoglio alla data finale è trattato come un flusso positivo di liquidazione teorica.</li>
+</ul>
+<p>Nel caso di intervalli temporali equidistanti, il MWR è il tasso <span class="math inline">\(r\)</span> che soddisfa:</p>
+<p><span class="math display">\[
+\boxed{\sum_{i=0}^{n}\frac{CF_i}{(1+r)^i}=0}
+\]</span></p>
+<p>Il tasso ottenuto si riferisce all’unità temporale che separa due osservazioni consecutive.</p>
+<p>Pertanto, se i flussi sono mensili, il risultato rappresenta un rendimento per mese; se sono annuali, rappresenta un rendimento per anno.</p>
+<p>Quando le date dei flussi non sono equidistanti, è necessario utilizzare le distanze temporali effettive rispetto alla data iniziale.</p>
+<p>Definiamo:</p>
+<p><span class="math display">\[
+\tau_i=\frac{d_i-d_0}{B},
+\]</span></p>
+<p>dove <span class="math inline">\(d_i-d_0\)</span> rappresenta il numero di giorni trascorsi dalla data iniziale e <span class="math inline">\(B\)</span> è la base annua adottata.</p>
+<p>Il rendimento annualizzato è determinato risolvendo:</p>
+<p><span class="math display">\[
+\boxed{\sum_{i=0}^{n}\frac{CF_i}{(1+r_{\mathrm{ann}})^{\tau_i}}=0}
+\]</span></p>
+<p>Questa formulazione è comunemente associata al calcolo dell’IRR su date irregolari (XIRR).</p>
+<p>La convenzione temporale, compresa la base annua, deve essere dichiarata esplicitamente per garantire la riproducibilità del risultato. La funzione XIRR di Excel usa una base fissa di 365 giorni.</p>
+<p><strong>Esistenza e unicità del rendimento interno.</strong></p>
+<p>A differenza del TWR, che deriva dalla concatenazione di rendimenti osservati, il MWR richiede la soluzione di un’equazione non lineare.</p>
+<p>L’esistenza di una soluzione economicamente interpretabile non è garantita per ogni sequenza di flussi monetari.</p>
+<p>In particolare, quando i flussi presentano molteplici cambiamenti di segno, l’equazione può ammettere più soluzioni reali ammissibili.</p>
+<p>In altri casi può non esistere alcuna soluzione nel dominio economicamente rilevante:</p>
+<p><span class="math display">\[
+r&gt;-1.
+\]</span></p>
+<p>Pertanto, il calcolo numerico di un IRR non deve essere interpretato automaticamente come l’identificazione di un rendimento univoco.</p>
+<p>È necessario verificare l’esistenza, l’ammissibilità e, quando rilevante, l’unicità della soluzione.</p>
+<p><strong>Trattamento delle distribuzioni e dei flussi esterni.</strong></p>
+<p>Una distinzione essenziale riguarda l’origine economica dei flussi monetari.</p>
+<p>I dividendi, le cedole e le altre distribuzioni generate dalle attività detenute costituiscono componenti della performance del portafoglio.</p>
+<p>Se tali importi rimangono all’interno del perimetro di valutazione, ad esempio come liquidità disponibile sul conto, non rappresentano nuovi apporti di capitale da parte dell’investitore.</p>
+<p>Di conseguenza, non devono essere trattati come flussi esterni nel calcolo del TWR né come nuovi investimenti nel calcolo del MWR.</p>
+<p>Se invece l’investitore trasferisce successivamente queste somme al di fuori del portafoglio, si verifica un distinto flusso esterno, che deve essere registrato alla data e per l’importo effettivamente trasferiti.</p>
+<p>La corretta classificazione dei flussi dipende quindi dal perimetro economico adottato per la misurazione della performance.</p>
+<p><strong>Interpretazione delle due misure.</strong></p>
+<p>Il TWR e il MWR non sono metodologie concorrenti, ma strumenti complementari.</p>
+<p>Il TWR risponde alla domanda: <em>quale rendimento ha prodotto il portafoglio, indipendentemente dalle decisioni di finanziamento dell’investitore?</em></p>
+<p>Il MWR risponde invece alla domanda: <em>quale rendimento ha ottenuto il capitale effettivamente impiegato, considerando gli importi e le date dei flussi?</em></p>
+<p><strong>La scelta tra TWR e MWR dipende pertanto dall’oggetto della misurazione: la performance della strategia d’investimento oppure l’esperienza economica del capitale investito.</strong></p>
 <div id="0cee8ec8" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>

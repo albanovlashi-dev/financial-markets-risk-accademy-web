@@ -513,7 +513,7 @@ window.academyCh7Plot = function(id,data,layout,config) {
 </section>
 <section id="sec-ep-phase-i" class="level3" data-number="7.1.3">
 <h3 data-number="7.1.3" class="anchored" data-anchor-id="sec-ep-phase-i"><span class="header-section-number">7.1.3</span> Fase I · Audit: che cosa resta fisso?</h3>
-<p>L’audit riparte dai rendimenti semplici in USD del perimetro Yahoo Finance, senza riempire sedute mancanti. Il periodo lungo serve a fissare la provenienza; la stima usa sempre le ultime 756 sedute dichiarate. Confrontiamo l’impronta SHA-256 del pannello ordinato, i due KL del ponte BL e i target e gli esiti delle cinque view con l’edizione precedente. I grafici usano il <strong>4% annuo</strong> solo quando serve distinguere rendimenti totali ed eccessi: non si sottrae il tasso a E5 né si scala il suo ES con 252 o con la radice di 252. BIL resta un ETF negoziabile, non il conto risk-free ideale.</p>
+<p>L’audit riparte dai rendimenti semplici in USD del perimetro Yahoo Finance, senza riempire sedute mancanti. Il periodo lungo serve a fissare la provenienza; la stima usa sempre le ultime 756 sedute dichiarate. Confrontiamo i due KL del ponte BL, i target e gli esiti delle cinque view con l’edizione precedente. I grafici usano il <strong>4% annuo</strong> solo quando serve distinguere rendimenti totali ed eccessi: non si sottrae il tasso a E5 né si scala il suo ES con 252 o con la radice di 252. BIL resta un ETF negoziabile, non il conto risk-free ideale.</p>
 <p>Il prior simulato conserva i parametri di forma Hansen stimati sui dati e usa media e deviazione standard empiriche per posizione e scala. La copula normale determina la dipendenza; gli scenari Sobol sono quadratura del modello, non sedute aggiuntive. Una parametrizzazione non limitata inferiormente non rispetta per costruzione il limite economico di −100% sui rendimenti semplici; il conteggio qui riportato è del supporto finito, non una garanzia per tutta la distribuzione. Su 756 sedute, l’1% peggiore corrisponde a circa 7,56 osservazioni nominali: più scenari migliorano l’integrazione, non la quantità di evidenza storica.</p>
 <div id="2d028aec" class="cell" data-execution_count="2">
 <details class="code-fold">
@@ -527,7 +527,6 @@ window.academyCh7Plot = function(id,data,layout,config) {
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"Periodo di stima"</span>,<span class="ss">f"</span><span class="sc">{</span>audit[<span class="st">'first'</span>]<span class="sc">}</span><span class="ss"> → </span><span class="sc">{</span>audit[<span class="st">'last'</span>]<span class="sc">}</span><span class="ss">"</span>],</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"Sedute di stima / storia comune"</span>,<span class="ss">f"</span><span class="sc">{</span>audit[<span class="st">'n'</span>]<span class="sc">}</span><span class="ss"> / </span><span class="sc">{</span>audit[<span class="st">'common'</span>]<span class="sc">}</span><span class="ss">"</span>],</span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"Ordine dei 15 ETF"</span>,<span class="st">", "</span>.join(audit[<span class="st">"tickers"</span>])],</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"Impronta SHA-256 del pannello"</span>,audit[<span class="st">"sha"</span>]],</span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"Supporto prior / seed"</span>,<span class="ss">f"</span><span class="sc">{</span>audit[<span class="st">'sobol'</span>]<span class="sc">:,}</span><span class="ss"> / </span><span class="sc">{</span>audit[<span class="st">'seed'</span>]<span class="sc">}</span><span class="ss">"</span>],</span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"Minimo rendimento simulato / n. valori ≤ −100%"</span>,<span class="ss">f"</span><span class="sc">{</span>audit[<span class="st">'min'</span>]<span class="sc">:.2%}</span><span class="ss"> / </span><span class="sc">{</span>audit[<span class="st">'negative_support'</span>]<span class="sc">}</span><span class="ss">"</span>],</span>
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"Autovalore minimo della covarianza / condizionamento"</span>,</span>
@@ -556,10 +555,6 @@ window.academyCh7Plot = function(id,data,layout,config) {
 <tr class="odd">
 <td>Ordine dei 15 ETF</td>
 <td>BIL, DBC, EEM, EFA, GLD, HYG, IEF, IWM, QQQ, SHY, SPY, TLT, VNQ, XLE, XLF</td>
-</tr>
-<tr class="even">
-<td>Impronta SHA-256 del pannello</td>
-<td>a3b4f1485f848209e9f3357307a547f9b739ca83185c79cce621d0655a78a504</td>
 </tr>
 <tr class="odd">
 <td>Supporto prior / seed</td>

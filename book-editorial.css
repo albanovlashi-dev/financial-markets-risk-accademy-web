@@ -83,3 +83,16 @@ main.content :is(.table-responsive,.callout,.tab-content,.tab-pane) {min-inline-
   .page-navigation {display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;max-width:100%}
   .page-navigation .nav-page {width:100%;flex:auto}
 }
+
+
+/* Glossario: scorre la tabella, non la pagina; la voce resta ancorata. */
+main #ae-t0-acronimi-e-definizioni-1 #ae-glossary-table {
+  inline-size:max(100%,36rem);table-layout:fixed;
+}
+main #ae-glossary-table col:nth-child(1) {width:18%!important}
+main #ae-glossary-table col:nth-child(2) {width:29%!important}
+main #ae-glossary-table col:nth-child(3) {width:53%!important}
+main #ae-glossary-table :is(td,th) {overflow-wrap:anywhere;white-space:normal}
+main #ae-t0-acronimi-e-definizioni-1 .ae-sticky #ae-glossary-table tr>:first-child {
+  box-shadow:2px 0 2px rgb(34 61 85 / 12%);background-color:#f2f6fa;
+}

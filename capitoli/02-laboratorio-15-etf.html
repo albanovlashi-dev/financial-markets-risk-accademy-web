@@ -615,10 +615,6 @@ window.Quarto = {
 <th data-quarto-table-cell-role="th" scope="row">Date duplicate / prezzi imputati</th>
 <td>0 / 0</td>
 </tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th" scope="row">SHA-256 del pannello normalizzato (testo UTF-8)</th>
-<td>22e011dd626d000cb19623d4e5fb96da2c1df9d148a089a4ed737f3f6a061688</td>
-</tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th" scope="row">Snapshot Yahoo: as-of registrato</th>
 <td>10/12/2026; ora e revisioni non registrate</td>
@@ -626,10 +622,6 @@ window.Quarto = {
 <tr class="even">
 <th data-quarto-table-cell-role="th" scope="row">Versione acquisizione snapshot</th>
 <td>yfinance 1.8.0</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th" scope="row">SHA-256 del file verificato a monte</th>
-<td>e4c27c03187b109eedbd8c2d9ffbc6a03f1e81abdc01df78a5cf609ae8b1e9ce</td>
 </tr>
 </tbody>
 </table>
@@ -913,8 +905,6 @@ window.Quarto = {
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"Sedute mancanti o non allineate: nessuna imputazione."</span>)</span>
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    np.testing.assert_allclose(r, prices.pct_change(fill_method<span class="op">=</span><span class="va">None</span>).iloc[<span class="dv">1</span>:], rtol<span class="op">=</span><span class="dv">0</span>, atol<span class="op">=</span><span class="fl">1e-14</span>)</span>
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    n, d <span class="op">=</span> r.shape</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    digest <span class="op">=</span> hashlib.sha256(prices.to_csv(date_format<span class="op">=</span><span class="st">"%Y-%m-</span><span class="sc">%d</span><span class="st">"</span>, float_format<span class="op">=</span><span class="st">"</span><span class="sc">%.17g</span><span class="st">"</span>,</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>                                         lineterminator<span class="op">=</span><span class="st">"</span><span class="ch">\n</span><span class="st">"</span>).encode()).hexdigest()</span>
 <span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    audit <span class="op">=</span> {</span>
 <span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Fonte e campo"</span>: <span class="st">"Yahoo Finance · Adj Close"</span>,</span>
 <span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Valuta e base temporale"</span>: <span class="st">"USD · sedute giornaliere New York (America/New_York)"</span>,</span>
@@ -925,14 +915,11 @@ window.Quarto = {
 <span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Sedute con rendimenti / strumenti"</span>: <span class="ss">f"</span><span class="sc">{</span>n<span class="sc">}</span><span class="ss"> / </span><span class="sc">{</span>d<span class="sc">}</span><span class="ss">"</span>,</span>
 <span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Celle di rendimento / coppie fra ETF"</span>: <span class="ss">f"</span><span class="sc">{</span>n<span class="op">*</span>d<span class="sc">}</span><span class="ss"> / </span><span class="sc">{</span>d<span class="op">*</span>(d<span class="op">-</span><span class="dv">1</span>)<span class="op">//</span><span class="dv">2</span><span class="sc">}</span><span class="ss">"</span>,</span>
 <span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Date duplicate / prezzi imputati"</span>: <span class="st">"0 / 0"</span>,</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>        <span class="st">"SHA-256 del pannello normalizzato (testo UTF-8)"</span>: digest,</span>
 <span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    }</span>
 <span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> os.getenv(<span class="st">"ACADEMY_YAHOO_ETF"</span>):</span>
 <span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>        audit.update({</span>
 <span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Snapshot Yahoo: as-of registrato"</span>: <span class="st">"10/12/2026; ora e revisioni non registrate"</span>,</span>
 <span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Versione acquisizione snapshot"</span>: <span class="st">"yfinance 1.8.0"</span>,</span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>            <span class="st">"SHA-256 del file verificato a monte"</span>:</span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>                <span class="st">"e4c27c03187b109eedbd8c2d9ffbc6a03f1e81abdc01df78a5cf609ae8b1e9ce"</span>,</span>
 <span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>        })</span>
 <span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
 <span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>        audit[<span class="st">"Acquisizione"</span>] <span class="op">=</span> <span class="st">"Nuova richiesta in questa compilazione; possibili revisioni"</span></span>
