@@ -1625,54 +1625,184 @@ def money_weighted(cash_flows):
 </section>
 <section id="rendimento-composto-da-una-seduta-a-più-sedute" class="level2" data-number="1.3">
 <h2 data-number="1.3" class="anchored" data-anchor-id="rendimento-composto-da-una-seduta-a-più-sedute"><span class="header-section-number">1.3</span> Rendimento composto: da una seduta a più sedute</h2>
-<p>Il rendimento semplice <strong>cumulato</strong> fra <span class="math inline">\(t-k\)</span> e <span class="math inline">\(t\)</span> è un rendimento semplice su <span class="math inline">\(k\)</span> intervalli. I fattori si moltiplicano; sommare le percentuali non conserva il capitale.</p>
-<p><span class="math display">\[
-R_{t,k}=\prod_{j=0}^{k-1}(1+R_{t-j})-1=\frac{P_t}{P_{t-k}}-1.
-\]</span></p>
+<p>Il rendimento semplice cumulato su un orizzonte di <span class="math inline">\(k\)</span> intervalli temporali misura la variazione relativa del valore di un investimento tra le osservazioni <span class="math inline">\(t-k\)</span> e <span class="math inline">\(t\)</span>.</p>
+<p>A differenza dei rendimenti logaritmici, i rendimenti semplici non sono additivi nel tempo. La loro aggregazione richiede la moltiplicazione dei rispettivi fattori di crescita.</p>
+<p>Indichiamo con <span class="math inline">\(R_t\)</span> il rendimento semplice uniperiodale e con <span class="math inline">\(G_t=1+R_t\)</span> il corrispondente fattore di crescita lordo. Il rendimento semplice cumulato su <span class="math inline">\(k\)</span> intervalli è definito come:</p>
+<p><span class="math display">\[\boxed{R_{t,k}=\prod_{j=0}^{k-1}(1+R_{t-j})-1}\]</span></p>
+<p>Equivalentemente, il fattore di crescita lordo multiperiodale è:</p>
+<p><span class="math display">\[G_{t,k}=1+R_{t,k}=\prod_{j=0}^{k-1}G_{t-j}.\]</span></p>
+<p>La struttura moltiplicativa deriva direttamente dalla definizione dei rendimenti uniperiodali:</p>
+<p><span class="math display">\[1+R_t=\frac{P_t}{P_{t-1}}.\]</span></p>
+<p>Sostituendo questa relazione nel prodotto dei fattori di crescita si ottiene:</p>
+<p><span class="math display">\[\begin{aligned}
+1+R_{t,k}
+&amp;=\prod_{j=0}^{k-1}\frac{P_{t-j}}{P_{t-j-1}}\\[4pt]
+&amp;=\frac{P_t}{P_{t-1}}\frac{P_{t-1}}{P_{t-2}}\cdots\frac{P_{t-k+1}}{P_{t-k}}\\[4pt]
+&amp;=\frac{P_t}{P_{t-k}}.
+\end{aligned}\]</span></p>
+<p>I prezzi intermedi si semplificano e rimangono soltanto i valori agli estremi. Sottraendo l’unità si ottiene:</p>
+<p><span class="math display">\[\boxed{R_{t,k}=\frac{P_t}{P_{t-k}}-1=\frac{P_t-P_{t-k}}{P_{t-k}}}\]</span></p>
+<p>Cinque sedute mobili non coincidono necessariamente con una settimana di calendario. Due finestre adiacenti di cinque sedute condividono inoltre quattro rendimenti uniperiodali: non vanno trattate come osservazioni indipendenti.</p>
 <div id="188a6bb5" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> <span class="dv">5</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>r5 <span class="op">=</span> (<span class="dv">1</span><span class="op">+</span>r).rolling(k).<span class="bu">apply</span>(np.prod, raw<span class="op">=</span><span class="va">True</span>) <span class="op">-</span> <span class="dv">1</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>diretto5 <span class="op">=</span> p<span class="op">/</span>p.shift(k)<span class="op">-</span><span class="dv">1</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(r5, diretto5, atol<span class="op">=</span><span class="fl">1e-12</span>, equal_nan<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>display(Markdown(<span class="ss">f"**Controllo su </span><span class="sc">{</span>r5<span class="sc">.</span>count()<span class="sc">}</span><span class="ss"> finestre mobili:** i due metodi coincidono."</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>fattore5 <span class="op">=</span> (<span class="dv">1</span> <span class="op">+</span> r).rolling(k).<span class="bu">apply</span>(np.prod, raw<span class="op">=</span><span class="va">True</span>).reindex(p.index)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>r5 <span class="op">=</span> fattore5 <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>diretto5 <span class="op">=</span> p <span class="op">/</span> p.shift(k) <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(r5, diretto5, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="dv">0</span>, equal_nan<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>n5 <span class="op">=</span> <span class="ss">f&quot;</span><span class="sc">{</span>r5<span class="sc">.</span>count()<span class="sc">:,}</span><span class="ss">&quot;</span>.replace(<span class="st">&quot;,&quot;</span>, <span class="st">&quot; &quot;</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>display(Markdown(<span class="ss">f&quot;La verifica numerica, condotta su **</span><span class="sc">{</span>n5<span class="sc">}</span><span class="ss"> finestre mobili** &quot;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>                 <span class="ss">f&quot;di </span><span class="sc">{</span>k<span class="sc">}</span><span class="ss"> sedute, conferma l’equivalenza delle due formulazioni &quot;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>                 <span class="ss">f&quot;entro la tolleranza numerica adottata (1e-12).&quot;</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display cell-output-markdown">
-<p><strong>Controllo su 8520 finestre mobili:</strong> i due metodi coincidono.</p>
+<p>La verifica numerica, condotta su <strong>8 520 finestre mobili</strong> di 5 sedute, conferma l’equivalenza delle due formulazioni entro la tolleranza numerica adottata (1e-12).</p>
 </div>
 </div>
-<p>Il rendimento <strong>lordo multiperiodale</strong> è <span class="math inline">\(G_{t,k}=1+R_{t,k}\)</span>. Il semplice netto è anche <span class="math inline">\((P_t-P_{t-k})/P_{t-k}\)</span>. Dunque moltiplichiamo i fattori lordi, non i rendimenti netti. Cinque sedute mobili non sono una settimana di calendario. Inoltre, due finestre mobili adiacenti condividono quattro variazioni: non vanno contate come osservazioni indipendenti.</p>
 </section>
 <section id="rendimento-logaritmico-e-capitalizzazione-continua" class="level2" data-number="1.4">
 <h2 data-number="1.4" class="anchored" data-anchor-id="rendimento-logaritmico-e-capitalizzazione-continua"><span class="header-section-number">1.4</span> Rendimento logaritmico e capitalizzazione continua</h2>
-<p>Il log-rendimento <span class="math inline">\(\ell_t\)</span> è il logaritmo naturale del fattore di crescita, non il logaritmo del rendimento semplice, che può essere negativo. Per <strong>lo stesso intervallo</strong>, “rendimento logaritmico” e “rendimento a capitalizzazione continua” indicano la stessa rappresentazione. La differenza fra un log-rendimento di periodo e un <strong>tasso continuo annuo</strong> è l’unità di tempo. Su <span class="math inline">\(k\)</span> sedute, <span class="math inline">\(\ell_{t,k}=\log(P_t/P_{t-k})=\sum_{j=0}^{k-1}\ell_{t-j}\)</span>.</p>
-<p><span class="math display">\[
-\ell_t=\log(P_t/P_{t-1})=\log(1+R_t),
-\qquad R_t=\exp(\ell_t)-1 .
-\]</span></p>
-<p>Tra due date distanti <span class="math inline">\(T\)</span> anni, il tasso continuo annuo equivalente è <span class="math inline">\(c=\ell_{0,T}/T\)</span>, dato che <span class="math inline">\(P_T/P_0=\exp(cT)\)</span>. Se vogliamo il tasso effettivo annuo composto, usiamo <span class="math inline">\(\exp(c)-1\)</span>, non <span class="math inline">\(c\)</span>. Qui <span class="math inline">\(T\)</span> è la distanza effettiva in giorni divisa per 365,2425: è una convenzione per questo esercizio, dichiarata per rendere il calcolo riproducibile.</p>
+<p>Il rendimento logaritmico, indicato con <span class="math inline">\(\ell_t\)</span>, è definito come il logaritmo naturale del fattore di crescita lordo uniperiodale.</p>
+<p>A differenza del rendimento semplice, che misura la variazione relativa del prezzo, il rendimento logaritmico esprime tale variazione attraverso una trasformazione che rende additiva nel tempo la composizione dei fattori di crescita.</p>
+<p>Consideriamo due prezzi consecutivi, <span class="math inline">\(P_{t-1}\)</span> e <span class="math inline">\(P_t\)</span>, entrambi strettamente positivi. Il rendimento logaritmico uniperiodale è definito come:</p>
+<p><span class="math display">\[\boxed{\ell_t=\ln\left(\frac{P_t}{P_{t-1}}\right)=\ln(1+R_t)}\]</span></p>
+<p>È importante osservare che il logaritmo è applicato al fattore di crescita <span class="math inline">\(1+R_t\)</span>, e non direttamente al rendimento semplice <span class="math inline">\(R_t\)</span>, che può assumere valori negativi. La trasformazione inversa consente di recuperare esattamente il rendimento semplice:</p>
+<p><span class="math display">\[\boxed{R_t=\exp(\ell_t)-1}\]</span></p>
+<p>Le due rappresentazioni contengono quindi la medesima informazione economica, purché il fattore di crescita sia strettamente positivo. In particolare, per <span class="math inline">\(P_{t-1}&gt;0\)</span> e <span class="math inline">\(P_t&gt;0\)</span> si ha <span class="math inline">\(R_t&gt;-1\)</span> e il rendimento logaritmico è sempre definito nel campo reale.</p>
+<p>Quando il rendimento semplice si avvicina a una perdita totale, il rendimento logaritmico diverge negativamente:</p>
+<p><span class="math display">\[\lim_{R_t\to -1^{+}}\ln(1+R_t)=-\infty.\]</span></p>
+<p>Il rendimento logaritmico non assume pertanto un valore reale finito in corrispondenza di una perdita del <span class="math inline">\(100\%\)</span>.</p>
+<h4 class="unnumbered unlisted" id="additività-temporale-dei-rendimenti-logaritmici">Additività temporale dei rendimenti logaritmici</h4>
+<p>Una proprietà fondamentale dei rendimenti logaritmici è la loro additività nel tempo. Consideriamo un orizzonte costituito da <span class="math inline">\(k\)</span> intervalli consecutivi. Il rendimento logaritmico cumulato tra le osservazioni <span class="math inline">\(t-k\)</span> e <span class="math inline">\(t\)</span> è definito come:</p>
+<p><span class="math display">\[\ell_{t,k}=\ln\left(\frac{P_t}{P_{t-k}}\right).\]</span></p>
+<p>Poiché il rapporto tra il prezzo finale e quello iniziale può essere espresso come prodotto dei fattori di crescita, si ottiene:</p>
+<p><span class="math display">\[\begin{aligned}
+\ell_{t,k}
+&amp;=\ln\left(\prod_{j=0}^{k-1}\frac{P_{t-j}}{P_{t-j-1}}\right)\\[4pt]
+&amp;=\sum_{j=0}^{k-1}\ln\left(\frac{P_{t-j}}{P_{t-j-1}}\right)\\[4pt]
+&amp;=\sum_{j=0}^{k-1}\ell_{t-j}.
+\end{aligned}\]</span></p>
+<p>Ne consegue l’identità fondamentale:</p>
+<p><span class="math display">\[\boxed{\ell_{t,k}=\ln\left(\frac{P_t}{P_{t-k}}\right)=\sum_{j=0}^{k-1}\ell_{t-j}}\]</span></p>
+<p>Il rendimento logaritmico multiperiodale coincide quindi esattamente con la somma dei rendimenti logaritmici uniperiodali che compongono l’intervallo. Questa proprietà deriva dall’identità matematica secondo cui il logaritmo di un prodotto è uguale alla somma dei logaritmi dei singoli fattori. Essa distingue i rendimenti logaritmici dai rendimenti semplici, i quali richiedono invece una concatenazione moltiplicativa.</p>
+<p>Le due rappresentazioni rimangono comunque algebricamente equivalenti:</p>
+<p><span class="math display">\[\boxed{R_{t,k}=\exp(\ell_{t,k})-1=\exp\left(\sum_{j=0}^{k-1}\ell_{t-j}\right)-1}\]</span></p>
+<p>Pertanto, l’additività dei log-rendimenti non implica l’additività dei rendimenti semplici corrispondenti.</p>
+<h4 class="unnumbered unlisted" id="capitalizzazione-continua-e-unità-temporale">Capitalizzazione continua e unità temporale</h4>
+<p>Per uno stesso intervallo temporale, le espressioni <em>rendimento logaritmico</em> e <em>rendimento a capitalizzazione continua</em> indicano la medesima trasformazione del fattore di crescita. Occorre tuttavia distinguere il rendimento logaritmico riferito a un determinato intervallo dal corrispondente tasso continuo espresso su base annua.</p>
+<p>Consideriamo un investimento con valore iniziale <span class="math inline">\(P_0&gt;0\)</span> e valore finale <span class="math inline">\(P_T&gt;0\)</span>, osservati a distanza di <span class="math inline">\(T\)</span> anni. Il rendimento logaritmico complessivo è:</p>
+<p><span class="math display">\[\ell_{0,T}=\ln\left(\frac{P_T}{P_0}\right).\]</span></p>
+<p>Il tasso di rendimento a capitalizzazione continua equivalente su base annua, indicato con <span class="math inline">\(c\)</span>, è definito come:</p>
+<p><span class="math display">\[\boxed{c=\frac{\ell_{0,T}}{T}=\frac{1}{T}\ln\left(\frac{P_T}{P_0}\right)}\]</span></p>
+<p>Da questa definizione segue:</p>
+<p><span class="math display">\[\boxed{\frac{P_T}{P_0}=\exp(cT)}\]</span></p>
+<p>Il parametro <span class="math inline">\(c\)</span> rappresenta quindi il tasso continuo annuo che, applicato per un intervallo di <span class="math inline">\(T\)</span> anni, produce esattamente il fattore di crescita osservato. Il suo valore dipende dalla durata effettiva dell’intervallo e dalla convenzione adottata per misurare il tempo.</p>
+<p>Nel presente esercizio, la durata espressa in anni è calcolata come:</p>
+<p><span class="math display">\[\boxed{T=\frac{d_T-d_0}{365{,}2425}}\]</span></p>
+<p>dove <span class="math inline">\(d_T-d_0\)</span> rappresenta il numero effettivo di giorni di calendario trascorsi tra la data iniziale e quella finale. La divisione per <span class="math inline">\(365{,}2425\)</span> costituisce una convenzione esplicita adottata per questo esercizio, con l’obiettivo di rendere il procedimento riproducibile. Non deve essere confusa con altre convenzioni di computo temporale utilizzate nei mercati finanziari.</p>
+<h4 class="unnumbered unlisted" id="tasso-continuo-e-rendimento-effettivo-annuo">Tasso continuo e rendimento effettivo annuo</h4>
+<p>Il tasso continuo annuo <span class="math inline">\(c\)</span> non coincide, in generale, con il rendimento semplice effettivo annuo. Quest’ultimo rappresenta la variazione percentuale del capitale prodotta nell’arco di un anno al tasso equivalente ed è ottenuto mediante la trasformazione:</p>
+<p><span class="math display">\[\boxed{R_{\mathrm{ann}}^{eff}=\exp(c)-1}\]</span></p>
+<p>Sostituendo la definizione di <span class="math inline">\(c\)</span>, si ottiene:</p>
+<p><span class="math display">\[\boxed{R_{\mathrm{ann}}^{eff}=\left(\frac{P_T}{P_0}\right)^{1/T}-1}\]</span></p>
+<p>Il rendimento effettivo annuo corrisponde pertanto al tasso di crescita geometrico annualizzato del capitale sull’intervallo osservato. La distinzione tra le due misure è essenziale:</p>
+<ul>
+<li><span class="math inline">\(c\)</span> è il tasso continuo equivalente su base annua;</li>
+<li><span class="math inline">\(\exp(c)-1\)</span> è il rendimento semplice effettivo annuo;</li>
+<li><span class="math inline">\(\ell_{0,T}=cT\)</span> è il rendimento logaritmico cumulato sull’intero intervallo.</li>
+</ul>
+<p>Per valori di <span class="math inline">\(c\)</span> prossimi a zero, vale l’approssimazione:</p>
+<p><span class="math display">\[\exp(c)-1\approx c.\]</span></p>
+<p>Tale relazione è soltanto un’approssimazione di primo ordine e non deve essere utilizzata come identità esatta.</p>
+<h4 class="unnumbered unlisted" id="verifica-numerica-su-finestre-mobili">Verifica numerica su finestre mobili</h4>
+<p>L’additività dei rendimenti logaritmici può essere verificata numericamente a partire da una serie storica di prezzi strettamente positivi. Consideriamo finestre mobili di ampiezza <span class="math inline">\(k=5\)</span> sedute di negoziazione. Per ogni finestra vengono confrontate tre formulazioni:</p>
+<ol type="1">
+<li>la somma dei cinque rendimenti logaritmici uniperiodali;</li>
+<li>il logaritmo del rapporto tra il prezzo finale e quello iniziale;</li>
+<li>il logaritmo del prodotto dei cinque fattori di crescita lordi.</li>
+</ol>
+<p>Le tre procedure sono algebricamente equivalenti e devono produrre risultati coincidenti entro la precisione numerica del calcolo. Per una serie di <span class="math inline">\(8\,525\)</span> osservazioni consecutive e valide, il numero di finestre mobili disponibili è:</p>
+<p><span class="math display">\[N_5=8\,525-5=8\,520.\]</span></p>
+<p>La coincidenza numerica delle tre formulazioni costituisce un controllo di coerenza dell’elaborazione, non una verifica empirica di una particolare ipotesi sulla distribuzione dei rendimenti.</p>
+<p>Due finestre mobili adiacenti di cinque sedute condividono quattro rendimenti uniperiodali. I rendimenti multiperiodali così costruiti non devono pertanto essere considerati automaticamente come osservazioni statisticamente indipendenti.</p>
+<p><strong>L’additività temporale dei rendimenti logaritmici è una proprietà algebrica; l’indipendenza statistica dei rendimenti costituisce invece un’ipotesi distinta, che deve essere verificata sui dati osservati.</strong></p>
 <div id="c6a5bed0" class="cell" data-execution_count="10">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>ell <span class="op">=</span> np.log(p).diff()</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(ell.iloc[<span class="dv">1</span>:], np.log1p(r.iloc[<span class="dv">1</span>:]), atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(ell.iloc[<span class="dv">1</span>:], np.log1p(r), atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>ell5 <span class="op">=</span> ell.rolling(k).<span class="bu">sum</span>()</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(np.expm1(ell5), r5, atol<span class="op">=</span><span class="fl">1e-12</span>, equal_nan<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>display(Markdown(<span class="ss">f"**Controllo sui log-rendimenti:** somma dei log e prodotto dei multipli coincidono su </span><span class="sc">{</span>ell5<span class="sc">.</span>count()<span class="sc">}</span><span class="ss"> finestre mobili."</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>log_rapporto5 <span class="op">=</span> np.log(p <span class="op">/</span> p.shift(k))</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>log_prodotto5 <span class="op">=</span> np.log(fattore5)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(ell5, log_rapporto5, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="dv">0</span>, equal_nan<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(ell5, log_prodotto5, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="dv">0</span>, equal_nan<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(np.expm1(ell5), r5, atol<span class="op">=</span><span class="fl">1e-12</span>, rtol<span class="op">=</span><span class="dv">0</span>, equal_nan<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>n5_log <span class="op">=</span> <span class="ss">f&quot;</span><span class="sc">{</span>ell5<span class="sc">.</span>count()<span class="sc">:,}</span><span class="ss">&quot;</span>.replace(<span class="st">&quot;,&quot;</span>, <span class="st">&quot; &quot;</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>display(Markdown(<span class="ss">f&quot;Le tre formulazioni coincidono su **</span><span class="sc">{</span>n5_log<span class="sc">}</span><span class="ss"> finestre mobili** &quot;</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>                 <span class="st">&quot;entro la tolleranza numerica adottata (1e-12).&quot;</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display cell-output-markdown">
-<p><strong>Controllo sui log-rendimenti:</strong> somma dei log e prodotto dei multipli coincidono su 8520 finestre mobili.</p>
+<p>Le tre formulazioni coincidono su <strong>8 520 finestre mobili</strong> entro la tolleranza numerica adottata (1e-12).</p>
 </div>
 </div>
 <section id="dal-tasso-nominale-al-limite-continuo" class="level3" data-number="1.4.1">
 <h3 data-number="1.4.1" class="anchored" data-anchor-id="dal-tasso-nominale-al-limite-continuo"><span class="header-section-number">1.4.1</span> Dal tasso nominale al limite continuo</h3>
-<p>Confrontiamo diversi schemi di capitalizzazione usando come riferimento il tasso continuo storico stimato su SPY e applicandolo, a scopo di confronto, anche come tasso nominale. Un tasso annuo <strong>nominale</strong> <span class="math inline">\(j\)</span> con <span class="math inline">\(m\)</span> capitalizzazioni all’anno attribuisce <span class="math inline">\(j/m\)</span> a ciascun sottoperiodo; non significa che il rendimento annuo effettivo sia <span class="math inline">\(j\)</span>. Per <span class="math inline">\(mT\)</span> sottoperiodi interi, un capitale <span class="math inline">\(P_0\)</span> diventa:</p>
-<p><span class="math display">\[
-P(T)=P_0\left(1+\frac{j}{m}\right)^{mT}
-\quad\xrightarrow[m\to\infty]{}\quad P_0 e^{jT}.
-\]</span></p>
-<p>Nel limite, indicando con <span class="math inline">\(c\)</span> il tasso annuo <strong>continuo</strong> fissato, <span class="math inline">\(P(T)=P_0 e^{cT}\)</span>, il rendimento semplice su <span class="math inline">\(T\)</span> anni è <span class="math inline">\(e^{cT}-1\)</span> e il log-rendimento <span class="math inline">\(\ell_{0,T}=cT\)</span>. Nella direzione inversa, dato un importo futuro <span class="math inline">\(P(T)\)</span> e un tasso continuo, il suo valore attuale è <span class="math inline">\(P_0=P(T)e^{-cT}\)</span>. Queste sono identità di capitalizzazione, <strong>non</strong> l’ipotesi che il prezzo di SPY cresca a tasso costante.</p>
+<p>La capitalizzazione descrive il processo mediante il quale un capitale iniziale si trasforma in un valore futuro attraverso l’applicazione di un determinato tasso di rendimento. Il risultato dipende dalla frequenza con cui i rendimenti vengono capitalizzati e dalla convenzione adottata per esprimere il tasso.</p>
+<p>Per confrontare differenti regimi di capitalizzazione, consideriamo come riferimento il tasso continuo annuo equivalente ricavato dalla serie storica dei prezzi rettificati di SPY. Il medesimo valore numerico viene utilizzato, a fini esclusivamente illustrativi, anche come tasso nominale annuo nei diversi regimi di capitalizzazione discreta.</p>
+<p>Questa scelta consente di isolare l’effetto della frequenza di capitalizzazione, senza introdurre differenze dovute al valore del tasso assunto. Occorre tuttavia precisare che l’uguaglianza numerica dei tassi nominali e continui non implica l’equivalenza dei rispettivi rendimenti effettivi.</p>
+<h4 class="unnumbered unlisted" id="capitalizzazione-discreta">Capitalizzazione discreta</h4>
+<p>Consideriamo un capitale iniziale <span class="math inline">\(P_0&gt;0\)</span> e un tasso nominale annuo <span class="math inline">\(j\)</span>, capitalizzato <span class="math inline">\(m\)</span> volte all’anno. Il tasso applicato a ciascun sottoperiodo è:</p>
+<p><span class="math display">\[i_m=\frac{j}{m}.\]</span></p>
+<p>Assumendo che il tasso rimanga costante e che l’orizzonte temporale <span class="math inline">\(T\)</span> comprenda un numero intero di sottoperiodi, il valore futuro del capitale è:</p>
+<p><span class="math display">\[\boxed{P_m(T)=P_0\left(1+\frac{j}{m}\right)^{mT}}\]</span></p>
+<p>dove <span class="math inline">\(m\)</span> rappresenta il numero di capitalizzazioni annue e <span class="math inline">\(T\)</span> la durata dell’investimento espressa in anni. La formula presuppone che il fattore di crescita di ciascun sottoperiodo sia strettamente positivo:</p>
+<p><span class="math display">\[1+\frac{j}{m}&gt;0.\]</span></p>
+<p>Il rendimento semplice effettivo su un orizzonte di <span class="math inline">\(T\)</span> anni è:</p>
+<p><span class="math display">\[R_m(T)=\left(1+\frac{j}{m}\right)^{mT}-1.\]</span></p>
+<p>Per <span class="math inline">\(T=1\)</span>, il rendimento effettivo annuo diventa:</p>
+<p><span class="math display">\[\boxed{R_{\mathrm{ann},m}^{eff}=\left(1+\frac{j}{m}\right)^m-1}\]</span></p>
+<p>Il tasso nominale <span class="math inline">\(j\)</span> non coincide quindi, in generale, con il rendimento effettivo annuo, poiché quest’ultimo incorpora gli effetti della capitalizzazione infrannuale.</p>
+<h4 class="unnumbered unlisted" id="passaggio-alla-capitalizzazione-continua">Passaggio alla capitalizzazione continua</h4>
+<p>Quando la frequenza di capitalizzazione aumenta indefinitamente, mantenendo fisso il tasso nominale annuo <span class="math inline">\(j\)</span>, il regime discreto converge alla capitalizzazione continua. Infatti:</p>
+<p><span class="math display">\[\lim_{m\to\infty}\left(1+\frac{j}{m}\right)^{mT}=e^{jT}.\]</span></p>
+<p>Di conseguenza:</p>
+<p><span class="math display">\[\boxed{\lim_{m\to\infty}P_m(T)=P_0e^{jT}}\]</span></p>
+<p>Nel limite, il parametro <span class="math inline">\(j\)</span> assume il significato di tasso annuo a capitalizzazione continua. Indicando tale tasso con <span class="math inline">\(c\)</span>, la legge di capitalizzazione continua si scrive:</p>
+<p><span class="math display">\[\boxed{P(T)=P_0e^{cT}}\]</span></p>
+<p>Il capitale evolve quindi secondo una funzione esponenziale, nella quale il tasso continuo determina il fattore di crescita associato all’orizzonte temporale.</p>
+<h4 class="unnumbered unlisted" id="rendimento-semplice-e-rendimento-logaritmico">Rendimento semplice e rendimento logaritmico</h4>
+<p>Dalla legge di capitalizzazione continua deriva il rendimento semplice cumulato su <span class="math inline">\(T\)</span> anni:</p>
+<p><span class="math display">\[\boxed{R(T)=\frac{P(T)}{P_0}-1=e^{cT}-1}\]</span></p>
+<p>Il corrispondente rendimento logaritmico è invece:</p>
+<p><span class="math display">\[\ell_{0,T}=\ln\left(\frac{P(T)}{P_0}\right)=\ln(e^{cT}).\]</span></p>
+<p>Da cui:</p>
+<p><span class="math display">\[\boxed{\ell_{0,T}=cT}\]</span></p>
+<p>Il rendimento logaritmico complessivo è pertanto uguale al prodotto del tasso continuo annuo per la durata dell’investimento espressa in anni. In particolare, per <span class="math inline">\(T=1\)</span>, il tasso continuo coincide numericamente con il rendimento logaritmico annuo:</p>
+<p><span class="math display">\[\ell_{0,1}=c.\]</span></p>
+<p>Il rendimento semplice effettivo annuo equivalente è:</p>
+<p><span class="math display">\[\boxed{R_{\mathrm{ann}}^{eff}=e^c-1}\]</span></p>
+<p>Questa relazione consente di passare esattamente dal regime continuo al rendimento semplice su base annua.</p>
+<h4 class="unnumbered unlisted" id="attualizzazione-continua">Attualizzazione continua</h4>
+<p>La capitalizzazione può essere considerata anche nella direzione temporale inversa. Dato un importo futuro <span class="math inline">\(P(T)\)</span> e un tasso continuo annuo <span class="math inline">\(c\)</span>, il valore attuale equivalente è ottenuto invertendo la legge di capitalizzazione:</p>
+<p><span class="math display">\[P(T)=P_0e^{cT}.\]</span></p>
+<p>Risolvendo rispetto a <span class="math inline">\(P_0\)</span> si ottiene:</p>
+<p><span class="math display">\[\boxed{P_0=P(T)e^{-cT}}\]</span></p>
+<p>Il termine</p>
+<p><span class="math display">\[DF(T)=e^{-cT}\]</span></p>
+<p>rappresenta il fattore di attualizzazione (<em>discount factor</em>) associato al tasso continuo <span class="math inline">\(c\)</span> e all’orizzonte <span class="math inline">\(T\)</span>. Per <span class="math inline">\(T&gt;0\)</span>, nel caso di un tasso positivo il fattore di attualizzazione è inferiore all’unità; nel caso di un tasso negativo è superiore all’unità. L’attualizzazione costituisce pertanto l’operazione inversa della capitalizzazione.</p>
+<h4 class="unnumbered unlisted" id="interpretazione-del-confronto">Interpretazione del confronto</h4>
+<p>Il confronto tra capitalizzazione discreta e continua deve distinguere due situazioni. Se si mantiene fisso il valore numerico del tasso nominale annuo <span class="math inline">\(j\)</span>, l’aumento della frequenza di capitalizzazione modifica il rendimento effettivo dell’investimento. Se invece si desidera confrontare regimi finanziariamente equivalenti, occorre modificare il tasso nominale in funzione della frequenza di capitalizzazione.</p>
+<p>Dato un tasso continuo annuo <span class="math inline">\(c\)</span>, il tasso nominale annuo equivalente con <span class="math inline">\(m\)</span> capitalizzazioni è:</p>
+<p><span class="math display">\[\boxed{j_m=m\left(e^{c/m}-1\right)}\]</span></p>
+<p>Infatti:</p>
+<p><span class="math display">\[\left(1+\frac{j_m}{m}\right)^m=e^c.\]</span></p>
+<p>In questo caso, tutti i regimi producono il medesimo rendimento effettivo annuo.</p>
+<h4 class="unnumbered unlisted" id="limiti-dellinterpretazione-finanziaria">Limiti dell’interpretazione finanziaria</h4>
+<p>Le formule precedenti rappresentano identità matematiche di capitalizzazione e attualizzazione, valide sotto le ipotesi specificate.</p>
+<p>L’utilizzo di un tasso continuo storico ricavato dalla serie dei prezzi rettificati di SPY ha esclusivamente la funzione di fornire un riferimento numerico comune per il confronto tra differenti convenzioni di capitalizzazione. Non implica che il prezzo di SPY segua una traiettoria esponenziale deterministica, né che i rendimenti futuri possano essere descritti da un tasso costante.</p>
+<p>Inoltre, un tasso storico di rendimento di un’attività rischiosa non deve essere automaticamente interpretato come un tasso di attualizzazione appropriato per qualsiasi flusso finanziario futuro.</p>
+<p><strong>La capitalizzazione descrive la trasformazione matematica di un capitale dato un tasso; la dinamica effettiva dei prezzi di mercato richiede invece un modello che tenga conto della variabilità e dell’incertezza dei rendimenti.</strong></p>
 <div id="f652d4cd" class="cell" data-execution_count="11">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
@@ -1746,13 +1876,41 @@ P(T)=P_0\left(1+\frac{j}{m}\right)^{mT}
 </section>
 <section id="riaggregare-a-settimana-mese-e-anno" class="level2" data-number="1.5">
 <h2 data-number="1.5" class="anchored" data-anchor-id="riaggregare-a-settimana-mese-e-anno"><span class="header-section-number">1.5</span> Riaggregare a settimana, mese e anno</h2>
-<p>Attribuiamo ogni variazione al periodo in cui cade la sua <strong>data finale</strong>. Il primo rendimento di un mese collega l’ultima seduta del mese precedente alla prima del nuovo mese. Prodotto dei fattori ed esponenziale della somma dei log coincidono a parità di osservazioni.</p>
-<p><span class="math display">\[
-1+R_{\mathcal P}=\prod_{t\in\mathcal P}(1+R_t),
-\qquad \ell_{\mathcal P}=\sum_{t\in\mathcal P}\ell_t,
-\qquad R_{\mathcal P}=\exp(\ell_{\mathcal P})-1 .
-\]</span></p>
-<p>Le settimane terminano il venerdì di calendario (<code>W-FRI</code>); usiamo soltanto le sedute di mercato. I periodi ai bordi possono essere parziali: dicembre e l’anno 2026 si fermano al 10/12. Il primo prezzo è la base del percorso, non un rendimento.</p>
+<p>L’analisi dei rendimenti finanziari richiede spesso di passare dalla frequenza giornaliera a orizzonti temporali più estesi, quali settimane, mesi o anni. Questa operazione deve preservare la struttura della capitalizzazione composta e adottare una convenzione esplicita per l’attribuzione delle osservazioni ai diversi periodi.</p>
+<p>Nel presente esercizio, ogni rendimento giornaliero è attribuito al periodo di calendario nel quale ricade la data finale dell’intervallo di osservazione. Indichiamo con <span class="math inline">\(d_t\)</span> la data associata al prezzo <span class="math inline">\(P_t\)</span> e con <span class="math inline">\(\mathcal{P}\)</span> un determinato periodo di calendario. L’insieme dei rendimenti attribuiti al periodo è definito come:</p>
+<p><span class="math display">\[\mathcal{I}_{\mathcal{P}}=\left\{t:d_t\in\mathcal{P}\right\},\]</span></p>
+<p>considerando esclusivamente gli indici per i quali sono disponibili sia <span class="math inline">\(P_t\)</span> sia il precedente prezzo valido <span class="math inline">\(P_{t-1}\)</span>.</p>
+<p>Il rendimento semplice cumulato del periodo <span class="math inline">\(\mathcal{P}\)</span> è ottenuto concatenando i fattori di crescita giornalieri:</p>
+<p><span class="math display">\[\boxed{1+R_{\mathcal{P}}=\prod_{t\in\mathcal{I}_{\mathcal{P}}}(1+R_t)}\]</span></p>
+<p>Pertanto:</p>
+<p><span class="math display">\[\boxed{R_{\mathcal{P}}=\prod_{t\in\mathcal{I}_{\mathcal{P}}}(1+R_t)-1}\]</span></p>
+<p>La formulazione equivalente in termini di rendimenti logaritmici è invece additiva:</p>
+<p><span class="math display">\[\boxed{\ell_{\mathcal{P}}=\sum_{t\in\mathcal{I}_{\mathcal{P}}}\ell_t}\]</span></p>
+<p>Poiché <span class="math inline">\(\ell_t=\ln(1+R_t)\)</span>, le due rappresentazioni sono algebricamente equivalenti:</p>
+<p><span class="math display">\[\boxed{R_{\mathcal{P}}=\exp(\ell_{\mathcal{P}})-1=\exp\left(\sum_{t\in\mathcal{I}_{\mathcal{P}}}\ell_t\right)-1}\]</span></p>
+<p>L’equivalenza richiede che le due procedure utilizzino esattamente le medesime osservazioni e che i fattori di crescita siano strettamente positivi. Eventuali differenze numeriche residue sono riconducibili alla precisione dei calcoli in virgola mobile.</p>
+<h4 class="unnumbered unlisted" id="attribuzione-dei-rendimenti-ai-periodi-di-calendario">Attribuzione dei rendimenti ai periodi di calendario</h4>
+<p>La convenzione basata sulla data finale consente di attribuire ogni variazione a un unico periodo di calendario, evitando duplicazioni dei rendimenti giornalieri.</p>
+<p>Consideriamo, ad esempio, il primo rendimento disponibile di un determinato mese. Esso confronta il prezzo della prima seduta di negoziazione del nuovo mese con quello dell’ultima seduta del mese precedente:</p>
+<p><span class="math display">\[R_t=\frac{P_t}{P_{t-1}}-1.\]</span></p>
+<p>Sebbene il prezzo iniziale appartenga al mese precedente, il rendimento è attribuito interamente al nuovo mese, poiché la sua data finale ricade in quest’ultimo. Questa convenzione garantisce la continuità della serie e permette di ricostruire correttamente i rendimenti cumulati attraverso periodi consecutivi.</p>
+<p>Se <span class="math inline">\(t_a\)</span> e <span class="math inline">\(t_b\)</span> identificano, rispettivamente, il primo e l’ultimo indice di rendimento attribuito a un periodo, e gli indici compresi tra loro sono consecutivi, si ottiene:</p>
+<p><span class="math display">\[\boxed{R_{\mathcal{P}}=\frac{P_{t_b}}{P_{t_a-1}}-1}\]</span></p>
+<p>Il denominatore coincide quindi con il prezzo immediatamente precedente alla prima variazione attribuita al periodo considerato.</p>
+<h4 class="unnumbered unlisted" id="aggregazione-settimanale-mensile-e-annuale">Aggregazione settimanale, mensile e annuale</h4>
+<p>L’aggregazione dei rendimenti può essere effettuata utilizzando differenti frequenze di calendario. Nel presente esercizio, le settimane sono definite secondo la convenzione <strong>W-FRI</strong>, che identifica periodi settimanali con termine al venerdì di calendario. Questa convenzione stabilisce i confini temporali delle settimane, ma non introduce osservazioni nei giorni in cui il mercato è chiuso.</p>
+<p>Il calcolo utilizza esclusivamente le sedute di negoziazione effettivamente presenti nella serie storica. Quando il venerdì non è una seduta di mercato, l’ultima osservazione disponibile della settimana può riferirsi a un giorno precedente.</p>
+<p>Analogamente, i rendimenti mensili e annuali sono costruiti raggruppando le variazioni giornaliere secondo il mese o l’anno della rispettiva data finale. La frequenza di aggregazione non modifica quindi i rendimenti giornalieri originari, ma determina il modo in cui essi vengono raggruppati e concatenati.</p>
+<h4 class="unnumbered unlisted" id="periodi-incompleti-e-limiti-del-campione">Periodi incompleti e limiti del campione</h4>
+<p>Un’attenzione particolare è necessaria per i periodi che coincidono con gli estremi dell’intervallo di osservazione. Il primo e l’ultimo periodo del campione possono essere incompleti rispetto al calendario di riferimento.</p>
+<p>Nel presente esercizio, la serie storica termina il 10 dicembre 2026. Di conseguenza, il rendimento attribuito a dicembre 2026 comprende soltanto le variazioni disponibili fino a tale data. Anche il rendimento annuale del 2026 è calcolato esclusivamente sulle osservazioni disponibili fino al 10 dicembre 2026.</p>
+<p>Questi valori devono essere interpretati come rendimenti cumulati parziali e non come rendimenti riferiti a periodi di calendario completi. In particolare, il rendimento del 2026 non rappresenta il rendimento dell’intero anno solare. La distinzione assume rilievo quando si confrontano rendimenti relativi a periodi di durata differente.</p>
+<h4 class="unnumbered unlisted" id="il-ruolo-della-prima-osservazione">Il ruolo della prima osservazione</h4>
+<p>Il primo prezzo disponibile nella serie storica costituisce il riferimento iniziale per il calcolo dei rendimenti. Indicando con <span class="math inline">\(P_0\)</span> tale osservazione, il primo rendimento calcolabile è:</p>
+<p><span class="math display">\[R_1=\frac{P_1}{P_0}-1.\]</span></p>
+<p>Il prezzo <span class="math inline">\(P_0\)</span> non genera autonomamente un rendimento, poiché manca un’osservazione precedente con cui confrontarlo. Non è quindi necessario attribuire artificialmente un rendimento nullo alla prima data del campione. La prima osservazione rappresenta semplicemente la base del percorso di capitalizzazione.</p>
+<p><strong>L’aggregazione temporale dei rendimenti richiede la concatenazione dei fattori di crescita, una convenzione coerente di attribuzione delle osservazioni e l’identificazione esplicita dei periodi incompleti.</strong></p>
+<p>Questi accorgimenti garantiscono la coerenza matematica dei rendimenti aggregati e ne consentono una corretta interpretazione economica e statistica.</p>
 <div id="ce39f348" class="cell" data-execution_count="12">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
