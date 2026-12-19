@@ -314,6 +314,10 @@ window.Quarto = {
 <p>Il <a href="../capitoli/04-media-varianza-allocatori.html">Capitolo 4</a> confrontava gli allocatori. Qui apriamo la scatola dell’ottimizzatore: partiamo dai pesi, ricaviamo la soluzione, identifichiamo il vincolo che costa davvero e controlliamo il risultato restituito dal solver. L’indice di mercato entra come <strong>termine di confronto</strong>, non come strumento da acquistare.</p>
 <p><strong>Percorso:</strong> <a href="#sec-ch5-fase-i">I. Dati e proxy</a> · <a href="#sec-ch5-fase-ii">II. Geometria</a> · <a href="#sec-ch5-fase-iii">III. Dualità</a> · <a href="#sec-ch5-fase-iv">IV. Solver e linea critica</a> · <a href="#sec-ch5-fase-v">V. Laboratorio 15 ETF</a> · <a href="#sec-ch5-stima-angoli">Critiche e soluzioni d’angolo</a> · <a href="#sec-ch5-resampling">Resampling</a> · <a href="#sec-ch5-fase-vi">VI. Tangenza e cash</a> · <a href="#sec-ch5-fase-vii">VII. CAPM</a> · <a href="#sec-ch5-fase-viii">VIII. Rischio fattoriale</a> · <a href="#sec-ch5-fase-ix">IX. Benchmark e medie implicite</a> · <a href="#sec-ch5-fase-x">X. Verifica cronologica</a>.</p>
 <p>La lettura guida è <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3773484">Thierry Roncalli, <em>Advanced Course in Asset Management</em>, lezione 1</a> (<a href="https://smallake.kr/wp-content/uploads/2022/03/AM-Lectures.pdf#page=23">slide 23–71, copia del PDF</a>). Le slide 23–34 inquadrano Markowitz e i vincoli. Le 35–49 collegano tangenza e CAPM; le 50–71 anticipano gestione relativa e reverse optimization. Le derivazioni di dualità, i test, i dati e i grafici qui presentati sono autonomi. Le fasi VI–X sviluppano tangenza, CAPM, gestione relativa e verifica cronologica a partire dallo stesso campione.</p>
+
+
+<p><strong>Laboratori di costruzione del portafoglio</strong> · <a href="#lab-cinque-2">Geometria</a> · <a href="#lab-cinque-3">Prezzi ombra</a> · <a href="#lab-cinque-4">Superficie dei vincoli</a> · <a href="#lab-cinque-6">Probabilità dei pesi</a> · <a href="#lab-cinque-9">Fondo e liquidità</a> · <a href="#lab-cinque-10">Regressione HAC</a> · <a href="#lab-cinque-13">Pesi dei 15 ETF</a></p>
+
 <section id="sec-ch5-fase-i" class="level2" data-number="5.1">
 <h2 data-number="5.1" class="anchored" data-anchor-id="sec-ch5-fase-i"><span class="header-section-number">5.1</span> Fase I · Dati, campione comune e proxy di mercato</h2>
 <p>Lo <a href="https://finance.yahoo.com/quote/%5ESP500TR/history/">S&amp;P 500 Total Return su Yahoo Finance</a> è un indice in USD che include il reinvestimento dei dividendi secondo la propria metodologia. Non è lo S&amp;P 500 <strong>price index</strong>, né SPY. L’indice non sostiene i costi del fondo; l’ETF ha implementazione, costi e quotazioni propri. Uso l’azionario USA large cap come <strong>proxy osservabile</strong>, non come portafoglio teorico di tutte le attività rischiose. Il 4% è un tasso didattico, non una serie storica di rendimenti monetari: nelle medie aritmetiche la convenzione giornaliera è <span class="math inline">\(0{,}04/252\)</span>.</p>
@@ -881,6 +885,57 @@ def confronto_benchmark(r, titolo, K=252):
             "tracking_error":np.sqrt(K)*spread.std(), "correlazione":s.corr().iloc[0,1],
             "data_scarto_massimo":spread.abs().idxmax()}
 </code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
+
+
+<h4 class="unnumbered unlisted" id="lab-cinque-1">Dal rendimento osservato alla decisione di investimento</h4>
+<p>Un gestore ha quindici ETF negoziabili e una sedicesima serie, l’indice S&amp;P 500 Total Return. Per costruire il portafoglio occorre tenere distinti tre oggetti. La matrice <span class="math inline">\(R\)</span> contiene i rendimenti dei quindici strumenti. Il vettore <span class="math inline">\(r_M\)</span> misura il fattore di mercato. Il vettore <span class="math inline">\(w\)</span> contiene soltanto quindici pesi. L’indice può modificare tutti i pesi attraverso le stime dei beta senza ricevere un solo dollaro.</p>
+<div class="table-responsive" tabindex="0" style="overflow-x:auto"><table class="table table-sm table-striped" >
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Decisione</th>
+<th style="text-align: left;">Oggetto da stimare</th>
+<th style="text-align: left;">Verifica prima di investire</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Minimizzare il rischio con soli cap</td>
+<td style="text-align: left;">Matrice <span class="math inline">\(15\times15\)</span> delle covarianze</td>
+<td style="text-align: left;">Positività, condizionamento e rischio comune</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Imporre un rendimento minimo</td>
+<td style="text-align: left;">Anche quindici medie</td>
+<td style="text-align: left;">Massimo ammissibile sotto gli stessi cap</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Usare il CAPM</td>
+<td style="text-align: left;">Quindici beta e premio della proxy</td>
+<td style="text-align: left;">Coerenza tra frequenza, valuta e tasso</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Replicare il mercato</td>
+<td style="text-align: left;">Anche le covarianze con l’indice</td>
+<td style="text-align: left;">Rischio residuo della replica</td>
+</tr>
+</tbody>
+</table></div>
+<p>Perché tenere SPY se abbiamo già l’indice? Nelle 756 sedute SPY ha media annua 16,6928% e l’indice 16,7525%. La differenza di −5,97 punti base annui misura lo <strong>scarto medio</strong>. La tracking error misura invece la dispersione dello scarto e dipende dalla covarianza. Invertire i due concetti porterebbe a scegliere il replicante in base a un’unica caratteristica della distribuzione.</p>
+<details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode python code-with-copy" style="overflow-x:auto"><code class="sourceCode python">import numpy as np
+s, m, rho = .156454, .153678, .9974
+te = np.sqrt((s-m)**2 + 2*s*m*(1-rho))
+print(&quot;Scarto medio (pb)&quot;, 10000*(.166928-.167525))
+print(&quot;Tracking error annua (%)&quot;, 100*te)
+assert abs(te-.0115)&lt;.0003
+</code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div></details>
+<p>La stima di circa 1,15% usa correlazioni arrotondate. Per strumenti così vicini la sottrazione di termini quasi uguali rende preferibile calcolare direttamente la deviazione standard degli scarti giornalieri sul campione comune.</p>
+
+
 </section>
 <section id="sec-ch5-fase-ii" class="level2" data-number="5.2">
 <h2 data-number="5.2" class="anchored" data-anchor-id="sec-ch5-fase-ii"><span class="header-section-number">5.2</span> Fase II · La geometria prima del solver</h2>
@@ -1197,6 +1252,25 @@ def geometria_tre(mu,S,w_a,w_b,gamma=0.,cap_c=1.):
     f=.5*np.einsum("...i,ij,...j-&gt;...",w,S,w)-gamma*(w@mu)
     return w,f,ok
 </code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
+
+
+<h4 class="unnumbered unlisted" id="lab-cinque-2">Ridurre il problema al piano del budget</h4>
+<p>Nel triangolo A–B–C, aumentare A di un punto lasciando B invariato richiede di vendere un punto di C. Le coordinate naturali sono due scambi autofinanziati. Poniamo <span class="math inline">\(w=e_C+Pz\)</span>, con <span class="math inline">\(P=[e_A-e_C,\ e_B-e_C]\)</span> e <span class="math inline">\(z=(w_A,w_B)^\top\)</span>. Per l’obiettivo <span class="math inline">\(f=\tfrac12w^\top\Sigma w-\gamma\mu^\top w\)</span> si ottiene</p>
+<p><span class="math display">\[
+\nabla_z f=P^\top(\Sigma w-\gamma\mu),\qquad H=P^\top\Sigma P.
+\]</span></p>
+<p>La prima diagonale di <span class="math inline">\(H\)</span> è la varianza di <span class="math inline">\(R_A-R_C\)</span>. Il termine fuori diagonale è la covarianza tra i due scambi. Basta che <span class="math inline">\(H\)</span> sia definita positiva per avere curvatura strettamente positiva lungo tutte le direzioni consentite dal budget. La condizione sull’intero spazio è più forte del necessario. Se una direzione ha curvatura molto piccola, un modesto errore nelle medie può spostare ampiamente i pesi.</p>
+<details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode python code-with-copy" style="overflow-x:auto"><code class="sourceCode python">import numpy as np
+S = np.array([[.0064,.0018,-.00092],[.0018,.0225,.018975],
+              [-.00092,.018975,.0529]])
+P = np.array([[1.,0.],[0.,1.],[-1.,-1.]])
+H = P.T@S@P
+assert np.allclose(P.sum(0),0) and np.linalg.eigvalsh(H).min()&gt;0
+print(H, np.linalg.eigvalsh(H))
+</code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div></details>
+<p>Nella notazione del capitolo <span class="math inline">\(\gamma\)</span> misura la <strong>tolleranza</strong> al rischio. Nella forma <span class="math inline">\(\mu_p-\phi\sigma_p^2/2\)</span> l’avversione è invece <span class="math inline">\(\phi=1/\gamma\)</span> per <span class="math inline">\(\gamma&gt;0\)</span>. Prima di trasferire un parametro da un laboratorio all’altro occorre anche controllare se la penalità usa la varianza o il secondo momento.</p>
+
+
 </section>
 <section id="sec-ch5-fase-iii" class="level2" data-number="5.3">
 <h2 data-number="5.3" class="anchored" data-anchor-id="sec-ch5-fase-iii"><span class="header-section-number">5.3</span> Fase III · Primale, duale, KKT e prezzi ombra</h2>
@@ -1359,6 +1433,33 @@ def geometria_tre(mu,S,w_a,w_b,gamma=0.,cap_c=1.):
 <span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a>                    iterations<span class="op">=</span><span class="va">self</span>.problem.solver_stats.num_iters,</span>
 <span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a>                    active<span class="op">=</span>np.flatnonzero(slack<span class="op">&lt;=</span><span class="fl">2e-7</span>))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+
+
+<h4 class="unnumbered unlisted" id="lab-cinque-3">Da dove vengono i pesi 7,5%, 47,5% e 45%</h4>
+<p>Imponiamo la media dell’11,5% e fissiamo provvisoriamente il peso di C al cap del 45%. Restano <span class="math inline">\(w_A+w_B=0{,}55\)</span> e <span class="math inline">\(0{,}06w_A+0{,}10w_B=0{,}052\)</span>. La soluzione è <span class="math inline">\(w_A=0{,}075\)</span>, <span class="math inline">\(w_B=0{,}475\)</span>. Il calcolo individua l’intersezione di due bordi. Per stabilire se conviene davvero restarvi bisogna verificare il segno dei prezzi ombra.</p>
+<p>Lo scambio <span class="math inline">\(d=(1,-2,1)^\top\)</span> lascia invariati sia il capitale sia la media. Aumentare C di un punto consente di acquistare anche un punto di A vendendone due di B. Con <span class="math inline">\(w_0\)</span> all’intersezione,</p>
+<p><span class="math display">\[
+f(w_0+\delta d)-f(w_0)
+=-0{,}005052375\,\delta+\tfrac12\,0{,}06436\,\delta^2.
+\]</span></p>
+<p>Il primo termine è il beneficio marginale del rilascio del cap con segno negativo. Il secondo misura la perdita di precisione dell’approssimazione lineare. La derivata si annulla quando C raggiunge <strong>52,8502%</strong>. Oltre quella soglia il gestore può detenere più C, ma non ha convenienza a farlo per questo target.</p>
+<details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode python code-with-copy" style="overflow-x:auto"><code class="sourceCode python">import numpy as np
+S = np.array([[.0064,.0018,-.00092],[.0018,.0225,.018975],
+              [-.00092,.018975,.0529]])
+mu = np.array([.06,.10,.14])
+w = np.array([.075,.475,.45])
+d = np.array([1.,-2.,1.])
+# S w + nu 1 - lambda_m mu + lambda_C e_C = 0
+A = np.column_stack([np.ones(3),-mu,[0,0,1]])
+nu, lm, lc = np.linalg.solve(A,-S@w)
+assert min(lm,lc)&gt;0 and np.isclose(mu@w,.115)
+assert np.allclose([d.sum(),mu@d],[0,0])
+assert np.isclose(-d@S@w,lc)
+print(lm,lc,.45+lc/(d@S@d))
+</code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div></details>
+<p>Il moltiplicatore del rendimento è circa 0,4610. Se il comitato aumenta il target di un punto base, a cap invariato, la volatilità sale localmente di circa <span class="math inline">\(0{,}4610/0{,}154928=2{,}98\)</span> punti base. È un prezzo in unità di rischio. La lettura deriva dalla sensibilità del valore ottimo trattata in <a href="https://stanford.edu/~boyd/cvxbook/">Boyd e Vandenberghe, §5.6</a>.</p>
+
+
 </section>
 <section id="sec-ch5-fase-iv" class="level2" data-number="5.4">
 <h2 data-number="5.4" class="anchored" data-anchor-id="sec-ch5-fase-iv"><span class="header-section-number">5.4</span> Fase IV · QP, active set, linea critica e bisezione</h2>
@@ -1920,6 +2021,43 @@ def conditioning(r,reps=96,block=20,monetario="BIL"):
             rows.append((estimator,100*x['w'][symbols.index(monetario)],np.linalg.cond(cov)))
     return pd.DataFrame(rows,columns=['Stimatore','Peso strumento monetario (%)','Condizionamento']),limited,omit
 </code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
+
+
+<h4 class="unnumbered unlisted" id="lab-cinque-4">La superficie del costo di un mandato</h4>
+<p>Facciamo variare simultaneamente il rendimento minimo <span class="math inline">\(m\)</span> e il cap <span class="math inline">\(u\)</span> su C. Dato che B rende più di A, il massimo raggiungibile è <span class="math inline">\(0{,}10+0{,}04u\)</span>. Per esempio il 12% richiede almeno il 50% in C. Nessuna modifica delle tolleranze numeriche può rendere fattibile lo stesso target con un cap del 45%.</p>
+<p>Nell’intervallo illustrato il target è attivo. Scrivendo <span class="math inline">\(q=(m-0{,}06)/0{,}04\)</span>, i pesi sono <span class="math inline">\((1-q+c,q-2c,c)\)</span>. La positività impone <span class="math inline">\(\max(0,q-1)\le c\le\min(u,q/2)\)</span>. Lungo la retta basta proiettare il minimo della parabola su tale intervallo. Il grafico usa questa soluzione analitica per controllare un’intera griglia di QP.</p>
+<details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode python code-with-copy" style="overflow-x:auto"><code class="sourceCode python">import numpy as np
+import plotly.graph_objects as go
+S = np.array([[.0064,.0018,-.00092],[.0018,.0225,.018975],
+              [-.00092,.018975,.0529]])
+u = np.linspace(.35,.65,61)
+m = np.linspace(.11,.12,51)
+U,M = np.meshgrid(u,m)
+q = (M-.06)/.04
+b = np.stack([1-q,q,np.zeros_like(q)],axis=-1)
+d = np.array([1.,-2.,1.])
+lo, hi = np.maximum(0,q-1), np.minimum(U,q/2)
+c = np.clip(-(b@S@d)/(d@S@d),lo,hi)
+W = b+c[...,None]*d
+vol = 100*np.sqrt(((W@S)*W).sum(-1))
+vol[lo&gt;hi+1e-12] = np.nan
+assert np.isclose(vol[25,20],15.492829,atol=1e-5)
+assert np.isnan(vol[-1,0])
+fig = go.Figure(go.Surface(x=u*100,y=m*100,z=vol,
+    colorscale=&#x27;Viridis&#x27;,showscale=False,connectgaps=False,
+    contours_z=dict(show=True,start=14,end=18,size=.25,
+                    color=&#x27;white&#x27;,project_z=True)))
+fig.add_scatter3d(x=[45],y=[11.5],z=[15.492829],
+    mode=&#x27;markers&#x27;,marker=dict(size=5,color=&#x27;orangered&#x27;))
+fig.update_layout(height=490,margin=dict(l=0,t=0,b=0,r=0),
+    scene=dict(xaxis_title=&#x27;Cap C (%)&#x27;,yaxis_title=&#x27;Target (%)&#x27;,
+               zaxis_title=&#x27;Vol. (%)&#x27;,camera_eye=dict(x=1.6,y=-1.7,z=1.25)))
+fig.show()
+</code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div></details>
+<div style="height:490px;width:100%"><div class="ae-plot-slot" data-plot="figura-dati-05-laboratori-191226.json" data-index="0"><div class="ae-plot-stage"><span>Figura interattiva della sezione</span><button type="button">Carica il grafico</button></div><div id="lab-ch5-4-0" class="plotly-graph-div ae-plot-target" style="height:100%;width:100%" hidden="hidden"></div></div></div>
+<p><em>Figura A. Volatilità minima annua degli strumenti didattici A, B e C.</em> Le isolinee sono distanziate di 25 punti base di volatilità. Dal punto arancione ci si muove a target costante per valutare una deroga sul cap. Quando la superficie diventa piatta in quella direzione il prezzo ombra del cap è nullo. La zona vuota contiene i mandati impossibili.</p>
+
+
 </section>
 <section id="sec-ch5-fase-v" class="level2" data-number="5.5">
 <h2 data-number="5.5" class="anchored" data-anchor-id="sec-ch5-fase-v"><span class="header-section-number">5.5</span> Fase V · Laboratorio sui 15 ETF</h2>
@@ -2726,6 +2864,56 @@ def conditioning(r,reps=96,block=20,monetario="BIL"):
 <span id="cb13-78"><a href="#cb13-78" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(rows,columns<span class="op">=</span>[<span class="st">'Stimatore'</span>,<span class="st">'BIL (%)'</span>,<span class="st">'Condizionamento'</span>]),limited,omit</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
+
+
+<h4 class="unnumbered unlisted" id="lab-cinque-5">Il costo dei vincoli sui quindici ETF</h4>
+<p>Alla medesima soglia del 10%, il minimo long-only ha volatilità 4,9011%. Isoliamo l’effetto dell’ordine con cui introduciamo le restrizioni. Tutti i valori usano la matrice Raw delle 756 sedute.</p>
+<div class="table-responsive" tabindex="0" style="overflow-x:auto"><table class="table table-sm table-striped" >
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modifica rispetto al mandato precedente</th>
+<th style="text-align: right;">Volatilità iniziale</th>
+<th style="text-align: right;">Volatilità finale</th>
+<th style="text-align: right;">Incremento in pb</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Long-only → solo famiglia</td>
+<td style="text-align: right;">4,9011%</td>
+<td style="text-align: right;">4,9464%</td>
+<td style="text-align: right;">4,53</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Solo famiglia → entrambi i cap</td>
+<td style="text-align: right;">4,9464%</td>
+<td style="text-align: right;">6,3948%</td>
+<td style="text-align: right;">144,84</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Long-only → solo ETF</td>
+<td style="text-align: right;">4,9011%</td>
+<td style="text-align: right;">6,3948%</td>
+<td style="text-align: right;">149,37</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Solo ETF → entrambi i cap</td>
+<td style="text-align: right;">6,3948%</td>
+<td style="text-align: right;">6,3948%</td>
+<td style="text-align: right;">0,00</td>
+</tr>
+</tbody>
+</table></div>
+<p>I due percorsi arrivano allo stesso costo di 149,37 punti base. Sommare gli effetti stimati separatamente a partire dal long-only conterebbe due volte una parte del costo. Se occorre ripartirlo simmetricamente tra le due regole, si possono mediare i contributi nei due ordini. Ne risultano circa 147,11 punti base per il limite individuale e 2,27 per la famiglia, salvo arrotondamenti. Questa attribuzione per variazioni finite è diversa dalla derivata locale del §5.3.</p>
+<p>Con entrambi i cap il GMV ha media 10,0462%. La richiesta del 10% è già soddisfatta. Sostituire il vincolo di disuguaglianza con un’uguaglianza obbligherebbe a rinunciare a rendimento per raggiungere esattamente il 10%, con possibile aumento del rischio. È una differenza di mandato che il software deve rappresentare esplicitamente.</p>
+
+
 </section>
 <section id="sec-ch5-stima-angoli" class="level2" data-number="5.6">
 <h2 data-number="5.6" class="anchored" data-anchor-id="sec-ch5-stima-angoli"><span class="header-section-number">5.6</span> Critiche a Markowitz: rischio di stima e soluzioni d’angolo</h2>
@@ -3131,6 +3319,43 @@ P=\Sigma^{-1}-\frac{aa^\top}{\mathbf1^\top a},\qquad
 <span id="cb16-84"><a href="#cb16-84" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> path</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
+
+
+<h4 class="unnumbered unlisted" id="lab-cinque-6">Una distribuzione di probabilità per il peso ottimo</h4>
+<p>Misuriamo l’incertezza del <strong>peso che sceglieremmo ripetendo la stima</strong>. Riprendiamo SPY e TLT con la matrice fissata alle 756 sedute. Trattiamo lo spread annuo osservato <span class="math inline">\(\Delta=14{,}3946\%\)</span> come parametro di uno scenario gaussiano i.i.d. e poniamo <span class="math inline">\(D=\operatorname{Var}_a(r_{\rm SPY}-r_{\rm TLT})\)</span>. Su <span class="math inline">\(T\)</span> sedute la media annualizzata dello spread ha varianza <span class="math inline">\(252D/T\)</span>. Con tolleranza <span class="math inline">\(\gamma=0{,}10\)</span>,</p>
+<p><span class="math display">\[
+X=x_G+\gamma\widehat\Delta/D\sim
+\mathcal N\left(x_G+\gamma\Delta/D,\frac{252\gamma^2}{TD}\right),
+\qquad W=\min(1,\max(0,X)).
+\]</span></p>
+<p>Dentro l’intervallo aperto il peso ha la stessa densità di <span class="math inline">\(X\)</span>. Ai due estremi compaiono probabilità puntuali <span class="math inline">\(\Pr(X\le0)\)</span> e <span class="math inline">\(\Pr(X\ge1)\)</span>. Un istogramma che spalmi queste masse sugli intervalli adiacenti può far credere che le allocazioni estreme siano soltanto valori vicini ai limiti.</p>
+<details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode python code-with-copy" style="overflow-x:auto"><code class="sourceCode python">import numpy as np
+from scipy.stats import norm
+import plotly.graph_objects as go
+D, xg, delta, g = .03605685, .378219, .143946, .10
+mean = xg+g*delta/D
+fig = go.Figure()
+for T in [252,756,2520]:
+    s = g*np.sqrt(252/(T*D))
+    law = norm(mean,s)
+    p0, p1 = law.cdf(0), law.sf(1)
+    x = np.linspace(0,1,401)
+    F = np.r_[0,law.cdf(x),1]
+    assert np.all(np.diff(F)&gt;=0)
+    print(T,p0,p1)
+    fig.add_scatter(x=100*np.r_[0,x,1],y=100*F,
+                    mode=&#x27;lines&#x27;,name=f&#x27;{T} sedute&#x27;)
+fig.update_layout(template=&#x27;plotly_white&#x27;,height=405,
+    xaxis_title=&#x27;Peso SPY (%)&#x27;,yaxis_title=&#x27;Probabilità cumulata (%)&#x27;,
+    xaxis_range=[-2,102],yaxis_range=[-2,102],
+    legend=dict(orientation=&#x27;h&#x27;,y=1.18),margin=dict(l=58,t=68,r=12,b=60))
+fig.show()
+</code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div></details>
+<div style="height:405px;width:100%"><div class="ae-plot-slot" data-plot="figura-dati-05-laboratori-191226.json" data-index="1"><div class="ae-plot-stage"><span>Figura interattiva della sezione</span><button type="button">Carica il grafico</button></div><div id="lab-ch5-6-0" class="plotly-graph-div ae-plot-target" style="height:100%;width:100%" hidden="hidden"></div></div></div>
+<p><em>Figura B. Funzione di ripartizione del peso vincolato.</em> I segmenti verticali visualizzano i salti. A 756 sedute la probabilità di investire tutto in SPY è circa 23,2%, quella di escluderlo circa 0,53%. A 2.520 sedute la prima scende al 9,1% se i parametri restano stabili. Sono probabilità condizionate al modello, non frequenze storiche di ordini.</p>
+<p>Se lo spread ha autocovarianze <span class="math inline">\(c_k\)</span> giornaliere, la varianza della media annualizzata diventa <span class="math inline">\(252^2[c_0+2\sum_{k=1}^{T-1}(1-k/T)c_k]/T\)</span>. Allungare la finestra può ridurre la dispersione e includere regimi meno rappresentativi del presente. Per la dinamica temporale si veda <a href="https://www.wiley.com/en-us/analysis-of-financial-time-series-3rd-edition-p-9781118017098">Tsay, <em>Analysis of Financial Time Series</em></a>.</p>
+
+
 </section>
 <section id="sec-ch5-resampling" class="level2" data-number="5.7">
 <h2 data-number="5.7" class="anchored" data-anchor-id="sec-ch5-resampling"><span class="header-section-number">5.7</span> Resampling: la prima risposta al rischio di stima</h2>
@@ -4262,11 +4487,84 @@ def paired_oos(r, folds=12, draws=72, risk_budget=.10,train_days=756,step=63,cos
     return p,tab,pd.DataFrame(diagnostics,columns=["Fine stima","Inizio test","Vol. classica (%)",
                    "Vol. REF (%)","Rotazione fra i modelli (%)"])
 </code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
+
+
+<h4 class="unnumbered unlisted" id="lab-cinque-7">Perché la media dei pesi si sposta verso l’interno</h4>
+<p>Il caso a due titoli consente di isolare un effetto che nella simulazione multivariata è difficile osservare. Se <span class="math inline">\(X\sim N(m,s^2)\)</span>, <span class="math inline">\(a=-m/s\)</span> e <span class="math inline">\(b=(1-m)/s\)</span>, integrare la densità sul tratto interno e aggiungere la massa a uno dà</p>
+<p><span class="math display">\[
+\mathbb E[W]=m[\Phi(b)-\Phi(a)]+s[\varphi(a)-\varphi(b)]+1-\Phi(b).
+\]</span></p>
+<p>Qui <span class="math inline">\(\Phi\)</span> e <span class="math inline">\(\varphi\)</span> sono rispettivamente funzione di ripartizione e densità della normale standard. Il peso ottenuto con la media dello spread è circa 77,74%. La media dei pesi vincolati scende al 73,68%. La soglia superiore assorbe una parte maggiore della dispersione rispetto a quella inferiore. Senza limiti, a matrice fissa, la soluzione sarebbe affine e questa differenza scomparirebbe.</p>
+<details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode python code-with-copy" style="overflow-x:auto"><code class="sourceCode python">import numpy as np
+from scipy.stats import norm
+D = .03605685
+m = .378219+.10*.143946/D
+s = .10*np.sqrt(252/(756*D))
+a,b = -m/s,(1-m)/s
+avg = m*(norm.cdf(b)-norm.cdf(a))+s*(norm.pdf(a)-norm.pdf(b))+norm.sf(b)
+rng = np.random.default_rng(501)
+w = np.clip(rng.normal(m,s,200000),0,1)
+se = w.std(ddof=1)/np.sqrt(len(w))
+assert abs(w.mean()-avg)&lt;5*se
+print(m,avg,w.mean(),se)
+</code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div></details>
+<p>Questo controllo integra una sola fonte di errore. Nel resampling per rango del capitolo cambiano anche le covarianze e gli estremi delle frontiere. La media di soluzioni appartenenti allo stesso insieme convesso resta ammissibile per i vincoli comuni. Una soglia definita con medie diverse in ogni replica richiede invece una nuova verifica sulla media di riferimento. Se la media dei pesi appare più regolare, il beneficio economico va ancora misurato su dati successivi, come suggerisce la discussione critica di <a href="https://rpc.cfainstitute.org/research/financial-analysts-journal/2002/portfolio-resampling-review-and-critique">Scherer (2002)</a>.</p>
+
+
 </section>
 <section id="ponte-verso-lequilibrio" class="level2" data-number="5.8">
 <h2 data-number="5.8" class="anchored" data-anchor-id="ponte-verso-lequilibrio"><span class="header-section-number">5.8</span> Ponte verso l’equilibrio</h2>
 <p>Abbiamo ottimizzato <strong>dato</strong> il vettore <span class="math inline">\(\mu\)</span>. Le fasi che seguono chiedono da dove vengono i rendimenti attesi: prima la tangenza e la liquidità al 4%, poi il CAPM con <span class="math inline">\(\mathbb E[R_i]-r_f=\beta_i(\mathbb E[R_M]-r_f)\)</span>, dove il beta misura esposizione al fattore di mercato, non tutta la volatilità. Il confronto storico della Fase I non convalida da solo il CAPM; le stime di alpha e dei premi della Fase VII sono condizionate alla proxy scelta. Per obbligazioni, oro e materie prime, il mercato azionario USA è un riferimento parziale.</p>
 <p><strong>Riferimenti.</strong> <a href="https://doi.org/10.1111/j.1540-6261.1952.tb01525.x">Markowitz (1952), <em>Portfolio Selection</em></a>; <a href="https://doi.org/10.1002/nav.3800030110">Markowitz (1956), <em>The Optimization of a Quadratic Function Subject to Linear Constraints</em></a>; <a href="https://web.stanford.edu/~boyd/cvxbook/">Boyd e Vandenberghe (2004), <em>Convex Optimization</em></a>; <a href="https://doi.org/10.1007/s12532-020-00179-2">Stellato et al. (2020), <em>OSQP</em></a>.</p>
+
+
+<h4 class="unnumbered unlisted" id="lab-cinque-8">Quale ipotesi cambia passando al CAPM?</h4>
+<p>Per uno stesso vettore di pesi si possono ottenere rendimenti attesi diversi. La media storica estende al futuro una media del campione. Il CAPM lega i premi all’esposizione a un mercato scelto. L’ottimizzazione inversa parte da una composizione osservata e cerca premi che la rendano ottimale sotto ipotesi precise. Il confronto richiede di mantenere costanti le altre decisioni.</p>
+<div class="table-responsive" tabindex="0" style="overflow-x:auto"><table class="table table-sm table-striped" >
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Esperimento</th>
+<th style="text-align: left;">Si modifica</th>
+<th style="text-align: left;">Si mantiene fisso</th>
+<th style="text-align: left;">Si osserva</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Storico → CAPM</td>
+<td style="text-align: left;">Medie</td>
+<td style="text-align: left;">Raw, tolleranza, cap</td>
+<td style="text-align: left;">Riallocazione imputabile ai premi</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Raw → Single Index</td>
+<td style="text-align: left;">Struttura dei residui</td>
+<td style="text-align: left;">Medie, tolleranza, cap</td>
+<td style="text-align: left;">Rischio ricalcolato con Raw</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Portafoglio rischioso → combinazione con cash</td>
+<td style="text-align: left;">Quota investita</td>
+<td style="text-align: left;">Composizione del fondo</td>
+<td style="text-align: left;">Volatilità sul capitale totale</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pesi → premi impliciti</td>
+<td style="text-align: left;">Variabile incognita</td>
+<td style="text-align: left;">Modello e mandato</td>
+<td style="text-align: left;">Insieme di premi compatibili</td>
+</tr>
+</tbody>
+</table></div>
+<p>Questa separazione tra distribuzione, decisione e valutazione collega <a href="https://doi.org/10.1007/978-3-540-27904-4">Meucci, <em>Risk and Asset Allocation</em></a> e <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3773484">Roncalli, <em>Advanced Course in Asset Management</em></a>. Nel §5.13 il primo esperimento viene ricostruito titolo per titolo.</p>
+
+
 </section>
 <section id="sec-ch5-fase-vi" class="level2" data-number="5.9">
 <h2 data-number="5.9" class="anchored" data-anchor-id="sec-ch5-fase-vi"><span class="header-section-number">5.9</span> Fase VI · Tangenza, Tobin e liquidità al 4%</h2>
@@ -4274,6 +4572,10 @@ def paired_oos(r, folds=12, draws=72, risk_budget=.10,train_days=756,step=63,cos
 <p><strong>Tangenza analitica.</strong> Scriviamo <span class="math inline">\(e=\mu-r_f 1\)</span> e risolviamo <span class="math inline">\(\Sigma z=e\)</span>. Per simmetria e positività di <span class="math inline">\(\Sigma\)</span>, Cauchy–Schwarz dà <span class="math inline">\(e^\top w/\sqrt{w^\top\Sigma w}\le\sqrt{e^\top\Sigma^{-1}e}\)</span>; l’uguaglianza richiede <span class="math inline">\(w\)</span> proporzionale a <span class="math inline">\(z\)</span> con coefficiente positivo. Il fondo rischioso a budget unitario è <span class="math inline">\(w_T=z/(1^\top z)\)</span> solo se <span class="math inline">\(1^\top z&gt;0\)</span>. Un normalizzatore nullo/negativo non dà quel fondo; e se nessun portafoglio ammissibile offre eccesso positivo, non forziamo un massimo positivo. Con una direzione a varianza zero servirebbe analizzare separatamente il problema, non dividere per un piccolo epsilon.</p>
 <p>Con vincoli lineari e premio positivo poniamo <span class="math inline">\(t=1/(e^\top w)\)</span>, <span class="math inline">\(y=tw\)</span>; minimizziamo <span class="math inline">\(y^\top\Sigma y/2\)</span> imponendo <span class="math inline">\(e^\top y=1\)</span>, <span class="math inline">\(1^\top y=t\)</span>, <span class="math inline">\(Gy\le ht\)</span>, <span class="math inline">\(t\ge0\)</span>. Se <span class="math inline">\(t&gt;0\)</span> si torna al portafoglio <span class="math inline">\(w=y/t\)</span> e si verifica il rispetto dei limiti originali. Nel problema che include cash direttamente separiamo le esposizioni rischiose <span class="math inline">\(x\)</span> da <span class="math inline">\(c=1-1^\top x\)</span>. Non aggiungiamo una riga di cash a una matrice da invertire: <span class="math display">\[\min_x\ \tfrac12x^\top\Sigma x-\gamma e^\top x,\qquad
 \mu_p=r_f+e^\top x,\quad \sigma_p^2=x^\top\Sigma x.\]</span> Senza limiti, <span class="math inline">\(x^*=\gamma z\)</span>: l’avversione varia la scala, non la composizione del fondo rischioso. È la separazione di <a href="https://doi.org/10.2307/2296205">Tobin (1958)</a>. Con <span class="math inline">\(1^\top x\le1\)</span>, cap assoluti e target sul capitale totale, la composizione può cambiare. I cap applicati al fondo rischioso normalizzato non sono gli stessi cap applicati al capitale complessivo.</p>
+
+<p>La prima tabella combina la liquidità con la tangenza dei tre strumenti didattici A, B e C. Il suo Sharpe di 0,5311 rimane invariato per ogni quota rischiosa positiva. La tabella successiva passa ai quindici ETF e riporta una nuova ottimizzazione per ciascun mandato.</p>
+
+
 <div id="1b9a3346" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Mostra il codice Python</summary>
@@ -4692,6 +4994,25 @@ def target_bounds(m,G,h,rf=None,target=.10):
         return np.vstack([G,-m]),np.r_[h,-target]
     return np.vstack([G,-(m-rf)]),np.r_[h,rf-target]
 </code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
+
+
+<h4 class="unnumbered unlisted" id="lab-cinque-9">Un fondo rischioso e due obiettivi incompatibili</h4>
+<p>Prendiamo la tangenza con i due cap, media 12,1079% e volatilità 7,4808%. Un investitore richiede una media complessiva almeno del 10% e una volatilità al massimo del 5%. Il cash teorico rende il 4%. Quanto può destinare al fondo?</p>
+<p><span class="math display">\[
+\theta_{\min}=\frac{0{,}10-0{,}04}{0{,}121079-0{,}04}
+\simeq 74{,}00\%,\qquad
+\theta_{\max}=\frac{0{,}05}{0{,}074808}\simeq66{,}84\%.
+\]</span></p>
+<p>Gli intervalli non si sovrappongono. Al 74% la volatilità sale al 5,536%. Al limite di rischio del 5% la media raggiunge circa il 9,419%. Il rapporto richiesto, <span class="math inline">\(0{,}06/0{,}05=1{,}20\)</span>, supera il massimo Sharpe di 1,0838 del fondo soggetto ai cap. Se i limiti valgono sul fondo normalizzato, nemmeno cambiare fondo entro quel dominio risolve il conflitto.</p>
+<details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode python code-with-copy" style="overflow-x:auto"><code class="sourceCode python">rf, ret, vol = .04, .121079, .074808
+low, high = (.10-rf)/(ret-rf), min(1.,.05/vol)
+assert low&gt;high
+print(low,high,vol*low,rf+high*(ret-rf))
+print(&quot;Importo per ETF al cap del fondo&quot;,100000*low*.10)
+</code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div></details>
+<p>Con 100.000 USD e il solo obiettivo di rendimento, circa 74.002 USD vanno al fondo e 25.998 al cash. Un ETF al 10% del fondo pesa allora circa il 7,40% sull’intero patrimonio. Se il cap vale sul patrimonio totale il gestore può considerare altre composizioni del fondo e deve risolvere di nuovo il problema sulle esposizioni complessive.</p>
+
+
 </section>
 <section id="sec-ch5-fase-vii" class="level2" data-number="5.10">
 <h2 data-number="5.10" class="anchored" data-anchor-id="sec-ch5-fase-vii"><span class="header-section-number">5.10</span> Fase VII · Equilibrio e regressione CAPM</h2>
@@ -5956,6 +6277,88 @@ def target_bounds(m,G,h,rf=None,target=.10):
 <span id="cb24-55"><a href="#cb24-55" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(out,index<span class="op">=</span>j.columns.drop(COLUMN))</span></code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
+
+
+<h4 class="unnumbered unlisted" id="lab-cinque-10">Leggere una regressione prima di usarla come previsione</h4>
+<p>Nelle 756 sedute il premio annuo della proxy è <span class="math inline">\(16{,}7525\%-4\%=12{,}7525\%\)</span>. Per GLD il beta di 0,3188 implica una media CAPM di circa 8,07%. La differenza rispetto al 21,64% storico è ampia. L’intervallo HAC dell’alpha, da −10,11 a +37,26 punti percentuali annui, contiene tuttavia zero. Un ottimizzatore che utilizza direttamente la media storica incorpora l’intero divario stimato.</p>
+<div class="table-responsive" tabindex="0" style="overflow-x:auto"><table class="table table-sm table-striped" >
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">ETF</th>
+<th style="text-align: right;">Beta</th>
+<th style="text-align: right;">Quota di varianza spiegata</th>
+<th style="text-align: right;">Alpha annuo in pp</th>
+<th style="text-align: left;">Conseguenza per il modello</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">SPY</td>
+<td style="text-align: right;">1,0154</td>
+<td style="text-align: right;">99,48%</td>
+<td style="text-align: right;">−0,2565</td>
+<td style="text-align: left;">La proxy descrive quasi tutta la variabilità</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">QQQ</td>
+<td style="text-align: right;">1,3154</td>
+<td style="text-align: right;">90,09%</td>
+<td style="text-align: right;">−2,7436</td>
+<td style="text-align: left;">Esposizione al mercato superiore a uno</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">GLD</td>
+<td style="text-align: right;">0,3188</td>
+<td style="text-align: right;">4,91%</td>
+<td style="text-align: right;">13,5735</td>
+<td style="text-align: left;">Gran parte del rischio rimane nei residui</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BIL</td>
+<td style="text-align: right;">−0,0005</td>
+<td style="text-align: right;">0,12%</td>
+<td style="text-align: right;">0,3356</td>
+<td style="text-align: left;">Il riferimento monetario fisso condiziona l’intercetta</td>
+</tr>
+</tbody>
+</table></div>
+<p>Per BIL il valore p corretto con Holm è 0,0016. Un’intercetta distinguibile da zero contro il 4% costante può riflettere il differenziale fra i tassi monetari effettivi e l’ipotesi didattica. Prima di attribuirla ad abilità di gestione si ripeterebbe la regressione con una serie monetaria coerente per periodo e valuta.</p>
+<p>Nel codice seguente la funzione usa pesi di Bartlett e quantili normali asintotici senza correzione per piccoli campioni. Riceve una coppia di serie giornaliere già allineate, in decimali. L’esempio simulato controlla l’identità delle medie. Per riprodurre le stime storiche si passano le due colonne corrispondenti del campione comune.</p>
+<details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode python code-with-copy" style="overflow-x:auto"><code class="sourceCode python">import numpy as np
+from scipy.stats import norm
+def capm_hac(asset, market, lag=5):
+    y,x = np.asarray(asset)-.04/252, np.asarray(market)-.04/252
+    assert y.shape==x.shape and x.ndim==1 and np.isfinite([x,y]).all()
+    assert y.std()&gt;0 and x.std()&gt;0 and len(x)&gt;lag+2
+    X = np.column_stack([np.ones(len(x)),x])
+    alpha,beta = np.linalg.lstsq(X,y,rcond=None)[0]
+    residual = y-X@np.array([alpha,beta])
+    scores = X*residual[:,None]
+    meat = scores.T@scores
+    for k in range(1,lag+1):
+        cross = scores[k:].T@scores[:-k]
+        meat += (1-k/(lag+1))*(cross+cross.T)
+    bread = np.linalg.solve(X.T@X,np.eye(2))
+    V = bread@meat@bread.T
+    ci = alpha+norm.ppf([.025,.975])*np.sqrt(V[0,0])
+    expected = .04+beta*252*x.mean()
+    assert np.isclose(252*alpha,252*np.mean(asset)-expected)
+    return 252*alpha,beta,252*ci,1-residual.var()/y.var()
+rng = np.random.default_rng(510)
+market = rng.normal(.0005,.01,756)
+asset = .04/252+.8*(market-.04/252)+rng.normal(0,.005,756)
+print(capm_hac(asset,market))
+</code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div></details>
+<p>La correzione <a href="https://ideas.repec.org/a/ecm/emetrp/v55y1987i3p703-08.html">Newey–West (1987)</a> modifica la stima dell’incertezza dei coefficienti lasciando invariata la retta OLS. Non corregge una proxy inadeguata o una relazione che cambia nel tempo. La restrizione economica sui premi deriva dal <a href="https://doi.org/10.1111/j.1540-6261.1964.tb02865.x">CAPM di Sharpe (1964)</a>.</p>
+
+
 </section>
 <section id="sec-ch5-fase-viii" class="level2" data-number="5.11">
 <h2 data-number="5.11" class="anchored" data-anchor-id="sec-ch5-fase-viii"><span class="header-section-number">5.11</span> Fase VIII · Rischio fattoriale e beta instabili</h2>
@@ -6662,6 +7065,24 @@ def decomposition(weights,systematic,residual):
     sigma=np.sqrt((sv+rv).sum())
     return sv,rv,sv/sigma,rv/sigma
 </code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
+
+
+<h4 class="unnumbered unlisted" id="lab-cinque-11">Una sostituzione fra ETF e due fonti di rischio</h4>
+<p>Un gestore vende cinque punti di SPY per finanziare altrettanti punti di QQQ, supponendo sufficiente margine sui cap. L’esposizione attiva al mercato aumenta di <span class="math inline">\(0{,}05(1{,}3154-1{,}0154)=0{,}015\)</span>. Il capitale netto impiegato nello scambio è zero. Il rischio dell’operazione è positivo.</p>
+<details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode python code-with-copy" style="overflow-x:auto"><code class="sourceCode python">import numpy as np
+q,s,rho = .212989,.156454,.947156
+bq,bs,market = 1.3154,1.0154,.153678
+v = .05**2*(q*q+s*s-2*rho*q*s)
+systematic = (.05*(bq-bs)*market)**2
+residual = v-systematic
+assert residual&gt;0
+print(&quot;Rischi in pb&quot;,10000*np.sqrt([v,systematic,residual]))
+print(&quot;Quota sistematica&quot;,systematic/v)
+</code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div></details>
+<p>La volatilità annua dello scambio è circa 41,0 punti base, di cui 23,1 di volatilità sistematica e 33,9 di volatilità residua. Si sommano <strong>le varianze</strong> per ortogonalità campionaria. Il mercato spiega circa il 31,6% della varianza dello scambio, sebbene spieghi oltre il 90% della varianza di ciascun ETF. Sottraendo due attività simili si elimina parte della componente comune.</p>
+<p>Se il portafoglio ha già esposizioni attive <span class="math inline">\(a\)</span>, la variazione della tracking error al quadrato è <span class="math inline">\(2a^\top\Sigma d+d^\top\Sigma d\)</span>. La covarianza con le scommesse esistenti può rendere vantaggioso uno scambio rischioso preso isolatamente. Per il passaggio dalla dipendenza lineare agli eventi congiunti estremi si veda <a href="https://press.princeton.edu/books/hardcover/9780691166278/quantitative-risk-management">McNeil, Frey ed Embrechts, <em>Quantitative Risk Management</em></a>.</p>
+
+
 </section>
 <section id="sec-ch5-fase-ix" class="level2" data-number="5.12">
 <h2 data-number="5.12" class="anchored" data-anchor-id="sec-ch5-fase-ix"><span class="header-section-number">5.12</span> Fase IX · Gestione relativa, reverse optimization e prime view</h2>
@@ -7463,6 +7884,49 @@ def reverse_views(j,pesi,P,q,Omega,rf=RF):
     return {"storico":m,"capm":cap,"implicito":impl,"blend":.5*(cap+m),
             "premio_rischio":phi,"view":q,"prior_view":P@cap,"sorpresa":q-P@cap,"omega":O}
 </code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
+
+
+<h4 class="unnumbered unlisted" id="lab-cinque-12">Quanto è informativa una view relativa?</h4>
+<p>Dalle view su SPY e TLT otteniamo uno spread atteso di 4 punti percentuali. La prior implica 11,9115 punti. Il divario è −7,9115 punti. Per valutare la precisione della differenza si applica alla matrice degli errori la direzione <span class="math inline">\(d=(1,-1)^\top\)</span>.</p>
+<p><span class="math display">\[
+s_{\rm view}=\sqrt{d^\top\Omega d}
+=\sqrt{3^2+2^2-2\rho\cdot3\cdot2}\quad\text{in punti percentuali}.
+\]</span></p>
+<div class="table-responsive" tabindex="0" style="overflow-x:auto"><table class="table table-sm table-striped" >
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Correlazione degli errori</th>
+<th style="text-align: right;">Deviazione dello spread in pp</th>
+<th style="text-align: right;">Divario diviso per la deviazione</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">−0,40</td>
+<td style="text-align: right;">4,219</td>
+<td style="text-align: right;">−1,88</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">3,606</td>
+<td style="text-align: right;">−2,19</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">+0,40</td>
+<td style="text-align: right;">2,864</td>
+<td style="text-align: right;">−2,76</td>
+</tr>
+</tbody>
+</table></div>
+<p>Due errori positivamente correlati tendono a compensarsi nella differenza. Per una somma, invece, la covarianza entra con segno positivo. La correlazione riguarda gli errori delle opinioni e va motivata in base alle informazioni condivise dagli analisti. Usare automaticamente la correlazione storica SPY–TLT cambierebbe l’oggetto statistico.</p>
+<p>Il rapporto dell’ultima colonna è una scala descrittiva. Per misurare la sorpresa rispetto a una prior incerta, con errori indipendenti dalla prior e covarianza delle medie <span class="math inline">\(V_\mu\)</span>, il denominatore diventa <span class="math inline">\(\sqrt{d^\top(PV_\mu P^\top+\Omega)d}\)</span>. Questo passaggio prepara l’aggiornamento delle medie nel capitolo successivo.</p>
+
+
 </section>
 <section id="sec-ch5-fase-x" class="level2" data-number="5.13">
 <h2 data-number="5.13" class="anchored" data-anchor-id="sec-ch5-fase-x"><span class="header-section-number">5.13</span> Fase X · Il CAPM come input di Markowitz: verifica cronologica</h2>
@@ -9051,6 +9515,209 @@ def paired_gain(a,b,rf=RF,block=63,draws=500):
     observed=np.sqrt(K)*(x.mean(0)-rf/K)/x.std(0,ddof=1)
     return observed[0]-observed[1],np.quantile(rr[:,0]-rr[:,1],[.025,.975])
 </code></pre></div><button type="button" class="code-copy-button" title="Copia negli appunti" aria-label="Copia il codice Python"><i class="bi"></i></button></div></details></aside>
+
+
+<h4 class="unnumbered unlisted" id="lab-cinque-13">Dai premi ai quindici pesi e al capitale negoziato</h4>
+<p>Il confronto seguente conserva i due cap, la covarianza Raw, la tolleranza 0,25 e il budget interamente investito. Non imponiamo una soglia di rendimento. Poniamo <span class="math inline">\(\mu_\eta=(1-\eta)\widehat\mu+\eta\widehat\mu_{\rm CAPM}\)</span>. La colonna centrale usa <span class="math inline">\(\eta=0{,}5\)</span> e risolve nuovamente il problema. L’ultima colonna misura la variazione tra gli estremi in punti percentuali di capitale.</p>
+<div class="table-responsive" tabindex="0" style="overflow-x:auto"><table class="table table-sm table-striped" >
+<thead>
+<tr class="header">
+<th style="text-align: left;">ETF</th>
+<th style="text-align: right;">Storico %</th>
+<th style="text-align: right;">Miscela 50%</th>
+<th style="text-align: right;">CAPM %</th>
+<th style="text-align: right;">Δ in pp</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">BIL</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">0,00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DBC</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">4,46</td>
+<td style="text-align: right;">−5,54</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">EEM</td>
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">5,18</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">+10,00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">EFA</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">−10,00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">GLD</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">7,70</td>
+<td style="text-align: right;">−2,30</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">HYG</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">0,00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">IEF</td>
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">0,00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">IWM</td>
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">+10,00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">QQQ</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">0,00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SHY</td>
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">6,37</td>
+<td style="text-align: right;">+6,37</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SPY</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">0,00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">TLT</td>
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">1,46</td>
+<td style="text-align: right;">+1,46</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">VNQ</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">0,00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">XLE</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">4,82</td>
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">−10,00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">XLF</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">10,00</td>
+<td style="text-align: right;">0,00</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Perché EFA scompare già nella miscela?</strong> Il rendimento storico di EFA è 14,47%, quello di IWM 15,37%. Le medie CAPM sono rispettivamente 13,82% e 18,26%. Il differenziale a favore di IWM sale da 0,90 a 4,43 punti e lo scambio mantiene invariato il totale azionario. Nel punto intermedio la differenza di premio è già sufficiente a compensare il diverso costo marginale di rischio. La media aritmetica dei pesi estremi avrebbe invece assegnato il 5% a ciascuno.</p>
+<p>Per verificare la spiegazione, calcoliamo <span class="math inline">\(g=\Sigma w-\gamma\mu_\eta\)</span>. Trasferire una piccola quota da IWM a EFA implica una derivata <span class="math inline">\(g_{\rm EFA}-g_{\rm IWM}\)</span>, che deve essere non negativa all’ottimo intermedio. Il programma usa le correlazioni del Capitolo 2 a sei decimali e le medie CAPM pubblicate nel §5.10. Gli arrotondamenti possono modificare le ultime cifre.</p>
+<details class="code-fold"><summary>Mostra il codice Python</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode python code-with-copy" style="overflow-x:auto"><code class="sourceCode python">import numpy as np
+names = &quot;BIL DBC EEM EFA GLD HYG IEF IWM QQQ SHY SPY TLT VNQ XLE XLF&quot;.split()
+mu = np.array([0.043291004,0.12350368,0.147091188,0.144651098,0.216395537,0.068277196,0.038754083,0.15368164,0.180316154,0.039511362,0.16692836,0.022982173,0.10358962,0.175557669,0.179859658])
+sd = np.array([0.002258527,0.173223386,0.207806646,0.154585237,0.221071883,0.047927685,0.060573901,0.210331415,0.212988688,0.016140685,0.156454481,0.125283326,0.161242558,0.221239883,0.163099788])
+corr = np.array([
+    [1,-0.038297,-0.041098,-0.045848,0.024923,0.001002,0.011981,-0.042471,-0.050775,0.116354,-0.038115,-0.014797,0.064572,-0.001829,-0.031417],
+    [-0.038297,1,0.082644,0.01364,0.261159,0.022241,-0.228963,0.045286,0.08993,-0.201914,0.080799,-0.201411,-0.040369,0.627326,-0.029293],
+    [-0.041098,0.082644,1,0.781903,0.41515,0.576759,0.119278,0.630695,0.743814,0.128571,0.69817,0.12807,0.308661,0.137445,0.346468],
+    [-0.045848,0.01364,0.781903,1,0.407609,0.719129,0.231272,0.717234,0.696824,0.21403,0.763902,0.237581,0.55247,0.202581,0.580714],
+    [0.024923,0.261159,0.41515,0.407609,1,0.261236,0.202847,0.236935,0.219945,0.254312,0.215574,0.129304,0.185712,0.023353,0.090229],
+    [0.001002,0.022241,0.576759,0.719129,0.261236,1,0.465654,0.751922,0.656422,0.42363,0.751753,0.466906,0.644347,0.245479,0.600983],
+    [0.011981,-0.228963,0.119278,0.231272,0.202847,0.465654,1,0.142152,-0.006457,0.861174,0.040353,0.92158,0.388785,-0.177625,0.031919],
+    [-0.042471,0.045286,0.630695,0.717234,0.236935,0.751922,0.142152,1,0.729353,0.115533,0.813659,0.182347,0.609744,0.32423,0.704774],
+    [-0.050775,0.08993,0.743814,0.696824,0.219945,0.656422,-0.006457,0.729353,1,-0.02041,0.947156,0.048924,0.316076,0.188727,0.519789],
+    [0.116354,-0.201914,0.128571,0.21403,0.254312,0.42363,0.861174,0.115533,-0.02041,1,0.018592,0.660774,0.342874,-0.164439,0.001552],
+    [-0.038115,0.080799,0.69817,0.763902,0.215574,0.751753,0.040353,0.813659,0.947156,0.018592,1,0.105021,0.500556,0.305268,0.71251],
+    [-0.014797,-0.201411,0.12807,0.237581,0.129304,0.466906,0.92158,0.182347,0.048924,0.660774,0.105021,1,0.402883,-0.118476,0.081701],
+    [0.064572,-0.040369,0.308661,0.55247,0.185712,0.644347,0.388785,0.609744,0.316076,0.342874,0.500556,0.402883,1,0.244182,0.58357],
+    [-0.001829,0.627326,0.137445,0.202581,0.023353,0.245479,-0.177625,0.32423,0.188727,-0.164439,0.305268,-0.118476,0.244182,1,0.338778],
+    [-0.031417,-0.029293,0.346468,0.580714,0.090229,0.600983,0.031919,0.704774,0.519789,0.001552,0.71251,0.081701,0.58357,0.338778,1]])
+S = corr * np.outer(sd, sd)
+from scipy.optimize import minimize
+capm = np.array([0.039935,0.050528,0.161219,0.138205,0.080660,0.069659,0.041993,0.182554,0.207753,0.040286,0.169493,0.050378,0.106819,0.094105,0.136319])
+equity = np.isin(names, &#x27;EEM EFA IWM QQQ SPY XLE XLF&#x27;.split()).astype(float)
+def allocate(m, gamma=.25):
+    fit = minimize(lambda w: 100*(.5*w@S@w-gamma*m@w),
+        np.ones(15)/15, jac=lambda w: 100*(S@w-gamma*m),
+        bounds=[(0,.1)]*15, method=&#x27;SLSQP&#x27;,
+        constraints=[dict(type=&#x27;eq&#x27;,fun=lambda w:w.sum()-1),
+                     dict(type=&#x27;ineq&#x27;,fun=lambda w:.5-equity@w)],
+        options=dict(ftol=1e-12,maxiter=500))
+    w = fit.x
+    assert fit.success and abs(w.sum()-1)&lt;1e-8
+    assert w.min()&gt;=-1e-8 and w.max()&lt;=.10000001 and equity@w&lt;=.50000001
+    return w
+assert np.linalg.eigvalsh(S).min()&gt;0
+W = np.array([allocate((1-t)*mu+t*capm) for t in (0,.5,1)])
+for name, row in zip(names,100*W.T):
+    print(name,row.round(4))
+for w in W:
+    print(w@mu,w@capm,np.sqrt(w@S@w),abs(w-W[0]).sum()/2)
+grad = S@W[1]-.25*(mu+capm)/2
+assert grad[3]-grad[7]&gt;=-1e-7
+print(&quot;Costo marginale EFA meno IWM&quot;,grad[3]-grad[7])
+turn = abs(W[2]-W[0]).sum()/2
+assert abs(turn-.27834)&lt;.0001
+print(&quot;USD da trasferire&quot;,100000*turn)
+
+import plotly.graph_objects as go
+eta = np.linspace(0,1,31)
+gammas = np.linspace(0,.35,22)
+Z = np.empty((len(gammas),len(eta)))
+for i,g in enumerate(gammas):
+    initial = allocate(mu,g)
+    for j,t in enumerate(eta):
+        w = allocate((1-t)*mu+t*capm,g)
+        Z[i,j] = 50*abs(w-initial).sum()
+assert Z[0].max()&lt;1e-5 and Z[:,0].max()&lt;1e-5
+assert abs(Z[15,-1]-100*turn)&lt;.001
+fig = go.Figure(go.Surface(x=100*eta,y=gammas,z=Z,
+    colorscale=&#x27;Viridis&#x27;,showscale=False,
+    contours_z=dict(show=True,start=0,end=50,size=5,
+                    color=&#x27;white&#x27;,project_z=True)))
+fig.add_scatter3d(x=[100],y=[.25],z=[100*turn],mode=&#x27;markers&#x27;,
+                  marker=dict(size=5,color=&#x27;orangered&#x27;))
+fig.update_layout(height=490,margin=dict(l=0,t=0,b=0,r=0),
+    scene=dict(xaxis_title=&#x27;Quota CAPM (%)&#x27;,yaxis_title=&#x27;Tolleranza&#x27;,
+               zaxis_title=&#x27;Rotazione (%)&#x27;,camera_eye=dict(x=1.6,y=-1.65,z=1.2)))
+fig.show()
+</code></pre></div><button title="Copia negli appunti" class="code-copy-button"><i class="bi"></i></button></div></details>
+<div style="height:490px;width:100%"><div class="ae-plot-slot" data-plot="figura-dati-05-laboratori-191226.json" data-index="2"><div class="ae-plot-stage"><span>Figura interattiva della sezione</span><button type="button">Carica il grafico</button></div><div id="lab-ch5-13-0" class="plotly-graph-div ae-plot-target" style="height:100%;width:100%" hidden="hidden"></div></div></div>
+<p><em>Figura C. Capitale riallocato rispetto alle medie storiche alla stessa tolleranza.</em> Le isolinee sono distanziate di cinque punti percentuali di capitale. Il bordo <span class="math inline">\(\gamma=0\)</span> resta a zero perché il problema di minima varianza senza soglia ignora le medie. Il punto arancione identifica il passaggio completo al CAPM con tolleranza 0,25. Ogni punto confronta due portafogli alla medesima data. La superficie non rappresenta una sequenza di transazioni nel tempo.</p>
+<p>Su 100.000 USD il passaggio completo richiede circa <strong>27.834 USD di vendite e altrettanti di acquisti</strong>. A 10 punti base per lato il costo ipotetico è 55,67 USD, prima del necessario adeguamento degli ordini per finanziarlo. La rotazione della transizione si distingue dal turnover annuo del test, che include deriva e ribilanciamenti ripetuti.</p>
+<h4 class="unnumbered unlisted" id="verifica-fuori-campione-e-decisione-del-gestore">Verifica fuori campione e decisione del gestore</h4>
+<p>Nel protocollo con 756 sedute di stima, ribilanciamento ogni 21 sedute e 10 punti base per lato, passare da Storico Raw a CAPM Raw riduce la tracking error rispetto all’indice da 9,3072% a 8,4309%. Allo stesso tempo la volatilità totale sale da 9,7115% a 10,5599% e l’Expected Shortfall giornaliero al 95% da 1,4529% a 1,5866%. Una maggiore vicinanza al mercato azionario può quindi accompagnarsi a perdite di coda più elevate.</p>
+<p>Lo scarto di Sharpe di −0,127 è compatibile sia con un deterioramento sia con un piccolo miglioramento secondo l’intervallo appaiato riportato sopra. Per un mandato di replica occorre confrontare anche costi e scarto medio. Per un mandato di conservazione del capitale la minore tracking error, da sola, non giustifica il cambio di modello.</p>
+<p><strong>Esercizio risolto.</strong> Il comitato impone un limite di 20% alla rotazione iniziale rispetto allo storico. La miscela al 50% richiede il 15,18% e passa il controllo. Il CAPM puro richiede il 27,83% e lo viola. Per cercare l’ottimo CAPM sotto tale limite si introducono <span class="math inline">\(u_i\ge\pm(w_i-w_i^{\rm storico})\)</span> e <span class="math inline">\(\sum_i u_i\le0{,}40\)</span>. È ancora un QP convesso. La miscela ammissibile è un candidato utile per il confronto, ma non è necessariamente la soluzione di questo nuovo problema.</p>
+
+
 </section>
 
 </main> <!-- /main -->
